@@ -41,11 +41,11 @@ public final class InputSelfTest {
     private static final String TYPED = "ab1";
 
     public static boolean enabled() {
-        return Boolean.getBoolean("flowcity.inputtest");
+        return Boolean.getBoolean("flowcity.inputtest") || "1".equals(System.getenv("FLOWCITY_INPUTTEST"));
     }
 
     public static boolean debug() {
-        return Boolean.getBoolean("flowcity.inputdebug");
+        return Boolean.getBoolean("flowcity.inputdebug") || "1".equals(System.getenv("FLOWCITY_INPUTDEBUG"));
     }
 
     // ------------------------------------------------------------------ jurnal de evenimente (inputdebug)
@@ -144,6 +144,7 @@ public final class InputSelfTest {
         if (e.phase != TickEvent.Phase.END || done) return;
         Minecraft mc = Minecraft.getInstance();
         tick++;
+        if (tick % 200 == 1) LOG.info("FCINPUT tick={} screen={} level={} overlay={}", tick, name(mc.screen), mc.level != null, mc.getOverlay() != null);
         if (mc.level == null || mc.player == null) {
             if (!worldRequested && tick > 100 && mc.getOverlay() == null && mc.screen != null) {
                 worldRequested = true;

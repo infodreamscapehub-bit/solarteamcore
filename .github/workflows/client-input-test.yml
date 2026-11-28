@@ -11,7 +11,7 @@ jobs:
   input:
     name: Tastare in ecranele FlowCity (client 1.20.1)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -35,6 +35,9 @@ jobs:
       - name: Run client
         id: client
         continue-on-error: true
+        env:
+          FLOWCITY_INPUTTEST: '1'
+          FLOWCITY_INPUTDEBUG: '1'
         uses: headlesshq/mc-runtime-test@4.5.2
         with:
           mc: 1.20.1
