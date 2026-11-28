@@ -102,6 +102,16 @@ public abstract class FScreen extends FlowScreen {
             focusId = id;
             maxLen.put(id, max);
         });
+        maxLen.put(id, max);
+    }
+
+    /** Click in afara oricarui camp: campul activ pierde focusul (altfel tastele raman "captive" in el). */
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        String before = focusId;
+        boolean r = super.mouseClicked(mx, my, button);
+        if (before != null && before.equals(focusId) && button == 0 && !r) focusId = null;
+        return r;
     }
 
     private final Map<String, Integer> maxLen = new HashMap<>();
@@ -120,12 +130,46 @@ public abstract class FScreen extends FlowScreen {
             }
             if (key == GLFW.GLFW_KEY_BACKSPACE) {
                 if (b.length() > 0) {
-                    b.setLength(b.length() - 1);
+                    if ((mods & GLFW.GLFW_MOD_CONTROL) != 0) b.setLength(0);
+                    else b.setLength(b.length() - 1);
                     onInputChanged(focusId);
                 }
                 return true;
             }
+            if (key == GLFW.GLFW_KEY_V && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
+                String clip = net.minecraft.client.Minecraft.getInstance().keyboardHandler.getClipboard();
+                Integer m = maxLen.get(focusId);
+                int lim = m == null ? 24 : m;
+                boolean changed = false;
+                if (clip != null) {
+                    for (int i = 0; i < clip.length() && b.length() < lim; i++) {
+                        char c = clip.charAt(i);
+                        if (c >= 32 && c != 127) {
+                            b.append(c);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) onInputChanged(focusId);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_TAB) {
+                focusId = null;
+                return true;
+            }
             return true;
+        }
+        // panoul lipit in dreapta (statia) lasa lumea vizibila: T / "/" deschid chatul, ca jucatorul sa poata scrie
+        if (dockRight()) {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.options.keyChat.matches(key, scan)) {
+                mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+                return true;
+            }
+            if (mc.options.keyCommand.matches(key, scan)) {
+                mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/"));
+                return true;
+            }
         }
         return super.keyPressed(key, scan, mods);
     }

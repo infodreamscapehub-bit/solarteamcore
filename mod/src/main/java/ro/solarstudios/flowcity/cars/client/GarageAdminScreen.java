@@ -182,7 +182,15 @@ public final class GarageAdminScreen extends Screen {
 
     private void focus(EditBox f, boolean on) {
         if (f == null) return;
-        f.mouseClicked(on ? f.getX() + 1 : -10000, on ? f.getY() + 1 : -10000, 0);
+        // 1.20.1: focusul se seteaza explicit (nu ne bazam pe efectul secundar al lui mouseClicked)
+        if (on) {
+            if (!f.isFocused()) {
+                f.setFocused(true);
+                f.moveCursorTo(f.getValue().length());
+            }
+        } else if (f.isFocused()) {
+            f.setFocused(false);
+        }
     }
 
     private void click() {
@@ -489,6 +497,7 @@ public final class GarageAdminScreen extends Screen {
                     float[] r = fieldRects.get(f);
                     boolean inside = r != null && Sk.in(lx, ly, r[0], r[1], r[2], r[3]);
                     if (inside) {
+                        focus(f, true);
                         f.mouseClicked(mx, my, button);
                         focus(f, true);
                         onField = true;

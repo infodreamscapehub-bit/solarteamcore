@@ -220,7 +220,16 @@ public abstract class FlowScreen extends Screen {
 
     /** Focus fara dependenta de numele metodei: EditBox isi seteaza singur focusul la click. */
     protected void focus(EditBox f, boolean on) {
-        f.mouseClicked(on ? f.getX() + 1 : -10000, on ? f.getY() + 1 : -10000, 0);
+        if (f == null) return;
+        // 1.20.1: focusul se seteaza explicit (nu ne bazam pe efectul secundar al lui mouseClicked)
+        if (on) {
+            if (!f.isFocused()) {
+                f.setFocused(true);
+                f.moveCursorTo(f.getValue().length());
+            }
+        } else if (f.isFocused()) {
+            f.setFocused(false);
+        }
     }
 
     protected void click() {
@@ -252,8 +261,9 @@ public abstract class FlowScreen extends Screen {
             boolean onField = false;
             for (EditBox f : fields()) {
                 boolean inside = Ui.in((int) mx, (int) my, f.getX() - 4, f.getY() - 4, f.getWidth() + 8, 16);
-                f.mouseClicked(mx, my, button);
                 if (inside) {
+                    focus(f, true);
+                    f.mouseClicked(mx, my, button); // pune cursorul unde s-a dat click
                     focus(f, true);
                     onField = true;
                 } else {

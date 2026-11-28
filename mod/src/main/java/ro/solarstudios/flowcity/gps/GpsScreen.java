@@ -719,6 +719,15 @@ public final class GpsScreen extends FlowScreen {
         return true;
     }
 
+    /** Scrii direct pe harta (fara click pe "Cauta..."): prima litera muta focusul in cautare. */
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (!search.isFocused() && side.open && !menuOpen && edit == null && !menu.isOpen() && Character.isLetterOrDigit(c) && "cfmCFM".indexOf(c) < 0) {
+            focus(search, true);
+        }
+        return super.charTyped(c, mods);
+    }
+
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE && menu.isOpen()) {
