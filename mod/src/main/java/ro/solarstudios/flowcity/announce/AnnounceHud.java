@@ -18,7 +18,7 @@ public final class AnnounceHud {
 
     static final int ORANGE = 0xFFFF8A1F;
     static final int RED = 0xFFEF4444;
-    static final float H = 46f;
+    public static final float H = 46f;
     private static final long IN_MS = 420;
     private static final long OUT_MS = 340;
 
@@ -157,7 +157,7 @@ public final class AnnounceHud {
         return out;
     }
 
-    static float widthFor(int sw) {
+    public static float widthFor(int sw) {
         return Math.min(540f, sw - 24f);
     }
 
