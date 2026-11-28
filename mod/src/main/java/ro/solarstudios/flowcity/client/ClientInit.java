@@ -25,6 +25,9 @@ public final class ClientInit {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientInit::setup);
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientInit::keys);
         MinecraftForge.EVENT_BUS.register(new Events());
+        // test automat de tastare (doar CI): -Dflowcity.inputtest=true / jurnal de evenimente: -Dflowcity.inputdebug=true
+        if (ro.solarstudios.flowcity.client.debug.InputSelfTest.enabled()) MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.client.debug.InputSelfTest());
+        if (ro.solarstudios.flowcity.client.debug.InputSelfTest.debug()) MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.client.debug.InputSelfTest.DebugEvents());
         MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.menu.MenuEvents());
         ro.solarstudios.flowcity.client.admin.IdsClient.register();
         ro.solarstudios.flowcity.client.admin.DashPanel.register();

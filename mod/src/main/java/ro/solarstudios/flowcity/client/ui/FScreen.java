@@ -41,6 +41,7 @@ public abstract class FScreen extends FlowScreen {
     @Override
     protected final void draw(GuiGraphics g, int mx, int my) {
         FUi.frame(0.016f);
+        dbgRects.clear();
         boolean dock = dockRight();
         if (!dock) Gfx.rrect(g, 0, 0, width, height, 0, FTheme.SCRIM);
         sc = Math.min(1f, Math.min((width - 8f) / baseW, (height - 8f) / baseH));
@@ -103,6 +104,22 @@ public abstract class FScreen extends FlowScreen {
             maxLen.put(id, max);
         });
         maxLen.put(id, max);
+        dbgRects.put(id, new int[] {Math.round(ox + x * sc), Math.round(oy + y * sc), Math.max(1, Math.round(w * sc)), Math.max(1, Math.round(h * sc))});
+    }
+
+    // pentru testul automat de tastare (client/debug/InputSelfTest): pozitia pe ecran a campurilor desenate in cadrul curent
+    private final Map<String, int[]> dbgRects = new HashMap<>();
+
+    public Map<String, int[]> debugInputRects() {
+        return new HashMap<>(dbgRects);
+    }
+
+    public String debugText(String id) {
+        return text(id);
+    }
+
+    public String debugFocusId() {
+        return focusId;
     }
 
     /** Click in afara oricarui camp: campul activ pierde focusul (altfel tastele raman "captive" in el). */

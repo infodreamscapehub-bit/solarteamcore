@@ -1,0 +1,62 @@
+name: Client input test (1.20.1)
+
+# Porneste clientul Forge 1.20.1 headless (Xvfb) cu FlowCityCore, creeaza o lume, deschide ecranele cu campuri de text
+# si tasteaza in ele prin callback-urile GLFW reale. Rezultatul: liniile FCINPUT din log (artefact "input-test-logs").
+on:
+  workflow_dispatch:
+  push:
+    branches: [input-test]
+
+jobs:
+  input:
+    name: Tastare in ecranele FlowCity (client 1.20.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build mod
+        working-directory: mod
+        run: |
+          mkdir -p src/main/resources
+          printf 'build=%s\nsha=%s\ntime=%s\n' "test" "${{ github.sha }}" "$(date +%s)" > src/main/resources/build.properties
+          gradle build --no-daemon --stacktrace
+      - name: Stage mod for test client
+        run: |
+          mkdir -p run/mods
+          cp mod/build/libs/FlowCityCore-1.20.1-*.jar run/mods/
+          ls -l run/mods
+      - name: Run client
+        id: client
+        continue-on-error: true
+        uses: headlesshq/mc-runtime-test@4.5.2
+        with:
+          mc: 1.20.1
+          modloader: forge
+          regex: .*forge.*
+          mc-runtime-test: none
+          java: 17
+          headlessmc-command: --jvm "-Djava.awt.headless=true -Dflowcity.inputtest=true -Dflowcity.inputdebug=true"
+      - name: Results
+        if: always()
+        run: |
+          LOG=$(ls run/logs/latest.log 2>/dev/null || find . -name latest.log -path '*logs*' | head -1)
+          echo "log: $LOG"
+          if [ -z "$LOG" ]; then echo "nu exista latest.log"; find . -name '*.log' | head; exit 1; fi
+          grep -E "FCINPUT|FlowCity.*(ERROR|Exception)|Exception in|Caused by" "$LOG" | head -400 || true
+          grep -q "FCINPUT RESULT" "$LOG" || { echo "testul nu s-a terminat"; tail -200 "$LOG"; exit 1; }
+          grep "FCINPUT RESULT" "$LOG" | grep -q "fail=0" || exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: input-test-logs
+          path: |
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: ignore
