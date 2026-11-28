@@ -36,7 +36,7 @@ final class GpsStore {
     static final List<String> ZONE_TYPES = Collections.unmodifiableList(Arrays.asList("LEGAL", "ILEGAL", "POLITIE", "SPITAL", "PROTEJATA", "PERICULOASA", "PERSONALIZATA"));
     static final int MAX_LOCS = 1000;
     static final int MAX_ZONES = 300;
-    static final int MAX_CATS = 60;
+    static final int MAX_CATS = 200;
     static final int MAX_GROUPS = 24;
     static final int MAX_ICONS = 200;
     static final int MAX_PTS = 96;
@@ -197,12 +197,72 @@ final class GpsStore {
         boolean fresh = !new File(dir, "locations.json").exists() && !new File(dir, "zones.json").exists() && !new File(dir, "categories.json").exists();
         if (fresh) {
             migrate(cfg, legacy);
+            ensureCatalog();
             saveAll(true);
             log.info("[GPS] Date migrate din gps.yml in " + dir.getPath() + " (de acum se editeaza din joc: EDITOR HARTA).");
             return;
         }
         reloadFromDisk();
         ensureSpecCats();
+        ensureCatalog();
+    }
+
+    /**
+     * O singura data pe server (marker .spec-cats-v2): catalogul nou de categorii (GpsCatalog, cu iconitele bibliotecii).
+     * Adauga doar categoriile lipsa (dupa id); categoriile vechi implicite sunt mutate in grupurile noi si primesc culoarea
+     * noua DOAR daca grupul/culoarea sunt inca cele implicite vechi (ce a schimbat adminul ramane neatins). Locatiile nu se ating.
+     */
+    void ensureCatalog() {
+        File mark = new File(dir, ".spec-cats-v2");
+        if (mark.exists()) return;
+        int added = 0;
+        int moved = 0;
+        java.util.Map<String, String[]> byId = new java.util.HashMap<>();
+        for (String[] c : GpsCatalog.CATS) byId.put(c[0], c);
+        for (String[] r : GpsCatalog.REMAP) {
+            Cat k = cat(r[0]);
+            if (k == null) continue;
+            boolean changed = false;
+            if (r[1].equals(k.group)) {
+                k.group = r[2];
+                changed = true;
+            }
+            String[] nc = byId.get(r[0]);
+            if (nc != null && r[3].equalsIgnoreCase(k.color)) {
+                k.color = nc[4];
+                changed = true;
+            }
+            if (changed) moved++;
+        }
+        for (String[] c : GpsCatalog.CATS) {
+            if (cat(c[0]) != null || cats.size() >= MAX_CATS) continue;
+            Cat n = new Cat();
+            n.id = c[0];
+            n.name = c[1];
+            n.group = c[2];
+            n.icon = c[3];
+            n.color = c[4];
+            n.enabled = Boolean.parseBoolean(c[5]);
+            cats.add(n);
+            added++;
+        }
+        // ordinea filtrelor: grupurile noi primele, apoi cele proprii ale serverului
+        List<String> order = new ArrayList<>();
+        for (String g : GpsCatalog.GROUPS) order.add(g);
+        for (String g : groups) if (!order.contains(g)) order.add(g);
+        groups.clear();
+        groups.addAll(order);
+        refreshGroups();
+        try {
+            //noinspection ResultOfMethodCallIgnored
+            mark.createNewFile();
+        } catch (IOException ignored) {
+            // fara marker se reia la pornirea urmatoare; nu se dubleaza nimic (cautare dupa id, remapare doar pe valorile vechi)
+        }
+        if (added > 0 || moved > 0) {
+            saveCats(false);
+            log.info("[GPS] Catalog de categorii: " + added + " categorii noi, " + moved + " categorii vechi mutate in grupurile noi.");
+        }
     }
 
     /** Categoriile din specificatia FlowCity (Pompieri, Dealership, Joburi, Restaurante, Recreere, Evenimente). */

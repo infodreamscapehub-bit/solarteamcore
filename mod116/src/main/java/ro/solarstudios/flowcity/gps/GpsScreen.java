@@ -1061,7 +1061,7 @@ public final class GpsScreen extends FlowScreen {
             boolean hv = l == hover;
             float u = u0 * l.size / 100f * (hv ? 1.16f : 1f);
             GpsIcons.pin(g, l.icon, x, y, u, l.color, 1f, GpsNav.isTarget(l.id));
-            if (zoom >= 2.2f || hv) Gfx.textS(g, clip(l.name, 6f, true, 96f), x, y + u * 1.4f + 7f, 6f, 0xFFEFF2F7, 1, true, 0.3f);
+            if (zoom >= 2.2f || hv) Gfx.textS(g, clip(l.name, 6f, true, 96f), x, y + u * 1.6f + 7f, 6f, 0xFFEFF2F7, 1, true, 0.3f);
         }
         if (GpsPrefs.layerOn("waypoints")) {
             String wdim = GpsData.dimOf(mc);
@@ -2323,8 +2323,8 @@ public final class GpsScreen extends FlowScreen {
         float isz = 24f * s;
         float gap = 5f * s;
         int perRow = Math.max(1, (int) ((pw + gap) / (isz + gap)));
-        for (int i = 0; i < GpsIcons.BUILTIN.length; i++) {
-            String id = GpsIcons.BUILTIN[i][0];
+        for (int i = 0; i < GpsIcons.WAYPOINT_SET.length; i++) {
+            String id = GpsIcons.WAYPOINT_SET[i];
             float ix = px + (i % perRow) * (isz + gap);
             float iy = cy + (i / perRow) * (isz + gap);
             boolean sel = id.equals(edit.icon);
@@ -2336,7 +2336,7 @@ public final class GpsScreen extends FlowScreen {
             final String ic = id;
             hitF(ix, iy, isz, isz, () -> edit.icon = ic);
         }
-        cy += ((GpsIcons.BUILTIN.length + perRow - 1) / perRow) * (isz + gap) + 6f * s;
+        cy += ((GpsIcons.WAYPOINT_SET.length + perRow - 1) / perRow) * (isz + gap) + 6f * s;
 
         GpsTheme.caption(g, "CULOARE", px, cy, GpsTheme.FAINT);
         cy += 8f * s;

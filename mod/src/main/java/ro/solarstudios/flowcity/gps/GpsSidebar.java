@@ -253,13 +253,20 @@ final class GpsSidebar {
         float y = top - scroll;
         y = section(g, "SERVER", serverOpen, () -> serverOpen = !serverOpen, x, y, rw, s, mx, my, vTop, vBot, a);
         if (serverOpen) {
-            List<Entry> es = new ArrayList<>();
-            for (GpsData.Loc l : host.nearby()) es.add(of(l));
-            if (es.isEmpty()) {
+            Map<String, List<GpsData.Loc>> by = byGroup();
+            if (by.isEmpty()) {
                 Gfx.text(g, host.searchActive() ? "Niciun rezultat" : "Nicio locație", x + 3f * s, y + 7f * s, 5.6f * s, GpsTheme.FAINT, 0, true, 0f);
                 y += 10f * s;
             }
-            for (Entry e : es) y = row(g, e, x, y, rw, rowH, s, mx, my, vTop, vBot, a);
+            boolean searching = host.searchActive();
+            for (String grp : groupNames(by)) {
+                List<GpsData.Loc> ls = by.get(grp);
+                boolean gOpen = searching || !closedGroups.contains(grp);
+                y = groupHeader(g, grp, ls, gOpen, x, y, rw, s, mx, my, vTop, vBot, a);
+                if (!gOpen) continue;
+                for (GpsData.Loc l : ls) y = row(g, of(l), x, y, rw, rowH, s, mx, my, vTop, vBot, a);
+                y += 1.5f * s;
+            }
         }
         y += 3f * s;
         y = section(g, "PERSONAL", personalOpen, () -> personalOpen = !personalOpen, x, y, rw, s, mx, my, vTop, vBot, a);
@@ -326,7 +333,28 @@ final class GpsSidebar {
         return y + h;
     }
 
-    /** Un rand din lista: bara de culoare a categoriei pe stanga, numele trunchiat cu „…". */
+    /** Grupurile restranse din SERVER (clic pe antetul grupului). */
+    private final java.util.Set<String> closedGroups = new java.util.HashSet<>();
+
+    /** Antetul unui grup din SERVER: patrat in culoarea grupului, numele si numarul de locatii (clic = restrange). */
+    private float groupHeader(GuiGraphics g, String grp, List<GpsData.Loc> ls, boolean isOpen, float x, float y, float w, float s,
+                              int mx, int my, float vTop, float vBot, float a) {
+        float h = 8.5f * s;
+        boolean vis = y >= vTop - 1f && y + h <= vBot + 1f;
+        boolean hov = vis && GpsUi.in(mx, my, x, y, w, h);
+        int gc = GpsIcons.groupColor(grp, ls.isEmpty() ? 0xFF8A93A2 : 0xFF000000 | ls.get(0).color);
+        Gfx.rrect(g, x + 1f * s, y + h / 2f - 1.5f * s, 3f * s, 3f * s, 0, GpsTheme.fade(gc, a));
+        String label = (isOpen ? "" : "▸ ") + grp;
+        Gfx.text(g, GpsScreen.clip(label, 5f * s, true, w - 16f * s), x + 6f * s, y + h / 2f + 1.8f * s, 5f * s,
+            GpsTheme.fade(hov ? GpsTheme.TEXT : GpsTheme.MUTED, a), 0, true, 0.9f);
+        Gfx.text(g, String.valueOf(ls.size()), x + w - 1.5f * s, y + h / 2f + 1.8f * s, 5f * s, GpsTheme.fade(GpsTheme.FAINT, a), 2, true, 0f);
+        if (vis) host.hitF(x, y, w, h, () -> {
+            if (!closedGroups.remove(grp)) closedGroups.add(grp);
+        });
+        return y + h;
+    }
+
+    /** Un rand din lista: bara de culoare a categoriei pe stanga, iconita mica, numele trunchiat cu „…". */
     private float row(GuiGraphics g, Entry e, float x, float y, float w, float h, float s, int mx, int my, float vTop, float vBot, float a) {
         boolean vis = y + h >= vTop && y <= vBot;
         if (!vis) return y + h + 1f * s;
@@ -339,7 +367,8 @@ final class GpsSidebar {
         Gfx.rrect(g, x, y, 2f * s, h, 0, 0xFF000000 | e.color);
         if (sel) Gfx.rrect(g, x + w - 1f, y, 1f, h, 0, GpsTheme.ORANGE);
         float right = tgt ? 8f * s : 2f * s;
-        Gfx.text(g, GpsScreen.clip(e.name.toUpperCase(Locale.ROOT), 5.8f * s, true, w - 6f * s - right), x + 4.5f * s, y + h / 2f + 2.1f * s,
+        GpsIcons.listIcon(g, e.icon, x + 6.8f * s, y + h / 2f, 7.4f * s, e.color, a);
+        Gfx.text(g, GpsScreen.clip(e.name.toUpperCase(Locale.ROOT), 5.8f * s, true, w - 13f * s - right), x + 11.5f * s, y + h / 2f + 2.1f * s,
             5.8f * s, GpsTheme.fade(sel ? 0xFFFFFFFF : ROW_TXT, a), 0, true, 0.25f);
         if (tgt) Gfx.disc(g, x + w - 4f * s, y + h / 2f, 1.8f * s, GpsTheme.ORANGE);
         if (inView) {

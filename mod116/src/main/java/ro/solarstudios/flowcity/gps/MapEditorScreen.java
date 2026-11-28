@@ -239,6 +239,8 @@ public final class MapEditorScreen extends FlowScreen {
                 l.add(fName);
                 l.add(fDesc);
             }
+        } else if (tab == T_ICON) {
+            l.add(fSearch);
         } else if (tab == T_ROAD) {
             l.add(fStreet);
         } else if (tab == T_CAT) {
@@ -551,6 +553,7 @@ public final class MapEditorScreen extends FlowScreen {
         }
         iconItems.clear();
         for (String[] b : GpsIcons.BUILTIN) {
+            if (!matches(GpsData.norm(b[1] + " " + b[0] + " " + b[2]), toks)) continue;
             IconItem it = new IconItem();
             it.id = b[0];
             it.name = b[1];
@@ -558,6 +561,7 @@ public final class MapEditorScreen extends FlowScreen {
             iconItems.add(it);
         }
         for (GpsData.CIcon ci : GpsData.customIcons.values()) {
+            if (!matches(GpsData.norm(ci.name + " " + ci.id + " " + ci.category), toks)) continue;
             IconItem it = new IconItem();
             it.id = ci.id;
             it.name = ci.name;
@@ -889,10 +893,20 @@ public final class MapEditorScreen extends FlowScreen {
             say("Culoare invalidă (#RRGGBB).", false);
             return;
         }
+        String group = fGroup.getValue().trim();
+        if (d.isNew && ("pin".equals(d.icon) || d.icon.isEmpty())) {
+            // categorie noua fara iconita aleasa: o deducem din nume (ex. „Farmacie" -> farmacie)
+            String sug = GpsIcons.suggest(name);
+            if (sug != null) {
+                d.icon = sug;
+                if ("#4DA3FF".equalsIgnoreCase(d.color)) d.color = String.format("#%06X", GpsIcons.defaultColor(sug, 0xFF4DA3FF) & 0xFFFFFF);
+                if (group.isEmpty()) group = GpsIcons.groupOf(sug);
+            }
+        }
         JsonObject o = new JsonObject();
         if (!d.isNew) o.addProperty("id", d.id);
         o.addProperty("name", name);
-        o.addProperty("group", fGroup.getValue().trim());
+        o.addProperty("group", group);
         o.addProperty("icon", d.icon);
         o.addProperty("color", d.color);
         o.addProperty("enabled", d.enabled);
@@ -2105,6 +2119,8 @@ public final class MapEditorScreen extends FlowScreen {
         if (target != null) Gfx.text(g, "Aplică pe: " + target, x, y + 8, 8f, Sk.WHITE, 0, true, 0f);
         else Gfx.text(g, "Alege întâi o locație sau o categorie", x, y + 8, 8f, Sk.WARN, 0, true, 0f);
         y += 16;
+        fld(g, fSearch, x, y, w, 20, mx, my);
+        y += 26;
         final List<String> filters = iconFilters();
         if (iconFilter >= filters.size()) iconFilter = 0;
         selector(g, "CATEGORIE ICONIȚE", filters.get(iconFilter), x, y, w, mx, my, () -> {
@@ -2149,7 +2165,7 @@ public final class MapEditorScreen extends FlowScreen {
             final String pickId = implicit ? "" : it.id;
             hitF(tx, ty, tile, tile, () -> applyIcon(pickId));
         }
-        Gfx.text(g, shown.size() + " iconițe (vectoriale, desenate de mod)", x, listBottom + 12, 6.8f, P_FAINT, 0);
+        Gfx.text(g, shown.size() + " iconițe · biblioteca FlowCity (" + GpsIcons.BUILTIN.length + ") + personalizate", x, listBottom + 12, 6.8f, P_FAINT, 0);
         btn(g, "REÎNCARCĂ ICONIȚE DIN FIȘIER (icons.json)", x, bottom - 24, w, 24, pending ? 3 : 1, mx, my, () -> send("reload", new JsonObject()));
     }
 
@@ -2159,6 +2175,14 @@ public final class MapEditorScreen extends FlowScreen {
         } else if (dCat != null) {
             if (id.isEmpty()) return;
             dCat.icon = id;
+            if (dCat.isNew) {
+                // categorie noua: iconita aleasa aduce si culoarea si grupul ei (daca nu le-a ales deja adminul)
+                if ("#4DA3FF".equalsIgnoreCase(dCat.color) && GpsIcons.known(id)) {
+                    dCat.color = String.format("#%06X", GpsIcons.defaultColor(id, 0xFF4DA3FF) & 0xFFFFFF);
+                    setField(fHex, dCat.color);
+                }
+                if (fGroup.getValue().trim().isEmpty() && !GpsIcons.groupOf(id).isEmpty()) setField(fGroup, GpsIcons.groupOf(id));
+            }
         } else {
             say("Selectează întâi o locație sau o categorie.", false);
             return;
