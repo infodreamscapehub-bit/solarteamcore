@@ -28,6 +28,14 @@ public final class MiniMapSettings {
     public static boolean enabled = true;
     /** false = patrat (cu colturi taiate), true = circular. */
     public static boolean circular = false;
+    /** Raportul laturilor la forma dreptunghiulara: 0 = 1:1, 1 = 4:3, 2 = 16:9. */
+    public static int ratio = 1;
+    private static final float[] RATIOS = {1f, 4f / 3f, 16f / 9f};
+
+    /** Latime / inaltime (1 la cerc). */
+    public static float aspect() {
+        return circular ? 1f : RATIOS[Math.max(0, Math.min(RATIOS.length - 1, ratio))];
+    }
     /** true = harta se roteste dupa jucator; false = North Lock (nordul ramane sus). */
     public static boolean rotate = true;
     public static boolean showCoords = true;
@@ -57,6 +65,7 @@ public final class MiniMapSettings {
 
     public static void validate() {
         size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, size));
+        ratio = Math.max(0, Math.min(RATIOS.length - 1, ratio));
         zoom = Float.isNaN(zoom) ? 1.6f : Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
         opacity = Float.isNaN(opacity) ? 0.96f : Math.max(OPACITY_MIN, Math.min(1f, opacity));
     }
@@ -71,6 +80,7 @@ public final class MiniMapSettings {
             if (o == null) return;
             enabled = bool(o, "enabled", enabled);
             circular = bool(o, "circular", circular);
+            if (o.has("ratio")) ratio = o.get("ratio").getAsInt();
             rotate = bool(o, "rotate", rotate);
             showCoords = bool(o, "coords", showCoords);
             showCompass = bool(o, "compass", showCompass);
@@ -104,6 +114,7 @@ public final class MiniMapSettings {
             JsonObject o = new JsonObject();
             o.addProperty("enabled", enabled);
             o.addProperty("circular", circular);
+            o.addProperty("ratio", ratio);
             o.addProperty("rotate", rotate);
             o.addProperty("coords", showCoords);
             o.addProperty("compass", showCompass);

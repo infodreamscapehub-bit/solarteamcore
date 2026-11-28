@@ -50,10 +50,10 @@ final class GpsSidebar {
         this.host = host;
     }
 
-    /** Latimea curenta (animata) a barii. */
+    /** Latimea curenta (animata) a barii: ingusta si densa cand e deschisa, o banda subtire cand e restransa. */
     float width(float s, int screenW) {
-        float full = Math.max(112f, Math.min(138f, screenW * 0.16f)) * s;
-        float slim = 40f * s;
+        float full = Math.max(92f, Math.min(112f, screenW * 0.11f)) * s;
+        float slim = 12f * s;
         return slim + (full - slim) * anim;
     }
 
@@ -163,97 +163,143 @@ final class GpsSidebar {
         return "";
     }
 
-    // ------------------------------------------------------------------ desen
+    // ------------------------------------------------------------------ desen (stil plat, dens: lista de randuri mici, fara carduri)
+
+    /** Culori plate ale barii. */
+    private static final int SB_BG = 0xF4050608;
+    private static final int SB_EDGE = 0xFF1C2028;
+    private static final int ROW = 0xFF0F1216;
+    private static final int ROW_HI = 0xFF181C22;
+    private static final int BOX = 0xFF0B0D10;
+    private static final int BOX_EDGE = 0xFF2A2F38;
+    private static final int ROW_TXT = 0xFFDCE1E8;
+
+    private boolean serverOpen = true;
+    private boolean personalOpen = true;
+    private boolean favOpen;
+    private boolean recentOpen;
+    /** Glisorul de zoom: {x, y, w, h} (ultimul cadru) si daca e tras cu mouse-ul. */
+    private final float[] slider = new float[4];
+    boolean sliderDrag;
+
+    /** Seteaza zoom-ul dupa pozitia mouse-ului pe glisor (scala logaritmica intre zoom-ul minim si maxim). */
+    void dragSlider(double mx) {
+        if (slider[2] <= 0f) return;
+        float t = (float) Math.max(0.0, Math.min(1.0, (mx - slider[0]) / slider[2]));
+        float z = (float) Math.exp(Math.log(GpsScreen.ZOOM_MIN) + t * (Math.log(GpsScreen.ZOOM_MAX) - Math.log(GpsScreen.ZOOM_MIN)));
+        host.zoomStep(z / host.zoomLevel());
+    }
 
     void draw(GuiGraphics g, int mx, int my, float dt, float s, int W, int H) {
         Minecraft mc = Minecraft.getInstance();
-        anim = GpsTheme.to(anim, open ? 1f : 0f, dt, 12f);
+        anim = GpsTheme.to(anim, open ? 1f : 0f, dt, 14f);
         float w = width(s, W);
-        float textA = Math.max(0f, (anim - 0.55f) / 0.45f);
+        float a = Math.max(0f, (anim - 0.6f) / 0.4f);
         rects.clear();
         rectEntries.clear();
 
-        Gfx.rrect(g, 0, 0, w, H, 0, 0xEC0B0D11);
-        Gfx.rrect(g, w - 1f, 0, 1f, H, 0, GpsTheme.alpha(GpsTheme.ORANGE, 64));
+        Gfx.rrect(g, 0, 0, w, H, 0, SB_BG);
+        Gfx.rrect(g, w - 1f, 0, 1f, H, 0, SB_EDGE);
         host.hitF(0, 0, w, H, () -> {});
 
-        // logo + titlu
-        float ls = 30f * s;
-        float lx = w < 100f * s ? (w - ls) / 2f : 12f * s;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        g.blit(LOGO, Math.round(lx), Math.round(10f * s), Math.round(ls), Math.round(ls), 0f, 0f, 128, 128, 128, 128);
-        if (textA > 0.02f) {
-            Gfx.text(g, "FLOWCITY", lx + ls + 8f * s, 22f * s, 10f * s, GpsTheme.fade(GpsTheme.TEXT, textA), 0, true, 1.6f);
-            Gfx.text(g, "GPS", lx + ls + 8f * s, 33f * s, 8f * s, GpsTheme.fade(GpsTheme.ORANGE, textA), 0, true, 2.6f);
-        }
-        // restrange / extinde
-        float cb = 22f * s;
-        float cbx = open ? w - cb - 8f * s : (w - cb) / 2f;
-        float cby = open ? 14f * s : 46f * s;
-        boolean hc = GpsUi.in(mx, my, cbx, cby, cb, cb);
-        float ht = GpsUi.hot("sbtoggle", hc);
-        Gfx.rrect(g, cbx, cby, cb, cb, GpsTheme.R_SM, GpsTheme.alpha(0xFFFFFF, (int) (14 + 26 * ht)));
-        GpsUi.icon(g, open ? "chev-left" : "chev-right", cbx + cb / 2f, cby + cb / 2f, 10f * s, GpsTheme.mix(GpsTheme.MUTED, GpsTheme.TEXT, ht));
-        host.hitF(cbx, cby, cb, cb, () -> open = !open);
-
-        // zona curenta
-        float top = open ? 76f * s : 80f * s;
-        if (textA > 0.02f) {
-            String zone = zoneName(mc);
-            float zy = 56f * s;
-            Gfx.rrect(g, 10f * s, zy - 9f * s, w - 20f * s, 20f * s, GpsTheme.R_SM, GpsTheme.fade(GpsTheme.alpha(0xFFFFFF, 14), textA));
-            Gfx.disc(g, 20f * s, zy + 1f * s, 3f * s, GpsTheme.fade(zone.isEmpty() ? GpsTheme.FAINT : GpsTheme.OK, textA));
-            String txt = zone.isEmpty() ? "Server · " + dimLabel(GpsData.dimOf(mc)) : zone;
-            Gfx.text(g, GpsScreen.clip(txt, 8f * s, true, w - 44f * s), 29f * s, zy + 3.4f * s, 8f * s,
-                GpsTheme.fade(GpsTheme.MUTED, textA), 0, true, 0.1f);
-        }
-
-        // subsol: actiuni rapide + blocul SETARI HARTA (zoom, limita, harta, mini, GPS)
-        float rowH = 26f * s;
-        float setH = (textA > 0.5f ? 92f : 0f) * s;
-        float footH = rowH + setH + 10f * s;
-        float bottom = H - footH;
-        Gfx.rrect(g, 8f * s, bottom, w - 16f * s, 1f, 0, GpsTheme.LINE);
-        float fy = bottom + 5f * s;
-        quickRow(g, w, fy, rowH - 2f * s, s, mx, my);
-        if (textA > 0.5f) settings(g, w, fy + rowH + 2f * s, s, mx, my, textA);
-
-        viewH = Math.max(40f, bottom - top - 4f * s);
         if (anim < 0.5f) {
-            slimBody(g, w, top, s, mx, my);
+            // banda restransa: o sageata care redeschide bara
+            boolean hv = GpsUi.in(mx, my, 0, 0, w, H);
+            GpsUi.icon(g, "chev-right", w / 2f, 14f * s, 7f * s, hv ? GpsTheme.ORANGE : GpsTheme.MUTED);
+            host.hitF(0, 0, w, H, () -> open = true);
+            host.placeSearch(-10000f, -10000f, 10f, false, g, mx, my);
             contentH = 0f;
             return;
         }
 
-        // corp derulabil
-        Ui.scissor(0, Math.round(top), Math.round(w), Math.round(viewH));
+        float x = 3f * s;
+        float rw = w - 6f * s;
+
+        // titlul (buton): restrange bara
+        float th = 13f * s;
+        float ty = 4f * s;
+        boolean ht = GpsUi.in(mx, my, x, ty, rw, th);
+        flatBox(g, x, ty, rw, th, ht ? 0xFF14181E : BOX, ht ? GpsTheme.ORANGE : BOX_EDGE);
+        Gfx.text(g, "FLOWCITY GPS", x + rw / 2f, ty + th / 2f + 2.5f * s, 6.6f * s, GpsTheme.fade(GpsTheme.TEXT, a), 1, true, 0.8f);
+        host.hitF(x, ty, rw, th, () -> open = false);
+        if (ht) host.tip(g, "Restrânge bara", x + rw + 4f, ty);
+
+        // cautare
+        float sy = ty + th + 3f * s;
+        float sh = 11f * s;
+        boolean focused = host.searchFocused();
+        flatBox(g, x, sy, rw, sh, BOX, focused ? GpsTheme.ORANGE : BOX_EDGE);
+        host.placeSearch(x + 3f * s, sy + (sh - 8f) / 2f, rw - 6f * s, true, g, mx, my);
+
+        // zona curenta (o linie discreta)
+        String zone = zoneName(mc);
+        float zy = sy + sh + 8.5f * s;
+        Gfx.text(g, GpsScreen.clip(zone.isEmpty() ? dimLabel(GpsData.dimOf(mc)) : zone, 5.6f * s, true, rw - 2f * s), x + 1f * s, zy, 5.6f * s,
+            GpsTheme.fade(zone.isEmpty() ? GpsTheme.FAINT : GpsTheme.AMBER, a), 0, true, 0.2f);
+
+        // subsol: SETARI HARTA
+        float rowH = 10f * s;
+        float setH = 10f * s + (rowH + 2f * s) * 2f + 6f * s + (rowH + 2f * s) * 4f;
+        float bottom = H - setH - 4f * s;
+        Gfx.rrect(g, 0, bottom - 2f * s, w - 1f, 1f, 0, SB_EDGE);
+        settings(g, x, rw, bottom, rowH, s, mx, my, a);
+
+        // corp derulabil: SERVER / PERSONAL / FAVORITE / RECENTE
+        float top = zy + 4f * s;
+        viewH = Math.max(20f, bottom - top - 4f * s);
+        Ui.scissor(0, Math.round(top), Math.round(w - 1f), Math.round(viewH));
+        float vTop = top;
+        float vBot = top + viewH;
         float y = top - scroll;
-        float x0 = 8f * s;
-        float rw = w - 16f * s;
-        y = label(g, "SERVER", y, x0, s, textA);
-        Map<String, List<GpsData.Loc>> by = byGroup();
-        if (by.isEmpty()) {
-            Gfx.text(g, "Nicio locație în această lume", x0 + 6f * s, y + 12f * s, 7.8f * s, GpsTheme.fade(GpsTheme.FAINT, textA), 0, true, 0f);
-            y += 24f * s;
-        }
-        for (String gn : groupNames(by)) {
-            List<GpsData.Loc> list = by.get(gn);
+        y = section(g, "SERVER", serverOpen, () -> serverOpen = !serverOpen, x, y, rw, s, mx, my, vTop, vBot, a);
+        if (serverOpen) {
             List<Entry> es = new ArrayList<>();
-            for (GpsData.Loc l : list) es.add(of(l));
-            GpsData.Loc first = list.get(0);
-            y = group(g, "g:" + gn, gn, first.icon, first.color, es, y, x0, rw, s, mx, my, top, top + viewH, textA);
+            for (GpsData.Loc l : host.nearby()) es.add(of(l));
+            if (es.isEmpty()) {
+                Gfx.text(g, host.searchActive() ? "Niciun rezultat" : "Nicio locație", x + 3f * s, y + 7f * s, 5.6f * s, GpsTheme.FAINT, 0, true, 0f);
+                y += 10f * s;
+            }
+            for (Entry e : es) y = row(g, e, x, y, rw, rowH, s, mx, my, vTop, vBot, a);
         }
-        y += 6f * s;
-        y = label(g, "PERSONAL", y, x0, s, textA);
-        y = group(g, "p:mine", "Markere personale", "pin", GpsTheme.GOLD, personal("mine"), y, x0, rw, s, mx, my, top, top + viewH, textA);
-        y = group(g, "p:fav", "Favorite", "star", GpsTheme.GOLD, personal("fav"), y, x0, rw, s, mx, my, top, top + viewH, textA);
-        y = group(g, "p:recent", "Destinații recente", "clock", GpsTheme.MUTED, personal("recent"), y, x0, rw, s, mx, my, top, top + viewH, textA);
-        y = group(g, "p:saved", "Salvate", "flag", GpsTheme.SKY, personal("saved"), y, x0, rw, s, mx, my, top, top + viewH, textA);
-        contentH = y + scroll - top + 8f * s;
+        y += 3f * s;
+        y = section(g, "PERSONAL", personalOpen, () -> personalOpen = !personalOpen, x, y, rw, s, mx, my, vTop, vBot, a);
+        if (personalOpen) {
+            List<Entry> es = personal("mine");
+            es.addAll(personal("saved"));
+            if (es.isEmpty()) {
+                Gfx.text(g, "Niciun marker (Shift + clic dreapta)", x + 3f * s, y + 7f * s, 5.4f * s, GpsTheme.FAINT, 0, true, 0f);
+                y += 10f * s;
+            }
+            for (Entry e : es) y = row(g, e, x, y, rw, rowH, s, mx, my, vTop, vBot, a);
+        }
+        y += 3f * s;
+        y = section(g, "FAVORITE", favOpen, () -> favOpen = !favOpen, x, y, rw, s, mx, my, vTop, vBot, a);
+        if (favOpen) {
+            List<Entry> es = personal("fav");
+            if (es.isEmpty()) {
+                Gfx.text(g, "Nicio favorită (tasta F)", x + 3f * s, y + 7f * s, 5.4f * s, GpsTheme.FAINT, 0, true, 0f);
+                y += 10f * s;
+            }
+            for (Entry e : es) y = row(g, e, x, y, rw, rowH, s, mx, my, vTop, vBot, a);
+        }
+        y += 3f * s;
+        y = section(g, "RECENTE", recentOpen, () -> recentOpen = !recentOpen, x, y, rw, s, mx, my, vTop, vBot, a);
+        if (recentOpen) {
+            List<Entry> es = personal("recent");
+            if (es.isEmpty()) {
+                Gfx.text(g, "Nicio destinație recentă", x + 3f * s, y + 7f * s, 5.4f * s, GpsTheme.FAINT, 0, true, 0f);
+                y += 10f * s;
+            }
+            for (Entry e : es) y = row(g, e, x, y, rw, rowH, s, mx, my, vTop, vBot, a);
+        }
+        contentH = y + scroll - top + 4f * s;
         scroll = Math.max(0f, Math.min(Math.max(0f, contentH - viewH), scroll));
         Ui.endScissor();
-        if (contentH > viewH) GpsUi.scrollbar(g, w - 5f, top, viewH, contentH, viewH, scroll);
+        if (contentH > viewH) {
+            float bh = Math.max(12f, viewH * viewH / contentH);
+            float by = top + (viewH - bh) * (scroll / Math.max(1f, contentH - viewH));
+            Gfx.rrect(g, w - 3f, by, 2f, bh, 0, GpsTheme.alpha(0xFFFFFF, 60));
+        }
     }
 
     private static String dimLabel(String dim) {
@@ -262,172 +308,100 @@ final class GpsSidebar {
         return "Overworld";
     }
 
-    /** Trei butoane-iconita: marker aici, meniu complet, editor harta (admin). */
-    private void quickRow(GuiGraphics g, float w, float y, float h, float s, int mx, int my) {
-        String[][] it = GpsData.admin
-            ? new String[][] {{"flag", "Marker nou aici"}, {"gear", "Meniu complet"}, {"pencil", "Editor hartă"}}
-            : new String[][] {{"flag", "Marker nou aici"}, {"gear", "Meniu complet"}};
-        Runnable[] act = {host::addMarkerHere, host::openDrawer, host::openEditor};
-        boolean slim = w < 80f * s;
-        if (slim) {
-            // coloana ingusta: doar primele doua, una peste alta nu incap; ramane meniul complet
-            float x = (w - h) / 2f;
-            boolean hov = GpsUi.in(mx, my, x, y, h, h);
-            float t = GpsUi.hot("sbq1", hov);
-            Gfx.rrect(g, x, y, h, h, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, (int) (18 + 50 * t)));
-            GpsUi.icon(g, "gear", x + h / 2f, y + h / 2f, 12f * s, GpsTheme.mix(GpsTheme.MUTED, GpsTheme.ORANGE, t));
-            host.hitF(x, y, h, h, host::openDrawer);
-            return;
-        }
-        float gap = 4f * s;
-        float bw = (w - 16f * s - gap * (it.length - 1)) / it.length;
-        for (int i = 0; i < it.length; i++) {
-            float x = 8f * s + i * (bw + gap);
-            boolean hov = GpsUi.in(mx, my, x, y, bw, h);
-            float t = GpsUi.hot("sbq" + i, hov);
-            Gfx.rrect(g, x, y, bw, h, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, (int) (16 + 54 * t)));
-            GpsUi.icon(g, it[i][0], x + bw / 2f, y + h / 2f, 12f * s, GpsTheme.mix(GpsTheme.MUTED, GpsTheme.ORANGE, t));
-            host.hitF(x, y, bw, h, act[i]);
-            if (hov) host.tip(g, it[i][1], x, y - 14f * s);
-        }
+    /** Dreptunghi plat cu contur de 1px. */
+    static void flatBox(GuiGraphics g, float x, float y, float w, float h, int fill, int edge) {
+        Gfx.rrect(g, x, y, w, h, 0, edge);
+        Gfx.rrect(g, x + 1f, y + 1f, w - 2f, h - 2f, 0, fill);
     }
 
-    /** SETARI HARTA: [-] zoom [+] si comutatoarele Limita / Harta / Mini / GPS. */
-    private void settings(GuiGraphics g, float w, float y, float s, int mx, int my, float a) {
-        float x = 8f * s;
-        float rw = w - 16f * s;
-        Gfx.text(g, "SETĂRI HARTĂ", w / 2f, y + 7f * s, 6.4f * s, GpsTheme.fade(GpsTheme.FAINT, a), 1, true, 1.6f);
-        y += 12f * s;
-        float h = 20f * s;
-        float bw = 22f * s;
-        boolean hm = GpsUi.in(mx, my, x, y, bw, h);
-        boolean hp = GpsUi.in(mx, my, x + rw - bw, y, bw, h);
-        Gfx.rrect(g, x, y, rw, h, GpsTheme.R_SM, GpsTheme.alpha(0xFFFFFF, 14));
-        Gfx.rrect(g, x, y, bw, h, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, (int) (30 + 60 * GpsUi.hot("sbzm", hm))));
-        Gfx.rrect(g, x + rw - bw, y, bw, h, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, (int) (30 + 60 * GpsUi.hot("sbzp", hp))));
-        GpsUi.icon(g, "minus", x + bw / 2f, y + h / 2f, 9f * s, GpsTheme.TEXT);
-        GpsUi.icon(g, "plus", x + rw - bw / 2f, y + h / 2f, 9f * s, GpsTheme.TEXT);
-        Gfx.text(g, String.format(Locale.ROOT, "%.2f", host.zoomLevel()), x + rw / 2f, y + h / 2f + 3f * s, 8.4f * s, GpsTheme.TEXT, 1, true, 0.2f);
-        host.hitF(x, y, bw, h, () -> host.zoomStep(1f / 1.3f));
-        host.hitF(x + rw - bw, y, bw, h, () -> host.zoomStep(1.3f));
-        y += h + 4f * s;
-        float cw = (rw - 4f * s) / 2f;
-        toggle(g, "Limită", host.borderOn, x, y, cw, h, s, mx, my, () -> host.borderOn = !host.borderOn);
-        toggle(g, "Harta", host.baseOn, x + cw + 4f * s, y, cw, h, s, mx, my, () -> host.baseOn = !host.baseOn);
-        y += h + 4f * s;
-        toggle(g, "Mini", MiniMapSettings.enabled, x, y, cw, h, s, mx, my, host::toggleMini);
-        toggle(g, "GPS", GpsNav.active, x + cw + 4f * s, y, cw, h, s, mx, my, host::toggleGps);
+    /** Antet de sectiune: „SERVER ▾" (clic = restrange / extinde). */
+    private float section(GuiGraphics g, String title, boolean isOpen, Runnable toggle, float x, float y, float w, float s,
+                          int mx, int my, float vTop, float vBot, float a) {
+        float h = 10f * s;
+        boolean vis = y >= vTop - 1f && y + h <= vBot + 1f;
+        boolean hov = vis && GpsUi.in(mx, my, x, y, w, h);
+        int c = hov ? GpsTheme.AMBER : GpsTheme.ORANGE;
+        Gfx.text(g, title + (isOpen ? " ▾" : " ▸"), x + 1f * s, y + 7f * s, 6f * s, GpsTheme.fade(c, a), 0, true, 0.9f);
+        if (vis) host.hitF(x, y, w, h, toggle);
+        return y + h;
+    }
+
+    /** Un rand din lista: bara de culoare a categoriei pe stanga, numele trunchiat cu „…". */
+    private float row(GuiGraphics g, Entry e, float x, float y, float w, float h, float s, int mx, int my, float vTop, float vBot, float a) {
+        boolean vis = y + h >= vTop && y <= vBot;
+        if (!vis) return y + h + 1f * s;
+        boolean inView = y >= vTop - 1f && y + h <= vBot + 1f;
+        boolean hov = inView && GpsUi.in(mx, my, x, y, w, h);
+        boolean sel = host.isSelected(e);
+        boolean tgt = host.isTarget(e);
+        int fill = sel ? 0xFF2A1A0C : (hov ? ROW_HI : ROW);
+        Gfx.rrect(g, x, y, w, h, 0, fill);
+        Gfx.rrect(g, x, y, 2f * s, h, 0, 0xFF000000 | e.color);
+        if (sel) Gfx.rrect(g, x + w - 1f, y, 1f, h, 0, GpsTheme.ORANGE);
+        float right = tgt ? 8f * s : 2f * s;
+        Gfx.text(g, GpsScreen.clip(e.name.toUpperCase(Locale.ROOT), 5.8f * s, true, w - 6f * s - right), x + 4.5f * s, y + h / 2f + 2.1f * s,
+            5.8f * s, GpsTheme.fade(sel ? 0xFFFFFFFF : ROW_TXT, a), 0, true, 0.25f);
+        if (tgt) Gfx.disc(g, x + w - 4f * s, y + h / 2f, 1.8f * s, GpsTheme.ORANGE);
+        if (inView) {
+            rects.add(new float[] {x, y, w, h});
+            rectEntries.add(e);
+            final Entry fe = e;
+            host.hitF(x, y, w, h, () -> host.pick(fe));
+            if (hov) host.tip(g, e.name + (e.sub.isEmpty() ? "" : "  ·  " + e.sub), x + w + 6f * s, y - 2f);
+        }
+        return y + h + 1f * s;
+    }
+
+    /** SETARI HARTA: [-] zoom [+], glisor, apoi comutatoarele Limita / Harta / Mini / GPS si meniul complet. */
+    private void settings(GuiGraphics g, float x, float w, float y, float rh, float s, int mx, int my, float a) {
+        Gfx.text(g, "SETĂRI HARTĂ", x + w / 2f, y + 6f * s, 5.4f * s, GpsTheme.fade(GpsTheme.FAINT, a), 1, true, 1.2f);
+        y += 10f * s;
+        float bw = 11f * s;
+        boolean hm = GpsUi.in(mx, my, x, y, bw, rh);
+        boolean hp = GpsUi.in(mx, my, x + w - bw, y, bw, rh);
+        flatBox(g, x, y, bw, rh, hm ? ROW_HI : BOX, hm ? GpsTheme.ORANGE : BOX_EDGE);
+        flatBox(g, x + bw + 2f * s, y, w - 2f * bw - 4f * s, rh, BOX, BOX_EDGE);
+        flatBox(g, x + w - bw, y, bw, rh, hp ? ROW_HI : BOX, hp ? GpsTheme.ORANGE : BOX_EDGE);
+        Gfx.text(g, "-", x + bw / 2f, y + rh / 2f + 2.4f * s, 7f * s, GpsTheme.TEXT, 1, true, 0f);
+        Gfx.text(g, "+", x + w - bw / 2f, y + rh / 2f + 2.4f * s, 7f * s, GpsTheme.TEXT, 1, true, 0f);
+        Gfx.text(g, String.format(Locale.ROOT, "%.2f", host.zoomLevel()), x + w / 2f, y + rh / 2f + 2.2f * s, 6.2f * s, GpsTheme.TEXT, 1, true, 0.2f);
+        host.hitF(x, y, bw, rh, () -> host.zoomStep(1f / 1.25f));
+        host.hitF(x + w - bw, y, bw, rh, () -> host.zoomStep(1.25f));
+        y += rh + 2f * s;
+
+        // glisorul de zoom (scala logaritmica)
+        float sh = 6f * s;
+        slider[0] = x + 2f * s;
+        slider[1] = y;
+        slider[2] = w - 4f * s;
+        slider[3] = sh;
+        float t = (float) ((Math.log(host.zoomLevel()) - Math.log(GpsScreen.ZOOM_MIN)) / (Math.log(GpsScreen.ZOOM_MAX) - Math.log(GpsScreen.ZOOM_MIN)));
+        t = Math.max(0f, Math.min(1f, t));
+        float ty = y + sh / 2f - 1f;
+        Gfx.rrect(g, slider[0], ty, slider[2], 2f, 0, 0xFF2A2F38);
+        Gfx.rrect(g, slider[0], ty, slider[2] * t, 2f, 0, GpsTheme.ORANGE);
+        boolean hs = GpsUi.in(mx, my, slider[0] - 2f, y - 2f, slider[2] + 4f, sh + 4f);
+        float kx = slider[0] + slider[2] * t;
+        Gfx.rrect(g, kx - 1.5f * s, y, 3f * s, sh, 0, hs || sliderDrag ? GpsTheme.AMBER : GpsTheme.ORANGE);
+        host.hitF(slider[0] - 2f, y - 2f, slider[2] + 4f, sh + 4f, () -> {
+            sliderDrag = true;
+            dragSlider(mx);
+        });
+        y += sh + 6f * s;
+
+        toggle(g, "Limită", host.borderOn, x, y, w, rh, s, mx, my, () -> host.borderOn = !host.borderOn);
+        y += rh + 2f * s;
+        toggle(g, "Harta", host.baseOn, x, y, w, rh, s, mx, my, () -> host.baseOn = !host.baseOn);
+        y += rh + 2f * s;
+        toggle(g, "Mini", MiniMapSettings.enabled, x, y, w, rh, s, mx, my, host::toggleMini);
+        y += rh + 2f * s;
+        toggle(g, "GPS", GpsNav.active, x, y, w, rh, s, mx, my, host::toggleGps);
     }
 
     private void toggle(GuiGraphics g, String label, boolean on, float x, float y, float w, float h, float s, int mx, int my, Runnable r) {
         boolean hov = GpsUi.in(mx, my, x, y, w, h);
-        float t = GpsUi.hot("sbt" + label, hov);
-        int base = on ? GpsTheme.alpha(GpsTheme.ORANGE, 70) : GpsTheme.alpha(0xFFFFFF, 14);
-        Gfx.rrect(g, x, y, w, h, GpsTheme.R_SM, GpsTheme.mix(base, GpsTheme.alpha(GpsTheme.ORANGE, 110), t * 0.6f));
-        Gfx.text(g, label + ": " + (on ? "ON" : "OFF"), x + w / 2f, y + h / 2f + 3f * s, 7.2f * s,
-            on ? GpsTheme.AMBER : GpsTheme.MUTED, 1, true, 0.1f);
+        flatBox(g, x, y, w, h, hov ? ROW_HI : BOX, on ? GpsTheme.alpha(GpsTheme.ORANGE, hov ? 255 : 150) : (hov ? 0xFF4A5261 : BOX_EDGE));
+        Gfx.text(g, label + ": " + (on ? "ON" : "OFF"), x + w / 2f, y + h / 2f + 2.2f * s, 5.8f * s, on ? GpsTheme.AMBER : GpsTheme.MUTED, 1, true, 0.3f);
         host.hitF(x, y, w, h, r);
-    }
-
-    private void slimBody(GuiGraphics g, float w, float top, float s, int mx, int my) {
-        String[][] items = {{"map", "g", "Locațiile serverului"}, {"star-line", "p", "Personal"}};
-        float y = top;
-        for (String[] it : items) {
-            float sz = 30f * s;
-            float x = (w - sz) / 2f;
-            boolean hov = GpsUi.in(mx, my, x, y, sz, sz);
-            float t = GpsUi.hot("sbs" + it[1], hov);
-            Gfx.rrect(g, x, y, sz, sz, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, (int) (18 + 50 * t)));
-            GpsUi.icon(g, it[0], x + sz / 2f, y + sz / 2f, 14f * s, GpsTheme.mix(GpsTheme.MUTED, GpsTheme.ORANGE, t));
-            final String key = it[1];
-            host.hitF(x, y, sz, sz, () -> {
-                open = true;
-                expanded = key.equals("p") ? "p:fav" : "";
-            });
-            y += sz + 6f * s;
-        }
-    }
-
-    private float label(GuiGraphics g, String text, float y, float x, float s, float a) {
-        Gfx.text(g, text, x + 6f * s, y + 14f * s, 7.2f * s, GpsTheme.fade(GpsTheme.ORANGE, a), 0, true, 2.2f);
-        return y + 22f * s;
-    }
-
-    /** Un grup (rand de antet + intrarile lui cand e deschis). Intoarce noul y. */
-    private float group(GuiGraphics g, String id, String title, String icon, int color, List<Entry> entries, float y, float x, float w,
-                        float s, int mx, int my, float vTop, float vBot, float a) {
-        float h = 30f * s;
-        boolean isOpen = expanded.equals(id);
-        boolean inView = y >= vTop - 1f && y + h <= vBot + 1f;
-        boolean hov = inView && GpsUi.in(mx, my, x, y, w, h);
-        float t = GpsUi.hot("sbg" + id, hov);
-        Gfx.rrect(g, x, y, w, h - 2f * s, GpsTheme.R_SM, GpsTheme.alpha(isOpen ? GpsTheme.ORANGE : 0xFFFFFF, isOpen ? 34 : (int) (10 + 22 * t)));
-        if (isOpen) Gfx.rrect(g, x, y + h * 0.2f, 2.6f * s, h * 0.5f, 1.3f, GpsTheme.ORANGE);
-        GpsUi.badge(g, icon, x + 18f * s, y + h / 2f - s, 8.4f * s, color);
-        Gfx.text(g, GpsScreen.clip(title.toUpperCase(Locale.ROOT), 8.2f * s, true, w - 78f * s), x + 32f * s, y + h / 2f + 2.4f * s, 8.2f * s,
-            GpsTheme.fade(isOpen ? GpsTheme.TEXT : GpsTheme.mix(0xFFD7DCE6, GpsTheme.TEXT, t), a), 0, true, 0.5f);
-        Gfx.text(g, String.valueOf(entries.size()), x + w - 24f * s, y + h / 2f + 2.4f * s, 7.6f * s, GpsTheme.fade(GpsTheme.MUTED, a), 2, true, 0f);
-        GpsUi.icon(g, isOpen ? "chev-down" : "chev-right", x + w - 12f * s, y + h / 2f - s, 8f * s, GpsTheme.MUTED);
-        if (inView) host.hitF(x, y, w, h, () -> {
-            expanded = isOpen ? "" : id;
-            scroll = Math.min(scroll, 1e6f);
-        });
-        y += h;
-        if (!isOpen) return y;
-        if (entries.isEmpty()) {
-            Gfx.text(g, emptyText(id), x + 14f * s, y + 14f * s, 7.6f * s, GpsTheme.fade(GpsTheme.FAINT, a), 0, true, 0f);
-            return y + 24f * s;
-        }
-        float eh = 28f * s;
-        for (Entry e : entries) {
-            boolean vis = y >= vTop - 1f && y + eh <= vBot + 1f;
-            boolean eh2 = vis && GpsUi.in(mx, my, x + 6f * s, y, w - 6f * s, eh);
-            float et = GpsUi.hot("sbe" + e.key, eh2);
-            boolean sel = host.isSelected(e);
-            boolean tgt = host.isTarget(e);
-            if (sel) Gfx.rrect(g, x + 6f * s, y, w - 6f * s, eh - 2f * s, GpsTheme.R_SM, GpsTheme.alpha(GpsTheme.ORANGE, 46));
-            else if (et > 0.01f) Gfx.rrect(g, x + 6f * s, y, w - 6f * s, eh - 2f * s, GpsTheme.R_SM, GpsTheme.alpha(0xFFFFFF, (int) (20 * et)));
-            GpsUi.badge(g, e.icon, x + 22f * s, y + eh / 2f - s, 7.2f * s, e.color);
-            float rightPad = eh2 ? 34f * s : 8f * s;
-            String sub = tgt ? "● GPS" : e.sub;
-            float subW = sub.isEmpty() ? 0f : Gfx.width(sub, 7f * s, true) + 6f * s;
-            Gfx.text(g, GpsScreen.clip(e.name, 8f * s, true, w - 42f * s - Math.max(subW, eh2 ? 26f * s : 0f) - rightPad + 8f * s),
-                x + 36f * s, y + eh / 2f + 2.4f * s, 8f * s, GpsTheme.fade(sel ? GpsTheme.TEXT : 0xFFD7DCE6, a), 0, true, 0f);
-            if (!eh2 && !sub.isEmpty()) {
-                Gfx.text(g, sub, x + w - 6f * s, y + eh / 2f + 2.4f * s, 7f * s, GpsTheme.fade(tgt ? GpsTheme.ORANGE : GpsTheme.FAINT, a), 2, true, 0f);
-            }
-            if (vis) {
-                rects.add(new float[] {x + 6f * s, y, w - 6f * s, eh});
-                rectEntries.add(e);
-                final Entry fe = e;
-                host.hitF(x + 6f * s, y, w - 6f * s, eh, () -> host.pick(fe));
-                if (eh2) {
-                    float bs = 20f * s;
-                    float bx = x + w - bs - 6f * s;
-                    float by = y + (eh - 2f * s - bs) / 2f;
-                    boolean hb = GpsUi.in(mx, my, bx, by, bs, bs);
-                    Gfx.rrect(g, bx, by, bs, bs, GpsTheme.R_SM, hb ? GpsTheme.ORANGE : GpsTheme.alpha(GpsTheme.ORANGE, 90));
-                    GpsUi.icon(g, tgt ? "close" : "nav", bx + bs / 2f, by + bs / 2f, 10f * s, 0xFFFFFFFF);
-                    host.hitF(bx, by, bs, bs, () -> host.navEntry(fe));
-                }
-            }
-            y += eh;
-        }
-        return y + 4f * s;
-    }
-
-    private static String emptyText(String id) {
-        switch (id) {
-            case "p:mine":
-                return "Niciun marker personal";
-            case "p:fav":
-                return "Nicio favorită (tasta F)";
-            case "p:recent":
-                return "Nicio destinație recentă";
-            case "p:saved":
-                return "Nimic salvat";
-            default:
-                return "Nicio locație";
-        }
     }
 }

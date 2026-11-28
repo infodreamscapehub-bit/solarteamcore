@@ -32,12 +32,14 @@ public final class MiniMapRenderer {
     private static final float[] clip = new float[MiniMapClip.MAX * 2];
     private static int clipN;
     private static int clipSize = -1;
+    private static int clipH = -1;
     private static boolean clipCircle;
     private static float clipRad;
 
-    private static void ensureClip(int size, boolean circle) {
-        if (size == clipSize && circle == clipCircle) return;
+    private static void ensureClip(int size, int hgt, boolean circle) {
+        if (size == clipSize && hgt == clipH && circle == clipCircle) return;
         clipSize = size;
+        clipH = hgt;
         clipCircle = circle;
         float s = size;
         float r = s / 2f;
@@ -50,20 +52,12 @@ public final class MiniMapRenderer {
             }
             clipRad = r;
         } else {
-            float c = Math.min(8f, s * 0.075f);
-            int n = 0;
-            float[][] cen = {{c, c}, {s - c, c}, {s - c, s - c}, {c, s - c}};
-            double[] a0 = {Math.PI, Math.PI * 1.5, 0.0, Math.PI * 0.5};
-            for (int k = 0; k < 4; k++) {
-                for (int i = 0; i <= 4; i++) {
-                    double a = a0[k] + Math.PI * 0.5 * i / 4.0;
-                    clip[n * 2] = cen[k][0] + (float) Math.cos(a) * c;
-                    clip[n * 2 + 1] = cen[k][1] + (float) Math.sin(a) * c;
-                    n++;
-                }
-            }
-            clipN = n;
-            clipRad = r * 1.4143f;
+            // dreptunghi cu colturi drepte (latime x inaltime dupa raportul ales)
+            float hh = hgt;
+            float[] pts = {0f, 0f, s, 0f, s, hh, 0f, hh};
+            System.arraycopy(pts, 0, clip, 0, 8);
+            clipN = 4;
+            clipRad = (float) Math.sqrt(s * s + hh * hh) / 2f;
         }
     }
 
@@ -92,7 +86,7 @@ public final class MiniMapRenderer {
         defCoords = MiniMapSettings.showCoords;
         defStrip = strip;
         float w = MiniMapSettings.size;
-        float h = w + (MiniMapSettings.showCoords ? 16f : 0f);
+        float h = heightFor(w);
         float x = 8f;
         float y = sh - 8f - h - (strip ? ro.solarstudios.flowcity.hype.StatusHud.COMPACT_H + 3f : 0f);
         // pe ecrane foarte inguste hotbar-ul ajunge sub minimap: il ocolim urcand harta
@@ -162,7 +156,12 @@ public final class MiniMapRenderer {
 
     /** Latimea x inaltimea ocupate (harta + linia de coordonate). */
     public static float heightFor(float size) {
-        return size + (MiniMapSettings.showCoords ? 16f : 0f);
+        return mapH(size) + (MiniMapSettings.showCoords ? 16f : 0f);
+    }
+
+    /** Inaltimea hartii propriu-zise: latura la cerc, latime / raport la dreptunghi. */
+    public static float mapH(float size) {
+        return MiniMapSettings.circular ? size : Math.round(size / MiniMapSettings.aspect());
     }
 
     /**
@@ -174,14 +173,15 @@ public final class MiniMapRenderer {
         PlayerEntity pl = mc.player;
         if (pl == null || mc.level == null) return;
         boolean circle = MiniMapSettings.circular;
-        ensureClip(Math.round(size), circle);
+        float mh = mapH(size);
+        ensureClip(Math.round(size), Math.round(mh), circle);
         float pt = mc.getFrameTime();
         camX = MathHelper.lerp(pt, pl.xo, pl.getX());
         camZ = MathHelper.lerp(pt, pl.zo, pl.getZ());
         float yaw = pl.yRotO + MathHelper.wrapDegrees(pl.yRot - pl.yRotO) * pt;
         float r = size / 2f;
         cx = r;
-        cy = r;
+        cy = mh / 2f;
         zoom = MiniMapSettings.zoom;
         double theta = 0.0;
         if (MiniMapSettings.rotate) {
@@ -200,7 +200,7 @@ public final class MiniMapRenderer {
             if (circle) {
                 Gfx.disc(g, r, r + 1.5f, r + 1.5f, Gfx.fade(0x66000000, op));
             } else {
-                Gfx.rrect(g, -2f, 1f, size + 4f, size + 4f, 9f, Gfx.fade(0x66000000, op));
+                Gfx.rrect(g, -1f, 1f, size + 2f, mh + 1f, 0f, Gfx.fade(0x66000000, op));
             }
             fan(g, clip, clipN, Gfx.fade(0xFF0B1626, op));
 
@@ -217,7 +217,7 @@ public final class MiniMapRenderer {
             drawZoomNote(g, size);
             if (MiniMapSettings.showCoords) {
                 String s = Math.round(pl.getX()) + ", " + Math.round(pl.getY()) + ", " + Math.round(pl.getZ());
-                Gfx.textS(g, s, size / 2f, size + 11.8f, 7.6f, Gfx.fade(Sk.WHITE, op), 1, true, 0.2f);
+                Gfx.textS(g, s, size / 2f, mh + 11.8f, 7.6f, Gfx.fade(Sk.WHITE, op), 1, true, 0.2f);
             }
         } finally {
             g.pose().popPose();
@@ -335,7 +335,7 @@ public final class MiniMapRenderer {
         if (clipCircle) {
             k = half / len;
         } else {
-            k = half / Math.max(Math.abs(vx), Math.abs(vy));
+            k = Math.min((s / 2f - 8f) / Math.max(0.001f, Math.abs(vx)), (clipH / 2f - 8f) / Math.max(0.001f, Math.abs(vy)));
         }
         float ex = cx + vx * k;
         float ey = cy + vy * k;
@@ -366,14 +366,18 @@ public final class MiniMapRenderer {
             Gfx.ring(g, r, r, r - 0.6f, r + 2.4f, dark, dark);
             Gfx.ring(g, r, r, r - 1.4f, r - 0.4f, line, line);
         } else {
-            for (int i = 0; i < clipN; i++) {
-                int j = (i + 1) % clipN;
-                Gfx.line(g, clip[i * 2], clip[i * 2 + 1], clip[j * 2], clip[j * 2 + 1], 3.2f, dark);
-            }
-            for (int i = 0; i < clipN; i++) {
-                int j = (i + 1) % clipN;
-                Gfx.line(g, clip[i * 2], clip[i * 2 + 1], clip[j * 2], clip[j * 2 + 1], 1f, line);
-            }
+            // chenar fin: o linie inchisa in exterior si una deschisa, de 1px, pe margine
+            float w = clipSize;
+            float h = clipH;
+            Gfx.rrect(g, -1f, -1f, w + 2f, 1f, 0, dark);
+            Gfx.rrect(g, -1f, h, w + 2f, 1f, 0, dark);
+            Gfx.rrect(g, -1f, 0f, 1f, h, 0, dark);
+            Gfx.rrect(g, w, 0f, 1f, h, 0, dark);
+            int edge = Gfx.fade(0xFFFF7A1A, 0.7f);
+            Gfx.rrect(g, 0f, 0f, w, 1f, 0, edge);
+            Gfx.rrect(g, 0f, h - 1f, w, 1f, 0, edge);
+            Gfx.rrect(g, 0f, 1f, 1f, h - 2f, 0, edge);
+            Gfx.rrect(g, w - 1f, 1f, 1f, h - 2f, 0, edge);
         }
     }
 
@@ -382,7 +386,7 @@ public final class MiniMapRenderer {
         double vx = 0 * ct - (-1) * st;
         double vy = 0 * st + (-1) * ct;
         float half = size / 2f - 7f;
-        float k = circle ? half : (float) (half / Math.max(Math.abs(vx), Math.abs(vy)));
+        float k = circle ? half : (float) Math.min((clipSize / 2f - 7f) / Math.max(0.001, Math.abs(vx)), (clipH / 2f - 7f) / Math.max(0.001, Math.abs(vy)));
         float lx = cx + (float) vx * k;
         float ly = cy + (float) vy * k;
         Gfx.disc(g, lx, ly, 5.2f, 0xB0081018);
@@ -393,8 +397,8 @@ public final class MiniMapRenderer {
         if (System.currentTimeMillis() > zoomShownUntil) return;
         String s = "x" + String.format(java.util.Locale.ROOT, "%.1f", MiniMapSettings.zoom);
         float w = Gfx.width(s, 7f, true) + 8f;
-        Gfx.rrect(g, 5f, size - 17f, w, 11f, 3f, 0xC0081018);
-        Gfx.text(g, s, 9f, size - 8.6f, 7f, Sk.WHITE, 0, true, 0f);
+        Gfx.rrect(g, 5f, clipH - 17f, w, 11f, 0f, 0xC0081018);
+        Gfx.text(g, s, 9f, clipH - 8.6f, 7f, Sk.WHITE, 0, true, 0f);
     }
 
     // ------------------------------------------------------------------ primitive

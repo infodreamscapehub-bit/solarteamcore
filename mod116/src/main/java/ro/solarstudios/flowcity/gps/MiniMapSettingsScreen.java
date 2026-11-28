@@ -150,8 +150,15 @@ public final class MiniMapSettingsScreen extends FlowScreen {
         toggle(g, "Destinație GPS (waypoint)", MiniMapSettings.showWaypoint, x, y, w, lx, ly, () -> MiniMapSettings.showWaypoint = !MiniMapSettings.showWaypoint);
 
         section(g, "FORMĂ", x, 220f);
-        button(g, "PĂTRAT", x, 232f, 120f, 20f, !MiniMapSettings.circular, lx, ly, () -> MiniMapSettings.circular = false);
-        button(g, "CIRCULAR", x + 130f, 232f, 120f, 20f, MiniMapSettings.circular, lx, ly, () -> MiniMapSettings.circular = true);
+        String[] rl = {"1:1", "4:3", "16:9"};
+        for (int i = 0; i < 3; i++) {
+            final int ri = i;
+            button(g, rl[i], x + i * 64f, 232f, 58f, 20f, !MiniMapSettings.circular && MiniMapSettings.ratio == i, lx, ly, () -> {
+                MiniMapSettings.circular = false;
+                MiniMapSettings.ratio = ri;
+            });
+        }
+        button(g, "CERC", x + 192f, 232f, 58f, 20f, MiniMapSettings.circular, lx, ly, () -> MiniMapSettings.circular = true);
 
         section(g, "DIMENSIUNE ȘI ASPECT", x, 262f);
         float zf = (float) (Math.log(MiniMapSettings.zoom / MiniMapSettings.ZOOM_MIN) / Math.log(MiniMapSettings.ZOOM_MAX / MiniMapSettings.ZOOM_MIN));
@@ -234,6 +241,7 @@ public final class MiniMapSettingsScreen extends FlowScreen {
     private void reset() {
         MiniMapSettings.enabled = true;
         MiniMapSettings.circular = false;
+        MiniMapSettings.ratio = 1;
         MiniMapSettings.rotate = true;
         MiniMapSettings.showCoords = true;
         MiniMapSettings.showCompass = true;

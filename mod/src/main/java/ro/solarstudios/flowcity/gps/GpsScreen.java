@@ -25,6 +25,8 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class GpsScreen extends FlowScreen {
     static final float M = 14f;
     static final String PIN = "_pin";
+    static final float ZOOM_MIN = 0.15f;
+    static final float ZOOM_MAX = 6f;
 
     private static final int P_HOME = 0;
     private static final int P_MAP = 1;
@@ -72,7 +74,7 @@ public final class GpsScreen extends FlowScreen {
     private long lastNs;
     private final long born = System.currentTimeMillis();
 
-    private final EditBox search = field("Caută o locație…", 40, s -> {
+    private final EditBox search = field("Caută…", 40, s -> {
         dirty = true;
         if (!s.isEmpty() && page != P_SEARCH) go(P_SEARCH);
         scroll[P_SEARCH] = 0;
@@ -270,7 +272,7 @@ public final class GpsScreen extends FlowScreen {
         float h = b[3] - b[1];
         float aw = Math.max(100f, cx1 - cx0 - 40f);
         float ah = Math.max(100f, cy1 - cy0 - 40f);
-        zoom = Math.max(0.15f, Math.min(6f, Math.min(aw / Math.max(64f, w), ah / Math.max(64f, h))));
+        zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.min(aw / Math.max(64f, w), ah / Math.max(64f, h))));
         tgtX = (b[0] + b[2]) / 2.0;
         tgtZ = (b[1] + b[3]) / 2.0;
         anim = true;
@@ -279,7 +281,7 @@ public final class GpsScreen extends FlowScreen {
     private void zoomBy(float factor, float px, float py) {
         double wx = camX + (px - mapCx) / zoom;
         double wz = camZ + (py - mapCy) / zoom;
-        zoom = Math.max(0.15f, Math.min(6f, zoom * factor));
+        zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom * factor));
         camX = wx - (px - mapCx) / zoom;
         camZ = wz - (py - mapCy) / zoom;
         anim = false;
@@ -305,6 +307,29 @@ public final class GpsScreen extends FlowScreen {
     }
 
     // ------------------------------------------------------------------ bara laterala + meniu contextual (folosite de GpsSidebar / GpsMenu)
+
+    boolean searchFocused() {
+        return search.isFocused();
+    }
+
+    boolean searchActive() {
+        return !search.getValue().trim().isEmpty();
+    }
+
+    /** Asaza campul de cautare in bara laterala (sau il ascunde, cand bara e restransa). */
+    void placeSearch(float x, float y, float w, boolean visible, GuiGraphics g, int mx, int my) {
+        if (!visible) {
+            if (search.isFocused()) focus(search, false);
+            search.setX(-10000);
+            search.setY(-10000);
+            return;
+        }
+        search.setX(Math.round(x));
+        search.setY(Math.round(y));
+        search.setWidth(Math.max(10, Math.round(w)));
+        search.setTextColor(0xFFFFFF);
+        search.render(g, mx, my, 0);
+    }
 
     /** Locatiile vizibile, cele mai apropiate primele. */
     List<GpsData.Loc> nearby() {
@@ -473,20 +498,14 @@ public final class GpsScreen extends FlowScreen {
         return null;
     }
 
-    /** „Cursor: x, z" jos pe harta, plus pozitia jucatorului. */
+    /** „Cursor: x, z" jos-stanga pe harta, text simplu (fara cadru), ca sa nu acopere harta. */
     private void drawCursor(GuiGraphics g, int mx, int my) {
-        Minecraft mc = Minecraft.getInstance();
         boolean over = overMap(mx, my);
         String cur = "Cursor: " + (over ? Math.round(camX + (mx - mapCx) / zoom) + ", " + Math.round(camZ + (my - mapCy) / zoom) : "—");
-        String me = "Tu: " + Math.round(mc.player.getX()) + ", " + Math.round(mc.player.getY()) + ", " + Math.round(mc.player.getZ());
-        float tw = Gfx.width(cur + "   |   " + me, 7.4f * s, true) + 18f * s;
-        float x = sideW + GpsTheme.S3;
-        float y = height - GpsTheme.S3 - 20f * s;
-        GpsTheme.glass(g, x, y, tw, 20f * s, GpsTheme.R_SM);
-        Gfx.text(g, cur + "   |   " + me, x + 9f * s, y + 13.4f * s, 7.4f * s, GpsTheme.MUTED, 0, true, 0.2f);
+        Gfx.textS(g, cur, sideW + 5f * s, height - 5f * s, 6.4f * s, 0xFFE6EAF0, 0, true, 0.3f);
     }
 
-    /** Limita lumii (World Border), cand e activat „Limită" si are marime finita. */
+    /** Limita lumii (Level Border), cand e activat „Limită" si are marime finita. */
     private void drawBorder(GuiGraphics g, Minecraft mc) {
         if (mc.level == null) return;
         double size = mc.level.getWorldBorder().getSize();
@@ -645,6 +664,10 @@ public final class GpsScreen extends FlowScreen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (side.sliderDrag && button == 0) {
+            side.dragSlider(mx);
+            return true;
+        }
         if (pressMap && button == 0) {
             if (Math.abs(mx - pressX) + Math.abs(my - pressY) > 4) moved = true;
             if (moved) {
@@ -659,6 +682,7 @@ public final class GpsScreen extends FlowScreen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        side.sliderDrag = false;
         if (pressMap && button == 0) {
             pressMap = false;
             if (!moved) mapClick((float) mx, (float) my);
@@ -1003,7 +1027,7 @@ public final class GpsScreen extends FlowScreen {
     }
 
     private GpsData.Loc drawMarkers(GuiGraphics g, Minecraft mc, int mx, int my, float t) {
-        float u0 = Math.max(4.8f, Math.min(6.8f, 3.9f + zoom * 1.3f));
+        float u0 = Math.max(3.4f, Math.min(5.2f, 2.9f + zoom * 0.9f));
         GpsData.Loc hover = null;
         float bd = 15f * 15f;
         boolean onMap = !menuOpen && !menu.isOpen() && mx >= sideW && GpsUi.in(mx, my, mx0, my0, mx1 - mx0, my1 - my0);
@@ -1028,7 +1052,7 @@ public final class GpsScreen extends FlowScreen {
             boolean hv = l == hover;
             float u = u0 * l.size / 100f * (hv ? 1.16f : 1f);
             GpsIcons.pin(g, l.icon, x, y, u, l.color, 1f, GpsNav.isTarget(l.id));
-            if (zoom >= 1.5f || hv) Gfx.textS(g, clip(l.name, 7.2f, true, 110f), x, y + u * 1.4f + 8f, 7.2f, 0xFFEFF2F7, 1, true, 0.3f);
+            if (zoom >= 2.2f || hv) Gfx.textS(g, clip(l.name, 6f, true, 96f), x, y + u * 1.4f + 7f, 6f, 0xFFEFF2F7, 1, true, 0.3f);
         }
         if (GpsPrefs.layerOn("waypoints")) {
             String wdim = GpsData.dimOf(mc);
@@ -2027,33 +2051,43 @@ public final class GpsScreen extends FlowScreen {
 
     // ------------------------------------------------------------------ straturi peste harta
 
-    private void mapOverlays(GuiGraphics g, Minecraft mc, int mx, int my) {
-        float bs = 32f * s;
-        float bx = mx1 - GpsTheme.S3 - bs;
-        float by = my1 - GpsTheme.S3 - bs;
-        if (GpsUi.iconButton(g, "mc", "target", bx, by, bs, false, mx, my)) tip(g, "Centrează pe tine (C)", bx - 128f, by + 4f);
-        hitF(bx, by, bs, bs, this::centerOnPlayer);
-        by -= bs + 6f;
-        if (GpsUi.iconButton(g, "mf", "expand", bx, by, bs, false, mx, my)) tip(g, "Vezi tot ce ai explorat", bx - 136f, by + 4f);
-        hitF(bx, by, bs, bs, this::fitAll);
+    /** Buton plat, mic (stilul barii laterale): text centrat, contur portocaliu la hover sau cand e activ. */
+    private boolean flatButton(GuiGraphics g, String label, float x, float y, float w, float h, boolean on, int mx, int my, Runnable run) {
+        boolean hov = GpsUi.in(mx, my, x, y, w, h);
+        GpsSidebar.flatBox(g, x, y, w, h, hov ? 0xF0181C22 : 0xE60B0D10, on || hov ? GpsTheme.ORANGE : 0xFF2A2F38);
+        Gfx.text(g, label, x + w / 2f, y + h / 2f + 2.2f * s, 5.8f * s, on ? GpsTheme.AMBER : 0xFFDCE1E8, 1, true, 0.4f);
+        hitF(x, y, w, h, run);
+        return hov;
+    }
 
-        // straturi + busola, sus-dreapta peste harta
-        float tx = mx1 - GpsTheme.S3 - bs;
-        float ty = my0 + GpsTheme.S3;
-        GpsUi.iconButton(g, "mly", "layers", tx, ty, bs, layersOpen, mx, my);
-        hitF(tx, ty, bs, bs, () -> layersOpen = !layersOpen);
+    /** Butoanele de peste harta: jos-dreapta ZONE / ADMIN EDIT, sus-dreapta centrare, straturi, meniu. */
+    private void mapOverlays(GuiGraphics g, Minecraft mc, int mx, int my) {
+        float bh = 10f * s;
+        float bw = 52f * s;
+        float bx = mx1 - 4f * s - bw;
+        float by = my1 - 4f * s - bh;
+        boolean zonesOn = GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault;
+        flatButton(g, "ZONE: " + (zonesOn ? "ON" : "OFF"), bx, by, bw, bh, zonesOn, mx, my, () -> {
+            GpsPrefs.showZones = !(GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault);
+            GpsPrefs.save();
+        });
         if (GpsData.admin) {
-            ty += bs + 6f;
-            if (GpsUi.iconButton(g, "mzn", "grid", tx, ty, bs, false, mx, my)) tip(g, "Editor de zone", tx - 110f, ty + 4f);
-            hitF(tx, ty, bs, bs, () -> mc.setScreen(new MapEditorScreen(camX, camZ, zoom, MapEditorScreen.TAB_ZONE)));
-            ty += bs + 6f;
-            if (GpsUi.iconButton(g, "med", "pencil", tx, ty, bs, false, mx, my)) tip(g, "Editor hartă", tx - 110f, ty + 4f);
-            hitF(tx, ty, bs, bs, () -> mc.setScreen(new MapEditorScreen(camX, camZ, zoom)));
-            ty += bs + 6f;
-            if (GpsUi.iconButton(g, "mwp", "pin", tx, ty, bs, false, mx, my)) tip(g, "Waypoint nou aici (Shift + clic dreapta)", tx - 210f, ty + 4f);
-            hitF(tx, ty, bs, bs, () -> openNew(camX, 0d, camZ, false));
+            by -= bh + 2f * s;
+            if (flatButton(g, "ADMIN EDIT", bx, by, bw, bh, false, mx, my, () -> mc.setScreen(new MapEditorScreen(camX, camZ, zoom)))) {
+                tip(g, "Editor hartă (locații, drumuri, zone)", bx - 150f * s, by);
+            }
         }
-        compass(g, sideW + GpsTheme.S3 + 20f, my0 + GpsTheme.S3 + 20f, mc);
+
+        float tw = 46f * s;
+        float tx = mx1 - 4f * s - tw;
+        float ty = my0 + 4f * s;
+        if (flatButton(g, "CENTRU", tx, ty, tw, bh, false, mx, my, this::centerOnPlayer)) tip(g, "Centrează pe tine (C)", tx - 100f * s, ty);
+        ty += bh + 2f * s;
+        flatButton(g, "STRATURI", tx, ty, tw, bh, layersOpen, mx, my, () -> layersOpen = !layersOpen);
+        ty += bh + 2f * s;
+        if (flatButton(g, "MENIU", tx, ty, tw, bh, false, mx, my, this::openDrawer)) tip(g, "Rute, favorite, setări", tx - 110f * s, ty);
+        ty += bh + 2f * s;
+        if (flatButton(g, "TOT", tx, ty, tw, bh, false, mx, my, this::fitAll)) tip(g, "Vezi tot ce ai explorat", tx - 116f * s, ty);
     }
 
     private void compass(GuiGraphics g, float cx, float cy, Minecraft mc) {
@@ -2126,35 +2160,30 @@ public final class GpsScreen extends FlowScreen {
         hitF(ax - 8f, py + pagerH / 2f, 22f, pagerH / 2f, () -> locPage++);
     }
 
-    /** Bannerul de sus: coordonatele si destinatia activa. */
+    /** Banda de sus (compacta, plata): coordonatele tale si, cand exista, destinatia GPS cu distanta. */
     private void drawTopBanner(GuiGraphics g, Minecraft mc) {
         float cxm = mapCx;
+        float y = 3f * s;
         if (GpsPrefs.showCoords) {
-            String co = "X: " + Math.round(mc.player.getX()) + "   Z: " + Math.round(mc.player.getZ());
-            float w = Gfx.width(co, 9f * s, true) + 26f;
-            Gfx.rrect(g, cxm - w / 2f, 0f, w, 20f * s, 0f, 0xB2101216);
-            Gfx.text(g, co, cxm, 14f * s, 9f * s, 0xFFE8EDF5, 1, true, 0.4f);
+            String co = "X " + Math.round(mc.player.getX()) + "   Y " + Math.round(mc.player.getY()) + "   Z " + Math.round(mc.player.getZ());
+            float w = Gfx.width(co, 6.4f * s, true) + 14f * s;
+            GpsSidebar.flatBox(g, cxm - w / 2f, y, w, 11f * s, 0xE60B0D10, 0xFF2A2F38);
+            Gfx.text(g, co, cxm, y + 7.6f * s, 6.4f * s, 0xFFE8EDF5, 1, true, 0.4f);
+            y += 13f * s;
         }
         if (!GpsNav.active) return;
-        float h = 40f * s;
-        String dest = GpsNav.name.toUpperCase(Locale.ROOT);
         double d = GpsNav.travelDistance(mc);
-        String sub = "Destinație: " + dest;
-        float w = Math.max(Gfx.width(sub, 8.6f * s, true), 120f) + 70f * s;
-        float x = cxm - w / 2f;
-        float y = 22f * s;
-        Gfx.rrect(g, x, y, w, h, 4f, 0xD91A3B2E);
-        Gfx.rrect(g, x, y, w, h, 4f, GpsTheme.alpha(GpsTheme.OK, 70));
-        float bs = 24f * s;
-        Gfx.rrect(g, x + 8f * s, y + (h - bs) / 2f, bs, bs, 3f, GpsTheme.alpha(GpsTheme.OK, 60));
-        GpsUi.icon(g, "check", x + 8f * s + bs / 2f, y + h / 2f, bs * 0.52f, GpsTheme.OK);
-        float tx = x + 8f * s + bs + 8f * s;
-        Gfx.text(g, "GPS Setat", tx, y + 16f * s, 9.4f * s, 0xFFFFFFFF, 0, true, 0.2f);
-        String line = sub;
+        String line = "GPS: " + GpsNav.name.toUpperCase(Locale.ROOT);
         if (d >= 0) line += "  ·  " + GpsNav.fmtDist(d);
         RoadRouteProvider.Step nx = RoadRouteProvider.I.next();
         if (nx != null && nx.turn != 9 && d >= 0) line += "  ·  " + nx.text();
-        Gfx.text(g, clip(line, 8f * s, true, w - (tx - x) - 10f), tx, y + 29f * s, 8f * s, 0xFFC9E6D4, 0, true, 0.1f);
+        if (!GpsNav.route.roads()) line += "  ·  linie dreaptă";
+        float w = Math.min(mx1 - sideW - 120f * s, Gfx.width(line, 6.6f * s, true) + 18f * s);
+        float x = cxm - w / 2f;
+        float h = 13f * s;
+        GpsSidebar.flatBox(g, x, y, w, h, 0xEE0B0D10, 0xFF2A2F38);
+        Gfx.rrect(g, x, y, 2f * s, h, 0, GpsNav.color | 0xFF000000);
+        Gfx.text(g, clip(line, 6.6f * s, true, w - 12f * s), x + 7f * s, y + h / 2f + 2.4f * s, 6.6f * s, 0xFFFFFFFF, 0, true, 0.3f);
     }
 
     /** „[ X ] ANULARE GPS" jos-stanga, cand exista ruta activa. */
@@ -2377,25 +2406,23 @@ public final class GpsScreen extends FlowScreen {
 
     private void drawLayers(GuiGraphics g, int mx, int my) {
         if (!layersOpen) return;
-        float w = 196f;
-        float rowH = 25f;
-        float h = LAYERS.length * rowH + 34f;
-        float x = mx1 - GpsTheme.S3 - w;
-        float y = my0 + GpsTheme.S3 + 36f;
-        GpsTheme.glass(g, x, y, w, h, GpsTheme.R_MD);
-        GpsTheme.caption(g, "STRATURI HARTĂ", x + 14f, y + 18f, GpsTheme.FAINT);
+        float w = 150f * s;
+        float rowH = 12f * s;
+        float h = LAYERS.length * rowH + 18f * s;
+        float x = mx1 - 4f * s - 46f * s - 4f * s - w;
+        float y = my0 + 4f * s;
+        GpsSidebar.flatBox(g, x, y, w, h, 0xF20B0D10, 0xFF2A2F38);
+        Gfx.text(g, "STRATURI HARTĂ", x + 6f * s, y + 9f * s, 5.6f * s, GpsTheme.FAINT, 0, true, 1.2f);
         hitF(x, y, w, h, () -> {});
         for (int i = 0; i < LAYERS.length; i++) {
             final String id = LAYERS[i][0];
-            float ry = y + 26f + i * rowH;
+            float ry = y + 14f * s + i * rowH;
             boolean on = GpsPrefs.layerOn(id);
-            boolean hv = GpsUi.in(mx, my, x + 5f, ry, w - 10f, rowH - 2f);
-            float t = GpsUi.hot("lay" + id, hv);
-            if (t > 0.01f) Gfx.rrect(g, x + 5f, ry, w - 10f, rowH - 2f, 6f, GpsTheme.alpha(0xFFFFFF, (int) (16 * t)));
-            Gfx.rrect(g, x + 13f, ry + 5f, 13f, 13f, 4f, on ? acc() : GpsTheme.PANEL_HI);
-            if (on) GpsUi.icon(g, "check", x + 19.5f, ry + 11.5f, 10f, 0xFF0B0E14);
-            Gfx.text(g, LAYERS[i][1], x + 34f, ry + 15f, 8.2f, on ? GpsTheme.TEXT : GpsTheme.MUTED, 0, true, 0f);
-            hitF(x + 5f, ry, w - 10f, rowH - 2f, () -> {
+            boolean hv = GpsUi.in(mx, my, x + 2f, ry, w - 4f, rowH - 1f);
+            if (hv) Gfx.rrect(g, x + 2f, ry, w - 4f, rowH - 1f, 0, 0xFF181C22);
+            Gfx.rrect(g, x + 6f * s, ry + 3f * s, 6f * s, 6f * s, 0, on ? GpsTheme.ORANGE : 0xFF2A2F38);
+            Gfx.text(g, LAYERS[i][1], x + 16f * s, ry + rowH / 2f + 2.2f * s, 5.8f * s, on ? GpsTheme.TEXT : GpsTheme.MUTED, 0, true, 0.2f);
+            hitF(x + 2f, ry, w - 4f, rowH - 1f, () -> {
                 GpsPrefs.toggleLayer(id);
                 GpsPrefs.save();
                 dirty = true;
@@ -2410,8 +2437,8 @@ public final class GpsScreen extends FlowScreen {
         float w = Gfx.width(note, 8.6f, true) + 42f;
         float x = mx0 + (mx1 - mx0 - w) / 2f;
         float y = my0 + 14f + (1f - a) * 6f;
-        Gfx.rrect(g, x, y, w, 28f, 14f, GpsTheme.fade(GpsTheme.PANEL, a));
-        Gfx.rrect(g, x, y, w, 28f, 14f, GpsTheme.fade(GpsTheme.alpha(acc(), 60), a));
+        Gfx.rrect(g, x, y, w, 28f, 0f, GpsTheme.fade(0xFF2A2F38, a));
+        Gfx.rrect(g, x + 1f, y + 1f, w - 2f, 26f, 0f, GpsTheme.fade(0xF20B0D10, a));
         GpsUi.icon(g, "check", x + 17f, y + 14f, 11f, GpsTheme.fade(acc(), a));
         Gfx.text(g, note, x + 29f, y + 17.6f, 8.6f, GpsTheme.fade(GpsTheme.TEXT, a), 0, true, 0f);
     }
