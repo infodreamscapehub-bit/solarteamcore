@@ -47,7 +47,39 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
 
     /** Folosit de statiile personale: jucatorul are un radio valid la el. */
     public boolean hasRadio(Player p) {
-        return radioOf(p) != null;
+        if (radioOf(p) != null) return true;
+        // staff cu un radio din creativ in mana: il stampilam acum (serial emis de server)
+        ItemStack held = p.getInventory().getItemInMainHand();
+        if (heldVerdict(p, held) == RadioAccess.Verdict.STAMP && fx.adopt(p, held, "radio")) return radioOf(p) != null;
+        return false;
+    }
+
+    private boolean isStaff(Player p) {
+        return p.isOp() || p.hasPermission("flowcity.items.admin") || p.hasPermission("flowcity.fadmin")
+            || p.getGameMode() == org.bukkit.GameMode.CREATIVE;
+    }
+
+    private RadioAccess.Verdict heldVerdict(Player p, ItemStack held) {
+        if (held == null || held.getType() == org.bukkit.Material.AIR) return RadioAccess.Verdict.NONE;
+        String id = ItemKit.idOf(held);
+        boolean mat = held.getType() == ItemKit.materialFor("radio") && ItemKit.materialFor("radio") != org.bukkit.Material.PAPER;
+        boolean has = "radio".equals(id);
+        if (id != null && !has) return RadioAccess.Verdict.NONE;
+        return RadioAccess.decide(has, has ? fx.serials.validate(ItemKit.serialOf(held), "radio") : null, mat, isStaff(p), held.getAmount() == 1);
+    }
+
+    /** Mesajul potrivit cand jucatorul nu are un radio valid (explica cum obtine unul). */
+    public String whyNot(Player p) {
+        RadioAccess.Verdict v = heldVerdict(p, p.getInventory().getItemInMainHand());
+        if (v == RadioAccess.Verdict.NONE) {
+            for (ItemStack it : p.getInventory().getContents()) {
+                if (it != null && "radio".equals(ItemKit.idOf(it))) {
+                    v = RadioAccess.decide(true, fx.serials.validate(ItemKit.serialOf(it), "radio"), true, false, true);
+                    break;
+                }
+            }
+        }
+        return RadioAccess.message(v);
     }
 
     /** Porneste/opreste radioul din inventar (din ecranul de statii). */
@@ -115,7 +147,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
         if (msg.length() > 160) msg = msg.substring(0, 160);
         ItemStack radio = radioOf(p);
         if (radio == null) {
-            p.sendMessage("§cNu ai un radio la tine.");
+            p.sendMessage(whyNot(p));
             return;
         }
         if (msg.isEmpty()) {

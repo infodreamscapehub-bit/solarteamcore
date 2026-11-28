@@ -340,6 +340,21 @@ public final class FlowCityItemActions implements Listener {
         return it;
     }
 
+    /** Staff: itemul tinut (luat din creativ, fara serial) primeste pe loc serial emis de server. Loghat. */
+    public boolean adopt(Player p, ItemStack held, String id) {
+        if (held == null || held.getAmount() != 1 || !handlers.containsKey(id) || ItemKit.idOf(held) != null) return false;
+        ConfigurationSection s = section(id);
+        int uses = s == null ? -1 : s.getInt("uses", -1);
+        String serial = serials.issue(id, p.getUniqueId(), uses, System.currentTimeMillis());
+        List<String> lore = new ArrayList<String>();
+        if (s != null) for (String l : s.getStringList("lore")) lore.add(l.replace('&', '§'));
+        lore.add("§8Serial: " + serial);
+        ItemKit.stamp(held, id, name(id).replace('&', '§'), lore, serial);
+        refreshLore(held, id, serial);
+        log(p, id, "ADOPT", p.getUniqueId(), p.getName(), "stampilat la prima folosire, serial " + serial);
+        return true;
+    }
+
     /** Rescrie linia cu utilizarile ramase. */
     public void refreshLore(ItemStack it, String id, String serial) {
         Serials.Entry e = serials.get(serial);

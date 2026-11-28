@@ -88,4 +88,17 @@ public final class ItemKit {
         meta.setDisplayName(name);
         it.setItemMeta(meta);
     }
+
+    /** Ataseaza pe loc eticheta de item FlowCity si serialul (folosit la adoptarea unui item din tab-ul creativ). */
+    public static void stamp(ItemStack it, String id, String name, List<String> lore, String serial) {
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null) return;
+        meta.setDisplayName(name);
+        meta.setLore(new ArrayList<String>(lore));
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        pdc.set(kItem, PersistentDataType.STRING, id);
+        pdc.set(kSerial, PersistentDataType.STRING, serial);
+        it.setItemMeta(meta);
+    }
 }

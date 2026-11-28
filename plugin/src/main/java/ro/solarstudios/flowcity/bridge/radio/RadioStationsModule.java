@@ -141,8 +141,12 @@ public final class RadioStationsModule extends JsonModule implements Listener {
                 return true;
             }
             Player p = (Player) s;
+            // pe Arclight o comanda dinamica poate fi apelata de doua ori: ignoram al doilea apel din aceeasi clipa
+            long nowMs = System.currentTimeMillis();
+            Long prev = lastStatie.put(p.getUniqueId(), nowMs);
+            if (prev != null && nowMs - prev < 600L) return true;
             if (!hasRadio(p)) {
-                p.sendMessage("\u00a7cAi nevoie de un radio la tine ca sa folosesti statiile.");
+                p.sendMessage(radioWhy(p));
                 return true;
             }
             if (!openFor(p)) {
@@ -256,6 +260,13 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         return System.currentTimeMillis();
     }
 
+    private final Map<UUID, Long> lastStatie = new ConcurrentHashMap<UUID, Long>();
+
+    private String radioWhy(Player p) {
+        RadioHandler rh = RadioHandler.instance;
+        return rh == null ? "\u00a7cNu ai un radio la tine." : rh.whyNot(p);
+    }
+
     private boolean hasRadio(Player p) {
         RadioHandler rh = RadioHandler.instance;
         return rh != null && rh.hasRadio(p);
@@ -279,7 +290,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     }
 
     private Result create(Player p, JsonObject j) {
-        if (!hasRadio(p)) return Result.err("Ai nevoie de un radio la tine.");
+        if (!hasRadio(p)) return Result.err(org.bukkit.ChatColor.stripColor(radioWhy(p)));
         Type t = Type.parse(str(j, "type", "PUBLIC"));
         if (t == null || t == Type.DEPARTMENT) return Result.err("Tip de statie invalid.");
         int f = Stations.parseFreq(str(j, "freq", ""));
@@ -291,7 +302,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     }
 
     private Result tune(Player p, long id) {
-        if (!hasRadio(p)) return Result.err("Ai nevoie de un radio la tine.");
+        if (!hasRadio(p)) return Result.err(org.bukkit.ChatColor.stripColor(radioWhy(p)));
         return st.tune(p.getUniqueId(), id, now());
     }
 
