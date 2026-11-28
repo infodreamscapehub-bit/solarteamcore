@@ -110,7 +110,7 @@ public final class BattlepassAdminScreen extends FlowScreen {
         rBadge.setValue("");
         rRare = false;
         for (BattlepassClient.Reward r : BattlepassClient.adminRewards) {
-            if (r.level() == selLevel) {
+            if (r.lv == selLevel) {
                 rLabel.setValue("free".equals(selTrack) ? r.free : r.premium);
                 return;
             }
@@ -242,12 +242,12 @@ public final class BattlepassAdminScreen extends FlowScreen {
         for (int i = 0; i < rows && i + scroll < list.size(); i++) {
             BattlepassClient.Reward r = list.get(i + scroll);
             int yy = ly + i * 15;
-            boolean sel = r.level() == selLevel;
+            boolean sel = r.lv == selLevel;
             Ui.round(g, x, yy, listW, 14, sel ? Theme.PANEL_3 : Theme.PANEL_2);
-            Ui.text(g, String.valueOf(r.level()), x + 5, yy + 3, sel ? Theme.ACCENT : Theme.TEXT);
+            Ui.text(g, String.valueOf(r.lv), x + 5, yy + 3, sel ? Theme.ACCENT : Theme.TEXT);
             Ui.text(g, Ui.clip(r.free.isEmpty() ? "-" : r.free, 62), x + 28, yy + 3, Theme.TEXT);
             Ui.text(g, Ui.clip(r.premium.isEmpty() ? "-" : r.premium, 62), x + 108, yy + 3, Theme.WARN);
-            final int lv = r.level();
+            final int lv = r.lv;
             hit(x, yy, listW, 14, () -> {
                 selLevel = lv;
                 loadReward();
@@ -440,7 +440,7 @@ public final class BattlepassAdminScreen extends FlowScreen {
             boolean sel = i == pSel;
             Ui.round(g, x, yy, listW, 14, sel ? Theme.PANEL_3 : Theme.PANEL_2);
             Ui.text(g, Ui.clip(r.name, 100), x + 5, yy + 3, sel ? Theme.ACCENT : Theme.TEXT);
-            Ui.textRight(g, "niv " + r.level() + (r.premium ? " (P)" : ""), x + listW - 5, yy + 3, r.premium ? Theme.WARN : Theme.MUTED);
+            Ui.textRight(g, "niv " + r.lv + (r.premium ? " (P)" : ""), x + listW - 5, yy + 3, r.premium ? Theme.WARN : Theme.MUTED);
             final int fi = i;
             hit(x, yy, listW, 14, () -> pSel = fi);
         }
@@ -468,7 +468,7 @@ public final class BattlepassAdminScreen extends FlowScreen {
         } else {
             Ui.text(g, r.name, rx, ry, Theme.ACCENT);
             ry += 12;
-            Ui.text(g, "Nivel " + r.level() + " · " + r.xp + " XP · " + (r.premium ? "PREMIUM" : "FREE"), rx, ry, Theme.TEXT);
+            Ui.text(g, "Nivel " + r.lv + " · " + r.xp + " XP · " + (r.premium ? "PREMIUM" : "FREE"), rx, ry, Theme.TEXT);
             ry += 12;
             Ui.text(g, Ui.clip("Luate FREE: " + (r.free.isEmpty() ? "-" : r.free), rw), rx, ry, Theme.MUTED);
             ry += 12;

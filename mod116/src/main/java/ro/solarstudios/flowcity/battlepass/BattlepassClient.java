@@ -31,7 +31,7 @@ public final class BattlepassClient extends JsonClientModule {
     static long xp;
     static int per = 100;
     static int max = 30;
-    static int level;
+    static int lv;
     static int seasonNo;
     static int claimable;
     static final List<String> badges = new ArrayList<>();
@@ -55,7 +55,7 @@ public final class BattlepassClient extends JsonClientModule {
     }
 
     static final class Reward {
-        int level;
+        int lv;
         String free = "";
         String premium = "";
         boolean freeClaimed;
@@ -91,7 +91,7 @@ public final class BattlepassClient extends JsonClientModule {
         String uuid = "";
         String name = "";
         long xp;
-        int level;
+        int lv;
         boolean premium;
         String free = "";
         String prem = "";
@@ -127,13 +127,13 @@ public final class BattlepassClient extends JsonClientModule {
             xp = (long) num(d, "xp", 0);
             per = Math.max(1, integer(d, "per", 100));
             max = integer(d, "max", 30);
-            int old = level;
-            level = integer(d, "level", 0);
+            int old = lv;
+            lv = integer(d, "level", 0);
             seasonNo = integer(d, "seasonNo", 0);
             claimable = integer(d, "claimable", 0);
-            if (stateSeen && level > old) {
+            if (stateSeen && lv > old) {
                 levelUpAt = System.currentTimeMillis();
-                levelUpTo = level;
+                levelUpTo = lv;
             }
             stateSeen = true;
             badges.clear();
@@ -163,7 +163,7 @@ public final class BattlepassClient extends JsonClientModule {
                     if (!e.isJsonObject()) continue;
                     JsonObject o = e.getAsJsonObject();
                     Reward r = new Reward();
-                    r.level = integer(o, "l", 0);
+                    r.lv = integer(o, "l", 0);
                     r.free = str(o, "free", "");
                     r.premium = str(o, "premium", "");
                     r.freeClaimed = bool(o, "freeClaimed", false);
@@ -192,7 +192,7 @@ public final class BattlepassClient extends JsonClientModule {
                     r.uuid = str(o, "uuid", "");
                     r.name = str(o, "name", "?");
                     r.xp = (long) num(o, "xp", 0);
-                    r.level = integer(o, "level", 0);
+                    r.lv = integer(o, "level", 0);
                     r.premium = bool(o, "premium", false);
                     r.free = str(o, "claimedFreeList", "");
                     r.prem = str(o, "claimedPremiumList", "");
@@ -229,7 +229,7 @@ public final class BattlepassClient extends JsonClientModule {
                     if (!e.isJsonObject()) continue;
                     JsonObject o = e.getAsJsonObject();
                     Reward r = new Reward();
-                    r.level = integer(o, "level", 0);
+                    r.lv = integer(o, "level", 0);
                     r.free = str(o, "free", "");
                     r.premium = str(o, "premium", "");
                     adminRewards.add(r);

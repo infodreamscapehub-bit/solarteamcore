@@ -95,7 +95,7 @@ public final class BattlepassScreen extends FScreen {
             return;
         }
 
-        int lvl = BattlepassClient.level;
+        int lvl = BattlepassClient.lv;
         long inLevel = lvl >= BattlepassClient.max ? BattlepassClient.per : BattlepassClient.xp % BattlepassClient.per;
         tx(g, "NIVEL " + lvl, 18, 70, 10f, FTheme.TEXT);
         t(g, "/ " + BattlepassClient.max, 18 + Gfx.width("NIVEL " + lvl, 10f, true) + 5, 70, 7f, FTheme.FAINT);
@@ -144,19 +144,19 @@ public final class BattlepassScreen extends FScreen {
         for (int i = 0; i < cols && i + scroll < n; i++) {
             BattlepassClient.Reward r = BattlepassClient.rewards.get(i + scroll);
             float cx = x0 + i * pitch + cw / 2f;
-            boolean done = r.level <= lvl;
-            boolean cur = r.level == lvl + 1;
+            boolean done = r.lv <= lvl;
+            boolean cur = r.lv == lvl + 1;
             if (i > 0) Gfx.rrect(g, cx - pitch, 120f, pitch - 10f, 2f, 1f, done ? FTheme.alpha(GOLD, 150) : FTheme.LINE);
             int nodeC = done ? GOLD : cur ? FTheme.SKY : FTheme.LINE;
             Gfx.disc(g, cx, 121f, 10f, FTheme.alpha(nodeC, done || cur ? 60 : 255));
             Gfx.disc(g, cx, 121f, 8.6f, done ? GOLD : FTheme.BG);
             if (cur) Gfx.ring(g, cx, 121f, 8f, 9.4f, FTheme.SKY, FTheme.SKY);
             if (done) FUi.icon(g, "check", cx, 121f, 9f, 0xFF1A1305);
-            else tc(g, String.valueOf(r.level), cx, 124f, 7.4f, cur ? FTheme.TEXT : FTheme.FAINT);
-            if (done) tc(g, String.valueOf(r.level), cx, 106f, 6.2f, FTheme.MUTED);
-            cell(g, mx, my, cx - cw / 2f, 134f, cw, "free", "FREE", r.free, r.freeClaimed, done, true, r.level, r.freeRare);
+            else tc(g, String.valueOf(r.lv), cx, 124f, 7.4f, cur ? FTheme.TEXT : FTheme.FAINT);
+            if (done) tc(g, String.valueOf(r.lv), cx, 106f, 6.2f, FTheme.MUTED);
+            cell(g, mx, my, cx - cw / 2f, 134f, cw, "free", "FREE", r.free, r.freeClaimed, done, true, r.lv, r.freeRare);
             cell(g, mx, my, cx - cw / 2f, 177f, cw, "premium", "PREMIUM", r.premium, r.premiumClaimed, done, BattlepassClient.premium,
-                r.level, r.premiumRare);
+                r.lv, r.premiumRare);
         }
         if (n > cols) {
             t(g, "niveluri " + (scroll + 1) + "–" + Math.min(n, scroll + cols) + " din " + n + " · rotița mouse-ului derulează", 38, 226f, 5.8f,
