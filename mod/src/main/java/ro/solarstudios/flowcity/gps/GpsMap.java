@@ -207,7 +207,7 @@ public final class GpsMap {
         shutdown();
         dimKey = k;
         overworld = OVERWORLD.equals(GpsData.dimOf(mc));
-        dir = FMLPaths.GAMEDIR.get().resolve("flowcity").resolve("gpsmap").resolve(san(server)).resolve(san(GpsData.dimOf(mc)));
+        dir = FMLPaths.GAMEDIR.get().resolve("flowcity").resolve("gpsmap2").resolve(san(server)).resolve(san(GpsData.dimOf(mc)));
         try {
             if (Files.isDirectory(dir)) {
                 try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.bin")) {
@@ -413,6 +413,7 @@ public final class GpsMap {
 
     /** Salveaza ce s-a schimbat si elibereaza toate texturile (la iesire din lume / schimbare de dimensiune). */
     public static void shutdown() {
+        MapColors.clear();
         for (Tile t : new ArrayList<>(tiles.values())) release(t, true);
         saveMeta();
         tiles.clear();
@@ -548,15 +549,24 @@ public final class GpsMap {
                         if (w.getBlockState(POS).getFluidState().isEmpty()) break;
                         depth++;
                     }
-                    float dt = Math.min(1f, depth / 10f);
-                    rgb = mix(0x62C4EE, 0x1A4C9A, dt);
-                    // luciu discret: carouri usoare, ca apa sa nu fie o suprafata moarta
-                    if (((wx + wz) & 1) == 0) rgb = mix(rgb, 0xFFFFFF, 0.035f);
+                    // apa: nuanta biomului; la mica adancime se vede discret fundul, la adancime mare se inchide
+                    POS.set(wx, yy, wz);
+                    int wc = MapColors.water(w, POS);
+                    POS.set(wx, yy - depth, wz);
+                    int bc = MapColors.top(w.getBlockState(POS), w, POS);
+                    if (bc < 0) bc = 0x8C7F5C;
+                    int surf = mix(wc, 0xA6D8F5, 0.14f);
+                    if (depth <= 2) rgb = mix(bc, surf, depth == 1 ? 0.6f : 0.74f);
+                    else rgb = mix(surf, mix(wc, 0x061430, 0.58f), Math.min(1f, (depth - 2) / 9f));
                 } else {
-                    int col = 0;
+                    // culoarea reala: media texturii fetei de sus + nuanta biomului; culoarea de harta vanilla doar ca rezerva
+                    POS.set(wx, yy, wz);
+                    int col = MapColors.top(cur, w, POS);
+                    boolean real = col >= 0;
+                    if (real && col == 0) col = 0x010101;
                     BlockState c2 = cur;
                     int y2 = yy;
-                    for (int k = 0; k < 6 && y2 > 0; k++) {
+                    for (int k = 0; !real && k < 6 && y2 > 0; k++) {
                         POS.set(wx, y2, wz);
                         MapColor mc = c2.getMapColor(w, POS);
                         col = mc == null ? 0 : mc.col;
@@ -565,17 +575,16 @@ public final class GpsMap {
                         POS.set(wx, y2, wz);
                         c2 = w.getBlockState(POS);
                     }
-                    if (col == 0) col = 0x404040;
-                    int hash = (wx * 73856093) ^ (wz * 19349663);
+                    if (col <= 0) col = 0x404040;
                     boolean roadLike = false;
-                    if (kind == K_GRASS) {
-                        int v = (hash >>> 8) & 3;
-                        col = mix(0x7AB83F, 0x68A236, v / 3f);
+                    if (!real && kind == K_GRASS) {
+                        col = 0x72AE3C;
                     } else if (kind == K_LEAVES) {
-                        int v = ((wx ^ wz) & 1) + ((hash >>> 9) & 1);
-                        col = v == 0 ? 0x2F7A26 : (v == 1 ? 0x3A8A2D : 0x479A35);
-                    } else if (kind == K_SAND) {
-                        col = mix(0xE6D59C, 0xDCC98E, ((hash >>> 8) & 3) / 3f);
+                        // coroanele copacilor: mai inchise si cu un desen fin de frunzis, ca sa se distinga de iarba
+                        int lc = real ? col : 0x3A8A2D;
+                        col = mix(lc, 0x0B2208, ((wx ^ wz) & 1) == 0 ? 0.26f : 0.10f);
+                    } else if (!real && kind == K_SAND) {
+                        col = 0xE2D196;
                     } else {
                         // gri/negru fara nuanta (beton, blackstone, asfalt) = drum: culoare unica, curata, fara relief puternic
                         int r0 = (col >> 16) & 255;
@@ -584,7 +593,7 @@ public final class GpsMap {
                         int mxc = Math.max(r0, Math.max(g0, b0));
                         int mnc = Math.min(r0, Math.min(g0, b0));
                         if (mxc - mnc < 22 && mxc < 0x62) {
-                            col = 0x3A3E46;
+                            if (!real) col = 0x3A3E46;
                             roadLike = true;
                         }
                     }
