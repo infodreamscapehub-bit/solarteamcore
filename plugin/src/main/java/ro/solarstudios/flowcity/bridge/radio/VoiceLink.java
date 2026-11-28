@@ -30,7 +30,7 @@ public final class VoiceLink {
 
     private volatile Snapshot snapshot = EMPTY;
     private volatile BiConsumer<UUID, Boolean> talkSink;
-    private volatile String status = "Voce: Plasmo Voice nu e pornit (se foloseste radio text).";
+    private volatile String status = "Voce: Plasmo Voice nu e pornit (se folosește stația în text).";
     private volatile boolean voiceActive;
 
     public Snapshot snapshot() {

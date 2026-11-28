@@ -30,15 +30,21 @@ public abstract class FScreen extends FlowScreen {
         return false;
     }
 
+    /** true = panoul se lipeste de marginea dreapta a ecranului si nu intuneca lumea (ex. statia). */
+    protected boolean dockRight() {
+        return false;
+    }
+
     /** Deseneaza continutul in coordonate logice (0..W, 0..H), scalat sa incapa pe ecran. */
     protected abstract void paint(GuiGraphics g, int mx, int my);
 
     @Override
     protected final void draw(GuiGraphics g, int mx, int my) {
         FUi.frame(0.016f);
-        Gfx.rrect(g, 0, 0, width, height, 0, FTheme.SCRIM);
+        boolean dock = dockRight();
+        if (!dock) Gfx.rrect(g, 0, 0, width, height, 0, FTheme.SCRIM);
         sc = Math.min(1f, Math.min((width - 8f) / baseW, (height - 8f) / baseH));
-        ox = (width - baseW * sc) / 2f;
+        ox = dock ? width - baseW * sc - 6f : (width - baseW * sc) / 2f;
         oy = (height - baseH * sc) / 2f;
         px = 0;
         py = 0;

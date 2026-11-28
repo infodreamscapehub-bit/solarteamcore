@@ -90,5 +90,5 @@ shops:
           - {name: "Trusa reparatii", item: "flowcitycore:trusa_reparatii", price: 2000, desc: "Foloseste piese auto", commands: ["fcitem give %player% trusa_reparatii"]}
       - name: "General"
         items:
-          - {name: "Radio", item: "flowcitycore:radio", price: 800, desc: "Comunicatie pe canale", commands: ["fcitem give %player% radio"]}
+          - {name: "Stație portabilă", item: "flowcitycore:radio", price: 800, desc: "Comunicație pe canale și stații", commands: ["fcitem give %player% radio"]}
           - {name: "Camera foto", item: "flowcitycore:camera_foto", price: 1200, desc: "36 poze", commands: ["fcitem give %player% camera_foto"]}

@@ -32,6 +32,23 @@ public final class ItemKit {
         return m == null ? Material.PAPER : m;
     }
 
+    /**
+     * Itemul tinut e de felul acesta dupa MATERIAL (itemul modului, ex. luat din tab-ul creativ), indiferent daca are sau nu eticheta.
+     * Verifica atat materialul rezolvat dupa nume, cat si cheia lui (flowcitycore:id), ca sa nu depindem de cum numeste Arclight materialul.
+     */
+    public static boolean isMaterialOf(ItemStack it, String id) {
+        if (it == null || it.getType() == Material.AIR) return false;
+        Material m = materialFor(id);
+        if (m != Material.PAPER && it.getType() == m) return true;
+        String name = it.getType().name();
+        if (name.equalsIgnoreCase("FLOWCITYCORE_" + id)) return true;
+        try {
+            return ("flowcitycore:" + id).equalsIgnoreCase(String.valueOf(it.getType().getKey()));
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     public static ItemStack make(String id, String name, List<String> lore, String serial, int amount) {
         ItemStack it = new ItemStack(materialFor(id), Math.max(1, amount));
         ItemMeta meta = it.getItemMeta();

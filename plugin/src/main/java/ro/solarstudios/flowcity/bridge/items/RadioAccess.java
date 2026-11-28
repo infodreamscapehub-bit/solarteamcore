@@ -26,13 +26,13 @@ public final class RadioAccess {
     public static String message(Verdict v) {
         switch (v) {
             case UNREGISTERED:
-                return "\u00a7cRadioul din mana nu e inregistrat de server. Cere unui admin sa ti-l dea (/fcitem give) sau cumpara unul din magazin.";
+                return "\u00a7cStația din mână nu e înregistrată de server. Cere unui admin să ți-o dea (/fcitem give) sau cumpără una din magazin.";
             case REVOKED:
-                return "\u00a7cRadioul tau a fost revocat. Cere unui admin unul nou sau cumpara din magazin.";
+                return "\u00a7cStația ta a fost revocată. Cere unui admin una nouă sau cumpără din magazin.";
             case FORGED:
-                return "\u00a7cRadio neautorizat (neemis de server). Cere unui admin sa ti-l dea sau cumpara din magazin.";
+                return "\u00a7cStație neautorizată (neemisă de server). Cere unui admin să ți-o dea sau cumpără din magazin.";
             default:
-                return "\u00a7cNu ai un radio la tine. Cumpara unul din magazin sau cere unui admin sa ti-l dea.";
+                return "\u00a7cNu ai o stație portabilă la tine. Cumpără una din magazin sau cere unui admin să ți-o dea.";
         }
     }
 }

@@ -72,8 +72,8 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             return p != null && officialAllowed(p, s.officialKey);
         });
         registerOfficial();
-        Commands.permission(ADMIN_PERM, "Radio: administreaza statiile personale", PermissionDefault.OP);
-        Commands.permission("flowcity.radio.official.*", "Radio: acces la toate frecventele oficiale", PermissionDefault.OP);
+        Commands.permission(ADMIN_PERM, "Stație: administrează stațiile personale", PermissionDefault.OP);
+        Commands.permission("flowcity.radio.official.*", "Stație: acces la toate frecvențele oficiale", PermissionDefault.OP);
         Bukkit.getPluginManager().registerEvents(this, plugin);
 
         on("refresh", (p, j) -> pushState(p));
@@ -88,7 +88,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         on("power", (p, j) -> {
             RadioHandler rh = RadioHandler.instance;
             boolean want = bool(j, "on", true);
-            run(p, rh != null && rh.setPower(p, want) ? Result.ok(want ? "Radio pornit." : "Radio oprit.", null) : Result.err("Nu ai radio la tine."));
+            run(p, rh != null && rh.setPower(p, want) ? Result.ok(want ? "Stație pornită." : "Stație oprită.", null) : Result.err("Nu ai o stație portabilă la tine."));
         });
         on("off", (p, j) -> run(p, st.disconnect(p.getUniqueId())));
         on("leave", (p, j) -> run(p, st.leave(p.getUniqueId(), (long) num(j, "id", -1), now())));
@@ -126,10 +126,10 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         Commands.register(plugin, "radiostatii", null, (s, c, l, a) -> {
             if (a.length > 0 && a[0].equalsIgnoreCase("reload") && s.hasPermission(ADMIN_PERM)) {
                 reloadConfig();
-                s.sendMessage("§aRadio statii: config reincarcat.");
+                s.sendMessage("§aStații: config reîncărcat.");
             } else if (s instanceof Player) {
                 Player p = (Player) s;
-                s.sendMessage("§7Statii radio: deschide radioul (click dreapta) -> butonul STATII. " + link.status());
+                s.sendMessage("§7Stații: deschide panoul cu /statie sau click dreapta pe stația portabilă. " + link.status());
                 pushState(p);
             }
             return true;
@@ -141,6 +141,11 @@ public final class RadioStationsModule extends JsonModule implements Listener {
                 return true;
             }
             Player p = (Player) s;
+            if (a.length > 0 && a[0].equalsIgnoreCase("diag")) {
+                if (p.isOp() || p.hasPermission(ADMIN_PERM) || p.hasPermission("flowcity.fadmin")) diag(p);
+                else p.sendMessage("\u00a7cDoar staff-ul poate rula /statie diag.");
+                return true;
+            }
             // pe Arclight o comanda dinamica poate fi apelata de doua ori: ignoram al doilea apel din aceeasi clipa
             long nowMs = System.currentTimeMillis();
             Long prev = lastStatie.put(p.getUniqueId(), nowMs);
@@ -150,11 +155,16 @@ public final class RadioStationsModule extends JsonModule implements Listener {
                 return true;
             }
             if (!openFor(p)) {
-                p.sendMessage("\u00a7eEcranul de statii cere modul FlowCity pe client. Foloseste /radio <mesaj> pentru radio text.");
+                p.sendMessage("\u00a7eEcranul de statii cere modul FlowCity pe client. Folosește /radio <mesaj> pentru transmisie text.");
                 pushState(p);
             }
             return true;
-        }, (s, c, l, a) -> java.util.Collections.<String>emptyList(), "statii", "station");
+        }, (s, c, l, a) -> (a.length == 1 && s.isOp() && "diag".startsWith(a[0].toLowerCase()))
+            ? java.util.Collections.singletonList("diag") : java.util.Collections.<String>emptyList(), "statii", "station");
+        // autoverificare la pornire: fara modulul de iteme nu exista nicio statie portabila valida
+        if (RadioHandler.instance == null) {
+            plugin.getLogger().severe("Stații: modulul de iteme (RadioHandler) NU e pornit - nimeni nu va putea folosi stațiile. Vezi eroarea 'Modulul items nu a pornit' mai sus în log.");
+        }
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
     }
 
@@ -216,14 +226,14 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     /** Porneste Plasmo Voice doar daca exista; altfel ramane radio text, cu un motiv clar in status. */
     private void startVoice() {
         if (!cfg.getBoolean("voice.enabled", true)) {
-            link.setStatus(false, "Voce: dezactivata in radio.yml (radio text).");
+            link.setStatus(false, "Voce: dezactivata in radio.yml (stație în text).");
             return;
         }
         try {
             Class.forName("su.plo.voice.api.server.PlasmoVoiceServer");
         } catch (Throwable t) {
-            link.setStatus(false, "Voce: Plasmo Voice nu a fost gasit pe server (radio text).");
-            plugin.getLogger().info("Radio: Plasmo Voice nu e prezent - statiile merg doar cu radio text.");
+            link.setStatus(false, "Voce: Plasmo Voice nu a fost gasit pe server (stație în text).");
+            plugin.getLogger().info("Radio: Plasmo Voice nu e prezent - statiile merg doar în text.");
             return;
         }
         try {
@@ -231,9 +241,27 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             backend.load(link, plugin.getLogger());
         } catch (Throwable t) {
             backend = null;
-            link.setStatus(false, "Voce: Plasmo Voice nu s-a putut lega (" + t.getClass().getSimpleName() + "); radio text.");
+            link.setStatus(false, "Voce: Plasmo Voice nu s-a putut lega (" + t.getClass().getSimpleName() + "); stație în text.");
             plugin.getLogger().warning("Radio: legarea la Plasmo Voice a esuat: " + t);
         }
+    }
+
+    /** /statie diag (staff): arata exact ce lipseste cand "nu merge". */
+    private void diag(Player p) {
+        org.bukkit.inventory.ItemStack held = p.getInventory().getItemInMainHand();
+        java.util.List<String> ids = ro.solarstudios.flowcity.bridge.module.Modules.ids();
+        RadioHandler rh = RadioHandler.instance;
+        String itemTag = held == null ? "-" : String.valueOf(ro.solarstudios.flowcity.bridge.items.ItemKit.idOf(held));
+        p.sendMessage("\u00a76\u00a7l== STAȚIE: diagnostic ==");
+        p.sendMessage("\u00a77Mod FlowCity pe client: " + (plugin.channel().hasMod(p) ? "\u00a7aDA" : "\u00a7cNU (nu a trimis HELLO; modul lipsește sau are alt protocol - vezi log)")
+            + " \u00a77| protocol server: \u00a7f" + ro.solarstudios.flowcity.bridge.net.Op.PROTOCOL);
+        p.sendMessage("\u00a77Module server: items=" + (ids.contains("items") ? "\u00a7aok" : "\u00a7cOPRIT") + "\u00a77, radio=" + (ids.contains("radio") ? "\u00a7aok" : "\u00a7cOPRIT")
+            + "\u00a77, handler stație=" + (rh != null ? "\u00a7aok" : "\u00a7cLIPSĂ"));
+        p.sendMessage("\u00a77În mână: \u00a7f" + (held == null ? "nimic" : held.getType().name()) + " \u00a77tag FlowCity=\u00a7f" + itemTag
+            + " \u00a77material stație=" + (ro.solarstudios.flowcity.bridge.items.ItemKit.isMaterialOf(held, "radio") ? "\u00a7aDA" : "\u00a7cnu"));
+        p.sendMessage("\u00a77Stație validă la tine: " + (rh != null && rh.hasRadio(p) ? "\u00a7aDA" : "\u00a7cNU \u00a77(" + org.bukkit.ChatColor.stripColor(radioWhy(p)) + ")"));
+        p.sendMessage("\u00a77Stații personale: \u00a7f" + st.personalCount() + " \u00a77| total: \u00a7f" + st.all().size() + " \u00a77| " + link.status());
+        plugin.getLogger().info("[statie diag] " + p.getName() + ": mod=" + plugin.channel().hasMod(p) + " handler=" + (rh != null) + " held=" + (held == null ? "-" : held.getType().name()) + " tag=" + itemTag);
     }
 
     /** Deschide ecranul de statii pe client; false daca jucatorul nu are modul (atunci ramane panoul din chat). */
@@ -264,7 +292,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
 
     private String radioWhy(Player p) {
         RadioHandler rh = RadioHandler.instance;
-        return rh == null ? "\u00a7cNu ai un radio la tine." : rh.whyNot(p);
+        return rh == null ? "\u00a7cNu ai o stație portabilă la tine." : rh.whyNot(p);
     }
 
     private boolean hasRadio(Player p) {
@@ -345,11 +373,11 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             if (w == null) continue;
             NotifyModule n = plugin.notifications();
             if ("invited".equals(e.kind) && n != null) {
-                n.send(w, NotifyModule.Type.INFO, "Invitatie radio", "Esti invitat pe statia " + sn + " (" + (s == null ? "" : Stations.fmtFreq(s.freq)) + "). Deschide radioul > Invitatii.");
+                n.send(w, NotifyModule.Type.INFO, "Invitație stație", "Esti invitat pe statia " + sn + " (" + (s == null ? "" : Stations.fmtFreq(s.freq)) + "). Deschide panoul /statie > Invit.");
             } else if ("kicked".equals(e.kind)) {
-                w.sendMessage("§cAi fost scos de pe statia radio " + sn + ".");
+                w.sendMessage("§cAi fost scos de pe stația " + sn + ".");
             } else if ("closed".equals(e.kind)) {
-                w.sendMessage("§eStatia radio " + sn + " a fost inchisa.");
+                w.sendMessage("§eStația " + sn + " a fost inchisa.");
             } else if ("role".equals(e.kind)) {
                 w.sendMessage("§bRolul tau pe statia " + sn + " s-a schimbat.");
             } else if ("owner".equals(e.kind)) {
@@ -474,7 +502,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     public boolean textSend(Player p, String msg) {
         Station s = st.activeOf(p.getUniqueId());
         if (s == null) return false;
-        String line = "§8[§bRadio §7" + s.name + " §8" + Stations.fmtFreq(s.freq) + "] §f" + p.getName() + "§7: §f" + msg;
+        String line = "§8[§bStație §7" + s.name + " §8" + Stations.fmtFreq(s.freq) + "] §f" + p.getName() + "§7: §f" + msg;
         int heard = 0;
         for (Player q : tunedPlayers(s)) {
             if (!radioReady(q)) continue;

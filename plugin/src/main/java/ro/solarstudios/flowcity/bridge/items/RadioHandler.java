@@ -62,7 +62,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
     private RadioAccess.Verdict heldVerdict(Player p, ItemStack held) {
         if (held == null || held.getType() == org.bukkit.Material.AIR) return RadioAccess.Verdict.NONE;
         String id = ItemKit.idOf(held);
-        boolean mat = held.getType() == ItemKit.materialFor("radio") && ItemKit.materialFor("radio") != org.bukkit.Material.PAPER;
+        boolean mat = ItemKit.isMaterialOf(held, "radio");
         boolean has = "radio".equals(id);
         if (id != null && !has) return RadioAccess.Verdict.NONE;
         return RadioAccess.decide(has, has ? fx.serials.validate(ItemKit.serialOf(held), "radio") : null, mat, isStaff(p), held.getAmount() == 1);
@@ -151,11 +151,11 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
             return;
         }
         if (msg.isEmpty()) {
-            p.sendMessage("§7Folosire: /radio <mesaj>. Canal: §f" + chanName(chanOf(radio)) + "§7" + (isOn(radio) ? "" : " (oprit)"));
+            p.sendMessage("§7Folosire: /statie (panou) sau /radio <mesaj>. Canal: §f" + chanName(chanOf(radio)) + "§7" + (isOn(radio) ? "" : " (oprit)"));
             return;
         }
         if (!isOn(radio)) {
-            p.sendMessage("§cRadioul e oprit.");
+            p.sendMessage("§cStația e oprită.");
             return;
         }
         if (!fx.cooldowns.tryUse(p.getUniqueId() + ":radio:send", 1000L)) {
@@ -169,7 +169,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
         }
         String chan = chanOf(radio);
         if (!channelAllowed(p, chan)) {
-            p.sendMessage("§cNu mai ai acces pe acest canal. Schimba canalul din radio.");
+            p.sendMessage("§cNu mai ai acces pe acest canal. Schimbă canalul din stație.");
             return;
         }
         broadcast(p, chan, "§f" + p.getName() + "§7: §f" + msg, false);
@@ -177,7 +177,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
     }
 
     private void broadcast(Player from, String chan, String body, boolean urgent) {
-        String line = (urgent ? "§c§l[URGENTA] " : "") + "§8[§bRadio §7" + chanName(chan) + "§8] " + body;
+        String line = (urgent ? "§c§l[URGENTA] " : "") + "§8[§bStație §7" + chanName(chan) + "§8] " + body;
         int heard = 0;
         for (Player q : Bukkit.getOnlinePlayers()) {
             ItemStack r = radioOf(q);
@@ -203,10 +203,10 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
     private void panel(FlowCityItemActions.Ctx c) {
         ItemStack it = c.item;
         String chan = chanOf(it);
-        Panel pn = new Panel("radio:main", "Radio").sub(isOn(it) ? "pornit" : "oprit");
+        Panel pn = new Panel("radio:main", "Stație").sub(isOn(it) ? "pornit" : "oprit");
         pn.row("Canal", chanName(chan), channelAllowed(c.player, chan) ? Panel.OK : Panel.BAD);
-        pn.row("Folosire", "/radio <mesaj> trimite pe canal", Panel.INFO);
-        pn.button("toggle", isOn(it) ? "Opreste" : "Porneste", isOn(it) ? Panel.WARN : Panel.OK);
+        pn.row("Folosire", "/radio <mesaj> transmite pe canal", Panel.INFO);
+        pn.button("toggle", isOn(it) ? "Oprește" : "Porneste", isOn(it) ? Panel.WARN : Panel.OK);
         pn.button("sos", "Apel de urgenta", Panel.BAD);
         if (channels() != null) {
             for (String k : channels().getKeys(false)) {
@@ -222,7 +222,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
         if (it == null) return;
         if ("toggle".equals(button)) {
             ItemKit.setData(it, "on", isOn(it) ? "0" : "1");
-            c.info("Radio " + (isOn(it) ? "pornit" : "oprit") + ".");
+            c.info("Stația " + (isOn(it) ? "pornită" : "oprită") + ".");
             c.log(isOn(it) ? "ON" : "OFF", null, "");
         } else if (button.startsWith("c:")) {
             String chan = button.substring(2).toLowerCase(Locale.ROOT);
@@ -235,7 +235,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
             c.log("CHANNEL", null, chan);
         } else if ("sos".equals(button)) {
             if (!isOn(it)) {
-                c.err("Radioul e oprit.");
+                c.err("Stația e oprită.");
                 return;
             }
             if (!c.ready("sos", 15000)) return;

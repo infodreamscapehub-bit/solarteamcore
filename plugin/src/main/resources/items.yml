@@ -66,8 +66,8 @@ items:
     max-minutes: 120
 
   radio:
-    name: "&aRadio"
-    lore: ["&7/radio <mesaj> (sau /rd) pe canalul curent.", "&7Click dreapta: canal, pornit/oprit, urgenta."]
+    name: "&aStație portabilă"
+    lore: ["&7/statie deschide panoul stației.", "&7/radio <mesaj> (sau /rd) transmite pe canal.", "&7Click dreapta: panou. Shift+click: canal, urgență."]
     uses: -1
     default-channel: public
     channels:

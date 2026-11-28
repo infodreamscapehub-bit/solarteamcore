@@ -137,7 +137,7 @@ public final class MedicalHandlers {
             p.setHealth(Math.min(2.0, p.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
             p.setFireTicks(0);
             apply(p);
-            p.sendMessage("§c§lEsti la pamant. §7Sangerezi - cheama un medic pe radio sau la 112.");
+            p.sendMessage("§c§lEsti la pamant. §7Sangerezi - cheamă un medic pe stație sau la 112.");
             fx.log(p, "medical", "DOWN", p.getUniqueId(), p.getName(), "la pamant");
             alertEms(p, "Pacient la pamant", p.getName() + " sangereaza la " + loc(p.getLocation()) + ".");
         }
