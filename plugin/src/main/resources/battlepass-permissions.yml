@@ -1,0 +1,8 @@
+# Nodurile de permisiune LuckPerms ale Battle Pass (poti sa le redenumesti). Verificarea se face pe server la fiecare actiune.
+# OP are mereu acces complet. "admin" include editarea sezonului, recompenselor si misiunilor.
+nodes:
+  use: flowcity.battlepass.use              # folosirea Battle Pass (implicit toti jucatorii)
+  admin: flowcity.battlepass.admin          # sezon, recompense, misiuni, eveniment
+  players: flowcity.battlepass.players      # vede progresul jucatorilor si recompensele luate
+  xp: flowcity.battlepass.xp                # acorda / corecteaza XP (cu motiv, auditat) si inregistreaza evenimente
+  premium: flowcity.battlepass.premium      # acorda / retrage accesul Premium (cu motiv, auditat)

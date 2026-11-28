@@ -1,0 +1,13 @@
+# Sezonul activ al Battle Pass. Schimba id-ul (din FAdmin > Battle Pass > Sezon nou) ca sa incepi un sezon nou;
+# progresul si recompensele luate din sezoanele vechi raman salvate sub id-ul lor.
+season:
+  id: s1
+  number: 1              # numarul afisat in header (gol/0 = cifrele din id)
+  name: "Sezonul 1"
+  descr: ""
+  start: ""              # AAAA-LL-ZZ, gol = fara limita
+  end: ""                # dupa aceasta data progresul se opreste, dar recompensele deblocate se pot lua
+  levels: 30
+  xp-per-level: 100
+  premium-cost: 50000    # pretul Premium, din banii cash ai jucatorului (economia FlowCity); 0 = gratuit
+  premium-buyable: true  # false = Premium se acorda doar de staff (FAdmin > Battle Pass > Premium)

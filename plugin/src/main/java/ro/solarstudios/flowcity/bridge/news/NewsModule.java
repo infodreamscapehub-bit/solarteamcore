@@ -189,6 +189,7 @@ public final class NewsModule extends JsonModule {
                 return;
             }
             announce(id, cat, title, body, author, now);
+            ro.solarstudios.flowcity.bridge.battlepass.BattlepassModule.activity(p, "news");
             if (plugin.channel().hasMod(p)) sendList(p, false);
         }));
     }

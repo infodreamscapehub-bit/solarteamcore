@@ -618,6 +618,8 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         pr.dirty = true;
         trips.remove(p.getUniqueId());
         routes.remove(p.getUniqueId());
+        // tura incheiata normal si lucrata cel putin 5 minute efective: misiune Battle Pass
+        if (notify && sec >= 300) ro.solarstudios.flowcity.bridge.battlepass.BattlepassModule.activity(p, "shift");
         if (notify) {
             plugin.notifications().send(p, NotifyModule.Type.JOB, "Tura incheiata", text);
             if (note != null && !note.isEmpty()) msg(p, true, note);

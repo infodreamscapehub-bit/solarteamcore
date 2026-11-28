@@ -735,6 +735,8 @@ public final class TaxiModule extends JsonModule {
         note(cp, NotifyModule.Type.OK, "Taxi", "Ai platit " + amount + " lei pentru cursa. Multumim!");
         refresh(dp);
         refresh(cp);
+        // cursa reala (cel putin 300 m si jumatate de minut) si platita: misiune Battle Pass pentru taximetrist
+        if (dp != null && km >= 0.3 && secs >= 30) ro.solarstudios.flowcity.bridge.battlepass.BattlepassModule.activity(dp, "taxi");
         return Boolean.TRUE;
     }
 

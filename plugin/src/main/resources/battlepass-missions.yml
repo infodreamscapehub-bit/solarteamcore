@@ -1,0 +1,54 @@
+# Misiuni. Fiecare tip masoara o activitate REALA (nu se da XP pentru apasat butoane):
+#   missions - misiuni/livrari FJobs terminate      actions - actiuni platite in tura
+#   earn     - bani castigati din joburi ($)        xp      - XP de job castigat
+#   hours    - minute in tura                       drive   - metri condusi (odometrul vehiculului)
+#   fuel     - litri alimentati                     shop    - articole cumparate
+#   phone    - telefonul deschis
+#   taxi     - curse de taxi incasate (min. 300 m si 30 s)      repair - reparatii reusite cu trusa (item)
+#   ems      - stabilizare/tratament/pansament/defibrilare reusite (iteme medicale)
+#   police   - incatusari / potriviri de amprente reusite (iteme de politie)
+#   shift    - ture incheiate normal, de cel putin 5 minute     news   - stiri CNN publicate
+#   event    - participare la eveniment, inregistrata de staff (FAdmin > Battle Pass > Eveniment)
+# job: id-ul jobului din fjobs.yml (gol = orice job)
+#
+# Anti-farming pe activitatile numarate o data pe apel (taxi, repair, ems, police, shift, news, event):
+# pauza minima intre doua numarari si plafon zilnic pe jucator. 0 = fara limita.
+anti-farm:
+  taxi: {cooldown-seconds: 90, daily-cap: 20}
+  repair: {cooldown-seconds: 30, daily-cap: 30}
+  ems: {cooldown-seconds: 30, daily-cap: 30}
+  police: {cooldown-seconds: 60, daily-cap: 20}
+  shift: {cooldown-seconds: 600, daily-cap: 6}
+  news: {cooldown-seconds: 120, daily-cap: 10}
+  event: {cooldown-seconds: 0, daily-cap: 3}
+
+daily:
+  - {id: d_missions3, type: missions, target: 3, xp: 40, label: "Termina 3 misiuni FJobs"}
+  - {id: d_missions6, type: missions, target: 6, xp: 70, label: "Termina 6 misiuni FJobs"}
+  - {id: d_actions40, type: actions, target: 40, xp: 40, label: "Fa 40 de actiuni la job"}
+  - {id: d_earn2000, type: earn, target: 2000, xp: 50, label: "Castiga 2000$ din joburi"}
+  - {id: d_xp150, type: xp, target: 150, xp: 40, label: "Aduna 150 XP de job"}
+  - {id: d_drive2km, type: drive, target: 2000, xp: 45, label: "Condu 2 km"}
+  - {id: d_hours30, type: hours, target: 30, xp: 45, label: "Lucreaza 30 de minute"}
+  - {id: d_fuel20, type: fuel, target: 20, xp: 30, label: "Alimenteaza 20 de litri"}
+  - {id: d_shop3, type: shop, target: 3, xp: 25, label: "Cumpara 3 articole din magazin"}
+  - {id: d_phone1, type: phone, target: 1, xp: 15, label: "Deschide telefonul"}
+  - {id: d_taxi3, type: taxi, target: 3, xp: 50, label: "Finalizeaza 3 curse de taxi"}
+  - {id: d_repair2, type: repair, target: 2, xp: 50, label: "Repara 2 vehicule"}
+  - {id: d_ems2, type: ems, target: 2, xp: 50, label: "Ajuta 2 pacienti (EMS)"}
+  - {id: d_police2, type: police, target: 2, xp: 50, label: "Incatuseaza / identifica 2 persoane"}
+  - {id: d_shift1, type: shift, target: 1, xp: 60, label: "Finalizeaza o tura de lucru"}
+  - {id: d_news1, type: news, target: 1, xp: 40, label: "Publica o stire CNN"}
+weekly:
+  - {id: w_missions25, type: missions, target: 25, xp: 200, label: "Termina 25 de misiuni in saptamana asta"}
+  - {id: w_earn20000, type: earn, target: 20000, xp: 220, label: "Castiga 20000$ din joburi"}
+  - {id: w_actions300, type: actions, target: 300, xp: 180, label: "Fa 300 de actiuni la job"}
+  - {id: w_xp1500, type: xp, target: 1500, xp: 200, label: "Aduna 1500 XP de job"}
+  - {id: w_drive50km, type: drive, target: 50000, xp: 240, label: "Condu 50 km"}
+  - {id: w_hours300, type: hours, target: 300, xp: 220, label: "Lucreaza 5 ore"}
+  - {id: w_fuel200, type: fuel, target: 200, xp: 150, label: "Alimenteaza 200 de litri"}
+  - {id: w_taxi15, type: taxi, target: 15, xp: 220, label: "Finalizeaza 15 curse de taxi"}
+  - {id: w_repair10, type: repair, target: 10, xp: 220, label: "Repara 10 vehicule"}
+  - {id: w_ems10, type: ems, target: 10, xp: 220, label: "Ajuta 10 pacienti (EMS)"}
+  - {id: w_shift5, type: shift, target: 5, xp: 260, label: "Finalizeaza 5 ture de lucru"}
+  - {id: w_event1, type: event, target: 1, xp: 250, label: "Participa la un eveniment"}

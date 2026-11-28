@@ -485,8 +485,32 @@ public final class FlowCityItemActions implements Listener {
         Location l = actor == null ? null : actor.getLocation();
         log.add(actor == null ? null : actor.getUniqueId(), actor == null ? "sistem" : actor.getName(), item, action, target, targetName, detail,
             l == null ? "" : l.getWorld().getName(), l == null ? 0 : l.getBlockX(), l == null ? 0 : l.getBlockY(), l == null ? 0 : l.getBlockZ());
+        if (actor != null) {
+            // activitati RP reale reusite -> misiuni Battle Pass (cu pauza si plafon zilnic pe tip, in battlepass-missions.yml)
+            String bp = bpActivity(item, action);
+            if (!bp.isEmpty()) ro.solarstudios.flowcity.bridge.battlepass.BattlepassModule.activity(actor, bp);
+        }
         if (actor != null && bodycam != null && !"CANCEL".equals(action) && !"DENIED".equals(action) && !"ISSUE".equals(action)) {
             bodycam.autoMark(actor, item + " " + action + (targetName == null ? "" : " -> " + targetName));
+        }
+    }
+
+    /** Ce misiune Battle Pass reprezinta o actiune de item reusita ("" = niciuna). */
+    static String bpActivity(String item, String action) {
+        if (action == null) return "";
+        switch (action) {
+            case "STABILIZE":
+            case "TREAT":
+            case "HEAL":
+            case "SHOCK_OK":
+                return "ems";
+            case "REPAIR":
+                return "repair";
+            case "CUFF":
+            case "MATCH":
+                return "police";
+            default:
+                return "";
         }
     }
 
