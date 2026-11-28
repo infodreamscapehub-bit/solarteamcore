@@ -47,6 +47,7 @@ public final class RadioClient extends JsonClientModule {
     @Override
     public void onLogout() {
         state = new JsonObject();
+        stateAt = 0;
     }
 
     public static void register() {

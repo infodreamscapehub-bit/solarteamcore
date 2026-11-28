@@ -12,32 +12,42 @@ import net.minecraft.client.gui.GuiGraphics;
 import ro.solarstudios.flowcity.module.JsonClientModule;
 
 /**
- * Ecranul radioului: creeaza si administreaza statii personale, vezi statii publice, ale mele, oficiale, invitatii si istoric.
- * Toata logica si validarea sunt pe server; aici se trimit doar actiuni si se afiseaza starea primita.
+ * Panoul STATIEI, lipit de marginea dreapta a ecranului: creeaza si administreaza statii personale, vezi statii publice, ale mele,
+ * oficiale, invitatii si istoric. Toata logica si validarea sunt pe server; aici se trimit doar actiuni si se afiseaza starea primita.
  */
 final class RadioScreen extends FScreen {
-    private static final int LISTW = 230;
-    private static final String[] TABS = {"Publice", "Ale mele", "Oficiale", "Invitații", "Istoric", "Admin"};
+    private static final int W = 340;
+    private static final int H = 420;
+    private static final String[] TABS = {"Publice", "Ale mele", "Oficiale", "Invit.", "Istoric", "Admin"};
     private static final String[] TYPES = {"PUBLIC", "PRIVATE", "PASSWORD", "GROUP"};
     private static final String[] TYPE_RO = {"Publică", "Privată", "Cu parolă", "Grup"};
 
+    /** 0 = lista, 1 = detaliile unei statii, 2 = creare. */
+    private int view;
     private int tab;
     private int scroll;
     private int mscroll;
     private long selected = -1;
     private String selMember = "";
-    private boolean creating;
     private int createType;
     private int ticks;
 
     RadioScreen() {
-        super("Radio", 620, 380);
+        super("Stație", W, H);
         setText("max", "10");
+    }
+
+    @Override
+    protected boolean dockRight() {
+        return true;
     }
 
     void result(boolean ok, String msg) {
         if (!msg.isEmpty()) toast(msg, !ok);
-        if (ok && creating) creating = false;
+        if (ok && view == 2) {
+            view = 1;
+            selected = -1;
+        }
     }
 
     @Override
@@ -107,93 +117,143 @@ final class RadioScreen extends FScreen {
     protected void paint(GuiGraphics g, int mx, int my) {
         shell(g);
         JsonObject st = st();
-        top(g, "Radio", clip(s(st, "voiceText"), 400, 6.4f, false), mx, my);
-        float x0 = px + 16;
-        float y0 = py + 58;
+        top(g, "STAȚIE", clip(s(st, "voiceText"), W - 80, 6.4f, false), mx, my);
+        float x0 = px + 14;
+        float cw = pw - 28;
+        if (RadioClient.stateAt == 0 && ticks > 30) {
+            FUi.empty(g, "search", "Serverul nu răspunde", "Pluginul FlowCityBridge lipsește sau e vechi. Rulează /statie diag în chat (staff).", px + pw / 2f, py + ph / 2f - 20, pw - 50);
+            return;
+        }
+        if (view == 2) {
+            drawBack(g, x0, py + 58, mx, my);
+            card(g, px + 8, py + 84, pw - 16, ph - 84 - 10);
+            drawCreate(g, px + 8, py + 84, pw - 16, ph - 84 - 10, mx, my);
+            drawModal(g, "Închide stația", "Stația se închide pentru toți membrii. Frecvența devine liberă.", "Închide", "Anulează", true, mx, my);
+            return;
+        }
+        if (view == 1) {
+            drawBack(g, x0, py + 58, mx, my);
+            card(g, px + 8, py + 84, pw - 16, ph - 84 - 10);
+            if (tab == 4) drawHistory(g, px + 8, py + 84, pw - 16, ph - 84 - 10);
+            else drawDetail(g, px + 8, py + 84, pw - 16, ph - 84 - 10, mx, my);
+            drawModal(g, "Închide stația", "Stația se închide pentru toți membrii. Frecvența devine liberă.", "Închide", "Anulează", true, mx, my);
+            return;
+        }
 
-        // etichete
+        // ---- stația curentă (sus, mereu vizibilă în vederea listă)
+        float y0 = py + 58;
+        boolean power = JsonClientModule.bool(st, "power", false);
+        boolean has = JsonClientModule.bool(st, "radio", false);
+        JsonObject active = st.has("active") && st.get("active").isJsonObject() ? st.getAsJsonObject("active") : null;
+        FTheme.panel(g, x0, y0, cw, 56, FTheme.R_MD, FTheme.PANEL_HI, FTheme.LINE);
+        if (!has) {
+            t(g, "Nu ai o stație portabilă la tine.", x0 + 12, y0 + 22, 7.4f, FTheme.WARN);
+            t(g, "Cere unui admin una (/fcitem give) sau cumpără din magazin.", x0 + 12, y0 + 36, 6.2f, FTheme.MUTED);
+        } else if (active != null) {
+            tx(g, clip(s(active, "name"), cw - 110, 8.8f, true), x0 + 12, y0 + 18, 8.8f, FTheme.TEXT);
+            tr(g, s(active, "freq") + " MHz", x0 + cw - 12, y0 + 18, 7.6f, FTheme.SKY);
+            String who = "liniște";
+            if (active.has("talking") && active.get("talking").isJsonArray() && active.getAsJsonArray("talking").size() > 0) {
+                StringBuilder sb = new StringBuilder();
+                for (JsonElement n : active.getAsJsonArray("talking")) sb.append(sb.length() > 0 ? ", " : "").append(n.getAsString());
+                who = "Vorbește: " + sb;
+            }
+            t(g, JsonClientModule.integer(active, "tunedCount", 0) + "/" + JsonClientModule.integer(active, "members", 0) + " conectați · " + clip(who, cw - 150, 6.4f, false),
+                x0 + 12, y0 + 32, 6.4f, FTheme.MUTED);
+            btn(g, "roff", "Deconectează", null, x0 + 12, y0 + 38, 92, 14, FUi.GHOST, true, mx, my, () -> RadioClient.act("off"));
+        } else {
+            t(g, "Neconectat la nicio stație", x0 + 12, y0 + 22, 7.8f, FTheme.TEXT);
+            t(g, "Alege o stație din listă sau creează una nouă.", x0 + 12, y0 + 36, 6.4f, FTheme.MUTED);
+        }
+        final boolean pw0 = power;
+        btn(g, "rpow", power ? "STAȚIE ON" : "STAȚIE OFF", null, x0 + cw - 12 - 78, y0 + 38, 78, 14, power ? FUi.PRIMARY : FUi.GHOST, has, mx, my, () -> {
+            JsonObject o = new JsonObject();
+            o.addProperty("on", !pw0);
+            RadioClient.act("power", o);
+        });
+
+        // ---- etichete (se rup pe doua randuri daca nu incap)
         float tx = x0;
+        float ty = y0 + 64;
         for (int i = 0; i < TABS.length; i++) {
             if (i == 5 && !admin()) continue;
             final int ti = i;
             String label = TABS[i] + (i == 3 && arr(st, "invites").size() > 0 ? " (" + arr(st, "invites").size() + ")" : "");
-            tx += chipAt(g, "rt" + i, label, tx, y0, 18, tab == i, mx, my, () -> {
+            float cwid = FUi.chipWidth(label, 18, false) + 4;
+            if (tx + cwid > x0 + cw + 1) {
+                tx = x0;
+                ty += 22;
+            }
+            tx += chipAt(g, "rt" + i, label, tx, ty, 18, tab == i, mx, my, () -> {
                 tab = ti;
                 scroll = 0;
-                creating = false;
+                if (ti == 4) view = 1;
             });
         }
-        // putere radio
-        boolean power = JsonClientModule.bool(st, "power", false);
-        boolean has = JsonClientModule.bool(st, "radio", false);
-        float pw2 = 84f;
-        btn(g, "rpow", power ? "Radio ON" : "Radio OFF", null, px + pw - 16 - pw2, y0 - 1, pw2, 20, power ? FUi.PRIMARY : FUi.GHOST, has, mx, my, () -> {
-            JsonObject o = new JsonObject();
-            o.addProperty("on", !power);
-            RadioClient.act("power", o);
-        });
-
-        float ly = y0 + 28;
-        float lh = ph - (ly - py) - 14;
-        drawList(g, x0, ly, lh, mx, my);
-
-        float dx = x0 + LISTW + 16;
-        float dw = px + pw - 16 - dx;
-        card(g, dx, ly, dw, lh);
-        if (creating) drawCreate(g, dx, ly, dw, lh, mx, my);
-        else if (tab == 4) drawHistory(g, dx, ly, dw, lh);
-        else drawDetail(g, dx, ly, dw, lh, mx, my);
+        float ly = ty + 26;
+        float lh = ph - (ly - py) - 12;
+        drawList(g, x0, ly, cw, lh, mx, my);
         drawModal(g, "Închide stația", "Stația se închide pentru toți membrii. Frecvența devine liberă.", "Închide", "Anulează", true, mx, my);
+    }
+
+    private void drawBack(GuiGraphics g, float x, float y, int mx, int my) {
+        btn(g, "rback", "Înapoi", "chev-left", x, y, 78, 20, FUi.GHOST, true, mx, my, () -> {
+            view = 0;
+            if (tab == 4) tab = 0;
+        });
     }
 
     // ------------------------------------------------------------------ lista
 
-    private void drawList(GuiGraphics g, float x0, float ly, float lh, int mx, int my) {
+    private void drawList(GuiGraphics g, float x0, float ly, float lw, float lh, int mx, int my) {
         if (tab == 0) {
-            input(g, "q", "Caută stație sau frecvență", x0, ly, LISTW, 20, 24, mx, my);
+            input(g, "q", "Caută stație sau frecvență", x0, ly, lw, 20, 24, mx, my);
             ly += 26;
             lh -= 26;
         }
         float createH = 24f;
         if (tab == 1 || tab == 0) lh -= createH + 6;
         List<JsonObject> rows = rows();
-        if (tab == 4) rows = new ArrayList<>();
-        float rowH = 46f;
-        int per = Math.max(1, (int) (lh / (rowH + 5)));
+        float rowH = 38f;
+        int per = Math.max(1, (int) (lh / (rowH + 4)));
         scroll = Math.max(0, Math.min(scroll, Math.max(0, rows.size() - per)));
-        if (rows.isEmpty() && tab != 4) {
-            FUi.empty(g, "search", tab == 3 ? "Nicio invitație" : "Nicio stație", "Nu există nimic în această listă.", x0 + LISTW / 2f, ly + lh / 2f - 10, LISTW);
+        if (rows.isEmpty()) {
+            FUi.empty(g, "search", tab == 3 ? "Nicio invitație" : "Nicio stație", "Nu există nimic în această listă.", x0 + lw / 2f, ly + lh / 2f - 10, lw);
         }
         float y = ly;
         for (int i = scroll; i < Math.min(rows.size(), scroll + per); i++) {
             JsonObject r = rows.get(i);
             long id = (long) JsonClientModule.num(r, "id", -1);
-            boolean sel = id == selected;
-            FUi.card(g, "rs" + id, x0, y, LISTW, rowH, true, mx, my);
-            if (sel) FTheme.panel(g, x0, y, LISTW, rowH, FTheme.R_MD, FTheme.alpha(FTheme.accent, 30), FTheme.accent);
-            tx(g, clip(s(r, "name"), LISTW - 90, 8.4f, true), x0 + 12, y + 17, 8.4f, FTheme.TEXT);
-            tr(g, s(r, "freq"), x0 + LISTW - 10, y + 17, 7.4f, FTheme.SKY);
-            t(g, JsonClientModule.integer(r, "members", 0) + "/" + JsonClientModule.integer(r, "max", 0) + " membri", x0 + 12, y + 38, 6.4f, FTheme.MUTED);
+            FUi.card(g, "rs" + id, x0, y, lw - 8, rowH, true, mx, my);
+            tx(g, clip(s(r, "name"), lw - 110, 8.2f, true), x0 + 12, y + 15, 8.2f, FTheme.TEXT);
+            tr(g, s(r, "freq"), x0 + lw - 18, y + 15, 7.2f, FTheme.SKY);
+            t(g, JsonClientModule.integer(r, "members", 0) + "/" + JsonClientModule.integer(r, "max", 0) + " membri", x0 + 12, y + 30, 6.2f, FTheme.MUTED);
             String role = s(r, "role");
-            if ("OWNER".equals(role)) pill(g, "OWNER", x0 + LISTW - 56, y + 25, FTheme.GOLD);
-            else if ("CO_OWNER".equals(role)) pill(g, "CO-OWNER", x0 + LISTW - 66, y + 25, FTheme.GOLD);
-            else if (JsonClientModule.bool(r, "locked", false)) pill(g, "PAROLĂ", x0 + LISTW - 52, y + 25, FTheme.WARN);
-            hit((int) x0, (int) y, LISTW, (int) rowH, () -> {
+            if ("OWNER".equals(role)) pillR(g, "OWNER", x0 + lw - 18, y + 22, FTheme.GOLD);
+            else if ("CO_OWNER".equals(role)) pillR(g, "CO-OWNER", x0 + lw - 18, y + 22, FTheme.GOLD);
+            else if (JsonClientModule.bool(r, "locked", false)) pillR(g, "PAROLĂ", x0 + lw - 18, y + 22, FTheme.WARN);
+            hit((int) x0, (int) y, (int) lw - 8, (int) rowH, () -> {
                 selected = id;
                 selMember = "";
-                creating = false;
+                view = 1;
                 mscroll = 0;
             });
-            y += rowH + 5;
+            y += rowH + 4;
         }
-        if (rows.size() > per) FUi.scrollbar(g, x0 + LISTW + 3, ly, lh, rows.size(), per, scroll);
+        if (rows.size() > per) FUi.scrollbar(g, x0 + lw - 5, ly, lh, rows.size(), per, scroll);
         if (tab == 0 || tab == 1) {
             boolean can = JsonClientModule.bool(st(), "radio", false);
-            btn(g, "rcreate", "CREEAZĂ RADIO", "plus", x0, ly + lh + 6, LISTW, createH, FUi.PRIMARY, can, mx, my, () -> {
-                creating = true;
+            btn(g, "rcreate", "CREEAZĂ STAȚIE", "plus", x0, ly + lh + 6, lw, createH, FUi.PRIMARY, can, mx, my, () -> {
+                view = 2;
                 selected = -1;
             });
         }
+    }
+
+    /** Eticheta aliniata la dreapta. */
+    private static void pillR(GuiGraphics g, String label, float right, float y, int color) {
+        float w = ro.solarstudios.flowcity.client.ui.Gfx.width(label, 6.4f, true) + 10f;
+        pill(g, label, right - w, y, color);
     }
 
     // ------------------------------------------------------------------ creare
@@ -215,7 +275,7 @@ final class RadioScreen extends FScreen {
         float cx = x + 14;
         for (int i = 0; i < TYPES.length; i++) {
             final int ti = i;
-            cx += chipAt(g, "rty" + i, TYPE_RO[i], cx, fy + 9, 18, createType == i, mx, my, () -> createType = ti);
+            cx += chipAt(g, "rty" + i, TYPE_RO[i], cx, fy + 9, 18, createType == i, mx, my, () -> createType = ti) + 0f;
         }
         fy += 38;
         boolean needPass = createType == 2;
@@ -231,7 +291,7 @@ final class RadioScreen extends FScreen {
             o.addProperty("pass", text("pass"));
             RadioClient.act("create", o);
         });
-        btn(g, "rcancel", "Anulează", null, x + 14 + fw / 2f + 6, by, fw / 2f - 6, 24, FUi.GHOST, true, mx, my, () -> creating = false);
+        btn(g, "rcancel", "Anulează", null, x + 14 + fw / 2f + 6, by, fw / 2f - 6, 24, FUi.GHOST, true, mx, my, () -> view = 0);
     }
 
     // ------------------------------------------------------------------ istoric
@@ -277,7 +337,7 @@ final class RadioScreen extends FScreen {
                 sel = active;
                 selected = (long) JsonClientModule.num(active, "id", -1);
             } else {
-                FUi.empty(g, "search", "Alege o stație", "Sau creează una nouă cu butonul CREEAZĂ RADIO.", x + w / 2f, y + h / 2f - 10, w - 40);
+                FUi.empty(g, "search", "Alege o stație", "Sau creează una nouă din listă.", x + w / 2f, y + h / 2f - 10, w - 40);
                 return;
             }
         }
@@ -291,41 +351,43 @@ final class RadioScreen extends FScreen {
         boolean invited = false;
         for (JsonElement e : arr(st(), "invites")) if (e.isJsonObject() && JsonClientModule.num(e.getAsJsonObject(), "id", -2) == sid) invited = true;
 
-        tx(g, clip(s(sel, "name"), w - 130, 11f, true), x + 14, y + 22, 11f, FTheme.TEXT);
-        tr(g, s(sel, "freq") + " MHz", x + w - 14, y + 22, 9f, FTheme.SKY);
+        tx(g, clip(s(sel, "name"), w - 120, 10.5f, true), x + 14, y + 22, 10.5f, FTheme.TEXT);
+        tr(g, s(sel, "freq") + " MHz", x + w - 14, y + 22, 8.6f, FTheme.SKY);
         float px2 = x + 14;
-        px2 += pill(g, s(sel, "type"), px2, y + 31, FTheme.ACCENT) + 5;
-        if (isActive) px2 += pill(g, "CONECTAT", px2, y + 31, FTheme.OK) + 5;
-        if (!role.isEmpty()) pill(g, role.replace("_", "-"), px2, y + 31, FTheme.GOLD);
-        t(g, "Owner: " + s(sel, "owner") + " · " + JsonClientModule.integer(sel, "members", 0) + "/" + JsonClientModule.integer(sel, "max", 0) + " membri", x + 14, y + 56, 6.8f, FTheme.MUTED);
+        px2 += pill(g, s(sel, "type"), px2, y + 30, FTheme.ACCENT) + 5;
+        if (isActive) px2 += pill(g, "CONECTAT", px2, y + 30, FTheme.OK) + 5;
+        if (!role.isEmpty()) pill(g, role.replace("_", "-"), px2, y + 30, FTheme.GOLD);
+        t(g, "Owner: " + s(sel, "owner") + " · " + JsonClientModule.integer(sel, "members", 0) + "/" + JsonClientModule.integer(sel, "max", 0) + " membri", x + 14, y + 54, 6.6f, FTheme.MUTED);
 
-        float by = y + 66;
-        float bw = 104f;
+        float by = y + 62;
         float bx = x + 14;
         boolean needPass = !member && JsonClientModule.bool(sel, "locked", false) && !invited && !official;
-        if (needPass) input(g, "jpass", "Parola stației", x + 14, by, 150, 20, 24, mx, my);
+        if (needPass) {
+            input(g, "jpass", "Parola stației", bx, by, w - 28, 20, 24, mx, my);
+            by += 26;
+        }
         if (!member && !official) {
-            float jx = needPass ? x + 170 : bx;
             final boolean inv = invited;
-            btn(g, "rjoin", inv ? "Acceptă invitația" : "Alătură-te", "plus", jx, by, 118, 20, FUi.PRIMARY, true, mx, my, () -> {
+            btn(g, "rjoin", inv ? "Acceptă invitația" : "Alătură-te", "plus", bx, by, 128, 20, FUi.PRIMARY, true, mx, my, () -> {
                 JsonObject o = idObj();
                 o.addProperty("pass", text("jpass"));
                 RadioClient.act(inv ? "accept" : "join", o);
             });
-            if (inv) btn(g, "rdec", "Refuză", null, jx + 124, by, 80, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("decline", idObj()));
+            if (inv) btn(g, "rdec", "Refuză", null, bx + 134, by, 80, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("decline", idObj()));
         } else {
-            if (!isActive) btn(g, "rtune", "Conectează", "target", bx, by, bw, 20, FUi.PRIMARY, true, mx, my, () -> RadioClient.act("tune", idObj()));
-            else btn(g, "roff", "Deconectează", null, bx, by, bw, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("off"));
-            if (!official && !owner) btn(g, "rleave", "Părăsește", null, bx + bw + 6, by, 90, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("leave", idObj()));
-            if (official) btn(g, "rofj", "Deschis conform jobului", null, bx + bw + 6, by, 150, 20, FUi.GHOST, false, mx, my, () -> {});
+            if (!isActive) btn(g, "rtune", "Conectează", "target", bx, by, 104, 20, FUi.PRIMARY, true, mx, my, () -> RadioClient.act("tune", idObj()));
+            else btn(g, "rtoff", "Deconectează", null, bx, by, 104, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("off"));
+            if (!official && !owner) btn(g, "rleave", "Părăsește", null, bx + 110, by, 90, 20, FUi.GHOST, true, mx, my, () -> RadioClient.act("leave", idObj()));
+            if (official) t(g, "Acces conform jobului", bx + 112, by + 13, 6.4f, FTheme.FAINT);
         }
         if (official || !member) return;
 
         // membri
-        float my0 = by + 28;
+        float my0 = by + 26;
         t(g, "Membri", x + 14, my0 + 6, 6.4f, FTheme.FAINT);
         JsonArray mem = arr(active != null && isActive ? active : sel, "memberList");
-        float listH = manage ? 74f : h - (my0 - y) - 20f;
+        float adminH = manage ? 26f + 26f + 26f + 26f + 26f + (owner ? 26f : 0f) : 0f;
+        float listH = Math.max(48f, h - (my0 - y) - 22f - adminH);
         int per = Math.max(1, (int) (listH / 16f));
         mscroll = Math.max(0, Math.min(mscroll, Math.max(0, mem.size() - per)));
         float ry = my0 + 10;
@@ -337,7 +399,7 @@ final class RadioScreen extends FScreen {
             if (hot) FTheme.panel(g, x + 12, ry - 1, w - 24, 15, 5, FTheme.alpha(FTheme.accent, 30), FTheme.accent);
             t(g, n, x + 18, ry + 9, 7f, JsonClientModule.bool(m, "online", false) ? FTheme.TEXT : FTheme.FAINT);
             String r = s(m, "role");
-            if (!"MEMBER".equals(r)) t(g, r.replace("_", "-"), x + 110, ry + 9, 6.2f, FTheme.GOLD);
+            if (!"MEMBER".equals(r)) t(g, r.replace("_", "-"), x + 118, ry + 9, 6.2f, FTheme.GOLD);
             tr(g, JsonClientModule.bool(m, "tuned", false) ? "conectat" : JsonClientModule.bool(m, "online", false) ? "online" : "offline", x + w - 18, ry + 9, 6.2f, JsonClientModule.bool(m, "tuned", false) ? FTheme.OK : FTheme.FAINT);
             hit((int) x + 12, (int) ry - 1, (int) w - 24, 15, () -> selMember = n);
             ry += 16f;
@@ -345,25 +407,32 @@ final class RadioScreen extends FScreen {
         if (mem.size() > per) FUi.scrollbar(g, x + w - 10, my0 + 10, listH, mem.size(), per, mscroll);
         if (!manage) return;
 
-        // administrare
+        // administrare (pe rânduri, ca să încapă în panoul îngust)
         float ay = my0 + 10 + listH + 8;
         input(g, "val", "Valoare (nume, frecvență, parolă, max sau jucător)", x + 14, ay, w - 28, 20, 24, mx, my);
         ay += 26;
         float cx = x + 14;
         cx += action(g, "Redenumește", "rename", "name", cx, ay, mx, my);
         cx += action(g, "Frecvență", "setfreq", "freq", cx, ay, mx, my);
-        cx += action(g, "Parolă", "setpass", "pass", cx, ay, mx, my);
+        action(g, "Parolă", "setpass", "pass", cx, ay, mx, my);
+        ay += 26;
+        cx = x + 14;
         cx += action(g, "Max", "setmax", "max", cx, ay, mx, my);
-        action(g, "Invită", "invite", "player", cx, ay, mx, my);
+        action(g, "Invită jucător", "invite", "player", cx, ay, mx, my);
         ay += 26;
         cx = x + 14;
         boolean pick = !selMember.isEmpty();
         cx += member(g, "Promovează", "promote", cx, ay, pick && owner, mx, my);
         cx += member(g, "Retrogradează", "demote", cx, ay, pick && owner, mx, my);
-        cx += member(g, "Scoate", "kick", cx, ay, pick, mx, my);
-        cx += member(g, "Dă ownership", "transfer", cx, ay, pick && owner, mx, my);
+        member(g, "Scoate", "kick", cx, ay, pick, mx, my);
+        ay += 26;
+        cx = x + 14;
+        member(g, "Dă ownership", "transfer", cx, ay, pick && owner, mx, my);
         if (owner) {
-            btn(g, "rclose", "Închide stația", "trash", x + w - 14 - 104, ay, 104, 20, FUi.DANGER, true, mx, my, () -> openModal(() -> RadioClient.act("close", idObj())));
+            btn(g, "rclose", "Închide stația", "trash", x + w - 14 - 104, ay, 104, 20, FUi.DANGER, true, mx, my, () -> openModal(() -> {
+                RadioClient.act("close", idObj());
+                view = 0;
+            }));
         }
     }
 
@@ -391,8 +460,7 @@ final class RadioScreen extends FScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        double lx = (mx - ox) / sc;
-        if (lx > px + 16 + LISTW + 16) mscroll = Math.max(0, mscroll - (int) Math.signum(delta));
+        if (view == 1) mscroll = Math.max(0, mscroll - (int) Math.signum(delta));
         else scroll = Math.max(0, scroll - (int) Math.signum(delta));
         return true;
     }
