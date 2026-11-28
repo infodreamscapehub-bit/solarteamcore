@@ -287,9 +287,17 @@ public final class InputSelfTest {
                     try {
                         f.setAccessible(true);
                         Object o = f.get(s);
-                        if (o instanceof EditBox) boxes.add((EditBox) o);
-                        else if (o instanceof List) for (Object x : (List<?>) o) if (x instanceof EditBox) boxes.add((EditBox) x);
-                        else if (o instanceof Map) for (Object x : ((Map<?, ?>) o).values()) if (x instanceof EditBox) boxes.add((EditBox) x);
+                        if (o instanceof EditBox) {
+                            boxes.add((EditBox) o);
+                        } else if (o instanceof List) {
+                            for (Object x : (List<?>) o) {
+                                if (x instanceof EditBox) boxes.add((EditBox) x);
+                            }
+                        } else if (o instanceof Map) {
+                            for (Object x : ((Map<?, ?>) o).values()) {
+                                if (x instanceof EditBox) boxes.add((EditBox) x);
+                            }
+                        }
                     } catch (Exception ignored) {
                     }
                 }
