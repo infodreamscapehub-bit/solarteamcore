@@ -311,6 +311,11 @@ public final class GpsData {
         loaded = true;
     }
 
+    /** Citeste o iconita (format icons.json); folosit si de biblioteca modului. */
+    static CIcon parseIconJson(JsonObject o) {
+        return parseIcon(o);
+    }
+
     private static CIcon parseIcon(JsonObject o) {
         CIcon ci = new CIcon();
         ci.id = JsonClientModule.str(o, "id", "");

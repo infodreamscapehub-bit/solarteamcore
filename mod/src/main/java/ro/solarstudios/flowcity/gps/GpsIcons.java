@@ -1,73 +1,144 @@
 package ro.solarstudios.flowcity.gps;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import ro.solarstudios.flowcity.client.ui.Gfx;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** Iconitele categoriilor GPS, desenate din forme simple (fara texturi). Un insemn rotund: disc inchis + inel + simbol. */
+/** Iconitele GPS: biblioteca vectoriala FlowCity (GpsIconLib) + iconitele serverului; marcaj de harta = disc colorat + glifa. */
 public final class GpsIcons {
     private GpsIcons() {}
 
     private static final int DARK = 0xFF0A1626;
+    /** Fundalul randurilor din bara (decupajele iconitelor de lista iau culoarea lui). */
+    public static final int ROW_BG = 0xFF0F1216;
 
-    /** Biblioteca iconitelor incluse in mod: {id, nume, categorie}. Toate sunt vectoriale (desenate cu Gfx), nu texturi PNG. */
-    public static final String[][] BUILTIN = {
-        {"police", "Poliție", "Poliție"},
-        {"hospital", "Spital", "Spital"},
-        {"bank", "Bancă", "Bancă"},
-        {"atm", "ATM", "ATM"},
-        {"shop", "Magazin", "Magazine"},
-        {"mall", "Mall", "Magazine"},
-        {"fuel", "Benzinărie", "Benzinării"},
-        {"repair", "Service auto", "Service Auto"},
-        {"tuning", "Tuning", "Tuning"},
-        {"city_hall", "Primărie", "Primărie"},
-        {"garage", "Garaj", "Garaje"},
-        {"restaurant", "Restaurant", "Restaurante"},
-        {"fishing", "Pescuit", "Zone de pescuit"},
-        {"bait", "Momeală", "Zone de pescuit"},
-        {"border", "Vamă", "Vama"},
-        {"home", "Proprietate", "Proprietăți"},
-        {"fire", "Pompieri", "Pompieri"},
-        {"dealer", "Dealership", "Dealership"},
-        {"jobs", "Job", "Joburi"},
-        {"park", "Recreere", "Zone de recreere"},
-        {"event", "Eveniment", "Evenimente"},
-        {"prison", "Închisoare", "Alte locații"},
-        {"pin", "Marcaj", "Alte locații"}
+    /** Biblioteca iconitelor incluse in mod (GpsIconLib, generata de tools/gps_icons.py): id -> forme normalizate. */
+    private static final Map<String, GpsData.CIcon> LIB = new LinkedHashMap<>();
+    private static final Map<String, Integer> LIB_COLOR = new HashMap<>();
+    private static final Map<String, String> LIB_GROUP = new HashMap<>();
+    private static final Map<String, Integer> GROUP_COLOR = new LinkedHashMap<>();
+
+    /** {id, nume, grup}: toate iconitele bibliotecii, in ordinea grupurilor. */
+    public static final String[][] BUILTIN;
+    /** Iconitele oferite pentru markerele personale (waypoint-uri): cele PERSONAL + cateva uzuale. */
+    public static final String[] WAYPOINT_SET = {
+        "pin", "flag", "star", "favorite", "my_home", "my_car", "meetup", "home", "shop", "fuel", "garage", "repair",
+        "restaurant", "bar", "park", "beach", "fisher", "miner", "jobs", "event", "spawn", "info", "danger", "illegal"
     };
+    /** Grupurile bibliotecii, in ordinea afisarii (filtrul din EDITOR HARTA > ICONITE). */
+    public static final String[] LIB_CATEGORIES;
 
-    /** Categoriile bibliotecii, in ordinea afisarii (cele personalizate vin din icons.json, cu categoria lor). */
-    public static final String[] LIB_CATEGORIES = {
-        "Poliție", "Spital", "Bancă", "ATM", "Magazine", "Benzinării", "Service Auto", "Tuning", "Primărie", "Garaje",
-        "Restaurante", "Pompieri", "Dealership", "Joburi", "Zone de recreere", "Evenimente", "Zone de pescuit", "Vama", "Proprietăți", "Alte locații"
-    };
+    static {
+        String[][] meta = GpsIconLib.META;
+        BUILTIN = new String[meta.length][];
+        for (int i = 0; i < meta.length; i++) {
+            BUILTIN[i] = new String[] {meta[i][0], meta[i][1], meta[i][2]};
+            LIB_COLOR.put(meta[i][0], GpsData.color(meta[i][3], 0xFF4DA3FF));
+            LIB_GROUP.put(meta[i][0], meta[i][2]);
+            try {
+                JsonObject o = new JsonObject();
+                o.addProperty("id", meta[i][0]);
+                o.addProperty("name", meta[i][1]);
+                o.addProperty("category", meta[i][2]);
+                o.add("shapes", new Gson().fromJson(GpsIconLib.SHAPES[i], JsonArray.class));
+                GpsData.CIcon ci = GpsData.parseIconJson(o);
+                if (ci != null) LIB.put(ci.id, ci);
+            } catch (RuntimeException ignored) {
+                // o iconita stricata nu trebuie sa opreasca restul bibliotecii
+            }
+        }
+        LIB_CATEGORIES = new String[GpsIconLib.GROUPS.length];
+        for (int i = 0; i < GpsIconLib.GROUPS.length; i++) {
+            LIB_CATEGORIES[i] = GpsIconLib.GROUPS[i][0];
+            GROUP_COLOR.put(GpsIconLib.GROUPS[i][0], GpsData.color(GpsIconLib.GROUPS[i][1], 0xFF4DA3FF));
+        }
+    }
 
-    /** Insemn de marcaj: raza r, culoarea categoriei; hot = evidentiat (inel dublu). */
-    public static void badge(GuiGraphics g, String icon, float cx, float cy, float r, int color, float alpha, boolean hot) {
-        int col = Gfx.fade(color, alpha);
-        Gfx.disc(g, cx, cy + 1f, r + 1.5f, Gfx.fade(0x66000000, alpha));
-        Gfx.disc(g, cx, cy, r, Gfx.fade(DARK, alpha));
-        Gfx.ring(g, cx, cy, r - 1.3f, r, col, col);
-        if (hot) Gfx.ring(g, cx, cy, r + 1.6f, r + 2.6f, Gfx.fade(0xFFFFFFFF, alpha * 0.9f), Gfx.fade(0xFFFFFFFF, alpha * 0.9f));
-        glyph(g, icon, cx, cy, r * 0.5f, col, alpha);
+    /** Exista in biblioteca? */
+    public static boolean known(String id) {
+        return id != null && LIB.containsKey(id);
+    }
+
+    /** Culoarea implicita a iconitei (nuanta din grupul ei); def daca nu e in biblioteca. */
+    public static int defaultColor(String id, int def) {
+        Integer c = id == null ? null : LIB_COLOR.get(id);
+        return c == null ? def : c;
+    }
+
+    /** Grupul iconitei din biblioteca ("" daca nu e). */
+    public static String groupOf(String id) {
+        String g = id == null ? null : LIB_GROUP.get(id);
+        return g == null ? "" : g;
+    }
+
+    /** Culoarea unui grup al bibliotecii (sau def). */
+    public static int groupColor(String group, int def) {
+        if (group == null) return def;
+        Integer c = GROUP_COLOR.get(group);
+        if (c == null) c = GROUP_COLOR.get(group.toUpperCase(java.util.Locale.ROOT));
+        return c == null ? def : c;
+    }
+
+    /** Iconita potrivita pentru un nume de categorie (ex. „Farmacie" -> pharmacy); null daca nu gasim. */
+    public static String suggest(String name) {
+        String n = GpsData.norm(name == null ? "" : name).trim();
+        if (n.isEmpty()) return null;
+        String partial = null;
+        for (String[] b : BUILTIN) {
+            String bn = GpsData.norm(b[1]);
+            if (bn.equals(n) || b[0].equals(n)) return b[0];
+            if (partial == null) {
+                for (String part : bn.split("[ /]+")) {
+                    if (part.length() >= 4 && (n.contains(part) || part.contains(n) && n.length() >= 4)) {
+                        partial = b[0];
+                        break;
+                    }
+                }
+            }
+        }
+        return partial;
+    }
+
+    /** Glifa trebuie inchisa la culoare pe fundaluri deschise (galben, nisip), alba in rest. */
+    public static int inkFor(int color) {
+        float r = ((color >> 16) & 255) / 255f;
+        float gg = ((color >> 8) & 255) / 255f;
+        float b = (color & 255) / 255f;
+        float lum = 0.2126f * r + 0.7152f * gg + 0.0722f * b;
+        return lum > 0.6f ? 0xFF14161A : 0xFFFFFFFF;
     }
 
     /**
-     * Marcaj de harta: simbolul mare, colorat, cu contur intunecat in jur (fara disc), ca sa se vada pe orice teren.
-     * u = unitate (simbolul acopera aprox. +-1.1u); hot = inel alb in jurul lui.
+     * Marcaj de harta (acelasi in GPS, editor, minimap): disc in culoarea categoriei, contur fin inchis pentru orice teren,
+     * glifa alba (sau inchisa pe culori deschise) cu decupaje in culoarea discului. r = raza discului.
      */
+    public static void marker(GuiGraphics g, String icon, float cx, float cy, float r, int color, float alpha, boolean hot) {
+        int col = 0xFF000000 | color;
+        Gfx.disc(g, cx, cy + 0.6f, r + 1.4f, Gfx.fade(0x55000000, alpha));
+        Gfx.disc(g, cx, cy, r + 1f, Gfx.fade(0xF0101216, alpha));
+        Gfx.disc(g, cx, cy, r, Gfx.fade(col, alpha));
+        if (hot) Gfx.ring(g, cx, cy, r + 1.8f, r + 3f, Gfx.fade(0xFFFFFFFF, alpha * 0.95f), Gfx.fade(0xFFFFFFFF, alpha * 0.95f));
+        glyph(g, icon, cx, cy, r * 0.58f, Gfx.fade(inkFor(col), alpha), Gfx.fade(col, alpha), alpha);
+    }
+
+    /** Insemn (editor, liste mari): acelasi stil ca marcajul de harta. */
+    public static void badge(GuiGraphics g, String icon, float cx, float cy, float r, int color, float alpha, boolean hot) {
+        marker(g, icon, cx, cy, r, color, alpha, hot);
+    }
+
+    /** Marcaj de harta dupa unitatea glifei u (compatibil cu apelurile vechi): discul are raza ~1.45u. */
     public static void pin(GuiGraphics g, String icon, float cx, float cy, float u, int color, float alpha, boolean hot) {
-        int halo = Gfx.fade(0xFF050B14, alpha);
-        float o = Math.max(0.9f, u * 0.26f);
-        glyph(g, icon, cx - o, cy, u, halo, alpha);
-        glyph(g, icon, cx + o, cy, u, halo, alpha);
-        glyph(g, icon, cx, cy - o, u, halo, alpha);
-        glyph(g, icon, cx, cy + o, u, halo, alpha);
-        if (hot) {
-            int w = Gfx.fade(0xFFFFFFFF, alpha * 0.9f);
-            Gfx.ring(g, cx, cy, u * 1.45f, u * 1.45f + 1.3f, w, w);
-        }
-        glyph(g, icon, cx, cy, u, Gfx.fade(color, alpha), alpha);
+        marker(g, icon, cx, cy, Math.max(3.2f, u * 1.45f), color, alpha, hot);
+    }
+
+    /** Varianta mica de lista: glifa in culoarea categoriei pe fundalul randului (size = latura). */
+    public static void listIcon(GuiGraphics g, String icon, float cx, float cy, float size, int color, float alpha) {
+        glyph(g, icon, cx, cy, size * 0.44f, Gfx.fade(0xFF000000 | color, alpha), Gfx.fade(ROW_BG, alpha), alpha);
     }
 
     /** Pin in forma de picatura: varful la (x, y), r = raza capului. Contur inchis + gaura centrala. */
@@ -83,137 +154,17 @@ public final class GpsIcons {
         Gfx.disc(g, x, y - r * 2.05f, r * 0.4f, Gfx.fade(hole, alpha));
     }
 
-    /** Doar simbolul (fara insemn), u = unitate (aprox. jumatate din raza insemnului). */
+    /** Doar simbolul (fara insemn), u = unitate (simbolul acopera aprox. +-1u); decupajele iau culoarea inchisa implicita. */
     public static void glyph(GuiGraphics g, String icon, float cx, float cy, float u, int col, float alpha) {
-        int dk = Gfx.fade(DARK, alpha);
-        switch (icon == null ? "" : icon) {
-            case "mall":
-                Gfx.rrect(g, cx - 0.9f * u, cy - 0.35f * u, 1.8f * u, 1.45f * u, 1.2f, col);
-                Gfx.ring(g, cx, cy - 0.35f * u, 0.38f * u, 0.58f * u, col, col);
-                Gfx.rrect(g, cx - 0.9f * u, cy - 0.35f * u, 1.8f * u, 0.4f * u, 0f, Gfx.fade(0x33000000, alpha));
-                break;
-            case "bait":
-            case "fishing":
-                Gfx.line(g, cx + 0.2f * u, cy - 1.0f * u, cx + 0.2f * u, cy + 0.3f * u, 1.3f, col);
-                Gfx.ring(g, cx - 0.2f * u, cy + 0.35f * u, 0.4f * u, 0.65f * u, col, col);
-                Gfx.disc(g, cx + 0.2f * u, cy - 1.0f * u, 0.22f * u, col);
-                break;
-            case "city_hall":
-                Gfx.poly(g, new float[] {cx - 1.0f * u, cy - 0.25f * u, cx, cy - 1.0f * u, cx + 1.0f * u, cy - 0.25f * u}, col);
-                Gfx.rrect(g, cx - 0.8f * u, cy - 0.2f * u, 1.6f * u, 1.1f * u, 0f, col);
-                Gfx.rrect(g, cx - 0.22f * u, cy + 0.2f * u, 0.44f * u, 0.7f * u, 0f, dk);
-                break;
-            case "police":
-                Gfx.poly(g, new float[] {cx - 0.85f * u, cy - 0.95f * u, cx + 0.85f * u, cy - 0.95f * u, cx + 0.85f * u, cy + 0.15f * u, cx, cy + 1.05f * u, cx - 0.85f * u, cy + 0.15f * u}, col);
-                Gfx.disc(g, cx, cy - 0.15f * u, 0.28f * u, dk);
-                break;
-            case "tuning":
-                Gfx.line(g, cx - 0.8f * u, cy + 0.8f * u, cx + 0.8f * u, cy - 0.8f * u, 1.8f, col);
-                Gfx.line(g, cx - 0.8f * u, cy - 0.8f * u, cx + 0.8f * u, cy + 0.8f * u, 1.8f, col);
-                Gfx.disc(g, cx + 0.8f * u, cy - 0.8f * u, 0.32f * u, col);
-                Gfx.disc(g, cx - 0.8f * u, cy - 0.8f * u, 0.32f * u, col);
-                break;
-            case "border":
-                Gfx.rrect(g, cx - 1.0f * u, cy - 0.35f * u, 2.0f * u, 0.5f * u, 0f, col);
-                Gfx.rrect(g, cx - 0.55f * u, cy - 0.35f * u, 0.38f * u, 0.5f * u, 0f, dk);
-                Gfx.rrect(g, cx + 0.25f * u, cy - 0.35f * u, 0.38f * u, 0.5f * u, 0f, dk);
-                Gfx.rrect(g, cx - 1.0f * u, cy - 0.35f * u, 0.3f * u, 1.4f * u, 0f, col);
-                break;
-            case "hospital":
-                Gfx.rrect(g, cx - 0.28f * u, cy - 0.95f * u, 0.56f * u, 1.9f * u, 0f, col);
-                Gfx.rrect(g, cx - 0.95f * u, cy - 0.28f * u, 1.9f * u, 0.56f * u, 0f, col);
-                break;
-            case "bank":
-                Gfx.poly(g, new float[] {cx - 1.0f * u, cy - 0.3f * u, cx, cy - 1.0f * u, cx + 1.0f * u, cy - 0.3f * u}, col);
-                for (int i = -1; i <= 1; i++) Gfx.rrect(g, cx + i * 0.6f * u - 0.16f * u, cy - 0.15f * u, 0.32f * u, 0.9f * u, 0f, col);
-                Gfx.rrect(g, cx - 1.0f * u, cy + 0.85f * u, 2.0f * u, 0.22f * u, 0f, col);
-                break;
-            case "atm":
-                Gfx.text(g, "$", cx, cy + 0.72f * u, 2.1f * u, col, 1, true, 0f);
-                break;
-            case "fuel":
-                Gfx.rrect(g, cx - 0.7f * u, cy - 0.95f * u, 1.1f * u, 1.9f * u, 1.2f, col);
-                Gfx.rrect(g, cx - 0.5f * u, cy - 0.7f * u, 0.7f * u, 0.55f * u, 0f, dk);
-                Gfx.line(g, cx + 0.4f * u, cy - 0.5f * u, cx + 0.9f * u, cy - 0.1f * u, 1.3f, col);
-                Gfx.line(g, cx + 0.9f * u, cy - 0.1f * u, cx + 0.9f * u, cy + 0.6f * u, 1.3f, col);
-                break;
-            case "repair":
-                Gfx.disc(g, cx, cy, 0.7f * u, col);
-                for (int i = 0; i < 4; i++) {
-                    double a = Math.PI / 4 * i;
-                    float dx = (float) Math.cos(a) * 1.0f * u;
-                    float dy = (float) Math.sin(a) * 1.0f * u;
-                    Gfx.line(g, cx - dx, cy - dy, cx + dx, cy + dy, 1.8f, col);
-                }
-                Gfx.disc(g, cx, cy, 0.32f * u, dk);
-                break;
-            case "shop":
-                Gfx.poly(g, new float[] {cx - 0.95f * u, cy - 0.35f * u, cx + 0.95f * u, cy - 0.35f * u, cx + 0.65f * u, cy + 0.75f * u, cx - 0.65f * u, cy + 0.75f * u}, col);
-                Gfx.line(g, cx - 0.6f * u, cy - 0.35f * u, cx - 0.25f * u, cy - 0.95f * u, 1.2f, col);
-                Gfx.line(g, cx + 0.6f * u, cy - 0.35f * u, cx + 0.25f * u, cy - 0.95f * u, 1.2f, col);
-                break;
-            case "garage":
-                Gfx.poly(g, new float[] {cx - 0.5f * u, cy - 0.7f * u, cx + 0.45f * u, cy - 0.7f * u, cx + 0.8f * u, cy - 0.1f * u, cx - 0.8f * u, cy - 0.1f * u}, col);
-                Gfx.rrect(g, cx - 1.05f * u, cy - 0.15f * u, 2.1f * u, 0.75f * u, 1.2f, col);
-                Gfx.disc(g, cx - 0.5f * u, cy + 0.6f * u, 0.3f * u, dk);
-                Gfx.disc(g, cx + 0.5f * u, cy + 0.6f * u, 0.3f * u, dk);
-                Gfx.disc(g, cx - 0.5f * u, cy + 0.6f * u, 0.16f * u, col);
-                Gfx.disc(g, cx + 0.5f * u, cy + 0.6f * u, 0.16f * u, col);
-                break;
-            case "prison":
-                Gfx.rrect(g, cx - 0.9f * u, cy - 0.9f * u, 1.8f * u, 1.8f * u, 1.2f, col);
-                for (int i = -1; i <= 1; i++) Gfx.rrect(g, cx + i * 0.5f * u - 0.1f * u, cy - 0.75f * u, 0.2f * u, 1.5f * u, 0f, dk);
-                break;
-            case "restaurant":
-                Gfx.line(g, cx - 0.55f * u, cy - 0.95f * u, cx - 0.55f * u, cy + 0.95f * u, 1.5f, col);
-                Gfx.line(g, cx - 0.85f * u, cy - 0.95f * u, cx - 0.85f * u, cy - 0.2f * u, 1.2f, col);
-                Gfx.line(g, cx - 0.25f * u, cy - 0.95f * u, cx - 0.25f * u, cy - 0.2f * u, 1.2f, col);
-                Gfx.line(g, cx - 0.85f * u, cy - 0.2f * u, cx - 0.25f * u, cy - 0.2f * u, 1.4f, col);
-                Gfx.line(g, cx + 0.6f * u, cy - 0.95f * u, cx + 0.6f * u, cy + 0.95f * u, 1.5f, col);
-                Gfx.poly(g, new float[] {cx + 0.6f * u, cy - 0.95f * u, cx + 0.95f * u, cy - 0.5f * u, cx + 0.95f * u, cy + 0.15f * u, cx + 0.6f * u, cy + 0.15f * u}, col);
-                break;
-            case "fire":
-                Gfx.poly(g, new float[] {cx, cy - 1.0f * u, cx + 0.75f * u, cy + 0.05f * u, cx + 0.5f * u, cy + 0.9f * u, cx - 0.5f * u, cy + 0.9f * u, cx - 0.75f * u, cy + 0.05f * u}, col);
-                Gfx.disc(g, cx, cy + 0.55f * u, 0.32f * u, dk);
-                break;
-            case "dealer":
-                Gfx.poly(g, new float[] {cx - 0.5f * u, cy - 0.45f * u, cx + 0.45f * u, cy - 0.45f * u, cx + 0.8f * u, cy + 0.15f * u, cx - 0.8f * u, cy + 0.15f * u}, col);
-                Gfx.rrect(g, cx - 1.05f * u, cy + 0.1f * u, 2.1f * u, 0.7f * u, 1.2f, col);
-                Gfx.disc(g, cx - 0.5f * u, cy + 0.8f * u, 0.26f * u, dk);
-                Gfx.disc(g, cx + 0.5f * u, cy + 0.8f * u, 0.26f * u, dk);
-                Gfx.disc(g, cx, cy - 0.85f * u, 0.22f * u, col);
-                break;
-            case "jobs":
-                Gfx.rrect(g, cx - 0.95f * u, cy - 0.35f * u, 1.9f * u, 1.3f * u, 1.4f, col);
-                Gfx.ring(g, cx, cy - 0.4f * u, 0.32f * u, 0.52f * u, col, col);
-                Gfx.rrect(g, cx - 0.95f * u, cy + 0.15f * u, 1.9f * u, 0.14f * u, 0f, dk);
-                break;
-            case "park":
-                Gfx.disc(g, cx, cy - 0.35f * u, 0.75f * u, col);
-                Gfx.rrect(g, cx - 0.13f * u, cy + 0.2f * u, 0.26f * u, 0.8f * u, 0f, col);
-                break;
-            case "event":
-                Gfx.poly(g, new float[] {cx, cy - 1.0f * u, cx + 0.3f * u, cy - 0.3f * u, cx - 0.3f * u, cy - 0.3f * u}, col);
-                Gfx.poly(g, new float[] {cx, cy + 1.0f * u, cx + 0.3f * u, cy + 0.3f * u, cx - 0.3f * u, cy + 0.3f * u}, col);
-                Gfx.poly(g, new float[] {cx - 1.0f * u, cy, cx - 0.3f * u, cy - 0.3f * u, cx - 0.3f * u, cy + 0.3f * u}, col);
-                Gfx.poly(g, new float[] {cx + 1.0f * u, cy, cx + 0.3f * u, cy - 0.3f * u, cx + 0.3f * u, cy + 0.3f * u}, col);
-                Gfx.rrect(g, cx - 0.3f * u, cy - 0.3f * u, 0.6f * u, 0.6f * u, 0f, col);
-                break;
-            case "home":
-                Gfx.poly(g, new float[] {cx - 1.0f * u, cy - 0.1f * u, cx, cy - 1.0f * u, cx + 1.0f * u, cy - 0.1f * u}, col);
-                Gfx.rrect(g, cx - 0.7f * u, cy - 0.1f * u, 1.4f * u, 1.0f * u, 0f, col);
-                break;
-            default:
-                GpsData.CIcon ci = icon == null ? null : GpsData.customIcons.get(icon);
-                if (ci != null) {
-                    custom(g, ci, cx, cy, u, col, dk);
-                    break;
-                }
-                Gfx.disc(g, cx, cy - 0.25f * u, 0.7f * u, col);
-                Gfx.poly(g, new float[] {cx - 0.55f * u, cy + 0.05f * u, cx + 0.55f * u, cy + 0.05f * u, cx, cy + 1.0f * u}, col);
-                Gfx.disc(g, cx, cy - 0.25f * u, 0.28f * u, dk);
-                break;
-        }
+        glyph(g, icon, cx, cy, u, col, Gfx.fade(DARK, alpha), alpha);
+    }
+
+    /** Simbolul cu culoarea decupajelor data (cut): biblioteca modului, apoi iconitele serverului, apoi marcajul generic. */
+    public static void glyph(GuiGraphics g, String icon, float cx, float cy, float u, int col, int cut, float alpha) {
+        GpsData.CIcon ci = icon == null ? null : LIB.get(icon);
+        if (ci == null && icon != null) ci = GpsData.customIcons.get(icon);
+        if (ci == null) ci = LIB.get("pin");
+        if (ci != null) custom(g, ci, cx, cy, u, col, cut);
     }
 
     /** Deseneaza o iconita personalizata (forme normalizate in -1..1, scalate cu u). */

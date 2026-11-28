@@ -268,7 +268,7 @@ public final class MiniMapRenderer {
             if (GpsNav.isTarget(l.id)) continue;
             project(l.x, l.z);
             if (!MiniMapClip.inside(clip, clipN, outX, outY)) continue;
-            GpsIcons.drop(g, outX, outY + 2f, 2.9f, 0xFFFFFFFF, l.color, 1f);
+            GpsIcons.marker(g, l.icon, outX, outY, MiniMapSettings.lowPerf ? 3f : 3.6f, l.color, 1f, false);
             drawn++;
         }
     }

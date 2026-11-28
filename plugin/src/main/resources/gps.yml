@@ -44,8 +44,9 @@ groups:
   - "COMERCIALE"
   - "SPECIALE"
 
-# Categorii. icon: mall, bait, city_hall, police, tuning, border, fishing, hospital, bank, atm, fuel, repair, shop, garage, prison,
-# restaurant, fire, dealer, jobs, park, event, pin
+# Categorii. icon = una din cele 92 de iconite ale bibliotecii FlowCity (lista completa + previzualizare: tools/gps-icons-preview.html
+# din repo, sau EDITOR HARTA > ICONITE in joc). La prima pornire, pluginul adauga o singura data catalogul complet de categorii
+# (Institutii, Servicii, Comert, Mancare, Joburi, Transport, Recreere, Locuinte, Evenimente) - vezi GpsCatalog.
 categories:
   MALL:         {name: "Mall",          group: "COMERCIALE", icon: mall,      color: "#F5A524"}
   MOMEALA:      {name: "Momeală",       group: "COMERCIALE", icon: bait,      color: "#35C6E0"}
