@@ -16,13 +16,15 @@ import ro.solarstudios.flowcity.compat.GuiGraphics;
  * Totul se salveaza pe server, in battlepass.yml.
  */
 public final class BattlepassAdminScreen extends FlowScreen {
-    private static final String[] TABS = {"SEZON", "NIVELURI", "MISIUNI"};
-    private static final String[] REWARD_TYPES = {"", "money", "bank", "item", "xp", "command"};
-    private static final String[] MISSION_TYPES = {"missions", "actions", "earn", "xp", "hours", "drive", "fuel", "shop", "phone"};
+    private static final String[] TABS = {"SEZON", "NIVELURI", "MISIUNI", "JUCATORI"};
+    private static final String[] REWARD_TYPES = {"", "money", "bank", "item", "fcitem", "badge", "xp", "command"};
+    private static final String[] MISSION_TYPES = {"missions", "actions", "earn", "xp", "hours", "drive", "fuel", "shop", "phone",
+        "taxi", "repair", "ems", "police", "shift", "news", "event"};
     /** Ce masoara fiecare tip de misiune, ca adminul sa stie ce pune la "obiectiv". */
     private static final String[] MISSION_HINT = {
         "misiuni de job terminate", "actiuni platite in tura", "bani castigati ($)", "XP de job",
-        "minute lucrate in tura", "metri condusi", "litri alimentati", "articole cumparate", "deschideri de telefon"
+        "minute lucrate in tura", "metri condusi", "litri alimentati", "articole cumparate", "deschideri de telefon",
+        "curse de taxi", "reparatii", "interventii EMS", "actiuni de politie", "ture inchise", "stiri publicate", "evenimente (confirmate de staff)"
     };
 
     // sezon
@@ -39,6 +41,13 @@ public final class BattlepassAdminScreen extends FlowScreen {
     private final TextFieldWidget rMaterial = field("material", 48, null);
     private final TextFieldWidget rCommand = field("comanda (fara /)", 180, null);
     private final TextFieldWidget rLabel = field("eticheta (optional)", 32, null);
+    private final TextFieldWidget rFcItem = field("id item FlowCity", 32, null);
+    private final TextFieldWidget rBadge = field("badge / titlu", 32, null);
+    // jucatori
+    private final TextFieldWidget pSearch = field("cauta jucator", 24, null);
+    private final TextFieldWidget pReason = field("motiv (obligatoriu)", 80, null);
+    private final TextFieldWidget pAmount = field("XP", 8, null);
+    private final TextFieldWidget pEvent = field("nume eveniment", 40, null);
     // misiune
     private final TextFieldWidget mId = field("id", 24, null);
     private final TextFieldWidget mLabel = field("text afisat", 48, null);
@@ -55,11 +64,14 @@ public final class BattlepassAdminScreen extends FlowScreen {
     private String mSection = "daily";
     private String mType = "actions";
     private boolean loaded;
+    private boolean rRare;
+    private int pSel = -1;
+    private int pPage;
 
     public BattlepassAdminScreen() {
         super("Battlepass - editor", 540, 300);
         java.util.Collections.addAll(all, sName, sDescr, sStart, sEnd, sLevels, sXp, sCost, sNewId,
-            rAmount, rMaterial, rCommand, rLabel, mId, mLabel, mTarget, mXp, mJob);
+            rAmount, rMaterial, rCommand, rLabel, rFcItem, rBadge, pSearch, pReason, pAmount, pEvent, mId, mLabel, mTarget, mXp, mJob);
     }
 
     @Override
@@ -94,6 +106,9 @@ public final class BattlepassAdminScreen extends FlowScreen {
         rAmount.setValue("");
         rMaterial.setValue("");
         rCommand.setValue("");
+        rFcItem.setValue("");
+        rBadge.setValue("");
+        rRare = false;
         for (BattlepassClient.Reward r : BattlepassClient.adminRewards) {
             if (r.level == selLevel) {
                 rLabel.setValue("free".equals(selTrack) ? r.free : r.premium);
@@ -136,12 +151,14 @@ public final class BattlepassAdminScreen extends FlowScreen {
             cx += chip(g, TABS[i], cx, y, 72, 15, mx, my, tab == i, Theme.ACCENT, () -> {
                 tab = fi;
                 scroll = 0;
+                if (fi == 3) BattlepassClient.requestPlayers(pSearch.getValue().trim(), pPage);
             }) + 4;
         }
         y += 22;
         if (tab == 0) season(g, mx, my, x0, y);
         else if (tab == 1) levels(g, mx, my, x0, y);
-        else missions(g, mx, my, x0, y);
+        else if (tab == 2) missions(g, mx, my, x0, y);
+        else players(g, mx, my, x0, y);
     }
 
     private void show(TextFieldWidget f) {
@@ -253,12 +270,18 @@ public final class BattlepassAdminScreen extends FlowScreen {
             loadReward();
         });
         ry += 20;
-        int tw = (rw - 15) / 6;
+        int tw = (rw - 9) / 4;
         int tx = rx;
+        int n = 0;
         for (String t : REWARD_TYPES) {
+            if (t.isEmpty()) continue;
             final String ft = t;
-            chip(g, t.isEmpty() ? "-" : t, tx, ry, tw, 13, mx, my, rType.equals(t), Theme.ACCENT, () -> rType = ft);
+            chip(g, t, tx, ry, tw, 13, mx, my, rType.equals(t), Theme.ACCENT, () -> rType = ft);
             tx += tw + 3;
+            if (++n == 4) {
+                tx = rx;
+                ry += 16;
+            }
         }
         ry += 19;
         Ui.text(g, "command".equals(rType) ? "Valoare (%amount%)" : "Cantitate / suma", rx, ry, Theme.MUTED);
@@ -268,6 +291,14 @@ public final class BattlepassAdminScreen extends FlowScreen {
             Ui.text(g, "Material", rx + half + 6, ry, Theme.MUTED);
             show(rMaterial);
             drawField(g, rMaterial, rx + half + 6, ry + 10, half, 15, mx, my);
+        } else if ("fcitem".equals(rType)) {
+            Ui.text(g, "Item FlowCity (id)", rx + half + 6, ry, Theme.MUTED);
+            show(rFcItem);
+            drawField(g, rFcItem, rx + half + 6, ry + 10, half, 15, mx, my);
+        } else if ("badge".equals(rType)) {
+            Ui.text(g, "Badge / titlu", rx + half + 6, ry, Theme.MUTED);
+            show(rBadge);
+            drawField(g, rBadge, rx + half + 6, ry + 10, half, 15, mx, my);
         }
         ry += 30;
         if ("command".equals(rType)) {
@@ -279,7 +310,9 @@ public final class BattlepassAdminScreen extends FlowScreen {
         Ui.text(g, "Eticheta afisata (gol = generata)", rx, ry, Theme.MUTED);
         show(rLabel);
         drawField(g, rLabel, rx, ry + 10, rw, 15, mx, my);
-        ry += 32;
+        ry += 30;
+        chip(g, rRare ? "RARA: DA (animatie speciala)" : "RARA: NU", rx, ry, rw, 13, mx, my, rRare, Theme.WARN, () -> rRare = !rRare);
+        ry += 18;
         button(g, "SALVEAZA RECOMPENSA", rx, ry, rw, 16, mx, my, !rType.isEmpty(), Theme.ACCENT, this::saveReward);
         ry += 20;
         button(g, "STERGE RECOMPENSA", rx, ry, rw, 16, mx, my, true, Theme.PANEL_3, () -> {
@@ -300,6 +333,9 @@ public final class BattlepassAdminScreen extends FlowScreen {
         o.addProperty("material", rMaterial.getValue().trim());
         o.addProperty("command", rCommand.getValue().trim());
         o.addProperty("label", rLabel.getValue().trim());
+        o.addProperty("item", rFcItem.getValue().trim());
+        o.addProperty("badge", rBadge.getValue().trim());
+        o.addProperty("rare", rRare);
         BattlepassClient.action("admin_reward", o);
     }
 
@@ -352,7 +388,7 @@ public final class BattlepassAdminScreen extends FlowScreen {
             chip(g, MISSION_TYPES[i], tx, ry + line * 16, tw, 13, mx, my, mType.equals(ft), Theme.ACCENT, () -> mType = ft);
             tx += tw + 6;
         }
-        ry += 36;
+        ry += 68;
         int idx = java.util.Arrays.asList(MISSION_TYPES).indexOf(mType);
         Ui.text(g, "Obiectiv: " + (idx >= 0 ? MISSION_HINT[idx] : ""), rx, ry, Theme.FAINT);
         ry += 12;
@@ -378,6 +414,119 @@ public final class BattlepassAdminScreen extends FlowScreen {
         boolean ok = !mId.getValue().trim().isEmpty();
         button(g, "SALVEAZA", rx, ry, half, 16, mx, my, ok, Theme.ACCENT, () -> sendMission(false));
         button(g, "STERGE", rx + half + 6, ry, half, 16, mx, my, ok, Theme.PANEL_3, () -> sendMission(true));
+    }
+
+
+    // ------------------------------------------------------------------ JUCATORI
+
+    private void players(GuiGraphics g, int mx, int my, int x, int y) {
+        if (!BattlepassClient.canPlayers) {
+            Ui.text(g, "Nu ai permisiunea de a vedea jucatorii (flowcity.battlepass.players).", x, y, Theme.WARN);
+            return;
+        }
+        int listW = 232;
+        show(pSearch);
+        drawField(g, pSearch, x, y, listW - 56, 15, mx, my);
+        button(g, "CAUTA", x + listW - 50, y, 50, 15, mx, my, true, Theme.ACCENT, () -> {
+            pPage = 0;
+            pSel = -1;
+            BattlepassClient.requestPlayers(pSearch.getValue().trim(), 0);
+        });
+        int ly = y + 20;
+        List<BattlepassClient.PRow> rows = BattlepassClient.adminPlayers;
+        for (int i = 0; i < rows.size(); i++) {
+            BattlepassClient.PRow r = rows.get(i);
+            int yy = ly + i * 15;
+            boolean sel = i == pSel;
+            Ui.round(g, x, yy, listW, 14, sel ? Theme.PANEL_3 : Theme.PANEL_2);
+            Ui.text(g, Ui.clip(r.name, 100), x + 5, yy + 3, sel ? Theme.ACCENT : Theme.TEXT);
+            Ui.textRight(g, "niv " + r.level + (r.premium ? " (P)" : ""), x + listW - 5, yy + 3, r.premium ? Theme.WARN : Theme.MUTED);
+            final int fi = i;
+            hit(x, yy, listW, 14, () -> pSel = fi);
+        }
+        if (rows.isEmpty()) Ui.text(g, "Niciun jucator gasit.", x, ly + 2, Theme.FAINT);
+        int pages = Math.max(1, (BattlepassClient.adminPlayersTotal + 11) / 12);
+        int py2 = ly + 12 * 15 + 4;
+        button(g, "<", x, py2, 30, 14, mx, my, pPage > 0, Theme.PANEL_3, () -> {
+            pPage--;
+            pSel = -1;
+            BattlepassClient.requestPlayers(pSearch.getValue().trim(), pPage);
+        });
+        Ui.textCenter(g, (pPage + 1) + " / " + pages + " · " + BattlepassClient.adminPlayersTotal + " jucatori", x + listW / 2, py2 + 3, Theme.MUTED);
+        button(g, ">", x + listW - 30, py2, 30, 14, mx, my, pPage + 1 < pages, Theme.PANEL_3, () -> {
+            pPage++;
+            pSel = -1;
+            BattlepassClient.requestPlayers(pSearch.getValue().trim(), pPage);
+        });
+
+        int rx = x + listW + 14;
+        int rw = pw - listW - 38;
+        int ry = y;
+        BattlepassClient.PRow r = pSel >= 0 && pSel < rows.size() ? rows.get(pSel) : null;
+        if (r == null) {
+            Ui.text(g, "Alege un jucator din lista.", rx, ry, Theme.FAINT);
+        } else {
+            Ui.text(g, r.name, rx, ry, Theme.ACCENT);
+            ry += 12;
+            Ui.text(g, "Nivel " + r.level + " · " + r.xp + " XP · " + (r.premium ? "PREMIUM" : "FREE"), rx, ry, Theme.TEXT);
+            ry += 12;
+            Ui.text(g, Ui.clip("Luate FREE: " + (r.free.isEmpty() ? "-" : r.free), rw), rx, ry, Theme.MUTED);
+            ry += 12;
+            Ui.text(g, Ui.clip("Luate PREMIUM: " + (r.prem.isEmpty() ? "-" : r.prem), rw), rx, ry, Theme.MUTED);
+            ry += 12;
+            String last = r.purchases.isEmpty() ? "-" : r.purchases.get(r.purchases.size() - 1);
+            Ui.text(g, Ui.clip("Ultima achizitie: " + last, rw), rx, ry, Theme.FAINT);
+            ry += 16;
+            Ui.text(g, "Motiv (obligatoriu, intra in jurnalul FAdmin)", rx, ry, Theme.MUTED);
+            show(pReason);
+            drawField(g, pReason, rx, ry + 10, rw, 15, mx, my);
+            ry += 30;
+            int half = (rw - 6) / 2;
+            show(pAmount);
+            drawField(g, pAmount, rx, ry, half, 15, mx, my);
+            ry += 19;
+            int third = (rw - 12) / 3;
+            boolean okR = pReason.getValue().trim().length() >= 3 && BattlepassClient.canXp;
+            final BattlepassClient.PRow fr = r;
+            button(g, "+ XP", rx, ry, third, 15, mx, my, okR, Theme.ACCENT, () -> sendXp(fr, "delta", 1));
+            button(g, "- XP", rx + third + 6, ry, third, 15, mx, my, okR, Theme.PANEL_3, () -> sendXp(fr, "delta", -1));
+            button(g, "SETEAZA", rx + 2 * (third + 6), ry, third, 15, mx, my, okR, Theme.WARN, () -> sendXp(fr, "set", 1));
+            ry += 19;
+            boolean okP = pReason.getValue().trim().length() >= 3 && BattlepassClient.canPremium;
+            button(g, "ACORDA PREMIUM", rx, ry, half, 15, mx, my, okP && !r.premium, Theme.OK, () -> sendPremium(fr, true));
+            button(g, "RETRAGE PREMIUM", rx + half + 6, ry, half, 15, mx, my, okP && r.premium, Theme.PANEL_3, () -> sendPremium(fr, false));
+            ry += 23;
+        }
+        if (BattlepassClient.canXp) {
+            int ey = Math.max(ry, y + 150);
+            Ui.text(g, "Eveniment: jucatorii din raza (60 m) primesc progres la misiunile de tip event", rx, ey, Theme.MUTED);
+            show(pEvent);
+            drawField(g, pEvent, rx, ey + 10, rw - 80, 15, mx, my);
+            button(g, "CONFIRMA", rx + rw - 74, ey + 10, 74, 15, mx, my, pEvent.getValue().trim().length() >= 3, Theme.ACCENT, () -> {
+                JsonObject o = new JsonObject();
+                o.addProperty("name", pEvent.getValue().trim());
+                BattlepassClient.action("admin_event", o);
+                pEvent.setValue("");
+            });
+        }
+    }
+
+    private void sendXp(BattlepassClient.PRow r, String mode, int sign) {
+        JsonObject o = new JsonObject();
+        o.addProperty("uuid", r.uuid);
+        o.addProperty(mode, sign * dblOr(pAmount.getValue(), 0));
+        o.addProperty("reason", pReason.getValue().trim());
+        BattlepassClient.action("admin_xp", o);
+        BattlepassClient.requestPlayers(pSearch.getValue().trim(), pPage);
+    }
+
+    private void sendPremium(BattlepassClient.PRow r, boolean on) {
+        JsonObject o = new JsonObject();
+        o.addProperty("uuid", r.uuid);
+        o.addProperty("on", on);
+        o.addProperty("reason", pReason.getValue().trim());
+        BattlepassClient.action("admin_premium", o);
+        BattlepassClient.requestPlayers(pSearch.getValue().trim(), pPage);
     }
 
     private void sendMission(boolean remove) {

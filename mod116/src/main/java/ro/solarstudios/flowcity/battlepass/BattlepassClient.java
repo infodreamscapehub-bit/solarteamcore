@@ -32,6 +32,17 @@ public final class BattlepassClient extends JsonClientModule {
     static int per = 100;
     static int max = 30;
     static int level;
+    static int seasonNo;
+    static int claimable;
+    static final List<String> badges = new ArrayList<>();
+    static final List<String> purchases = new ArrayList<>();
+    /** Animatii: nivel nou (pentru stea si ecran), recompensa rara tocmai luata. */
+    static long levelUpAt;
+    static int levelUpTo;
+    static long rareAt;
+    static String rareLabel = "";
+    static boolean stateSeen;
+    static long lastAsk;
 
     static final class Obj {
         String period;
@@ -49,6 +60,8 @@ public final class BattlepassClient extends JsonClientModule {
         String premium = "";
         boolean freeClaimed;
         boolean premiumClaimed;
+        boolean freeRare;
+        boolean premiumRare;
     }
 
     /** Datele editorului de administrare. */
@@ -74,6 +87,24 @@ public final class BattlepassClient extends JsonClientModule {
         boolean running = true;
     }
 
+    static final class PRow {
+        String uuid = "";
+        String name = "";
+        long xp;
+        int level;
+        boolean premium;
+        String free = "";
+        String prem = "";
+        final List<String> purchases = new ArrayList<>();
+    }
+
+    static final List<PRow> adminPlayers = new ArrayList<>();
+    static int adminPlayersTotal;
+    static int adminPlayersPage;
+    static boolean canEdit = true;
+    static boolean canPlayers;
+    static boolean canXp;
+    static boolean canPremium;
     static final AdminSeason adminSeason = new AdminSeason();
     static final List<Reward> adminRewards = new ArrayList<>();
     static final List<Mission> adminDaily = new ArrayList<>();
@@ -96,7 +127,19 @@ public final class BattlepassClient extends JsonClientModule {
             xp = (long) num(d, "xp", 0);
             per = Math.max(1, integer(d, "per", 100));
             max = integer(d, "max", 30);
+            int old = level;
             level = integer(d, "level", 0);
+            seasonNo = integer(d, "seasonNo", 0);
+            claimable = integer(d, "claimable", 0);
+            if (stateSeen && level > old) {
+                levelUpAt = System.currentTimeMillis();
+                levelUpTo = level;
+            }
+            stateSeen = true;
+            badges.clear();
+            purchases.clear();
+            if (d.has("badges") && d.get("badges").isJsonArray()) for (JsonElement e : d.getAsJsonArray("badges")) badges.add(e.getAsString());
+            if (d.has("purchases") && d.get("purchases").isJsonArray()) for (JsonElement e : d.getAsJsonArray("purchases")) purchases.add(e.getAsString());
             objectives.clear();
             rewards.clear();
             if (d.has("objectives") && d.get("objectives").isJsonArray()) {
@@ -125,11 +168,48 @@ public final class BattlepassClient extends JsonClientModule {
                     r.premium = str(o, "premium", "");
                     r.freeClaimed = bool(o, "freeClaimed", false);
                     r.premiumClaimed = bool(o, "premiumClaimed", false);
+                    r.freeRare = bool(o, "freeRare", false);
+                    r.premiumRare = bool(o, "premiumRare", false);
                     rewards.add(r);
                 }
             }
         });
+        on("claimed", d -> {
+            if (bool(d, "rare", false)) {
+                rareAt = System.currentTimeMillis();
+                rareLabel = str(d, "label", "");
+            }
+        });
+        on("admin_players", d -> {
+            adminPlayers.clear();
+            adminPlayersTotal = integer(d, "total", 0);
+            adminPlayersPage = integer(d, "page", 0);
+            if (d.has("rows") && d.get("rows").isJsonArray()) {
+                for (JsonElement e : d.getAsJsonArray("rows")) {
+                    if (!e.isJsonObject()) continue;
+                    JsonObject o = e.getAsJsonObject();
+                    PRow r = new PRow();
+                    r.uuid = str(o, "uuid", "");
+                    r.name = str(o, "name", "?");
+                    r.xp = (long) num(o, "xp", 0);
+                    r.level = integer(o, "level", 0);
+                    r.premium = bool(o, "premium", false);
+                    r.free = str(o, "claimedFreeList", "");
+                    r.prem = str(o, "claimedPremiumList", "");
+                    if (o.has("purchases") && o.get("purchases").isJsonArray()) {
+                        for (JsonElement pe : o.getAsJsonArray("purchases")) r.purchases.add(pe.getAsString());
+                    }
+                    adminPlayers.add(r);
+                }
+            }
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen instanceof BattlepassAdminScreen) ((BattlepassAdminScreen) mc.screen).refreshed();
+        });
         on("admin", d -> {
+            canEdit = bool(d, "canEdit", true);
+            canPlayers = bool(d, "canPlayers", false);
+            canXp = bool(d, "canXp", false);
+            canPremium = bool(d, "canPremium", false);
             if (d.has("season") && d.get("season").isJsonObject()) {
                 JsonObject o = d.getAsJsonObject("season");
                 adminSeason.id = str(o, "id", "");
@@ -188,7 +268,7 @@ public final class BattlepassClient extends JsonClientModule {
     public static void register() {
         instance = new BattlepassClient();
         ClientModules.register(instance);
-        MinecraftForge.EVENT_BUS.register(new Events());
+        MinecraftForge.EVENT_BUS.register(new BpKeyEvents()); MinecraftForge.EVENT_BUS.register(new BattlepassHud.BpHudEvents());
     }
 
     public static void registerKeys(RegisterKeyMappingsEvent e) {
@@ -204,7 +284,9 @@ public final class BattlepassClient extends JsonClientModule {
     }
 
     static void buyPremium() {
-        if (instance != null) instance.send("buyPremium", new JsonObject());
+        JsonObject o = new JsonObject();
+        o.addProperty("confirm", true);
+        if (instance != null) instance.send("buyPremium", o);
     }
 
     static void claimPending() {
@@ -215,6 +297,13 @@ public final class BattlepassClient extends JsonClientModule {
     public static void openAdmin() {
         requestAdmin();
         net.minecraft.client.Minecraft.getInstance().setScreen(new BattlepassAdminScreen());
+    }
+
+    static void requestPlayers(String q, int page) {
+        JsonObject o = new JsonObject();
+        o.addProperty("q", q == null ? "" : q);
+        o.addProperty("page", Math.max(0, page));
+        if (instance != null) instance.send("admin_players", o);
     }
 
     static void requestAdmin() {
@@ -230,12 +319,17 @@ public final class BattlepassClient extends JsonClientModule {
         if (instance != null) instance.send("open", new JsonObject());
     }
 
-    public static final class Events {
+    public static final class BpKeyEvents {
         @SubscribeEvent
         public void onTick(TickEvent.ClientTickEvent e) {
             if (e.phase != TickEvent.Phase.END || openKey == null) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
+            long now = System.currentTimeMillis();
+            if (now - lastAsk > 90_000L) {
+                lastAsk = now;
+                refresh();
+            }
             while (openKey.consumeClick()) {
                 if (mc.screen != null) continue;
                 refresh();

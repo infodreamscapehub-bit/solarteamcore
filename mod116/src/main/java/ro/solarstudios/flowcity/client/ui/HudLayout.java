@@ -115,6 +115,7 @@ public final class HudLayout {
         add("speedo", "Bord mașină");
         add("toasts", "Notificări");
         add("announce", "Anunț LIVE");
+        add("battlepass", "Battle Pass (stea)");
         add("news", "Știri CNN");
         add("prompt", "Mesaj interacțiune");
         add("taxi", "Taximetru");
@@ -282,6 +283,8 @@ public final class HudLayout {
                 float w = Math.min(372f, sw - 20f);
                 return new float[] {(sw - w) / 2f, 6f, w, 54f};
             }
+            case "battlepass":
+                return new float[] {6f, Math.max(40f, sh / 2f - 60f), 40f, 40f};
             case "announce": {
                 float w = ro.solarstudios.flowcity.announce.AnnounceHud.widthFor(sw);
                 return new float[] {(sw - w) / 2f, 6f, w, ro.solarstudios.flowcity.announce.AnnounceHud.H};
