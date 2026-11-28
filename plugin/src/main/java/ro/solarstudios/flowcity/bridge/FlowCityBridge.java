@@ -66,6 +66,7 @@ public final class FlowCityBridge extends JavaPlugin {
         Modules.register(this, new ro.solarstudios.flowcity.bridge.eadmin.DashModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.eadmin.AdminPlusModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.eadmin.FAdminModule());
+        Modules.register(this, new ro.solarstudios.flowcity.bridge.eadmin.LiveAnnounceModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.update.UpdateModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.mdt.MdtModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.items.ItemsModule());

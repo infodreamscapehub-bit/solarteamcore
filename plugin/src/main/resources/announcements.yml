@@ -1,0 +1,31 @@
+# Anunturi LIVE pentru cetateni. Se compun din GUI: FAdmin > LIVE ANNOUNCEMENTS (sau /anunt).
+# Permisiuni LuckPerms:
+#   flowcity.announcements.view       - vede panoul, istoricul si cine a transmis
+#   flowcity.announcements.create     - compune si previzualizeaza
+#   flowcity.announcements.broadcast  - trimite LIVE / programeaza
+#   flowcity.announcements.manage     - opreste anuntul activ, anuleaza programarile altora, categoriile restrictionate
+#   flowcity.announcements.category.<categorie> - drept de trimitere in categoriile restrictionate (police, ems, fire, city, emergency)
+#   flowcity.announce.founder         - (compatibil) fondatori: view+create+broadcast si expeditorul "Fondatorii"; cere si nivel FAdmin >= min-level
+min-level: manager          # helper | moderator | administrator | manager | developer | owner  (doar pentru nodul de fondator)
+founders-label: "Fondatorii FlowCity"
+# Care categorii cer nodul categoriei (true) si care ajung la oricine are broadcast (false).
+categories:
+  GENERAL: {restricted: false}
+  POLICE: {restricted: true}
+  EMS: {restricted: true}
+  FIRE: {restricted: true}
+  CITY: {restricted: true}
+  EVENT: {restricted: false}
+  EMERGENCY: {restricted: true}
+  STAFF: {restricted: false}   # ajunge doar la personal (view/create/broadcast/manage sau nivel FAdmin)
+limits:
+  title-max: 48
+  text-max: 240
+  secs-min: 3
+  secs-max: 60
+  repeat-max: 24            # cate afisari in total la un anunt repetat
+  every-min-minutes: 5      # interval minim intre repetari
+  delay-max-minutes: 1440   # programare cel mult 24 h in viitor
+  cooldown-seconds: 30      # anti-spam per trimitator
+  max-pending: 10           # anunturi programate simultan
+  queue-max: 8              # cate anunturi pot astepta la coada (URGENT trece oricum)

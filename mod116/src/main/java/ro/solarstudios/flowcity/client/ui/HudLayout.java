@@ -114,6 +114,7 @@ public final class HudLayout {
         add("status", "Status jucător");
         add("speedo", "Bord mașină");
         add("toasts", "Notificări");
+        add("announce", "Anunț LIVE");
         add("news", "Știri CNN");
         add("prompt", "Mesaj interacțiune");
         add("taxi", "Taximetru");
@@ -280,6 +281,10 @@ public final class HudLayout {
             case "news": {
                 float w = Math.min(372f, sw - 20f);
                 return new float[] {(sw - w) / 2f, 6f, w, 54f};
+            }
+            case "announce": {
+                float w = ro.solarstudios.flowcity.announce.AnnounceHud.widthFor(sw);
+                return new float[] {(sw - w) / 2f, 6f, w, ro.solarstudios.flowcity.announce.AnnounceHud.H};
             }
             case "minimap":
                 return ro.solarstudios.flowcity.gps.MiniMapRenderer.defaults(sw, sh);

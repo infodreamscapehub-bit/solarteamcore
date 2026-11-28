@@ -241,6 +241,10 @@ public final class FAdminModule extends JsonModule {
         o.addProperty("moneyLimit", lv.moneyLimit());
         JsonArray caps = new JsonArray();
         for (Cap c : Cap.values()) if (FAdminLevel.canSee(p, c)) caps.add(c.id());
+        // module dedicate, cu drepturile lor proprii in LuckPerms
+        ro.solarstudios.flowcity.bridge.module.BridgeModule live = ro.solarstudios.flowcity.bridge.module.Modules.get("announce");
+        if (live instanceof LiveAnnounceModule && ((LiveAnnounceModule) live).rights(p).view) caps.add("live_view");
+        if (p.isOp() || p.hasPermission("flowcity.battlepass.admin")) caps.add("bp_view");
         o.add("caps", caps);
         JsonArray lvls = new JsonArray();
         for (FAdminLevel l : FAdminLevel.values()) {

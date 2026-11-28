@@ -85,14 +85,14 @@ public final class NewsBanner {
         float w = Math.min(372f, sw - 20f);
         float h = 54f;
         float x = (sw - w) / 2f;
-        float y = -h - 6f + slide * (h + 16f);
+        float y = -h - 6f + slide * (h + 16f) + ro.solarstudios.flowcity.announce.AnnounceHud.bandBottom;
         int c = NewsState.color(en.item.cat) | 0xFF000000;
         double t = now / 1000.0;
         boolean breaking = "breaking".equals(en.item.cat);
         float pulse = 0.5f + 0.5f * (float) Math.sin(t * (breaking ? 7.0 : 2.5));
         float a = 1f - outT;
 
-        if (!ro.solarstudios.flowcity.client.ui.HudLayout.begin(g, "news", x, 6f, w, h)) return;
+        if (!ro.solarstudios.flowcity.client.ui.HudLayout.begin(g, "news", x, 6f + ro.solarstudios.flowcity.announce.AnnounceHud.bandBottom, w, h)) return;
         // umbra, cadru colorat (accent de categorie), fundal navy cu colturi taiate
         Sk.cut(g, x - 1, y + 3, w + 2, h + 2, 11, Gfx.fade(0x66000000, a));
         Sk.cut(g, x - 1, y - 1, w + 2, h + 2, 11, Gfx.fade(Gfx.mixArgb(0xFF22344D, c, breaking ? 0.35f + 0.4f * pulse : 0.45f), a));

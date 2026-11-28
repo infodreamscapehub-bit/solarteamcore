@@ -56,6 +56,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.gps.GpsClient.register();
         ro.solarstudios.flowcity.items.ItemFxClient.register();
         ro.solarstudios.flowcity.radio.RadioClient.register();
+        ro.solarstudios.flowcity.announce.AnnounceClient.register();
         ro.solarstudios.flowcity.beginner.BeginnerClient.register();
         ro.solarstudios.flowcity.battlepass.BattlepassClient.register();
         if (ro.solarstudios.flowcity.cars.CarsCompat.loaded()) ro.solarstudios.flowcity.cars.client.CarHud.register();

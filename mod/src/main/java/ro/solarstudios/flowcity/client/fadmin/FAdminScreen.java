@@ -39,12 +39,14 @@ public final class FAdminScreen extends FlowScreen {
     private static final int S_EDIT = 11;
     private static final int S_SEARCH = 12;
     private static final int S_RP = 13;
-    private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP"};
-    private static final String[] ICON = {"grid", "eye", "flag", "star-line", "bell", "route", "star", "layers", "gear", "clock", "compass", "pencil", "search", "pin"};
-    private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash"};
+    private static final int S_LIVE = 14;
+    private static final int S_BP = 15;
+    private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP", "Live Announcements", "Battle Pass"};
+    private static final String[] ICON = {"grid", "eye", "flag", "star-line", "bell", "route", "star", "layers", "gear", "clock", "compass", "pencil", "search", "pin", "bell", "star"};
+    private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash", "live_view", "bp_view"};
     /** Grupurile din bara laterala, in ordinea din spec; fiecare grup afiseaza doar modulele permise. */
     private static final String[] GROUP = {"GENERAL", "PLAYER MANAGEMENT", "MODERATION", "STAFF", "ECONOMY", "ROLEPLAY SYSTEMS", "SERVER", "REPORTS"};
-    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS, S_VEH}, {S_MOD}, {S_STAFF, S_PERM}, {S_ECON}, {S_JOBS, S_RP}, {S_SYS, S_LOGS, S_EDIT}, {S_REP}};
+    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS, S_VEH}, {S_MOD}, {S_STAFF, S_PERM}, {S_ECON}, {S_JOBS, S_RP, S_LIVE, S_BP}, {S_SYS, S_LOGS, S_EDIT}, {S_REP}};
     /** Accentul FAdmin: portocaliu cu galben (spec). Se aplica si pe componentele comune prin FTheme.accent. */
     private static final int ORANGE = 0xFFFF8A1F;
     private static final int ORANGE_DIM = 0xFFC66A12;
@@ -333,6 +335,14 @@ public final class FAdminScreen extends FlowScreen {
     // ------------------------------------------------------------------ navigare
 
     private void go(int target) {
+        if (target == S_LIVE) {
+            ro.solarstudios.flowcity.announce.AnnounceClient.openScreen();
+            return;
+        }
+        if (target == S_BP) {
+            ro.solarstudios.flowcity.battlepass.BattlepassClient.openAdmin();
+            return;
+        }
         sec = target;
         search.setValue("");
         reason.setValue("");
@@ -1609,6 +1619,8 @@ public final class FAdminScreen extends FlowScreen {
             chip(ms, "fa-an1", "Pe ecran", x0 + 10 + chipW("În chat", 16), ay + 46, 16, annMode == 1, mx, my, () -> annMode = 1);
             btn(ms, "fa-annsend", "Trimite", "bell", x0 + 10, ay + 68, half - 20, 18, FUi.PRIMARY, true, mx, my,
                 () -> FAdminClient.ask("announce", "text", value.getValue().trim(), "mode", annMode == 1 ? "title" : "chat"));
+            btn(ms, "fa-founder", "Anunțuri LIVE", "bell", x0 + half + gap + 10, ay + ah - 46, half - 20, 18, FUi.GHOST, true, mx, my,
+                () -> ro.solarstudios.flowcity.announce.AnnounceClient.openScreen());
             if (has("announce")) btn(ms, "fa-tablet", "Primește Tableta FAdmin", "star", x0 + half + gap + 10, ay + ah - 24, half - 20, 18, FUi.GHOST, true, mx, my,
                 () -> FAdminClient.ask("tablet"));
         } else {
@@ -1617,7 +1629,7 @@ public final class FAdminScreen extends FlowScreen {
         int k = 0;
         for (JsonObject r : arr(d, "announcements")) {
             float ry = ay + 20 + k * 14;
-            if (ry + 12 > ay + ah - 26) break;
+            if (ry + 12 > ay + ah - 50) break;
             t(ms, clip(s(r, "admin") + ": " + s(r, "text"), half - 60, 7f, false), x0 + half + gap + 10, mid(ry, 12, 7f), 7f, FTheme.TEXT);
             tr(ms, ago((long) n(r, "ts")), x0 + cw - 10, mid(ry, 12, 6.8f), 6.8f, FTheme.FAINT);
             k++;

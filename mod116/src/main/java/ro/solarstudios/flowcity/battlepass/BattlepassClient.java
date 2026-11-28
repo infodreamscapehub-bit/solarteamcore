@@ -211,6 +211,12 @@ public final class BattlepassClient extends JsonClientModule {
         if (instance != null) instance.send("claimAll", new JsonObject());
     }
 
+    /** Deschide editorul Battle Pass din FAdmin. */
+    public static void openAdmin() {
+        requestAdmin();
+        net.minecraft.client.Minecraft.getInstance().setScreen(new BattlepassAdminScreen());
+    }
+
     static void requestAdmin() {
         if (instance != null) instance.send("admin", new JsonObject());
     }

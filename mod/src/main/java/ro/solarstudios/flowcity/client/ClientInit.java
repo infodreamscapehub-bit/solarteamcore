@@ -51,6 +51,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.hudeditor.HudEditorClient.register();
         ro.solarstudios.flowcity.taxi.TaxiClient.register();
         ro.solarstudios.flowcity.beginner.BeginnerClient.register();
+        ro.solarstudios.flowcity.announce.AnnounceClient.register();
         ro.solarstudios.flowcity.battlepass.BattlepassClient.register();
         ro.solarstudios.flowcity.cars.client.CarsClient.register();
         ro.solarstudios.flowcity.cars.client.GaragesClient.register();
