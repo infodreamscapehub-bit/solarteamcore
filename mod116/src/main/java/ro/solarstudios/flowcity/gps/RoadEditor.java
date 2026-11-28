@@ -30,7 +30,7 @@ final class RoadEditor {
     static final int TOOL_ONEWAY = 3;
     static final int TOOL_NAME = 4;
     static final int TOOL_LOC = 5;
-    private static final int VIOLET = 0xFF8B7BFF;
+    private static final int VIOLET = GpsTheme.ORANGE;
     private static final int GREEN = 0xFF2FBF71;
 
     private final MapEditorScreen s;
@@ -639,7 +639,7 @@ final class RoadEditor {
     }
 
     void areaFromScreen() {
-        double x0 = s.wx(0);
+        double x0 = s.wx(s.areaLeft);
         double x1 = s.wx(s.areaRight);
         double z0 = s.wz(0);
         double z1 = s.wz(s.height);
@@ -754,7 +754,7 @@ final class RoadEditor {
         float z = s.zoom;
         float th = Math.max(1.4f, Math.min(4.2f, z * 1.6f));
         Set<Integer> hot = null;
-        RoadDraw.network(g, data, s.camX, s.camZ, z, s.mapCx, s.mapCy, s.width, s.height, editing ? 0xFF4F9BE6 : 0x887F93AD, th, z >= 0.6f, hot);
+        RoadDraw.network(g, data, s.camX, s.camZ, z, s.mapCx, s.mapCy, s.width, s.height, editing ? GpsTheme.ORANGE : 0x88A0A6AE, th, z >= 0.6f, hot);
         RoadDraw.names(g, data, s.camX, s.camZ, z, s.mapCx, s.mapCy, s.width, s.height);
         if (!editing) return;
         boolean mapHover = !s.overPanelPublic(mx, my);
@@ -883,7 +883,7 @@ final class RoadEditor {
         float half = (w - 6f) / 2f;
         float third = (w - 8f) / 3f;
 
-        if (vis(cy, 12, top, lim)) Gfx.text(g, "UNELTE", x, cy + 8, 7.4f, Sk.ACC, 0, true, 1.4f);
+        if (vis(cy, 12, top, lim)) Gfx.text(g, "UNELTE", x, cy + 8, 6.6f, GpsTheme.AMBER, 0, true, 1.2f);
         cy += 16;
         String[] t1 = {"DESENEAZĂ", "MUTĂ", "ȘTERGE"};
         String[] t2 = {"SENS UNIC", "NUME STRADĂ", "CONECTEAZĂ LOC."};
@@ -915,7 +915,7 @@ final class RoadEditor {
         // statistici + avertismente
         if (vis(cy, 40, top, lim)) {
             Gfx.text(g, d.nodes.size() + " noduri  ·  " + d.edges.size() + " segmente  ·  " + sComps + (sComps == 1 ? " parte" : " părți"), x0, cy + 9, 7.8f, Sk.WHITE, 0, true, 0f);
-            Gfx.text(g, "Pe server: " + RoadNet.live.nodes.size() + " noduri, " + RoadNet.live.edges.size() + " segmente" + (dirty ? "  ·  MODIFICAT NESALVAT" : ""), x0, cy + 21, 6.8f, dirty ? Sk.WARN : Sk.FAINT, 0);
+            Gfx.text(g, "Pe server: " + RoadNet.live.nodes.size() + " noduri, " + RoadNet.live.edges.size() + " segmente" + (dirty ? "  ·  MODIFICAT NESALVAT" : ""), x0, cy + 21, 6.8f, dirty ? Sk.WARN : MapEditorScreen.P_FAINT, 0);
             if (sComps > 1) Gfx.text(g, "Atenție: rețea în " + sComps + " părți separate", x0, cy + 33, 6.8f, Sk.WARN, 0);
             else if (sIso > 0) Gfx.text(g, sIso + " noduri izolate (fără segmente)", x0, cy + 33, 6.8f, Sk.WARN, 0);
         }
@@ -930,11 +930,11 @@ final class RoadEditor {
         cy += 32;
 
         // scanare
-        if (vis(cy, 12, top, lim)) Gfx.text(g, "SCANARE AUTOMATĂ (opțional)", x0, cy + 8, 7.4f, Sk.ACC, 0, true, 1.4f);
+        if (vis(cy, 12, top, lim)) Gfx.text(g, "SCANARE AUTOMATĂ (opțional)", x0, cy + 8, 6.6f, GpsTheme.AMBER, 0, true, 1.2f);
         cy += 14;
         if (vis(cy, 20, top, lim)) {
-            Gfx.text(g, "Serverul caută drumul după blocurile alese, în chunk-urile încărcate;", x0, cy + 7, 6.4f, Sk.FAINT, 0);
-            Gfx.text(g, "tu verifici previzualizarea, apoi o accepți și corectezi.", x0, cy + 16, 6.4f, Sk.FAINT, 0);
+            Gfx.text(g, "Serverul caută drumul după blocurile alese, în chunk-urile încărcate;", x0, cy + 7, 6.4f, MapEditorScreen.P_FAINT, 0);
+            Gfx.text(g, "tu verifici previzualizarea, apoi o accepți și corectezi.", x0, cy + 16, 6.4f, MapEditorScreen.P_FAINT, 0);
         }
         cy += 22;
         if (vis(cy, 24, top, lim)) {
@@ -957,7 +957,7 @@ final class RoadEditor {
             if (vis(cy, rowH, top, lim)) {
                 final int idx = i;
                 boolean hv = Sk.in(mx, my, cx, cy, cw, rowH);
-                Gfx.rrect(g, cx, cy, cw, rowH, 5, hv ? 0xFF22344D : 0xFF14202F);
+                MapEditorScreen.box(g, cx, cy, cw, rowH, hv ? MapEditorScreen.P_ROW_HI : MapEditorScreen.P_ROW, hv ? GpsTheme.ORANGE : MapEditorScreen.P_EDGE);
                 Gfx.text(g, name, cx + 7, cy + 13.4f, 6.8f, Sk.WHITE, 0);
                 Gfx.text(g, "×", cx + cw - 11, cy + 14f, 9f, Sk.BAD, 1, true, 0f);
                 s.hitF(cx, cy, cw, rowH, () -> blocks.remove(idx));
@@ -965,7 +965,7 @@ final class RoadEditor {
             cx += cw + 4;
             any = true;
         }
-        if (!any && vis(cy, 12, top, lim)) Gfx.text(g, "Niciun bloc ales (ex. beton negru + linii albe).", x0, cy + 9, 6.8f, Sk.MUTED, 0);
+        if (!any && vis(cy, 12, top, lim)) Gfx.text(g, "Niciun bloc ales (ex. beton negru + linii albe).", x0, cy + 9, 6.8f, MapEditorScreen.P_MUTED, 0);
         cy += rowH + 6;
         if (vis(cy, 32, top, lim)) {
             s.selector(g, "PAS DE EȘANTIONARE (blocuri; drumuri mai înguste decât pasul se pot pierde)", String.valueOf(step), x0, cy, w, mx, my, () -> step = Math.max(2, step - 1), () -> step = Math.min(8, step + 1));
@@ -986,7 +986,7 @@ final class RoadEditor {
                 long pts = areaPoints();
                 Gfx.text(g, Math.round(Math.abs(areaB[0] - areaA[0])) + "×" + Math.round(Math.abs(areaB[1] - areaA[1])) + " blocuri  ·  " + pts + " puncte", x0, cy + 9, 7f, pts > 250000 ? Sk.BAD : Sk.WHITE, 0);
             } else {
-                Gfx.text(g, "Zonă nealeasă", x0, cy + 9, 7f, Sk.MUTED, 0);
+                Gfx.text(g, "Zonă nealeasă", x0, cy + 9, 7f, MapEditorScreen.P_MUTED, 0);
             }
         }
         cy += 16;
@@ -1010,9 +1010,9 @@ final class RoadEditor {
 
         // zona fixa de jos: salvare
         float by = bottom - 80f;
-        Gfx.rrect(g, x0, by - 4, w, 1, 0, 0xFF22344D);
+        Gfx.rrect(g, x0, by - 4, w, 1, 0, MapEditorScreen.P_EDGE);
         s.formLimit = Float.MAX_VALUE;
-        s.btn(g, dirty ? "SALVEAZĂ REȚEAUA PE SERVER" : "FĂRĂ MODIFICĂRI", x0, by + 2, w, 34, dirty && !s.pending ? 0 : 3, mx, my, this::save);
+        s.btn(g, dirty ? "SALVEAZĂ REȚEAUA PE SERVER" : "FĂRĂ MODIFICĂRI", x0, by + 2, w, 28, dirty && !s.pending ? 0 : 3, mx, my, this::save);
         float tw = (w - 8f) / 3f;
         s.btn(g, "REVINO", x0, by + 42, tw, 28, 1, mx, my, () -> {
             if (dirty) s.confirm("Renunți la modificările nesalvate?", "DA, RENUNȚ", this::discard);

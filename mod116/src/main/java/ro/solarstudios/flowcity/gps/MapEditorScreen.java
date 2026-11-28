@@ -19,8 +19,20 @@ import ro.solarstudios.flowcity.compat.GuiGraphics;
  */
 public final class MapEditorScreen extends FlowScreen {
     private static final float M = 12f;
-    private static final int VIOLET = 0xFF8B7BFF;
-    private static final float ROW = 28f;
+    private static final int VIOLET = GpsTheme.ORANGE;
+    private static final int AMBER = GpsTheme.AMBER;
+    /** Paleta plata, aceeasi ca bara laterala a GPS-ului. */
+    static final int P_BG = 0xF6050608;
+    static final int P_EDGE = 0xFF1C2028;
+    static final int P_ROW = 0xFF0F1216;
+    static final int P_ROW_HI = 0xFF181C22;
+    static final int P_BOX = 0xFF0B0D10;
+    static final int P_BOX_EDGE = 0xFF2A2F38;
+    static final int P_TXT = 0xFFDCE1E8;
+    static final int P_MUTED = 0xFF9AA0A8;
+    static final int P_FAINT = 0xFF5C626B;
+    static final int P_RED = 0xFFE5484D;
+    private static final float ROW = 22f;
     private static final int T_LOC = 0;
     /** Fila locatiilor, pentru deschiderea directa pe o locatie. */
     public static final int TAB_LOC = 0;
@@ -101,6 +113,7 @@ public final class MapEditorScreen extends FlowScreen {
     private float panelX;
     private float panelW;
     float areaRight;
+    float areaLeft;
     float mapCx;
     float mapCy;
     float formLimit;
@@ -309,7 +322,16 @@ public final class MapEditorScreen extends FlowScreen {
             reloadPending = true;
             return;
         }
-        if (!ok) return;
+        if (!ok) {
+            undoPendOp = null;
+            return;
+        }
+        if (undoPendOp != null && (op.startsWith("loc.") || op.startsWith("zone."))) {
+            undoOp = undoPendOp;
+            undoData = undoPendData;
+            undoLabel = undoPendLabel;
+            undoPendOp = null;
+        }
         if (op.endsWith(".add") || op.endsWith(".del")) {
             if (op.startsWith("loc.")) dLoc = null;
             else if (op.startsWith("zone.")) dZone = null;
@@ -349,6 +371,109 @@ public final class MapEditorScreen extends FlowScreen {
     }
 
     private String modalYesLabel = "DA, ȘTERGE";
+
+    // ---------------------------------------------------------------- anulare (o singura actiune)
+    /** Operatia inversa pregatita inainte de trimitere; devine anulabila doar daca serverul confirma. */
+    private String undoPendOp;
+    private JsonObject undoPendData;
+    private String undoPendLabel;
+    private String undoOp;
+    private JsonObject undoData;
+    private String undoLabel;
+    private boolean undoing;
+    /** Textul de ajutor al elementului de sub mouse (desenat la final). */
+    private String tipText;
+    private float tipX;
+    private float tipY;
+
+    private void prepareUndo(String op, JsonObject data, String label) {
+        if (undoing) return;
+        undoPendOp = op;
+        undoPendData = data;
+        undoPendLabel = label;
+    }
+
+    private void undo() {
+        if (undoOp == null || pending) return;
+        String op = undoOp;
+        JsonObject d = undoData;
+        undoOp = null;
+        undoData = null;
+        undoing = true;
+        undoPendOp = null;
+        send(op, d);
+        undoing = false;
+        say("Se anulează: " + undoLabel, true);
+    }
+
+    private static JsonObject locJson(GpsData.Loc l, boolean withId) {
+        JsonObject o = new JsonObject();
+        if (withId) o.addProperty("id", l.id);
+        o.addProperty("name", l.name);
+        o.addProperty("desc", l.desc);
+        o.addProperty("cat", l.cat);
+        o.addProperty("x", l.x);
+        o.addProperty("z", l.z);
+        if (l.hasY) o.addProperty("y", l.y);
+        else o.add("y", com.google.gson.JsonNull.INSTANCE);
+        o.addProperty("perm", l.perm == null ? "" : l.perm);
+        o.addProperty("dim", l.dim);
+        o.addProperty("icon", l.iconRaw);
+        o.addProperty("color", l.colorRaw);
+        o.addProperty("size", l.size);
+        o.addProperty("enabled", l.enabled);
+        o.addProperty("hidden", l.hidden);
+        return o;
+    }
+
+    private static JsonObject zoneJson(GpsData.Zone z, boolean withId) {
+        JsonObject o = new JsonObject();
+        if (withId) o.addProperty("id", z.id);
+        o.addProperty("name", z.name);
+        o.addProperty("desc", z.desc);
+        o.addProperty("type", z.type);
+        o.addProperty("color", z.colorRaw);
+        o.addProperty("outline", z.outlineRaw);
+        o.addProperty("alpha", z.alpha);
+        o.addProperty("enabled", z.enabled);
+        o.addProperty("dim", z.dim);
+        JsonArray pts = new JsonArray();
+        for (int i = 0; i < z.px.length; i++) {
+            JsonArray a = new JsonArray();
+            a.add(Math.round(z.px[i]));
+            a.add(Math.round(z.pz[i]));
+            pts.add(a);
+        }
+        o.add("pts", pts);
+        return o;
+    }
+
+    /** Deseneaza un dreptunghi plat (fara colturi taiate); raza e ignorata, pastrata pentru apelurile vechi. */
+    static void flat(GuiGraphics g, float x, float y, float w, float h, float r, int fill) {
+        Gfx.rrect(g, x, y, w, h, 0, fill);
+    }
+
+    /** Cutie plata cu margine de 1px. */
+    static void box(GuiGraphics g, float x, float y, float w, float h, int fill, int edge) {
+        Gfx.rrect(g, x, y, w, h, 0, edge);
+        Gfx.rrect(g, x + 1f, y + 1f, w - 2f, h - 2f, 0, fill);
+    }
+
+    void tip(String text, float x, float y) {
+        tipText = text;
+        tipX = x;
+        tipY = y;
+    }
+
+    private void drawTip(GuiGraphics g) {
+        if (tipText == null) return;
+        float tw = Gfx.width(tipText, 7f, false) + 14f;
+        float x = Math.max(4f, Math.min(width - tw - 4f, tipX));
+        float y = Math.max(4f, Math.min(height - 20f, tipY));
+        box(g, x, y, tw, 16f, 0xF2050608, VIOLET);
+        Gfx.text(g, tipText, x + 7f, y + 11f, 7f, P_TXT, 0);
+        tipText = null;
+    }
 
     GpsData.Loc locNear(float mx, float my) {
         return locAt(mx, my);
@@ -700,6 +825,12 @@ public final class MapEditorScreen extends FlowScreen {
         o.addProperty("size", d.size);
         o.addProperty("enabled", d.enabled);
         o.addProperty("hidden", d.hidden);
+        if (!d.isNew) {
+            GpsData.Loc old = findLoc(d.id);
+            if (old != null) prepareUndo("loc.set", locJson(old, true), "modificarea locației " + old.name);
+        } else {
+            undoPendOp = null;
+        }
         send(d.isNew ? "loc.add" : "loc.set", o);
     }
 
@@ -735,6 +866,12 @@ public final class MapEditorScreen extends FlowScreen {
             pts.add(a);
         }
         o.add("pts", pts);
+        if (!d.isNew) {
+            GpsData.Zone old = findZone(d.id);
+            if (old != null) prepareUndo("zone.set", zoneJson(old, true), "modificarea zonei " + old.name);
+        } else {
+            undoPendOp = null;
+        }
         send(d.isNew ? "zone.add" : "zone.set", o);
     }
 
@@ -828,7 +965,7 @@ public final class MapEditorScreen extends FlowScreen {
     }
 
     private boolean overPanel(double mx, double my) {
-        return mx >= panelX && my >= M && my <= height - M;
+        return mx < areaLeft;
     }
 
     // ------------------------------------------------------------------ input
@@ -1108,6 +1245,10 @@ public final class MapEditorScreen extends FlowScreen {
                 back();
                 return true;
             }
+            if (key == GLFW.GLFW_KEY_Z && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && tab != T_ROAD) {
+                undo();
+                return true;
+            }
             if (key == GLFW.GLFW_KEY_G) {
                 GpsPrefs.grid = !GpsPrefs.grid;
                 return true;
@@ -1143,10 +1284,11 @@ public final class MapEditorScreen extends FlowScreen {
         float dt = lastNs == 0 ? 0.016f : Math.min(0.1f, (ns - lastNs) / 1e9f);
         lastNs = ns;
         float t = (System.currentTimeMillis() - born) / 1000f;
-        panelW = Math.max(300f, Math.min(372f, width * 0.30f));
-        panelX = width - panelW - M;
-        areaRight = panelX - 6f;
-        mapCx = areaRight / 2f;
+        panelW = Math.max(250f, Math.min(320f, width * 0.27f));
+        panelX = 0f;
+        areaLeft = panelW;
+        areaRight = width;
+        mapCx = (areaLeft + areaRight) / 2f;
         mapCy = height / 2f;
         if (anim) {
             camX += (tgtX - camX) * Math.min(1f, dt * 7f);
@@ -1155,11 +1297,9 @@ public final class MapEditorScreen extends FlowScreen {
         }
         if (dirtyLists) rebuildLists();
 
-        Gfx.rrect(g, 0, 0, width, height, 0, 0xFF0C1C33, 0xFF08111F);
-        drawGrid(g);
+        g.fill(0, 0, width, height, 0xFF0A0B0D);
         GpsMap.draw(g, camX, camZ, zoom, mapCx, mapCy, width, height, 1f);
-        g.fillGradient(0, 0, width, 60, 0xAA070F1C, 0x00070F1C);
-        g.fillGradient(0, height - 70, width, height, 0x00070F1C, 0xAA070F1C);
+        drawGrid(g);
         drawZones(g);
         road.drawMap(g, mx, my, t);
         drawLocs(g, t);
@@ -1168,6 +1308,7 @@ public final class MapEditorScreen extends FlowScreen {
         drawPanel(g, mx, my, t);
         drawModal(g, mx, my);
         drawImportPicker(g, mx, my);
+        drawTip(g);
     }
 
     private void drawGrid(GuiGraphics g) {
@@ -1296,38 +1437,56 @@ public final class MapEditorScreen extends FlowScreen {
 
     // ------------------------------------------------------------------ butoane
 
+
     void btn(GuiGraphics g, String label, float x, float y, float w, float h, int style, int mx, int my, Runnable r) {
+        btn(g, label, x, y, w, h, style, mx, my, r, null);
+    }
+
+    /**
+     * Buton plat. Stiluri: 0 principal (portocaliu), 1 secundar, 2 periculos, 3 dezactivat, 4 activ (comutat).
+     * Daca are tooltip, il arata la hover.
+     */
+    void btn(GuiGraphics g, String label, float x, float y, float w, float h, int style, int mx, int my, Runnable r, String tooltip) {
         boolean disabled = style == 3;
-        boolean hov = !disabled && Sk.in(mx, my, x, y, w, h);
-        int bg;
+        boolean hov = Sk.in(mx, my, x, y, w, h);
+        int fill;
+        int edge;
         int fg;
         if (disabled) {
-            bg = 0xFF111A28;
-            fg = Sk.FAINT;
+            fill = P_BOX;
+            edge = 0xFF15181D;
+            fg = P_FAINT;
         } else if (style == 0) {
-            bg = hov ? 0xFF7DBBFF : Sk.ACC;
-            fg = 0xFF061426;
+            fill = hov ? 0xFFFF8F3D : VIOLET;
+            edge = fill;
+            fg = 0xFF0A0B0D;
         } else if (style == 2) {
-            bg = hov ? 0xFFFF7A6E : Sk.BAD;
-            fg = 0xFF1A0705;
+            fill = hov ? P_RED : 0xFF1E0D0E;
+            edge = P_RED;
+            fg = hov ? 0xFF0A0B0D : 0xFFFF8A8A;
         } else if (style == 4) {
-            bg = hov ? 0xFFA597FF : VIOLET;
-            fg = 0xFF0A0A22;
+            fill = 0xFF2A1A0C;
+            edge = VIOLET;
+            fg = AMBER;
         } else {
-            bg = hov ? 0xFF22344D : 0xFF14202F;
-            fg = hov ? Sk.WHITE : 0xFFC9CBD0;
+            fill = hov ? P_ROW_HI : P_BOX;
+            edge = hov ? VIOLET : P_BOX_EDGE;
+            fg = hov ? Sk.WHITE : P_TXT;
         }
-        Sk.slant(g, x, y, w, h, 6f, bg);
-        Gfx.text(g, clip(label, 8.2f, true, w - 14f), x + w / 2f + 1, y + h / 2f + 3.2f, 8.2f, fg, 1, true, 0.4f);
+        box(g, x, y, w, h, fill, edge);
+        float fs = h < 22f ? 6.8f : 7.4f;
+        Gfx.text(g, clip(label, fs, true, w - 10f), x + w / 2f, y + h / 2f + fs * 0.38f, fs, fg, 1, true, 0.4f);
+        if (hov && tooltip != null) tip(tooltip, x, y + h + 3f);
         if (!disabled) hitF(x, y, w, h, r);
     }
 
+
     private void sq(GuiGraphics g, float x, float y, float s, int mx, int my, Runnable r) {
         boolean hov = Sk.in(mx, my, x, y, s, s);
-        Sk.cut(g, x, y, s, s, 6f, hov ? 0xF0223656 : 0xF0081018);
-        Gfx.rrect(g, x, y + s - 2, s, 2, 0, hov ? Sk.ACC : 0xFF22344D);
+        box(g, x, y, s, s, hov ? 0xF0181C22 : 0xE60B0D10, hov ? VIOLET : P_BOX_EDGE);
         hitF(x, y, s, s, r);
     }
+
 
     void fld(GuiGraphics g, TextFieldWidget f, float x, float y, float w, float h, int mx, int my) {
         if (y + h > formLimit) {
@@ -1335,31 +1494,33 @@ public final class MapEditorScreen extends FlowScreen {
             f.y = -1000;
             return;
         }
-        Sk.slant(g, x, y, w, h, 4f, Sk.ROW);
-        Gfx.rrect(g, x + 4, y + h - 1.6f, w - 8, 1.6f, 0, f.isFocused() ? Sk.ACC : 0xFF22344D);
-        f.x = Math.round(x + 10);
+        boolean hov = Sk.in(mx, my, x, y, w, h);
+        box(g, x, y, w, h, f.isFocused() ? 0xFF101317 : P_BOX, f.isFocused() ? VIOLET : hov ? 0xFF4A5261 : P_BOX_EDGE);
+        f.x = Math.round(x + 7);
         f.y = Math.round(y + (h - 8f) / 2f);
-        f.setWidth(Math.round(w - 20));
+        f.setWidth(Math.round(w - 14));
         f.render(g.pose(), mx, my, 0f);
         hitF(x, y, w, h, () -> focus(f, true));
     }
 
+
     void label(GuiGraphics g, String s, float x, float y) {
         if (y > formLimit) return;
-        Gfx.text(g, s, x, y + 7f, 6.6f, Sk.MUTED, 0, true, 1f);
+        Gfx.text(g, s, x, y + 7f, 6.2f, P_MUTED, 0, true, 0.6f);
     }
 
+
     void toggle(GuiGraphics g, String label, float x, float y, float w, boolean on, int mx, int my, Runnable r) {
-        if (y + 22f > formLimit) return;
-        boolean hv = Sk.in(mx, my, x, y, w, 22);
-        if (hv) Sk.slant(g, x, y, w, 22, 5f, 0xFF1B2E47);
-        Gfx.rrect(g, x + 6, y + 4, 14, 14, 3, on ? Sk.ACC : 0xFF22344D);
+        if (y + 20f > formLimit) return;
+        boolean hv = Sk.in(mx, my, x, y, w, 20);
+        if (hv) Gfx.rrect(g, x, y, w, 20, 0, P_ROW_HI);
+        box(g, x + 4, y + 4, 12, 12, on ? VIOLET : P_BOX, on ? VIOLET : (hv ? 0xFF4A5261 : P_BOX_EDGE));
         if (on) {
-            Gfx.line(g, x + 9, y + 11, x + 12.5f, y + 14.5f, 1.8f, 0xFF061426);
-            Gfx.line(g, x + 12.5f, y + 14.5f, x + 18, y + 7, 1.8f, 0xFF061426);
+            Gfx.line(g, x + 6.5f, y + 10, x + 9.5f, y + 13, 1.6f, 0xFF0A0B0D);
+            Gfx.line(g, x + 9.5f, y + 13, x + 14, y + 7, 1.6f, 0xFF0A0B0D);
         }
-        Gfx.text(g, clip(label, 8.2f, true, w - 34f), x + 28, y + 15, 8.2f, on ? Sk.WHITE : Sk.MUTED, 0, true, 0f);
-        hitF(x, y, w, 22, r);
+        Gfx.text(g, clip(label, 7.6f, true, w - 28f), x + 22, y + 13, 7.6f, on ? Sk.WHITE : P_MUTED, 0, true, 0f);
+        hitF(x, y, w, 20, r);
     }
 
     private void arrowTri(GuiGraphics g, float cx, float cy, boolean right, int color) {
@@ -1367,24 +1528,28 @@ public final class MapEditorScreen extends FlowScreen {
         else Gfx.poly(g, new float[] {cx - 4f, cy, cx + 3f, cy - 5f, cx + 3f, cy + 5f}, color);
     }
 
+
     void selector(GuiGraphics g, String title, String value, float x, float y, float w, int mx, int my, Runnable prev, Runnable next) {
-        if (y + 32f > formLimit) return;
+        if (y + 30f > formLimit) return;
         label(g, title, x, y);
         float by = y + 10f;
-        Sk.slant(g, x, by, w, 22, 4f, Sk.ROW);
-        boolean hp = Sk.in(mx, my, x, by, 26, 22);
-        boolean hn = Sk.in(mx, my, x + w - 26, by, 26, 22);
-        arrowTri(g, x + 14, by + 11, false, hp ? Sk.WHITE : Sk.MUTED);
-        arrowTri(g, x + w - 12, by + 11, true, hn ? Sk.WHITE : Sk.MUTED);
-        Gfx.text(g, clip(value, 8.6f, true, w - 64f), x + w / 2f, by + 15f, 8.6f, Sk.WHITE, 1, true, 0f);
-        hitF(x, by, 26, 22, prev);
-        hitF(x + w - 26, by, 26, 22, next);
+        box(g, x, by, w, 20, P_BOX, P_BOX_EDGE);
+        boolean hp = Sk.in(mx, my, x, by, 22, 20);
+        boolean hn = Sk.in(mx, my, x + w - 22, by, 22, 20);
+        if (hp) Gfx.rrect(g, x + 1, by + 1, 21, 18, 0, P_ROW_HI);
+        if (hn) Gfx.rrect(g, x + w - 22, by + 1, 21, 18, 0, P_ROW_HI);
+        arrowTri(g, x + 11, by + 10, false, hp ? AMBER : P_MUTED);
+        arrowTri(g, x + w - 11, by + 10, true, hn ? AMBER : P_MUTED);
+        Gfx.text(g, clip(value, 7.8f, true, w - 52f), x + w / 2f, by + 13.5f, 7.8f, Sk.WHITE, 1, true, 0f);
+        hitF(x, by, 22, 20, prev);
+        hitF(x + w - 22, by, 22, 20, next);
     }
 
     /** Paleta de culori: 12 culori + "implicit" (gol). Intoarce inaltimea folosita. */
+
     private float swatches(GuiGraphics g, float x, float y, float w, String current, boolean allowDefault, int mx, int my, java.util.function.Consumer<String> pick) {
-        if (y + 16f > formLimit) return 18f;
-        float s = 16f;
+        if (y + 14f > formLimit) return 16f;
+        float s = 14f;
         float gap = 3f;
         float cx = x;
         int total = PALETTE.length + (allowDefault ? 1 : 0);
@@ -1392,14 +1557,16 @@ public final class MapEditorScreen extends FlowScreen {
             boolean isDef = allowDefault && i == 0;
             String hex = isDef ? "" : PALETTE[i - (allowDefault ? 1 : 0)];
             boolean sel = current == null ? isDef : current.equalsIgnoreCase(hex);
+            boolean hv = Sk.in(mx, my, cx, y, s, s);
+            if (sel || hv) Gfx.rrect(g, cx - 2f, y - 2f, s + 4f, s + 4f, 0, sel ? 0xFFFFFFFF : 0xFF4A5261);
             if (isDef) {
-                Gfx.rrect(g, cx, y, s, s, 3, 0xFF14202F);
-                Gfx.line(g, cx + 3, y + s - 3, cx + s - 3, y + 3, 1.4f, Sk.MUTED);
+                box(g, cx, y, s, s, P_BOX, P_BOX_EDGE);
+                Gfx.line(g, cx + 3, y + s - 3, cx + s - 3, y + 3, 1.2f, P_MUTED);
             } else {
-                Gfx.rrect(g, cx, y, s, s, 3, GpsData.color(hex, 0xFFFFFFFF));
+                Gfx.rrect(g, cx, y, s, s, 0, GpsData.color(hex, 0xFFFFFFFF));
             }
-            if (sel) Gfx.ring(g, cx + s / 2f, y + s / 2f, s / 2f + 1f, s / 2f + 2.4f, 0xFFFFFFFF, 0xFFFFFFFF);
             final String ph = hex;
+            if (hv) tip(isDef ? "Culoarea categoriei" : hex, cx, y + s + 4f);
             hitF(cx, y, s, s, () -> pick.accept(ph));
             cx += s + gap;
             if (cx + s > x + w + 1f) break;
@@ -1409,99 +1576,118 @@ public final class MapEditorScreen extends FlowScreen {
 
     // ------------------------------------------------------------------ interfata de pe harta
 
+
     private void drawMapUi(GuiGraphics g, Minecraft mc, int mx, int my) {
-        btn(g, "ÎNAPOI LA GPS", M, M, 128, 34, 1, mx, my, this::back);
-        long cxw = Math.round(wx(mx));
-        long czw = Math.round(wz(my));
-        String s = overPanel(mx, my) ? "X: " + Math.round(mc.player.getX()) + "   |   Z: " + Math.round(mc.player.getZ()) : "X: " + cxw + "   |   Z: " + czw;
-        float w = Gfx.width(s, 10f, true) + 40f;
-        float x = mapCx - w / 2f;
-        Sk.cut(g, x, M, w, 30, 8, 0xF0081018);
-        Gfx.rrect(g, x, M + 28, w, 2, 0, VIOLET);
-        Gfx.disc(g, x + 14, M + 15, 3.4f, overPanel(mx, my) ? Sk.ACC : VIOLET);
-        Gfx.text(g, s, mapCx + 5, M + 20.5f, 10f, Sk.WHITE, 1, true, 0.3f);
-        Gfx.text(g, overPanel(mx, my) ? "poziția ta" : "cursor", mapCx, M + 44f, 7f, 0xFF9CB4D0, 1);
+        float l = areaLeft + 8f;
+        btn(g, "< ÎNAPOI LA GPS", l, 8f, 112f, 20f, 1, mx, my, this::back, "Închide editorul (ESC)");
 
-        float sz = 34f;
-        float x0 = areaRight - M - sz;
-        float y4 = height - M - sz;
-        float y3 = y4 - sz - 6f;
-        float y2 = y3 - sz - 6f;
-        float y1 = y2 - sz - 6f;
+        // jos-stanga: cursorul pe harta (ca in GPS)
+        String cur = overPanel(mx, my)
+            ? "Tu: " + Math.round(mc.player.getX()) + ", " + Math.round(mc.player.getZ())
+            : "Cursor: " + Math.round(wx(mx)) + ", " + Math.round(wz(my));
+        float cw = Gfx.width(cur, 7f, false) + 14f;
+        box(g, l, height - 24f, cw, 16f, 0xE6050608, P_EDGE);
+        Gfx.text(g, cur, l + 7f, height - 13f, 7f, P_TXT, 0);
+        String zl = String.format("Zoom %.2f", zoom);
+        float zw = Gfx.width(zl, 7f, false) + 14f;
+        box(g, l + cw + 4f, height - 24f, zw, 16f, 0xE6050608, P_EDGE);
+        Gfx.text(g, zl, l + cw + 11f, height - 13f, 7f, P_MUTED, 0);
+
+        // jos-dreapta: zoom, centrare, grila
+        float sz = 22f;
+        float x0 = areaRight - 8f - sz;
+        float y4 = height - 8f - sz;
+        float y3 = y4 - sz - 3f;
+        float y2 = y3 - sz - 3f;
+        float y1 = y2 - sz - 3f;
         sq(g, x0, y1, sz, mx, my, () -> zoomBy(1.3f, mapCx, mapCy));
-        Gfx.line(g, x0 + 11, y1 + sz / 2f - 1, x0 + sz - 11, y1 + sz / 2f - 1, 2f, Sk.WHITE);
-        Gfx.line(g, x0 + sz / 2f, y1 + 10, x0 + sz / 2f, y1 + sz - 12, 2f, Sk.WHITE);
+        Gfx.line(g, x0 + 7, y1 + sz / 2f, x0 + sz - 7, y1 + sz / 2f, 1.6f, Sk.WHITE);
+        Gfx.line(g, x0 + sz / 2f, y1 + 7, x0 + sz / 2f, y1 + sz - 7, 1.6f, Sk.WHITE);
+        if (Sk.in(mx, my, x0, y1, sz, sz)) tip("Mărește (rotiță)", x0 - 90f, y1 + 4f);
         sq(g, x0, y2, sz, mx, my, () -> zoomBy(1f / 1.3f, mapCx, mapCy));
-        Gfx.line(g, x0 + 11, y2 + sz / 2f - 1, x0 + sz - 11, y2 + sz / 2f - 1, 2f, Sk.WHITE);
+        Gfx.line(g, x0 + 7, y2 + sz / 2f, x0 + sz - 7, y2 + sz / 2f, 1.6f, Sk.WHITE);
+        if (Sk.in(mx, my, x0, y2, sz, sz)) tip("Micșorează (rotiță)", x0 - 100f, y2 + 4f);
         sq(g, x0, y3, sz, mx, my, this::centerOnPlayer);
-        Gfx.ring(g, x0 + sz / 2f, y3 + sz / 2f - 1, 6f, 7.6f, Sk.WHITE, Sk.WHITE);
-        Gfx.disc(g, x0 + sz / 2f, y3 + sz / 2f - 1, 2.2f, VIOLET);
+        Gfx.ring(g, x0 + sz / 2f, y3 + sz / 2f, 4.5f, 5.8f, Sk.WHITE, Sk.WHITE);
+        Gfx.disc(g, x0 + sz / 2f, y3 + sz / 2f, 1.8f, VIOLET);
+        if (Sk.in(mx, my, x0, y3, sz, sz)) tip("Centrează pe tine (C)", x0 - 110f, y3 + 4f);
         sq(g, x0, y4, sz, mx, my, () -> GpsPrefs.grid = !GpsPrefs.grid);
-        int gc = GpsPrefs.grid ? Sk.ACC : Sk.WHITE;
-        Gfx.line(g, x0 + 12, y4 + 8, x0 + 12, y4 + sz - 8, 1.4f, gc);
-        Gfx.line(g, x0 + sz - 12, y4 + 8, x0 + sz - 12, y4 + sz - 8, 1.4f, gc);
-        Gfx.line(g, x0 + 8, y4 + 12, x0 + sz - 8, y4 + 12, 1.4f, gc);
-        Gfx.line(g, x0 + 8, y4 + sz - 12, x0 + sz - 8, y4 + sz - 12, 1.4f, gc);
+        int gc = GpsPrefs.grid ? AMBER : Sk.WHITE;
+        Gfx.line(g, x0 + 8, y4 + 5, x0 + 8, y4 + sz - 5, 1.2f, gc);
+        Gfx.line(g, x0 + sz - 8, y4 + 5, x0 + sz - 8, y4 + sz - 5, 1.2f, gc);
+        Gfx.line(g, x0 + 5, y4 + 8, x0 + sz - 5, y4 + 8, 1.2f, gc);
+        Gfx.line(g, x0 + 5, y4 + sz - 8, x0 + sz - 5, y4 + sz - 8, 1.2f, gc);
+        if (Sk.in(mx, my, x0, y4, sz, sz)) tip("Grilă (G)", x0 - 56f, y4 + 4f);
 
-        // indicii contextuale
+        // indicii contextuale (bara plata jos, centrata pe harta)
         String hint = null;
-        if (placing) hint = "Click pe hartă pentru a alege punctul locației (ESC: renunță)";
+        if (placing) hint = "Click pe hartă pentru a alege punctul locației  ·  ESC: renunță";
         else if (tab == T_ROAD) hint = road.hint();
-        else if (tab == T_ZONE && dZone != null && !dZone.closed) hint = "Click: adaugă punct  ·  click pe primul punct (verde): închide  ·  click dreapta: șterge ultimul";
+        else if (tab == T_ZONE && dZone != null && !dZone.closed) hint = "Click: adaugă punct  ·  click pe primul punct: închide  ·  click dreapta: șterge ultimul";
         else if (tab == T_ZONE && dZone != null) hint = "Trage punctele sau zona  ·  click pe + : punct nou  ·  click dreapta pe punct: șterge";
         else if (tab == T_LOC && dLoc != null) hint = dLoc.isNew ? "Click pe hartă mută punctul  ·  trage marcajul pentru a-l muta" : "Trage marcajul ca să muți locația, apoi SALVEAZĂ";
         if (hint != null) {
-            float hw = Math.min(areaRight - 40f, Gfx.width(hint, 7.6f, true) + 28f);
+            float maxW = areaRight - areaLeft - 260f;
+            float hw = Math.min(Math.max(160f, maxW), Gfx.width(hint, 7f, false) + 22f);
             float hx = mapCx - hw / 2f;
-            float hy = height - M - 28f;
-            Sk.cut(g, hx, hy, hw, 24, 6, 0xF0081018);
-            Gfx.rrect(g, hx, hy, 3, 24, 0, VIOLET);
-            Gfx.text(g, clip(hint, 7.6f, true, hw - 20f), mapCx, hy + 15.5f, 7.6f, Sk.WHITE, 1, true, 0f);
+            float hy = height - 26f;
+            box(g, hx, hy, hw, 18f, 0xF0050608, P_EDGE);
+            Gfx.rrect(g, hx, hy, 2f, 18f, 0, VIOLET);
+            Gfx.text(g, clip(hint, 7f, false, hw - 16f), mapCx, hy + 12f, 7f, P_TXT, 1);
         }
         if (placing && !overPanel(mx, my)) {
-            Gfx.line(g, mx - 10, my, mx + 10, my, 1.4f, VIOLET);
-            Gfx.line(g, mx, my - 10, mx, my + 10, 1.4f, VIOLET);
+            Gfx.line(g, mx - 9, my, mx - 3, my, 1.2f, VIOLET);
+            Gfx.line(g, mx + 3, my, mx + 9, my, 1.2f, VIOLET);
+            Gfx.line(g, mx, my - 9, mx, my - 3, 1.2f, VIOLET);
+            Gfx.line(g, mx, my + 3, mx, my + 9, 1.2f, VIOLET);
         }
         if (System.currentTimeMillis() < noteUntil) {
-            float nw = Gfx.width(note, 8.6f, true) + 28f;
+            float nw = Gfx.width(note, 7.6f, false) + 22f;
             float nx = mapCx - nw / 2f;
-            Sk.cut(g, nx, 66, nw, 22, 6, 0xF0081018);
-            Gfx.rrect(g, nx, 66, 3, 22, 0, noteOk ? Sk.GOOD : Sk.BAD);
-            Gfx.text(g, note, mapCx, 81, 8.6f, Sk.WHITE, 1, true, 0f);
+            box(g, nx, 8f, nw, 20f, 0xF0050608, P_EDGE);
+            Gfx.rrect(g, nx, 8f, 2f, 20f, 0, noteOk ? Sk.GOOD : P_RED);
+            Gfx.text(g, note, mapCx + 1f, 21f, 7.6f, Sk.WHITE, 1);
         }
     }
 
     // ------------------------------------------------------------------ panou
 
+
     private void drawPanel(GuiGraphics g, int mx, int my, float t) {
         float x = panelX;
-        float y = M;
         float w = panelW;
-        float h = height - 2 * M;
-        Sk.cut(g, x - 1, y - 1, w + 2, h + 2, 17, 0x888B7BFF);
-        Sk.cut(g, x, y, w, h, 16, 0xF4081018);
-        hitF(x, y, w, h, () -> {});
-        Gfx.text(g, "EDITOR HARTĂ", x + 18, y + 30, 14f, Sk.WHITE, 0, true, 0.6f);
-        Gfx.text(g, pending ? "se salvează…" : "admin", x + w - 16, y + 28, 7.4f, pending ? Sk.WARN : VIOLET, 2);
-        Gfx.rrect(g, x + 16, y + 38, w - 32, 2, 0, Sk.ACC);
-        Gfx.rrect(g, x + w - 16 - (w - 32) * 0.22f, y + 38, (w - 32) * 0.22f, 2, 0, VIOLET);
+        float h = height;
+        Gfx.rrect(g, x, 0, w, h, 0, P_BG);
+        Gfx.rrect(g, x + w - 1f, 0, 1f, h, 0, P_EDGE);
+        hitF(x, 0, w, h, () -> {});
 
-        float tw = (w - 28f) / TABS.length;
+        // antet
+        Gfx.text(g, "ADMIN EDIT", x + 10, 17f, 9f, Sk.WHITE, 0, true, 1.2f);
+        Gfx.text(g, pending ? "se salvează…" : "editor hartă", x + 10, 28f, 6.4f, pending ? AMBER : P_FAINT, 0);
+        boolean canUndo = undoOp != null && !pending;
+        btn(g, "ANULEAZĂ", x + w - 74f, 9f, 64f, 18f, canUndo ? 1 : 3, mx, my, this::undo,
+            canUndo ? "Anulează: " + undoLabel + " (Ctrl+Z)" : null);
+        Gfx.rrect(g, x, 36f, w - 1f, 1f, 0, P_EDGE);
+
+        // file (tab-uri) plate, cu linie portocalie sub cea activa
+        float tw = (w - 1f) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
-            float tx = x + 14 + i * tw;
+            float tx = x + i * tw;
             boolean sel = tab == i;
-            boolean hv = Sk.in(mx, my, tx, y + 48, tw - 4, 24);
-            Sk.slant(g, tx, y + 48, tw - 4, 24, 5f, sel ? VIOLET : hv ? 0xFF22344D : Sk.ROW);
-            Gfx.text(g, TABS[i], tx + (tw - 4) / 2f + 2, y + 63.5f, 6.6f, sel ? 0xFF0A0A22 : Sk.MUTED, 1, true, 0.4f);
+            boolean hv = Sk.in(mx, my, tx, 37f, tw, 20f);
+            if (sel || hv) Gfx.rrect(g, tx, 37f, tw, 20f, 0, sel ? 0xFF14100B : P_ROW_HI);
+            if (sel) Gfx.rrect(g, tx + 2f, 55f, tw - 4f, 2f, 0, VIOLET);
+            Gfx.text(g, clip(TABS[i], 6.2f, true, tw - 4f), tx + tw / 2f, 50f, 6.2f, sel ? AMBER : (hv ? Sk.WHITE : P_MUTED), 1, true, 0.3f);
             final int ti = i;
-            hitF(tx, y + 48, tw - 4, 24, () -> setTab(ti));
+            hitF(tx, 37f, tw, 20f, () -> setTab(ti));
         }
+        Gfx.rrect(g, x, 57f, w - 1f, 1f, 0, P_EDGE);
 
-        float cx = x + 16;
-        float cw = w - 32;
-        float cy = y + 82;
-        float bottom = y + h - 14;
-        formLimit = bottom - 42f;
+        float cx = x + 10;
+        float cw = w - 21;
+        float cy = 66f;
+        float bottom = h - 10f;
+        formLimit = bottom - 36f;
         switch (tab) {
             case T_LOC:
                 if (dLoc == null) drawLocList(g, cx, cy, cw, bottom, mx, my);
@@ -1527,44 +1713,54 @@ public final class MapEditorScreen extends FlowScreen {
         }
     }
 
+    /** Rand dens de lista, ca in bara GPS: bara de culoare pe stanga, nume, detaliu si o valoare la dreapta. */
+    private boolean listRow(GuiGraphics g, float x, float ry, float w, int color, String name, String sub, String right, boolean dim, int mx, int my) {
+        float rh = ROW - 2f;
+        boolean hv = Sk.in(mx, my, x, ry, w, rh);
+        Gfx.rrect(g, x, ry, w, rh, 0, hv ? P_ROW_HI : P_ROW);
+        Gfx.rrect(g, x, ry, 2f, rh, 0, 0xFF000000 | (dim ? (Gfx.fade(color, 0.4f) & 0xFFFFFF) : (color & 0xFFFFFF)));
+        float rw = right == null ? 0f : Gfx.width(right, 6.2f, false) + 10f;
+        Gfx.text(g, clip(name, 7.4f, true, w - 34f - rw), x + 24f, ry + 9f, 7.4f, dim ? P_MUTED : (hv ? Sk.WHITE : P_TXT), 0, true, 0f);
+        if (sub != null) Gfx.text(g, clip(sub, 6f, false, w - 34f - rw), x + 24f, ry + 17.5f, 6f, P_FAINT, 0);
+        if (right != null) Gfx.text(g, right, x + w - 6f, ry + 13f, 6.2f, P_MUTED, 2);
+        return hv;
+    }
+
     private int visibleRows(float top, float bottomList) {
         return Math.max(1, (int) ((bottomList - top) / ROW));
     }
 
     private void drawLocList(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         formLimit = Float.MAX_VALUE;
-        fld(g, fSearch, x, y, w, 26, mx, my);
-        float top = y + 34;
-        float listBottom = bottom - 42f;
+        fld(g, fSearch, x, y, w, 20, mx, my);
+        float top = y + 26;
+        float listBottom = bottom - 34f;
         int rows = visibleRows(top, listBottom);
         scrollLoc = Math.max(0, Math.min(scrollLoc, Math.max(0, locRows.size() - rows)));
-        if (locRows.isEmpty()) Gfx.text(g, GpsData.locs.isEmpty() ? "Nicio locație încă" : "Nicio locație găsită", x + w / 2f, top + 28, 8.6f, Sk.MUTED, 1);
+        if (locRows.isEmpty()) Gfx.text(g, GpsData.locs.isEmpty() ? "Nicio locație încă" : "Nicio locație găsită", x + w / 2f, top + 20, 7.4f, P_MUTED, 1);
         for (int i = 0; i < rows; i++) {
             int idx = scrollLoc + i;
             if (idx >= locRows.size()) break;
             final GpsData.Loc l = locRows.get(idx);
             float ry = top + i * ROW;
-            boolean hv = Sk.in(mx, my, x, ry, w, ROW - 3);
-            Sk.slant(g, x, ry, w, ROW - 3, 5f, hv ? Sk.ROW_HOT : Sk.ROW);
-            GpsIcons.badge(g, l.icon, x + 20, ry + (ROW - 3) / 2f, 8f, l.color, l.enabled ? 1f : 0.4f, false);
-            Gfx.text(g, clip(l.name, 8.6f, true, w - 130f), x + 38, ry + 12, 8.6f, l.enabled ? Sk.WHITE : Sk.MUTED, 0, true, 0f);
-            Gfx.text(g, clip(l.catName + (l.enabled ? "" : " · inactiv") + (l.hidden ? " · ascunsă" : ""), 6.8f, false, w - 130f), x + 38, ry + 22, 6.8f, Sk.FAINT, 0);
-            Gfx.text(g, Math.round(l.x) + ", " + Math.round(l.z), x + w - 10, ry + 17, 6.8f, Sk.MUTED, 2);
-            hitF(x, ry, w, ROW - 3, () -> {
+            listRow(g, x, ry, w, l.color, l.name, l.catName + (l.enabled ? "" : " · inactiv") + (l.hidden ? " · ascunsă" : ""),
+                Math.round(l.x) + ", " + Math.round(l.z), !l.enabled, mx, my);
+            GpsIcons.badge(g, l.icon, x + 13f, ry + (ROW - 2f) / 2f, 5.5f, l.color, l.enabled ? 1f : 0.4f, false);
+            hitF(x, ry, w, ROW - 2, () -> {
                 loadLoc(l);
                 focusOn(l.x, l.z);
             });
         }
-        Gfx.text(g, locRows.size() + " locații", x, listBottom + 12, 7f, Sk.FAINT, 0);
+        Gfx.text(g, locRows.size() + " locații", x, listBottom + 8, 6.4f, P_FAINT, 0);
         float bw2 = (w - 6f) / 2f;
         float bw4 = (w - 18f) / 4f;
-        btn(g, "+ PE HARTĂ", x, bottom - 34, bw4, 34, placing ? 4 : 0, mx, my, () -> {
+        btn(g, "+ HARTĂ", x, bottom - 24, bw4, 24, placing ? 4 : 0, mx, my, () -> {
             placing = true;
             say("Click pe hartă pentru a alege punctul.", true);
-        });
-        btn(g, "+ AICI", x + bw4 + 6f, bottom - 34, bw4, 34, 0, mx, my, this::newLocHere);
-        btn(g, "IMPORTĂ", x + (bw4 + 6f) * 2f, bottom - 34, bw4, 34, impSearching ? 3 : 1, mx, my, this::startImport);
-        btn(g, "EXPORT", x + (bw4 + 6f) * 3f, bottom - 34, bw4, 34, 1, mx, my, this::exportLocs);
+        }, "Alege punctul cu un click pe hartă");
+        btn(g, "+ AICI", x + bw4 + 6f, bottom - 24, bw4, 24, 0, mx, my, this::newLocHere, "Locație nouă la poziția ta (X, Y, Z)");
+        btn(g, "IMPORTĂ", x + (bw4 + 6f) * 2f, bottom - 24, bw4, 24, impSearching ? 3 : 1, mx, my, this::startImport, "Waypoint-uri Xaero / flowcity/waypoints.txt");
+        btn(g, "EXPORT", x + (bw4 + 6f) * 3f, bottom - 24, bw4, 24, 1, mx, my, this::exportLocs, "Scrie flowcity/gps-export.json și .txt");
     }
 
     /** Cate waypoint-uri intr-un mesaj catre server (serverul accepta pana la 300). */
@@ -1638,24 +1834,24 @@ public final class MapEditorScreen extends FlowScreen {
     /** Selectorul de fisiere de waypoint-uri gasite pe calculatorul jucatorului. */
     private void drawImportPicker(GuiGraphics g, int mx, int my) {
         if (impSources == null) return;
-        g.fill(0, 0, width, height, 0xB0040810);
+        g.fill(0, 0, width, height, 0xB0000000);
         hitF(0, 0, width, height, () -> {});
         int rows = Math.min(impSources.size(), 8);
         float w = 380f;
         float h = 96f + rows * 30f;
         float x = (width - w) / 2f;
         float y = (height - h) / 2f;
-        Sk.cut(g, x - 1, y - 1, w + 2, h + 2, 14, 0xAA7DBBFF);
-        Sk.cut(g, x, y, w, h, 14, 0xF8081018);
-        Gfx.text(g, "IMPORTĂ WAYPOINT-URI", x + 20, y + 28, 9f, Sk.ACC, 0, true, 1.4f);
-        Gfx.text(g, "Alege fișierul de pe calculatorul tău:", x + 20, y + 48, 7.6f, Sk.MUTED, 0);
+        box(g, x, y, w, h, 0xFA07080A, P_BOX_EDGE);
+        Gfx.rrect(g, x, y, w, 2f, 0, VIOLET);
+        Gfx.text(g, "IMPORTĂ WAYPOINT-URI", x + 20, y + 28, 8f, AMBER, 0, true, 1.2f);
+        Gfx.text(g, "Alege fișierul de pe calculatorul tău:", x + 20, y + 48, 7.6f, P_MUTED, 0);
         float ry = y + 58;
         for (int i = 0; i < rows; i++) {
             final WaypointFiles.Source s = impSources.get(i);
             boolean hov = Sk.in(mx, my, x + 16, ry, w - 32, 28);
-            Sk.cut(g, x + 16, ry, w - 32, 28, 8, hov ? 0xFF16293F : 0xFF0E1A28);
+            box(g, x + 16, ry, w - 32, 28, hov ? P_ROW_HI : P_ROW, hov ? VIOLET : P_EDGE);
             Gfx.text(g, clip(s.label, 8f, false, w - 110f), x + 26, ry + 18, 8f, Sk.WHITE, 0);
-            Gfx.text(g, s.entries.size() + " wp", x + w - 26, ry + 18, 7.6f, Sk.ACC, 2);
+            Gfx.text(g, s.entries.size() + " wp", x + w - 26, ry + 18, 7.6f, AMBER, 2);
             hitF(x + 16, ry, w - 32, 28, () -> beginImport(s));
             ry += 30;
         }
@@ -1669,18 +1865,20 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void drawLocForm(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         final DLoc d = dLoc;
-        btn(g, "ÎNAPOI", x, y, 84, 24, 1, mx, my, this::clearDrafts);
-        Gfx.text(g, d.isNew ? "LOCAȚIE NOUĂ" : "EDITARE LOCAȚIE", x + w, y + 16, 8f, VIOLET, 2, true, 1f);
-        y += 32;
+        btn(g, "< ÎNAPOI", x, y, 64, 18, 1, mx, my, this::clearDrafts);
+        Gfx.text(g, d.isNew ? "LOCAȚIE NOUĂ" : "EDITARE LOCAȚIE", x + w, y + 12.5f, 7f, AMBER, 2, true, 0.8f);
+        y += 26;
         label(g, "NUME", x, y);
-        fld(g, fName, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fName, x, y + 10, w, 20, mx, my);
+        y += 34;
         label(g, "DESCRIERE", x, y);
-        fld(g, fDesc, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fDesc, x, y + 10, w, 20, mx, my);
+        y += 34;
         final List<GpsData.Cat> cs = GpsData.cats;
-        selector(g, "CATEGORIE", catName(d.cat), x, y, w, mx, my, () -> d.cat = cycleCat(cs, d.cat, -1), () -> d.cat = cycleCat(cs, d.cat, 1));
-        y += 38;
+        float halfC = (w - 8f) / 2f;
+        selector(g, "CATEGORIE", catName(d.cat), x, y, halfC, mx, my, () -> d.cat = cycleCat(cs, d.cat, -1), () -> d.cat = cycleCat(cs, d.cat, 1));
+        selector(g, "DIMENSIUNE", dimLabel(d.dim), x + halfC + 8f, y, halfC, mx, my, () -> d.dim = cycleDim(d.dim, -1), () -> d.dim = cycleDim(d.dim, 1));
+        y += 34;
         // iconita + marime
         float half = (w - 10f) / 2f;
         if (y + 34f <= formLimit) {
@@ -1695,8 +1893,8 @@ public final class MapEditorScreen extends FlowScreen {
             label(g, "MĂRIME " + d.size + "%", x + half + 10, y);
             btn(g, "-", x + half + 10, y + 10, 30, 24, 1, mx, my, () -> d.size = Math.max(50, d.size - 10));
             btn(g, "+", x + w - 30, y + 10, 30, 24, 1, mx, my, () -> d.size = Math.min(200, d.size + 10));
-            Gfx.rrect(g, x + half + 44, y + 20, w - half - 78, 4, 2, 0xFF22344D);
-            Gfx.rrect(g, x + half + 44, y + 20, (w - half - 78) * (d.size - 50) / 150f, 4, 2, Sk.ACC);
+            Gfx.rrect(g, x + half + 44, y + 20, w - half - 78, 3, 0, P_BOX_EDGE);
+            Gfx.rrect(g, x + half + 44, y + 20, (w - half - 78) * (d.size - 50) / 150f, 3, 0, VIOLET);
         }
         y += 42;
         label(g, "CULOARE", x, y);
@@ -1705,35 +1903,54 @@ public final class MapEditorScreen extends FlowScreen {
             setField(fHex, h);
         });
         y += 10 + used + 2;
-        fld(g, fHex, x, y, half, 22, mx, my);
+        fld(g, fHex, x, y, half, 20, mx, my);
         y += 30;
         label(g, "X", x, y);
         label(g, "Z", x + half + 10, y);
-        fld(g, fX, x, y + 10, half, 22, mx, my);
-        fld(g, fZ, x + half + 10, y + 10, half, 22, mx, my);
-        y += 38;
+        fld(g, fX, x, y + 10, half, 20, mx, my);
+        fld(g, fZ, x + half + 10, y + 10, half, 20, mx, my);
+        y += 34;
         if (y + 34f <= formLimit) {
             label(g, "Y (TELEPORTARE, OPȚIONAL)", x, y);
             label(g, "VIZIBIL DOAR CU PERMISIUNEA", x + half + 10, y);
-            fld(g, fY, x, y + 10, half, 22, mx, my);
-            fld(g, fPerm, x + half + 10, y + 10, half, 22, mx, my);
-            y += 38;
+            fld(g, fY, x, y + 10, half, 20, mx, my);
+            fld(g, fPerm, x + half + 10, y + 10, half, 20, mx, my);
+            y += 34;
         }
         toggle(g, "Activă", x, y, half, d.enabled, mx, my, () -> d.enabled = !d.enabled);
         toggle(g, "Ascunsă pe hartă", x + half + 10, y, half, d.hidden, mx, my, () -> d.hidden = !d.hidden);
         // butoane fixe jos
-        float by = bottom - 34;
+        float by = bottom - 24;
         if (d.isNew) {
-            btn(g, "ADAUGĂ LOCAȚIA", x, by, w * 0.62f, 34, pending ? 3 : 0, mx, my, this::saveLoc);
-            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 34, 1, mx, my, this::clearDrafts);
+            btn(g, "ADAUGĂ LOCAȚIA", x, by, w * 0.62f, 24, pending ? 3 : 0, mx, my, this::saveLoc);
+            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 24, 1, mx, my, this::clearDrafts);
         } else {
-            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 34, pending ? 3 : 0, mx, my, this::saveLoc);
-            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 34, 2, mx, my, () -> confirm("Ștergi locația '" + fName.getValue().trim() + "'?", () -> {
+            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 24, pending ? 3 : 0, mx, my, this::saveLoc);
+            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 24, 2, mx, my, () -> confirm("Ștergi locația '" + fName.getValue().trim() + "'?", () -> {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", d.id);
+                GpsData.Loc old = findLoc(d.id);
+                if (old != null) prepareUndo("loc.add", locJson(old, false), "ștergerea locației " + old.name);
                 send("loc.del", o);
             }));
         }
+    }
+
+    private static final String[] DIMS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"};
+
+    private static String dimLabel(String dim) {
+        if ("minecraft:the_nether".equals(dim)) return "Nether";
+        if ("minecraft:the_end".equals(dim)) return "End";
+        if ("minecraft:overworld".equals(dim)) return "Lumea";
+        int i = dim == null ? -1 : dim.indexOf(':');
+        return i >= 0 ? dim.substring(i + 1) : String.valueOf(dim);
+    }
+
+    private static String cycleDim(String cur, int dir) {
+        int i = -1;
+        for (int k = 0; k < DIMS.length; k++) if (DIMS[k].equals(cur)) i = k;
+        if (i < 0) return DIMS[0];
+        return DIMS[(i + dir + DIMS.length) % DIMS.length];
     }
 
     private static String cycleCat(List<GpsData.Cat> cs, String cur, int dir) {
@@ -1746,30 +1963,26 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void drawZoneList(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         formLimit = Float.MAX_VALUE;
-        fld(g, fSearch, x, y, w, 26, mx, my);
-        float top = y + 34;
-        float listBottom = bottom - 42f;
+        fld(g, fSearch, x, y, w, 20, mx, my);
+        float top = y + 26;
+        float listBottom = bottom - 34f;
         int rows = visibleRows(top, listBottom);
         scrollZone = Math.max(0, Math.min(scrollZone, Math.max(0, zoneRows.size() - rows)));
-        if (zoneRows.isEmpty()) Gfx.text(g, GpsData.zones.isEmpty() ? "Nicio zonă încă" : "Nicio zonă găsită", x + w / 2f, top + 28, 8.6f, Sk.MUTED, 1);
+        if (zoneRows.isEmpty()) Gfx.text(g, GpsData.zones.isEmpty() ? "Nicio zonă încă" : "Nicio zonă găsită", x + w / 2f, top + 20, 7.4f, P_MUTED, 1);
         for (int i = 0; i < rows; i++) {
             int idx = scrollZone + i;
             if (idx >= zoneRows.size()) break;
             final GpsData.Zone z = zoneRows.get(idx);
             float ry = top + i * ROW;
-            boolean hv = Sk.in(mx, my, x, ry, w, ROW - 3);
-            Sk.slant(g, x, ry, w, ROW - 3, 5f, hv ? Sk.ROW_HOT : Sk.ROW);
-            Gfx.rrect(g, x + 10, ry + 6, 14, 14, 3, z.enabled ? z.color : Gfx.fade(z.color, 0.35f));
-            Gfx.text(g, clip(z.name, 8.6f, true, w - 120f), x + 34, ry + 12, 8.6f, z.enabled ? Sk.WHITE : Sk.MUTED, 0, true, 0f);
-            Gfx.text(g, GpsData.typeLabel(z.type) + (z.enabled ? "" : " · inactivă"), x + 34, ry + 22, 6.8f, Sk.FAINT, 0);
-            Gfx.text(g, z.px.length + " puncte", x + w - 10, ry + 17, 6.8f, Sk.MUTED, 2);
-            hitF(x, ry, w, ROW - 3, () -> {
+            listRow(g, x, ry, w, z.color, z.name, GpsData.typeLabel(z.type) + (z.enabled ? "" : " · inactivă"), z.px.length + " pct", !z.enabled, mx, my);
+            Gfx.rrect(g, x + 8f, ry + 5f, 10f, 10f, 0, z.enabled ? z.color : Gfx.fade(z.color, 0.35f));
+            hitF(x, ry, w, ROW - 2, () -> {
                 loadZone(z);
                 focusOn((z.minX + z.maxX) / 2.0, (z.minZ + z.maxZ) / 2.0);
             });
         }
-        Gfx.text(g, zoneRows.size() + " zone", x, listBottom + 12, 7f, Sk.FAINT, 0);
-        btn(g, "+ ZONĂ NOUĂ (DESENEAZĂ)", x, bottom - 34, w, 34, 0, mx, my, () -> {
+        Gfx.text(g, zoneRows.size() + " zone", x, listBottom + 8, 6.4f, P_FAINT, 0);
+        btn(g, "+ ZONĂ NOUĂ (DESENEAZĂ)", x, bottom - 24, w, 24, 0, mx, my, () -> {
             newZone();
             say("Click pe hartă pentru a marca punctele zonei.", true);
         });
@@ -1777,17 +1990,17 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void drawZoneForm(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         final DZone d = dZone;
-        btn(g, "ÎNAPOI", x, y, 84, 24, 1, mx, my, this::clearDrafts);
-        Gfx.text(g, d.isNew ? "ZONĂ NOUĂ" : "EDITARE ZONĂ", x + w, y + 16, 8f, VIOLET, 2, true, 1f);
-        y += 32;
+        btn(g, "< ÎNAPOI", x, y, 64, 18, 1, mx, my, this::clearDrafts);
+        Gfx.text(g, d.isNew ? "ZONĂ NOUĂ" : "EDITARE ZONĂ", x + w, y + 12.5f, 7f, AMBER, 2, true, 0.8f);
+        y += 26;
         label(g, "NUME", x, y);
-        fld(g, fName, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fName, x, y + 10, w, 20, mx, my);
+        y += 34;
         label(g, "DESCRIERE", x, y);
-        fld(g, fDesc, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fDesc, x, y + 10, w, 20, mx, my);
+        y += 34;
         selector(g, "TIP ZONĂ", GpsData.typeLabel(d.type), x, y, w, mx, my, () -> d.type = cycleType(d.type, -1), () -> d.type = cycleType(d.type, 1));
-        y += 38;
+        y += 34;
         label(g, "CULOARE INTERIOR", x, y);
         float u1 = swatches(g, x, y + 10, w, d.colorRaw, true, mx, my, h -> d.colorRaw = h);
         y += 10 + u1 + 4;
@@ -1798,11 +2011,11 @@ public final class MapEditorScreen extends FlowScreen {
             label(g, "TRANSPARENȚĂ " + d.alpha + "%", x, y);
             sliderX = x;
             sliderW = w;
-            Gfx.rrect(g, x, y + 16, w, 6, 3, 0xFF22344D);
+            Gfx.rrect(g, x, y + 17, w, 3, 0, P_BOX_EDGE);
             float f = (d.alpha - 5) / 85f;
             int base = GpsData.color(d.colorRaw, GpsData.typeColor(d.type));
-            Gfx.rrect(g, x, y + 16, Math.max(6f, w * f), 6, 3, base);
-            Gfx.disc(g, x + w * f, y + 19, 6f, 0xFFFFFFFF);
+            Gfx.rrect(g, x, y + 17, Math.max(3f, w * f), 3, 0, base);
+            box(g, x + w * f - 3f, y + 13f, 6f, 11f, 0xFFFFFFFF, VIOLET);
             hitF(x - 4, y + 10, w + 8, 18, () -> {
                 sliderDrag = true;
                 alphaFrom((float) lastMx);
@@ -1836,17 +2049,19 @@ public final class MapEditorScreen extends FlowScreen {
         }
         y += 30;
         if (y + 14f <= formLimit) {
-            Gfx.text(g, d.pts.size() + " puncte  ·  arie ~" + Math.round(Math.abs(area(d))) + " blocuri²", x, y + 8, 7.4f, Sk.MUTED, 0);
+            Gfx.text(g, d.pts.size() + " puncte  ·  arie ~" + Math.round(Math.abs(area(d))) + " blocuri²", x, y + 8, 7.4f, P_MUTED, 0);
         }
-        float by = bottom - 34;
+        float by = bottom - 24;
         if (d.isNew) {
-            btn(g, "SALVEAZĂ ZONA", x, by, w * 0.62f, 34, pending || d.pts.size() < 3 ? 3 : 0, mx, my, this::saveZone);
-            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 34, 1, mx, my, this::clearDrafts);
+            btn(g, "SALVEAZĂ ZONA", x, by, w * 0.62f, 24, pending || d.pts.size() < 3 ? 3 : 0, mx, my, this::saveZone);
+            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 24, 1, mx, my, this::clearDrafts);
         } else {
-            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 34, pending ? 3 : 0, mx, my, this::saveZone);
-            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 34, 2, mx, my, () -> confirm("Ștergi zona '" + fName.getValue().trim() + "'?", () -> {
+            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 24, pending ? 3 : 0, mx, my, this::saveZone);
+            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 24, 2, mx, my, () -> confirm("Ștergi zona '" + fName.getValue().trim() + "'?", () -> {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", d.id);
+                GpsData.Zone old = findZone(d.id);
+                if (old != null) prepareUndo("zone.add", zoneJson(old, false), "ștergerea zonei " + old.name);
                 send("zone.del", o);
             }));
         }
@@ -1905,7 +2120,7 @@ public final class MapEditorScreen extends FlowScreen {
         for (IconItem it : iconItems) {
             if ("TOATE".equals(f) || ("PERSONALIZATE".equals(f) && it.custom) || f.equals(it.cat)) shown.add(it);
         }
-        float tile = 56f;
+        float tile = 48f;
         int cols = Math.max(1, (int) ((w + 6f) / (tile + 6f)));
         float listBottom = bottom - 42f;
         int rowsVis = Math.max(1, (int) ((listBottom - y) / (tile + 6f)));
@@ -1922,21 +2137,20 @@ public final class MapEditorScreen extends FlowScreen {
             boolean hv = Sk.in(mx, my, tx, ty, tile, tile);
             String curIcon = dLoc != null ? dLoc.iconRaw : dCat != null ? dCat.icon : "";
             boolean sel = implicit ? curIcon.isEmpty() : it.id.equals(curIcon);
-            Sk.slant(g, tx, ty, tile, tile, 6f, sel ? 0xFF1B2E47 : hv ? Sk.ROW_HOT : Sk.ROW);
-            if (sel) Gfx.rrect(g, tx + 6, ty + tile - 3, tile - 12, 2, 0, VIOLET);
+            box(g, tx, ty, tile, tile, sel ? 0xFF2A1A0C : hv ? P_ROW_HI : P_ROW, sel ? VIOLET : hv ? 0xFF4A5261 : P_EDGE);
             if (implicit) {
-                Gfx.text(g, "IMPLICIT", tx + tile / 2f + 2, ty + 28, 6.8f, Sk.MUTED, 1, true, 0.4f);
-                Gfx.text(g, "(categorie)", tx + tile / 2f + 2, ty + 40, 6f, Sk.FAINT, 1);
+                Gfx.text(g, "IMPLICIT", tx + tile / 2f + 2, ty + 28, 6.8f, P_MUTED, 1, true, 0.4f);
+                Gfx.text(g, "(categorie)", tx + tile / 2f + 2, ty + 40, 6f, P_FAINT, 1);
             } else {
                 int col = dLoc != null ? GpsData.color(dLoc.colorRaw, catColor(dLoc.cat)) : dCat != null ? GpsData.color(dCat.color, 0xFF4DA3FF) : 0xFF4DA3FF;
                 GpsIcons.badge(g, it.id, tx + tile / 2f + 2, ty + 22, 13f, col, 1f, false);
-                Gfx.text(g, clip(it.name, 6.4f, true, tile - 6f), tx + tile / 2f + 2, ty + tile - 8, 6.4f, it.custom ? VIOLET : Sk.MUTED, 1, true, 0f);
+                Gfx.text(g, clip(it.name, 6.4f, true, tile - 6f), tx + tile / 2f + 2, ty + tile - 8, 6.4f, it.custom ? VIOLET : P_MUTED, 1, true, 0f);
             }
             final String pickId = implicit ? "" : it.id;
             hitF(tx, ty, tile, tile, () -> applyIcon(pickId));
         }
-        Gfx.text(g, shown.size() + " iconițe (vectoriale, desenate de mod)", x, listBottom + 12, 6.8f, Sk.FAINT, 0);
-        btn(g, "REÎNCARCĂ ICONIȚE DIN FIȘIER (icons.json)", x, bottom - 34, w, 34, pending ? 3 : 1, mx, my, () -> send("reload", new JsonObject()));
+        Gfx.text(g, shown.size() + " iconițe (vectoriale, desenate de mod)", x, listBottom + 12, 6.8f, P_FAINT, 0);
+        btn(g, "REÎNCARCĂ ICONIȚE DIN FIȘIER (icons.json)", x, bottom - 24, w, 24, pending ? 3 : 1, mx, my, () -> send("reload", new JsonObject()));
     }
 
     private void applyIcon(String id) {
@@ -1957,42 +2171,38 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void drawCatList(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         formLimit = Float.MAX_VALUE;
-        fld(g, fSearch, x, y, w, 26, mx, my);
-        float top = y + 34;
-        float listBottom = bottom - 42f;
+        fld(g, fSearch, x, y, w, 20, mx, my);
+        float top = y + 26;
+        float listBottom = bottom - 34f;
         int rows = visibleRows(top, listBottom);
         scrollCat = Math.max(0, Math.min(scrollCat, Math.max(0, catRows.size() - rows)));
-        if (catRows.isEmpty()) Gfx.text(g, "Nicio categorie", x + w / 2f, top + 28, 8.6f, Sk.MUTED, 1);
+        if (catRows.isEmpty()) Gfx.text(g, "Nicio categorie", x + w / 2f, top + 20, 7.4f, P_MUTED, 1);
         for (int i = 0; i < rows; i++) {
             int idx = scrollCat + i;
             if (idx >= catRows.size()) break;
             final GpsData.Cat c = catRows.get(idx);
             float ry = top + i * ROW;
-            boolean hv = Sk.in(mx, my, x, ry, w, ROW - 3);
-            Sk.slant(g, x, ry, w, ROW - 3, 5f, hv ? Sk.ROW_HOT : Sk.ROW);
-            GpsIcons.badge(g, c.icon, x + 20, ry + (ROW - 3) / 2f, 8f, c.color, c.enabled ? 1f : 0.4f, false);
-            Gfx.text(g, clip(c.name, 8.6f, true, w - 120f), x + 38, ry + 12, 8.6f, c.enabled ? Sk.WHITE : Sk.MUTED, 0, true, 0f);
             int n = 0;
             for (GpsData.Loc l : GpsData.locs) if (l.cat.equals(c.id)) n++;
-            Gfx.text(g, (c.group.isEmpty() ? "fără grup" : c.group) + (c.enabled ? "" : " · ascunsă"), x + 38, ry + 22, 6.8f, Sk.FAINT, 0);
-            Gfx.text(g, n + " locații", x + w - 10, ry + 17, 6.8f, Sk.MUTED, 2);
-            hitF(x, ry, w, ROW - 3, () -> loadCat(c));
+            listRow(g, x, ry, w, c.color, c.name, (c.group.isEmpty() ? "fără grup" : c.group) + (c.enabled ? "" : " · ascunsă"), n + " loc.", !c.enabled, mx, my);
+            GpsIcons.badge(g, c.icon, x + 13f, ry + (ROW - 2f) / 2f, 5.5f, c.color, c.enabled ? 1f : 0.4f, false);
+            hitF(x, ry, w, ROW - 2, () -> loadCat(c));
         }
-        Gfx.text(g, catRows.size() + " categorii", x, listBottom + 12, 7f, Sk.FAINT, 0);
-        btn(g, "+ CATEGORIE NOUĂ", x, bottom - 34, w, 34, 0, mx, my, this::newCat);
+        Gfx.text(g, catRows.size() + " categorii", x, listBottom + 8, 6.4f, P_FAINT, 0);
+        btn(g, "+ CATEGORIE NOUĂ", x, bottom - 24, w, 24, 0, mx, my, this::newCat);
     }
 
     private void drawCatForm(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         final DCat d = dCat;
-        btn(g, "ÎNAPOI", x, y, 84, 24, 1, mx, my, this::clearDrafts);
-        Gfx.text(g, d.isNew ? "CATEGORIE NOUĂ" : "EDITARE CATEGORIE", x + w, y + 16, 8f, VIOLET, 2, true, 1f);
-        y += 32;
+        btn(g, "< ÎNAPOI", x, y, 64, 18, 1, mx, my, this::clearDrafts);
+        Gfx.text(g, d.isNew ? "CATEGORIE NOUĂ" : "EDITARE CATEGORIE", x + w, y + 12.5f, 7f, AMBER, 2, true, 0.8f);
+        y += 26;
         label(g, "NUME", x, y);
-        fld(g, fName, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fName, x, y + 10, w, 20, mx, my);
+        y += 34;
         label(g, "GRUP (FILTRU ÎN PANOUL GPS)", x, y);
-        fld(g, fGroup, x, y + 10, w, 22, mx, my);
-        y += 38;
+        fld(g, fGroup, x, y + 10, w, 20, mx, my);
+        y += 34;
         float half = (w - 10f) / 2f;
         if (y + 34f <= formLimit) {
             label(g, "ICONIȚĂ", x, y);
@@ -2010,16 +2220,16 @@ public final class MapEditorScreen extends FlowScreen {
             setField(fHex, h);
         });
         y += 10 + used + 2;
-        fld(g, fHex, x, y, half, 22, mx, my);
+        fld(g, fHex, x, y, half, 20, mx, my);
         y += 32;
         toggle(g, "Afișată pe hartă și în listă", x, y, w, d.enabled, mx, my, () -> d.enabled = !d.enabled);
-        float by = bottom - 34;
+        float by = bottom - 24;
         if (d.isNew) {
-            btn(g, "ADAUGĂ CATEGORIA", x, by, w * 0.62f, 34, pending ? 3 : 0, mx, my, this::saveCat);
-            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 34, 1, mx, my, this::clearDrafts);
+            btn(g, "ADAUGĂ CATEGORIA", x, by, w * 0.62f, 24, pending ? 3 : 0, mx, my, this::saveCat);
+            btn(g, "ANULEAZĂ", x + w * 0.62f + 6, by, w * 0.38f - 6, 24, 1, mx, my, this::clearDrafts);
         } else {
-            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 34, pending ? 3 : 0, mx, my, this::saveCat);
-            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 34, 2, mx, my, () -> confirm("Ștergi categoria '" + fName.getValue().trim() + "'? (doar dacă nu are locații)", () -> {
+            btn(g, "SALVEAZĂ", x, by, w * 0.5f - 3, 24, pending ? 3 : 0, mx, my, this::saveCat);
+            btn(g, "ȘTERGE", x + w * 0.5f + 3, by, w * 0.5f - 3, 24, 2, mx, my, () -> confirm("Ștergi categoria '" + fName.getValue().trim() + "'? (doar dacă nu are locații)", () -> {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", d.id);
                 send("cat.del", o);
@@ -2029,7 +2239,7 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void drawLayerTab(GuiGraphics g, float x, float y, float w, float bottom, int mx, int my) {
         formLimit = Float.MAX_VALUE;
-        Gfx.text(g, "STRATURI HARTĂ", x, y + 8, 7.4f, Sk.ACC, 0, true, 1.4f);
+        Gfx.text(g, "STRATURI HARTĂ", x, y + 8, 6.6f, AMBER, 0, true, 1.2f);
         y += 16;
         float half = (w - 8f) / 2f;
         for (int i = 0; i < GpsScreen.LAYERS.length; i++) {
@@ -2042,7 +2252,7 @@ public final class MapEditorScreen extends FlowScreen {
         toggle(g, "Grilă pe hartă (G)", x, y, half, GpsPrefs.grid, mx, my, () -> GpsPrefs.grid = !GpsPrefs.grid);
         toggle(g, "Arată dezactivatele", x + half + 8f, y, half, GpsPrefs.showDisabled, mx, my, () -> GpsPrefs.showDisabled = !GpsPrefs.showDisabled);
         y += 36;
-        Gfx.text(g, "SETĂRI HARTĂ (pentru toți jucătorii)", x, y + 8, 7.4f, Sk.ACC, 0, true, 1.4f);
+        Gfx.text(g, "SETĂRI HARTĂ (pentru toți jucătorii)", x, y + 8, 6.6f, AMBER, 0, true, 1.2f);
         y += 18;
         Gfx.text(g, "Distanță de sosire: " + Math.round(GpsData.arrive) + " blocuri", x, y + 15, 8.2f, Sk.WHITE, 0, true, 0f);
         btn(g, "-", x + w - 66, y, 30, 22, 1, mx, my, () -> sendSetting("arrive", Math.max(2, GpsData.arrive - 2)));
@@ -2058,29 +2268,30 @@ public final class MapEditorScreen extends FlowScreen {
             send("settings.set", o);
         });
         y += 30;
-        Gfx.text(g, "Datele se salvează pe server în plugins/FlowCityBridge/gps/ (cu backup automat).", x, y + 8, 6.6f, Sk.FAINT, 0);
-        btn(g, "REÎNCARCĂ DIN FIȘIERE", x, bottom - 34, w, 34, pending ? 3 : 1, mx, my, () -> send("reload", new JsonObject()));
+        Gfx.text(g, "Datele se salvează pe server în plugins/FlowCityBridge/gps/ (cu backup automat).", x, y + 8, 6.6f, P_FAINT, 0);
+        btn(g, "REÎNCARCĂ DIN FIȘIERE", x, bottom - 24, w, 24, pending ? 3 : 1, mx, my, () -> send("reload", new JsonObject()));
     }
 
     // ------------------------------------------------------------------ confirmare
 
+
     private void drawModal(GuiGraphics g, int mx, int my) {
         if (modalText == null) return;
-        g.fill(0, 0, width, height, 0xB0040810);
+        g.fill(0, 0, width, height, 0xB0000000);
         hitF(0, 0, width, height, () -> {});
-        float w = 340f;
-        float h = 124f;
+        float w = 300f;
+        float h = 96f;
         float x = (width - w) / 2f;
         float y = (height - h) / 2f;
-        Sk.cut(g, x - 1, y - 1, w + 2, h + 2, 14, 0xAAE5484D);
-        Sk.cut(g, x, y, w, h, 14, 0xF8081018);
-        Gfx.text(g, "CONFIRMARE", x + 20, y + 28, 9f, Sk.BAD, 0, true, 1.4f);
-        Gfx.text(g, clip(modalText, 9.4f, true, w - 40f), x + 20, y + 56, 9.4f, Sk.WHITE, 0, true, 0f);
-        btn(g, "ANULEAZĂ", x + 20, y + h - 48, 140, 34, 1, mx, my, () -> {
+        box(g, x, y, w, h, 0xFA07080A, P_BOX_EDGE);
+        Gfx.rrect(g, x, y, w, 2f, 0, P_RED);
+        Gfx.text(g, "CONFIRMARE", x + 14, y + 20, 7.4f, P_RED, 0, true, 1.2f);
+        Gfx.text(g, clip(modalText, 8f, true, w - 28f), x + 14, y + 42, 8f, Sk.WHITE, 0, true, 0f);
+        btn(g, "ANULEAZĂ", x + 14, y + h - 34, 110, 22, 1, mx, my, () -> {
             modalText = null;
             modalYes = null;
         });
-        btn(g, modalYesLabel, x + w - 160, y + h - 48, 140, 34, 2, mx, my, () -> {
+        btn(g, modalYesLabel, x + w - 134, y + h - 34, 120, 22, 2, mx, my, () -> {
             Runnable r = modalYes;
             modalText = null;
             modalYes = null;
