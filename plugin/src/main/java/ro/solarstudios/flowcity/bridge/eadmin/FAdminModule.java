@@ -41,7 +41,7 @@ public final class FAdminModule extends JsonModule {
     private static final int VPAGE = 9;
     private static final int LPAGE = 14;
 
-    FAdminLog log;
+    public FAdminLog log;
     private FAdminExt ext;
     private FAdminConfig config;
     private final Deque<String[]> errors = new ConcurrentLinkedDeque<>();
