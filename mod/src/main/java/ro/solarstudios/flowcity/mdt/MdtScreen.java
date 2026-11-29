@@ -551,6 +551,7 @@ public final class MdtScreen extends FlowScreen {
             final int kk = idx;
             hit(x, y, w, 24, () -> setTab(kk));
         }
+        button(ms, "Documente", px + 8, py + ph - 48, RAIL - 16, 18, mx, my, true, 0xFF1F3A5F, () -> ro.solarstudios.flowcity.city.CityClient.openVerify());
         button(ms, "Panica", px + 8, py + ph - 26, RAIL - 16, 18, mx, my, true, 0xFF6A2A26, () -> MdtClient.act("panic"));
     }
 
