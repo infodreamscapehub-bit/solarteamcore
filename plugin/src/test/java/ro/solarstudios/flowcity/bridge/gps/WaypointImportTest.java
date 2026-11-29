@@ -95,7 +95,7 @@ class WaypointImportTest {
 
     @Test
     void customRulesWinOverDefaults() {
-        NameRules r = NameRules.of(List.of("hotel=MOTEL", "gresit", "=X", "ploturi=CASA"));
+        NameRules r = NameRules.of(java.util.Arrays.asList("hotel=MOTEL", "gresit", "=X", "ploturi=CASA"));
         assertEquals("MOTEL", r.match("hotel"));
         assertEquals("CASA", r.match("PLOTURI"));
         assertEquals("HOTEL", NameRules.of(null).match("hotel"));
