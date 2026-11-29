@@ -198,6 +198,7 @@ final class GpsStore {
         if (fresh) {
             migrate(cfg, legacy);
             ensureCatalog();
+            ensureCatalogV3();
             saveAll(true);
             log.info("[GPS] Date migrate din gps.yml in " + dir.getPath() + " (de acum se editeaza din joc: EDITOR HARTA).");
             return;
@@ -205,6 +206,7 @@ final class GpsStore {
         reloadFromDisk();
         ensureSpecCats();
         ensureCatalog();
+        ensureCatalogV3();
     }
 
     /**
@@ -262,6 +264,39 @@ final class GpsStore {
         if (added > 0 || moved > 0) {
             saveCats(false);
             log.info("[GPS] Catalog de categorii: " + added + " categorii noi, " + moved + " categorii vechi mutate in grupurile noi.");
+        }
+    }
+
+    /**
+     * O singura data pe server (marker .spec-cats-v3): categoriile noi pentru iconitele colorate (GpsCatalog.NEW_V3). Adauga doar
+     * ce lipseste dupa id; nu muta si nu schimba nimic existent, locatiile nu se ating.
+     */
+    void ensureCatalogV3() {
+        File mark = new File(dir, ".spec-cats-v3");
+        if (mark.exists()) return;
+        int added = 0;
+        for (String[] c : GpsCatalog.NEW_V3) {
+            if (cat(c[0]) != null || cats.size() >= MAX_CATS) continue;
+            Cat n = new Cat();
+            n.id = c[0];
+            n.name = c[1];
+            n.group = c[2];
+            n.icon = c[3];
+            n.color = c[4];
+            n.enabled = Boolean.parseBoolean(c[5]);
+            cats.add(n);
+            added++;
+        }
+        refreshGroups();
+        try {
+            //noinspection ResultOfMethodCallIgnored
+            mark.createNewFile();
+        } catch (IOException ignored) {
+            // fara marker se reia la urmatoarea pornire; cautarea dupa id nu dubleaza nimic
+        }
+        if (added > 0) {
+            saveCats(false);
+            log.info("[GPS] Iconite colorate: " + added + " categorii noi adaugate.");
         }
     }
 

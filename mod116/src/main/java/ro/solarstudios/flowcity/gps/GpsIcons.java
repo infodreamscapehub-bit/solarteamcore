@@ -119,6 +119,19 @@ public final class GpsIcons {
      */
     public static void marker(GuiGraphics g, String icon, float cx, float cy, float r, int color, float alpha, boolean hot) {
         int col = 0xFF000000 | color;
+        GpsData.CIcon ic = icon == null ? null : LIB.get(icon);
+        if (ic == null && icon != null) ic = GpsData.customIcons.get(icon);
+        if (ic != null && ic.colored) {
+            // ilustratie colorata: disc deschis, inel in culoarea categoriei, pictograma cu culorile ei in interior
+            float ring = Math.max(1.3f, r * 0.18f);
+            float ri = r - ring + 1f;
+            Gfx.disc(g, cx, cy + 0.6f, r + 1.4f, Gfx.fade(0x55000000, alpha));
+            Gfx.disc(g, cx, cy, r + 1f, Gfx.fade(col, alpha));
+            Gfx.disc(g, cx, cy, ri, Gfx.fade(0xFFCFD8E3, alpha));
+            if (hot) Gfx.ring(g, cx, cy, r + 1.8f, r + 3f, Gfx.fade(0xFFFFFFFF, alpha * 0.95f), Gfx.fade(0xFFFFFFFF, alpha * 0.95f));
+            custom(g, ic, cx, cy, ri * 0.9f, col, col, alpha);
+            return;
+        }
         Gfx.disc(g, cx, cy + 0.6f, r + 1.4f, Gfx.fade(0x55000000, alpha));
         Gfx.disc(g, cx, cy, r + 1f, Gfx.fade(0xF0101216, alpha));
         Gfx.disc(g, cx, cy, r, Gfx.fade(col, alpha));
@@ -138,6 +151,12 @@ public final class GpsIcons {
 
     /** Varianta mica de lista: glifa in culoarea categoriei pe fundalul randului (size = latura). */
     public static void listIcon(GuiGraphics g, String icon, float cx, float cy, float size, int color, float alpha) {
+        GpsData.CIcon ic = icon == null ? null : LIB.get(icon);
+        if (ic == null && icon != null) ic = GpsData.customIcons.get(icon);
+        if (ic != null && ic.colored) {
+            custom(g, ic, cx, cy, size * 0.46f, 0xFF000000 | color, 0xFF000000 | color, alpha);
+            return;
+        }
         glyph(g, icon, cx, cy, size * 0.44f, Gfx.fade(0xFF000000 | color, alpha), Gfx.fade(ROW_BG, alpha), alpha);
     }
 
@@ -164,13 +183,18 @@ public final class GpsIcons {
         GpsData.CIcon ci = icon == null ? null : LIB.get(icon);
         if (ci == null && icon != null) ci = GpsData.customIcons.get(icon);
         if (ci == null) ci = LIB.get("pin");
-        if (ci != null) custom(g, ci, cx, cy, u, col, cut);
+        if (ci != null) custom(g, ci, cx, cy, u, col, cut, alpha);
     }
 
     /** Deseneaza o iconita personalizata (forme normalizate in -1..1, scalate cu u). */
     public static void custom(GuiGraphics g, GpsData.CIcon ci, float cx, float cy, float u, int col, int dk) {
+        custom(g, ci, cx, cy, u, col, dk, 1f);
+    }
+
+    /** Ca mai sus; formele cu culoare proprie (iconitele colorate) isi pastreaza culoarea, atenuata cu alpha. */
+    public static void custom(GuiGraphics g, GpsData.CIcon ci, float cx, float cy, float u, int col, int dk, float alpha) {
         for (GpsData.Shape sh : ci.shapes) {
-            int c = sh.dark ? dk : col;
+            int c = sh.color != 0 ? Gfx.fade(sh.color, alpha) : sh.dark ? dk : col;
             float[] p = sh.p;
             switch (sh.t) {
                 case "poly": {

@@ -60,4 +60,18 @@ class GpsCatalogTest {
         st.ensureCatalog();
         assertEquals(n, st.cats.size());
     }
+
+    @Test
+    void iconiteColorateAdaugaDoarCeLipseste() throws Exception {
+        GpsStore st = store();
+        st.cats.add(cat("AMBULANTA", "GRUPUL MEU", "#123456"));   // exista deja: ramane neatinsa
+        st.ensureCatalogV3();
+        assertEquals("GRUPUL MEU", st.cat("AMBULANTA").group);
+        assertEquals("#123456", st.cat("AMBULANTA").color);
+        assertNotNull(st.cat("VETERINAR"));
+        assertFalse(st.cat("JAF").enabled, "Jaf e ascuns implicit");
+        int n = st.cats.size();
+        st.ensureCatalogV3();
+        assertEquals(n, st.cats.size());
+    }
 }

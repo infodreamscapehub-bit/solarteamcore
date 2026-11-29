@@ -83,6 +83,8 @@ public final class GpsData {
         public float r = 0.5f;
         public float w = 0.2f;
         public boolean dark;
+        /** Culoarea proprie a formei (ARGB); 0 = fara (ia culoarea iconitei). Iconitele colorate ale bibliotecii o au pe fiecare forma. */
+        public int color;
         /** Triunghiurile unui poligon (umplere corecta si pentru poligoane concave). */
         public float[] tris = new float[0];
     }
@@ -92,6 +94,8 @@ public final class GpsData {
         public String name = "";
         public String category = "Alte locații";
         public final List<Shape> shapes = new ArrayList<>();
+        /** Ilustratie colorata (formele au culori proprii) — se deseneaza pe disc deschis, nu monocrom. */
+        public boolean colored;
     }
 
     public static final String[] ZONE_TYPES = {"LEGAL", "ILEGAL", "POLITIE", "SPITAL", "PROTEJATA", "PERICULOASA", "PERSONALIZATA"};
@@ -332,6 +336,11 @@ public final class GpsData {
             sh.r = (float) JsonClientModule.num(so, "r", 0.5);
             sh.w = (float) JsonClientModule.num(so, "w", 0.2);
             sh.dark = JsonClientModule.bool(so, "dark", false);
+            String cs = JsonClientModule.str(so, "c", "");
+            if (!cs.isEmpty()) {
+                sh.color = color(cs, 0);
+                if (sh.color != 0) ci.colored = true;
+            }
             if ("poly".equals(sh.t) && sh.p.length >= 6) {
                 int n = sh.p.length / 2;
                 float[] xs = new float[n];
