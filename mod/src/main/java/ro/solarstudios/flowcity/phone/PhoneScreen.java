@@ -946,6 +946,7 @@ public final class PhoneScreen extends FlowScreen {
                 ro.solarstudios.flowcity.news.AdsClient.requestList();
                 mc.setScreen(new ro.solarstudios.flowcity.news.AdsScreen());
                 break;
+            case "pay": ro.solarstudios.flowcity.fpay.FlowPayClient.open(); break;
             case "notify": NotifyClient.requestHistory(false); mc.setScreen(new NotifyScreen()); break;
             case "jobs": ro.solarstudios.flowcity.fjobs.FJobsClient.open(); break;
             case "wheel": WheelClient.requestInfo(); mc.setScreen(new WheelScreen()); break;

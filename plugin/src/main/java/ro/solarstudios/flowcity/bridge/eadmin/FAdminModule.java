@@ -247,6 +247,7 @@ public final class FAdminModule extends JsonModule {
         if (p.isOp() || p.hasPermission("flowcity.battlepass.admin")) caps.add("bp_view");
         if (p.isOp() || p.hasPermission("flowcity.notify.admin")) caps.add("notify_view");
         if (p.isOp() || p.hasPermission("flowcity.payday.admin")) caps.add("payday_view");
+        if (p.isOp() || p.hasPermission("flowcity.fpay.admin")) caps.add("bank_view");
         ro.solarstudios.flowcity.bridge.cityservices.CityServicesModule cityMod = ro.solarstudios.flowcity.bridge.cityservices.CityServicesModule.instance;
         if (cityMod != null && cityMod.canSeeAdmin(p)) caps.add("city_view");
         o.add("caps", caps);

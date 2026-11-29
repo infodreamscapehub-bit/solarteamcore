@@ -33,7 +33,7 @@ public final class PayStore {
                         while (rs.next()) {
                             try {
                                 docs.computeIfAbsent(rs.getString(1), k -> new LinkedHashMap<>())
-                                    .put(rs.getString(2), JsonParser.parseString(rs.getString(3)).getAsJsonObject());
+                                    .put(rs.getString(2), new JsonParser().parse(rs.getString(3)).getAsJsonObject());
                             } catch (RuntimeException e) {
                                 log.warning("fpay: document stricat " + rs.getString(1) + "/" + rs.getString(2));
                             }

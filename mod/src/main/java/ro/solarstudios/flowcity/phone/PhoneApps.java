@@ -55,6 +55,7 @@ public final class PhoneApps {
         add(new App("cnn", "CNN", 0xFFE0453C, 0xFFA12722, "Info", 34, false, false, "CNN Anunturi: platforma de anunturi a orasului. Vinde, cumpara, inchiriaza, recruteaza."));
         add(new App("ads", "Anunturi", 0xFFF2A33A, 0xFFC0701C, "Social", 18, false, false, "Marketplace: vinde, cumpara, inchiriaza sau ofera servicii. Contacteaza vanzatorii prin SMS sau apel."));
         add(new App("bank", "Banca", 0xFF2D6FE0, 0xFF183F9E, "Finante", 27, false, false, "Soldul contului, transferuri si istoricul tranzactiilor."));
+        add(new App("pay", "FLOWCITY Pay", 0xFF7C5CF0, 0xFF4B34B8, "Finante", 38, false, false, "Aplicatia bancara: carduri, transferuri, cereri de bani, facturi, economii si securitate."));
         add(new App("notify", "Notificari", 0xFFF5C044, 0xFFC98A12, "Utilitare", 5, false, false, "Centrul de notificari: SMS-uri, apeluri pierdute, stiri, banca, joburi."));
         add(new App("gps", "Harta", 0xFF27B3C9, 0xFF137A92, "Navigare", 46, false, false, "Harta orasului cu locatii, trasee si navigare pana la destinatie."));
         add(new App("jobs", "Joburi", 0xFF6C8BB8, 0xFF3E5A86, "Joburi", 15, false, false, "Centrul de joburi: alege un loc de munca, vezi progresul si sarcinile."));
