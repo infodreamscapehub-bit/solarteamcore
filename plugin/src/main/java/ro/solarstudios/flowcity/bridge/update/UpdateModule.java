@@ -66,6 +66,19 @@ public final class UpdateModule extends JsonModule {
         if (latestBuild > 0) send(p, "info", info());
         if (latestBuild > current && current > 0 && p.hasPermission("flowcity.update")) {
             p.sendMessage("§b[FlowCity] §fUpdate disponibil: build §a#" + latestBuild + " §7(ai #" + current + "). §f/flowcity update");
+            notifyUpdate(p, latestBuild);
+        }
+    }
+
+    /** Notificare in joc (pozitia dreapta, iconita update) pentru staff-ul cu flowcity.update; plus jucatorii, daca update.notify-players. */
+    private void notifyUpdate(Player p, long build) {
+        if (!plugin.getConfig().getBoolean("update.notify-in-game", true)) return;
+        try {
+            ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.SYS_UPDATE,
+                ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, "Update disponibil: build #" + build,
+                "Ai build #" + current + ". Foloseste /flowcity update ca sa vezi schimbarile si sa-l descarci.");
+        } catch (RuntimeException ignored) {
+            // notificarile nu trebuie sa blocheze update-ul
         }
     }
 
@@ -172,6 +185,9 @@ public final class UpdateModule extends JsonModule {
                     for (Player p : Bukkit.getOnlinePlayers()) {
                         if (p.hasPermission("flowcity.update")) {
                             p.sendMessage("§b[FlowCity] §fUpdate disponibil: build §a#" + newBuild + "§7. §f/flowcity update");
+                            notifyUpdate(p, newBuild);
+                        } else if (plugin.getConfig().getBoolean("update.notify-players", false)) {
+                            notifyUpdate(p, newBuild);
                         }
                     }
                     if (plugin.getConfig().getBoolean("update.auto-download", false)) download(Bukkit.getConsoleSender());

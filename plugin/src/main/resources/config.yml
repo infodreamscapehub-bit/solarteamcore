@@ -29,6 +29,8 @@ update:
   repo: "infodreamscapehub-bit/solarteamcore"
   check-minutes: 30
   auto-download: false                # true = descarca singur noul plugin in plugins/update
+  notify-in-game: true                # staff-ul (flowcity.update) primeste notificare in joc cand apare un update (si la intrare pe server)
+  notify-players: false               # true = si ceilalti jucatori primesc notificarea cand apare update
 
 phone:
   # true = ai nevoie de un telefon (item flowcitycore:phone*) in inventar pentru mesaje/apeluri
