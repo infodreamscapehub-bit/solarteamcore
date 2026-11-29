@@ -136,3 +136,10 @@ Un client modificat care trimite pachetul fara OP/permisiune e refuzat si inregi
 ## Notificari
 Sistem unic pentru toate modulele (5 pozitii, prioritati, grupare, Centrul de notificari pe tasta **N**, setari per jucator,
 FAdmin > Notificari). Detalii in [NOTIFICATIONS.md](NOTIFICATIONS.md). Minimap-ul comuta acum cu tasta `.`.
+
+## PayDay (Primăria FlowCity)
+Două sisteme, banii intră în contul bancar (tip PAYDAY în istoric), cu notificare laterală și mesaj în chat de la „Primăria FlowCity":
+- **Automat**: la fiecare `interval-minutes`, doar dacă sunt destui jucători activi (`automatic.min-players`, implicit 5); treptele (5 / 10 / 20 / 30 jucători) cresc salariul prin multiplicator + sumă fixă. Sub prag runda se sare (log în consolă + jurnal, fără spam în chat).
+- **Manual**: FAdmin → ECONOMY → PayDay (țintă, sumă sau „salariul normal”, motiv, previzualizare, confirmare, limite, jurnal). Cere `flowcity.payday.admin`.
+
+Detalii în [PAYDAY.md](PAYDAY.md), configurare în `payday.yml`.

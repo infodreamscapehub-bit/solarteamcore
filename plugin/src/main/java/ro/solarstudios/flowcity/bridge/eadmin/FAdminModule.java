@@ -246,6 +246,7 @@ public final class FAdminModule extends JsonModule {
         if (live instanceof LiveAnnounceModule && ((LiveAnnounceModule) live).rights(p).view) caps.add("live_view");
         if (p.isOp() || p.hasPermission("flowcity.battlepass.admin")) caps.add("bp_view");
         if (p.isOp() || p.hasPermission("flowcity.notify.admin")) caps.add("notify_view");
+        if (p.isOp() || p.hasPermission("flowcity.payday.admin")) caps.add("payday_view");
         o.add("caps", caps);
         JsonArray lvls = new JsonArray();
         for (FAdminLevel l : FAdminLevel.values()) {

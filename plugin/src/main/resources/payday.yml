@@ -1,12 +1,52 @@
-# PayDay: la fiecare "interval-minutes" minute de joc activ jucatorul primeste salariul.
+# PayDay FlowCity, emis de "Primaria FlowCity". Doua sisteme:
+#  1) AUTOMAT: la fiecare "interval-minutes", doar daca sunt destui jucatori ACTIVI (AFK nu se numara). Cu cat sunt mai multi
+#     jucatori pe server, cu atat treapta e mai buna (vezi "automatic.tiers").
+#  2) MANUAL: din FAdmin > PayDay (tinta + suma + motiv, cu previzualizare si confirmare). Nu din chat.
 # Salariul intra DIRECT IN CONTUL BANCAR (nu in cash), se trece in istoricul bancar (tip PAYDAY, vizibil la ATM si in
-# aplicatia bancara din telefon) si se anunta printr-o notificare laterala.
+# aplicatia bancara din telefon), se anunta printr-o notificare laterala si un mesaj in chat de la Primaria FlowCity.
 # Salariul de baza = cel mai mare dintre permisiunile flowcity.payday.<grup> pe care le are (grupurile de mai jos).
-# Jucatorii AFK (nemiscati) nu acumuleaza timp. Doar staff-ul poate schimba salariile (flowcity.payday.admin).
-enabled: true
-interval-minutes: 60
-afk-minutes: 5
+# Doar staff-ul (flowcity.payday.admin) poate trimite plati manuale.
+enabled: true            # intrerupatorul general al modulului
+interval-minutes: 60     # cat dureaza o runda automata
+afk-minutes: 5           # nemiscat atatea minute = AFK (nu se numara la prag si nu primeste)
 base-salary: 200
+
+# ---------------------------------------------------------------- 1) AUTOMAT
+automatic:
+  enabled: true
+  min-players: 5               # sub atatia jucatori ACTIVI plata se sare (mesaj in consola + jurnal FAdmin, nu in chat)
+  retry-minutes: 5             # dupa o runda sarita se reverifica peste atatea minute (0 = asteapta urmatorul interval)
+  require-active-minutes: 10   # un jucator trebuie sa fi fost activ macar atatea minute de la ultima plata ca sa primeasca
+  # Treptele: de la "players" jucatori activi in sus, salariul se inmulteste cu "multiplier" si primeste "flat" lei in plus.
+  # Sub prima treapta (dar peste min-players) se plateste salariul simplu (x1).
+  tiers:
+    - { players: 5,  multiplier: 1.0,  flat: 0,   label: "Oras linistit" }
+    - { players: 10, multiplier: 1.15, flat: 0,   label: "Oras activ" }
+    - { players: 20, multiplier: 1.3,  flat: 50,  label: "Oras plin de viata" }
+    - { players: 30, multiplier: 1.5,  flat: 100, label: "Ora de varf" }
+
+# ---------------------------------------------------------------- 2) MANUAL (din FAdmin)
+manual:
+  max-per-player: 5000         # limita de siguranta pe jucator (lei brut); 0 = fara limita
+  max-total: 100000            # limita pe o plata (lei net, toti destinatarii); 0 = fara limita
+  tax-percent: 0               # impozit la platile manuale (procent)
+  cooldown-seconds: 5          # pauza minima intre doua plati ale aceluiasi admin
+  show-admin: false            # true = in mesaj apare numele adminului; false = "administratie"
+
+# ---------------------------------------------------------------- mesajul din chat
+# Placeholdere: {issuer} {type} {kind} {net} {gross} {tax} {balance} {detail} {reason}; & = culoare. O linie cu un placeholder
+# gol (ex. {reason} fara motiv) nu se afiseaza.
+chat:
+  enabled: true
+  issuer: "Primăria FlowCity"
+  lines:
+    - "&6&m                                          "
+    - "&6&l| &e&l{issuer} &8» &f{type}"
+    - "&6&l| &7Ai primit &a&l+{net} lei &7in contul bancar."
+    - "&6&l| &7{detail}"
+    - "&6&l| &7Motiv: &f{reason}"
+    - "&6&l| &7Brut &f{gross} &7· impozit &f{tax} &7· sold nou &a{balance} lei"
+    - "&6&m                                          "
 
 # Conditii ca sa primeasca salariul
 require-permission: ""   # gol = oricine; ex. "flowcity.payday.ok" ca sa plateasca doar celor cu permisiunea
@@ -20,9 +60,8 @@ bonuses:
 
 # Textele notificarii
 messages:
-  title: "FlowCity PayDay"
-  method: "Transfer bancar"
-  source: "Salariu"
+  title: "Primăria FlowCity"   # titlul notificarii laterale
+  source: "PayDay"
 # grup -> salariu (da jucatorului permisiunea flowcity.payday.<grup>)
 groups:
   vip: 400
