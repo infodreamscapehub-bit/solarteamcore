@@ -1,0 +1,30 @@
+# FLOWCITY PAY - aplicatia bancara din smartphone. Banii folosesc ACELASI cont ca ATM-ul (core_bank): nu exista economie paralela.
+enabled: true
+limits:
+  max-amount: 1000000        # plafon absolut per operatie
+  default-per-tx: 50000      # 0 = fara limita; fiecare jucator si le poate scadea din Centrul de securitate
+  default-daily: 200000
+  big-transfer-confirm: 5000 # de la aceasta suma: confirmare suplimentara
+pin:
+  max-fails: 5
+  lock-minutes: 5
+cards:
+  max-per-player: 6
+  validity-days: 365
+  # numai cardurile ACTIVE pot fi folosite in plati
+qr:
+  code-minutes: 10
+requests:
+  expire-days: 7
+bills:
+  default-due-days: 7
+savings:
+  interest-rate: 0.005       # fractie pe perioada (0.005 = 0.5%)
+  interest-period-hours: 24
+  max-goals: 8
+recurring:
+  max-per-player: 10
+  min-days: 1
+suspicious:
+  amount: 20000              # tranzactie >= suma => semnalata in raportul FAdmin
+  burst-count: 8             # atatea tranzactii in 10 minute => semnalat

@@ -10,4 +10,11 @@ season:
   levels: 30
   xp-per-level: 100
   premium-cost: 50000    # pretul Premium, din banii cash ai jucatorului (economia FlowCity); 0 = gratuit
+  status: published     # draft = invizibil jucatorilor (doar staff il previzualizeaza) | published = activ | archived = doar istoric
+  theme: aurora          # arta procedurala din header: aurora | ember | ocean | neon | forest | royal
+  special-levels: [10, 25, 50]   # nivelurile cu cinematica speciala la Level Up (cele peste "levels" sunt ignorate)
+  benefits:              # lista din pagina Premium (maxim 8 randuri)
+    - "Traseu Premium cu recompense extra"
+    - "Recompense rare si exclusive"
+    - "Misiuni cu XP bonus"
   premium-buyable: true  # false = Premium se acorda doar de staff (FAdmin > Battle Pass > Premium)

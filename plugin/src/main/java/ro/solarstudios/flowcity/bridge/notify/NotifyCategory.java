@@ -24,6 +24,12 @@ public enum NotifyCategory {
     BANK_OUT(Group.BANKING, "Transfer trimis", "transfer-out", 0x5BA8FF, Pos.RIGHT, Prio.NORMAL, 4600, "money", 0.95f, Anim.RISE),
     BANK_CARD(Group.BANKING, "Card blocat", "card", 0xE5484D, Pos.RIGHT, Prio.HIGH, 5600, "alert", 0.95f, Anim.SNAP),
     PAYDAY(Group.BANKING, "Salariu", "bank", 0x4FCB7A, Pos.RIGHT, Prio.IMPORTANT, 6200, "payday", 1.0f, Anim.RISE),
+    PAY_REQUEST(Group.BANKING, "Cerere de bani", "wallet", 0x5BA8FF, Pos.RIGHT, Prio.IMPORTANT, 6000, "message", 1.0f, Anim.RISE),
+    PAY_BILL_DUE(Group.BANKING, "Factură scadentă", "bell", 0xF5C451, Pos.RIGHT, Prio.IMPORTANT, 6000, "alert", 1.1f, Anim.FLASH),
+    PAY_BILL_PAID(Group.BANKING, "Factură plătită", "check", 0x4FCB7A, Pos.RIGHT, Prio.NORMAL, 4600, "money", 1.1f, Anim.POP),
+    PAY_RECURRING(Group.BANKING, "Plată recurentă", "clock", 0x5BA8FF, Pos.RIGHT, Prio.NORMAL, 4800, "money", 1.0f, Anim.RISE),
+    PAY_CARD_OK(Group.BANKING, "Card activat", "card", 0x4FCB7A, Pos.RIGHT, Prio.NORMAL, 4600, "money", 1.1f, Anim.POP),
+    PAY_FUNDS(Group.BANKING, "Fonduri insuficiente", "warn", 0xE5484D, Pos.RIGHT, Prio.HIGH, 5200, "alert", 0.95f, Anim.SNAP),
     // ---- joburi
     JOB(Group.JOBS, "Job", "briefcase", 0xA78BFA, Pos.RIGHT, Prio.NORMAL, 4400, "notify", 1.1f, Anim.SLIDE),
     JOB_NEW(Group.JOBS, "Contract nou", "briefcase-plus", 0xA78BFA, Pos.RIGHT, Prio.IMPORTANT, 5200, "message", 1.0f, Anim.SLIDE),

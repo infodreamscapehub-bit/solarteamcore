@@ -60,6 +60,10 @@ public final class BattlepassModule extends JsonModule {
     /** Tipurile de recompensa care chiar pot fi acordate. */
     private static final List<String> REWARD_TYPES = java.util.Arrays.asList("money", "bank", "item", "fcitem", "xp", "command", "badge");
 
+    /** Tipurile de misiune legate de joburile de roleplay (a treia categorie din Centrul de misiuni). */
+    private static final java.util.Set<String> ROLEPLAY = new java.util.HashSet<String>(java.util.Arrays.asList(
+        "taxi", "repair", "ems", "police", "shift", "news", "event", "missions", "actions"));
+
     private static final class Obj {
         String id;
         String type;
@@ -94,6 +98,9 @@ public final class BattlepassModule extends JsonModule {
         });
         on("buyPremium", (p, j) -> {
             if (usable(p)) buyPremium(p, bool(j, "confirm", false));
+        });
+        on("preview", (p, j) -> {
+            if (can(p, "admin")) sendState(p, Math.max(0, Math.min(maxLevel(), integer(j, "level", 0))), bool(j, "premium", false));
         });
         on("admin", (p, j) -> {
             if (can(p, "players") || can(p, "xp") || can(p, "premium") || admin(p)) sendAdmin(p);
@@ -272,7 +279,9 @@ public final class BattlepassModule extends JsonModule {
     }
 
     /** Sezonul e in desfasurare? In afara perioadei progresul se opreste, dar recompensele deja deblocate se pot lua. */
+    /** Sezon publicat si in perioada lui (progresul si cumpararea merg doar atunci). */
     private boolean seasonRunning() {
+        if (!BattlepassRules.progressAllowed(status(), true)) return false;
         LocalDate now = LocalDate.now(zone());
         LocalDate s = dateOf("start");
         LocalDate e = dateOf("end");
@@ -547,7 +556,7 @@ public final class BattlepassModule extends JsonModule {
     }
 
     private boolean progressOpen() {
-        return BattlepassRules.progressAllowed(status(), seasonRunning());
+        return seasonRunning();
     }
 
     private Rarity rarityOf(int level, String track) {
@@ -630,8 +639,9 @@ public final class BattlepassModule extends JsonModule {
         store.setPremium(u, seasonId(), true);
         store.addPurchase(u, seasonId(), System.currentTimeMillis(), cost, "BUY", seasonName());
         flush();
-        plugin.notifications().send(p, NotifyModule.Type.OK, "Premium activat",
-            "Ai deblocat traseul premium pentru " + seasonName() + ".");
+        NotifyApi.send(p, NotifyCategory.BP_SEASON, NotifyCategory.Prio.IMPORTANT, "Premium activat",
+            "Ai deblocat traseul premium pentru " + seasonName() + ".", NotifyAction.open("battlepass", "Vezi recompensele"));
+        notifyRewards(p, levelOf(store.xp(u, seasonId())));
         sendState(p);
     }
 
@@ -683,6 +693,7 @@ public final class BattlepassModule extends JsonModule {
 
     private boolean claim(Player p, int level, String track, boolean refresh) {
         if (!"free".equals(track) && !"premium".equals(track)) return false;
+        if (!BattlepassRules.playersCanSee(status())) return false; // sezon draft: nimic de colectat
         UUID u = p.getUniqueId();
         String sid = seasonId();
         long xp = store.xp(u, sid);
@@ -703,12 +714,13 @@ public final class BattlepassModule extends JsonModule {
         }
         flush();
         String what = give(p, rewardSec(level, track), rewardLabel(level, track));
-        plugin.notifications().send(p, NotifyModule.Type.MONEY, "Battlepass nivel " + level, what);
+        NotifyApi.send(p, NotifyCategory.BP_CLAIMED, NotifyCategory.Prio.NORMAL, "Recompensă colectată · nivel " + level, what);
         JsonObject ev = new JsonObject();
         ev.addProperty("level", level);
         ev.addProperty("track", track);
         ev.addProperty("label", what);
         ev.addProperty("rare", isRare(level, track));
+        ev.addProperty("rarity", rarityOf(level, track).name());
         send(p, "claimed", ev);
         if (refresh) sendState(p);
         return true;
@@ -745,11 +757,7 @@ public final class BattlepassModule extends JsonModule {
 
     /** Recompensa "rara" = marcata rare: true in config sau valoare mare; clientul face o animatie speciala. */
     private boolean isRare(int level, String track) {
-        ConfigurationSection r = rewardSec(level, track);
-        if (r == null) return false;
-        if (r.contains("rare")) return r.getBoolean("rare");
-        String t = r.getString("type", "money");
-        return "fcitem".equals(t) || "command".equals(t) || "badge".equals(t) || r.getDouble("amount", 0) >= rewards.getDouble("rare-from-amount", 20000);
+        return BattlepassRules.isShowy(rarityOf(level, track));
     }
 
     /** Acorda o recompensa si intoarce descrierea ei. */
@@ -843,6 +851,12 @@ public final class BattlepassModule extends JsonModule {
         } catch (RuntimeException e) {
             plugin.getLogger().warning("[battlepass] jurnal FAdmin: " + e);
         }
+        List<String> log = new ArrayList<String>(data.getStringList("audit"));
+        log.add(System.currentTimeMillis() + "|" + admin.getName() + "|" + action + "|" + clean(oldV == null ? "" : oldV, 40).replace('|', '/')
+            + "|" + clean(newV == null ? "" : newV, 40).replace('|', '/') + "|" + clean(reason == null ? "" : reason, 60).replace('|', '/'));
+        while (log.size() > 200) log.remove(0);
+        data.set("audit", log);
+        store.touch();
         plugin.getLogger().info("[battlepass] " + admin.getName() + " " + action + " " + (targetName == null ? "" : targetName) + " " + oldV + " -> " + newV + " " + reason);
     }
 
@@ -859,13 +873,25 @@ public final class BattlepassModule extends JsonModule {
         s.addProperty("premiumCost", premiumCost());
         s.addProperty("enabled", enabled());
         s.addProperty("running", seasonRunning());
+        s.addProperty("status", status().name());
+        s.addProperty("theme", theme());
+        StringBuilder sp = new StringBuilder();
+        for (int l : specialLevels()) sp.append(sp.length() == 0 ? "" : ",").append(l);
+        s.addProperty("special", sp.toString());
+        s.addProperty("benefits", String.join("|", seasons.getStringList("season.benefits")));
         o.add("season", s);
+        JsonArray au = new JsonArray();
+        List<String> al = data.getStringList("audit");
+        for (int i = al.size() - 1; i >= 0 && au.size() < 40; i--) au.add(al.get(i));
+        o.add("audit", au);
         JsonArray rw = new JsonArray();
         for (int l = 1; l <= maxLevel(); l++) {
             JsonObject r = new JsonObject();
             r.addProperty("level", l);
             r.addProperty("free", rewardLabel(l, "free"));
             r.addProperty("premium", rewardLabel(l, "premium"));
+            r.addProperty("freeRarity", rarityOf(l, "free").name());
+            r.addProperty("premiumRarity", rarityOf(l, "premium").name());
             rw.add(r);
         }
         o.add("rewards", rw);
@@ -910,13 +936,45 @@ public final class BattlepassModule extends JsonModule {
                 plugin.notifications().send(p, NotifyModule.Type.BAD, "Battlepass", "ID de sezon invalid.");
                 return;
             }
+            archiveCurrent();
+            String old = seasonId();
             seasons.set("season.id", nid);
-            audit(p, "battlepass.season.new", null, null, seasonId(), nid, "sezon nou");
+            // sezonul nou porneste ca DRAFT: il construiesti linistit si il publici cand e gata
+            seasons.set("season.status", "draft");
+            seasons.set("season.number", seasonNoOf(old) + 1);
+            seasons.set("season.start", "");
+            seasons.set("season.end", "");
+            audit(p, "battlepass.season.new", null, null, old, nid, "sezon nou (draft), cel vechi arhivat");
         }
         if (j.has("name")) seasons.set("season.name", clean(str(j, "name", seasonName()), 32));
         if (j.has("descr")) seasons.set("season.descr", clean(str(j, "descr", ""), 96));
         if (j.has("start")) seasons.set("season.start", cleanDate(str(j, "start", "")));
         if (j.has("end")) seasons.set("season.end", cleanDate(str(j, "end", "")));
+        if (j.has("status")) {
+            BattlepassRules.SeasonStatus ns = BattlepassRules.parseStatus(str(j, "status", "published"));
+            BattlepassRules.SeasonStatus os = status();
+            if (ns != os) {
+                if (ns == BattlepassRules.SeasonStatus.ARCHIVED) archiveCurrent();
+                seasons.set("season.status", ns.name().toLowerCase(Locale.ROOT));
+                audit(p, "battlepass.season.status", null, null, os.name(), ns.name(), seasonId());
+                if (ns == BattlepassRules.SeasonStatus.PUBLISHED && os == BattlepassRules.SeasonStatus.DRAFT) {
+                    for (Player o : Bukkit.getOnlinePlayers()) {
+                        NotifyApi.send(o, NotifyCategory.BP_SEASON, NotifyCategory.Prio.IMPORTANT, seasonName() + " a început",
+                            "Un nou sezon Battle Pass e disponibil.", NotifyAction.open("battlepass", "Deschide"));
+                    }
+                }
+            }
+        }
+        if (j.has("theme")) seasons.set("season.theme", clean(str(j, "theme", "aurora"), 16).toLowerCase(Locale.ROOT).replaceAll("[^a-z]", ""));
+        if (j.has("special")) seasons.set("season.special-levels", BattlepassRules.parseLevels(str(j, "special", ""), maxLevel()));
+        if (j.has("benefits")) {
+            List<String> bl = new ArrayList<String>();
+            for (String line : str(j, "benefits", "").split("\\|")) {
+                String t = clean(line, 48);
+                if (!t.isEmpty() && bl.size() < 8) bl.add(t);
+            }
+            seasons.set("season.benefits", bl);
+        }
         if (j.has("levels")) seasons.set("season.levels", (int) Math.max(1, Math.min(200, num(j, "levels", 30))));
         if (j.has("xpPerLevel")) seasons.set("season.xp-per-level", (int) Math.max(10, Math.min(100000, num(j, "xpPerLevel", 100))));
         if (j.has("premiumCost")) seasons.set("season.premium-cost", Math.max(0, Math.min(10_000_000, num(j, "premiumCost", 0))));
@@ -926,6 +984,11 @@ public final class BattlepassModule extends JsonModule {
         plugin.notifications().send(p, NotifyModule.Type.OK, "Battlepass", "Sezon salvat.");
         sendAdmin(p);
         for (Player o : Bukkit.getOnlinePlayers()) sendState(o);
+    }
+
+    private int seasonNoOf(String id) {
+        ConfigurationSection h = seasons.getConfigurationSection("history." + id);
+        return h != null ? h.getInt("no", 0) : seasonNo();
     }
 
     private static String cleanDate(String s) {
@@ -990,6 +1053,11 @@ public final class BattlepassModule extends JsonModule {
         if ("fcitem".equals(type)) rewards.set(path + ".item", clean(str(j, "item", ""), 32).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", ""));
         if ("badge".equals(type)) rewards.set(path + ".badge", clean(str(j, "badge", ""), 32));
         if (j.has("rare")) rewards.set(path + ".rare", bool(j, "rare", false));
+        if (j.has("rarity")) {
+            Rarity rr = BattlepassRules.parseRarity(str(j, "rarity", ""));
+            rewards.set(path + ".rarity", rr == null ? null : rr.name());
+        }
+        if (j.has("descr")) rewards.set(path + ".descr", clean(str(j, "descr", ""), 80));
         saveCfg();
         audit(p, "battlepass.reward", null, null, "", type + " " + amount, "nivel " + level + " " + track);
         plugin.notifications().send(p, NotifyModule.Type.OK, "Battlepass", "Recompensa nivelului " + level + " salvata.");
@@ -1211,6 +1279,7 @@ public final class BattlepassModule extends JsonModule {
         for (Obj o : objs) {
             JsonObject j = new JsonObject();
             j.addProperty("p", section);
+            j.addProperty("cat", ROLEPLAY.contains(o.type) ? "roleplay" : section);
             j.addProperty("label", o.label);
             j.addProperty("type", o.type);
             j.addProperty("n", data.getLong(b + o.id + ".n", 0));
@@ -1222,26 +1291,128 @@ public final class BattlepassModule extends JsonModule {
         return a;
     }
 
+    private long secondsToMidnight() {
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(zone());
+        return Math.max(0, java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(zone())).getSeconds());
+    }
+
+    private int daysLeft() {
+        LocalDate e = dateOf("end");
+        if (e == null) return -1;
+        return (int) Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(zone()), e));
+    }
+
+    /** Detalii pentru previzualizarea recompensei: tip, material (model de item real), cantitate, descriere. */
+    private void describe(JsonObject r, String track, ConfigurationSection sec) {
+        if (sec == null) return;
+        String type = sec.getString("type", sec.contains("money") ? "money" : "");
+        r.addProperty(track + "Type", type);
+        r.addProperty(track + "Amount", sec.getDouble("amount", sec.getDouble("money", 0)));
+        if ("item".equals(type)) r.addProperty(track + "Mat", String.valueOf(sec.getString("material", "")).toLowerCase(Locale.ROOT));
+        String d = sec.getString("descr", "");
+        if (d != null && !d.isEmpty()) r.addProperty(track + "Descr", d);
+    }
+
+    /** Sezonul curent + istoricul (arhiva) cu nivelul final al jucatorului in fiecare. */
+    private JsonArray seasonsJson(UUID u) {
+        JsonArray a = new JsonArray();
+        JsonObject cur = new JsonObject();
+        cur.addProperty("id", seasonId());
+        cur.addProperty("no", seasonNo());
+        cur.addProperty("name", seasonName());
+        cur.addProperty("status", status().name());
+        cur.addProperty("current", true);
+        cur.addProperty("levels", maxLevel());
+        cur.addProperty("end", seasons.getString("season.end", ""));
+        cur.addProperty("theme", theme());
+        cur.addProperty("myLevel", levelOf(store.xp(u, seasonId())));
+        cur.addProperty("myPremium", store.premium(u, seasonId()));
+        cur.addProperty("myClaimed", store.claimed(u, seasonId(), false).size() + store.claimed(u, seasonId(), true).size());
+        a.add(cur);
+        ConfigurationSection h = seasons.getConfigurationSection("history");
+        if (h != null) {
+            List<String> keys = new ArrayList<String>(h.getKeys(false));
+            Collections.reverse(keys);
+            for (String k : keys) {
+                if (k.equals(seasonId())) continue;
+                ConfigurationSection s = h.getConfigurationSection(k);
+                if (s == null) continue;
+                JsonObject e = new JsonObject();
+                e.addProperty("id", k);
+                e.addProperty("no", s.getInt("no", 0));
+                e.addProperty("name", s.getString("name", k));
+                e.addProperty("status", "ARCHIVED");
+                e.addProperty("current", false);
+                int lv = s.getInt("levels", 30);
+                int per = Math.max(10, s.getInt("xp-per-level", 100));
+                e.addProperty("levels", lv);
+                e.addProperty("end", s.getString("end", ""));
+                e.addProperty("theme", s.getString("theme", "aurora"));
+                e.addProperty("myLevel", BattlepassRules.levelOf(store.xp(u, k), per, lv));
+                e.addProperty("myPremium", store.premium(u, k));
+                e.addProperty("myClaimed", store.claimed(u, k, false).size() + store.claimed(u, k, true).size());
+                a.add(e);
+            }
+        }
+        return a;
+    }
+
+    /** Muta sezonul curent in arhiva (istoric) pastrand setarile lui de afisare; progresul jucatorilor ramane sub id-ul lui. */
+    private void archiveCurrent() {
+        String id = seasonId();
+        String b = "history." + id + ".";
+        seasons.set(b + "no", seasonNo());
+        seasons.set(b + "name", seasonName());
+        seasons.set(b + "levels", maxLevel());
+        seasons.set(b + "xp-per-level", xpPerLevel());
+        seasons.set(b + "end", seasons.getString("season.end", ""));
+        seasons.set(b + "theme", theme());
+    }
+
     private void sendState(Player p) {
+        sendState(p, -1, false);
+    }
+
+    /** previewLevel >= 0 = mod previzualizare (doar staff): nivel simulat, nimic nu se salveaza si nu se poate colecta. */
+    private void sendState(Player p, int previewLevel, boolean previewPremium) {
         UUID u = p.getUniqueId();
         rollover(u);
+        boolean preview = previewLevel >= 0 && can(p, "admin");
+        boolean visible = seasonVisibleTo(p);
         JsonObject o = new JsonObject();
         o.addProperty("enabled", enabled());
         o.addProperty("running", seasonRunning());
+        o.addProperty("status", status().name());
+        o.addProperty("preview", preview);
+        o.addProperty("visible", visible);
         o.addProperty("season", seasonName());
+        o.addProperty("seasonId", seasonId());
         o.addProperty("seasonNo", seasonNo());
         o.addProperty("seasonEnd", seasons.getString("season.end", ""));
         o.addProperty("seasonStart", seasons.getString("season.start", ""));
-        o.addProperty("premium", premium(u));
+        o.addProperty("descr", seasons.getString("season.descr", ""));
+        o.addProperty("theme", theme());
+        o.addProperty("endsInDays", daysLeft());
+        JsonArray ben = new JsonArray();
+        for (String b : seasons.getStringList("season.benefits")) ben.add(b);
+        o.add("benefits", ben);
+        JsonArray spl = new JsonArray();
+        for (int l : specialLevels()) spl.add(l);
+        o.add("special", spl);
+        o.add("seasons", seasonsJson(u));
+        o.addProperty("dailyReset", secondsToMidnight());
+        o.addProperty("weeklyReset", secondsToMidnight() + 86400L * (7 - LocalDate.now(zone()).getDayOfWeek().getValue()));
+        boolean prem = preview ? previewPremium : premium(u);
+        o.addProperty("premium", prem);
         o.addProperty("premiumCost", premiumCost());
         o.addProperty("premiumBuyable", seasons.getBoolean("season.premium-buyable", true));
         o.addProperty("admin", can(p, "admin") || can(p, "players") || can(p, "xp") || can(p, "premium"));
-        long xp = data.getLong(base(u) + "xp", 0);
+        long xp = preview ? (long) previewLevel * xpPerLevel() : data.getLong(base(u) + "xp", 0);
         o.addProperty("xp", xp);
         o.addProperty("per", xpPerLevel());
         o.addProperty("max", maxLevel());
         o.addProperty("level", levelOf(xp));
-        o.addProperty("claimable", claimableNow(u, seasonId(), levelOf(xp)).size());
+        o.addProperty("claimable", preview || !visible ? 0 : claimableNow(u, seasonId(), levelOf(xp)).size());
         JsonArray badges = new JsonArray();
         for (String b : data.getStringList(base(u) + "badges")) badges.add(b);
         o.add("badges", badges);
@@ -1252,12 +1423,10 @@ public final class BattlepassModule extends JsonModule {
         JsonArray obj = objJson(p, "daily", "day", daily());
         obj.addAll(objJson(p, "weekly", "week", weekly()));
         o.add("objectives", obj);
-        List<Integer> freeC = data.getIntegerList(base(u) + "claimed_free");
-        List<Integer> premC = data.getIntegerList(base(u) + "claimed_premium");
-        // formatul vechi: o singura lista "claimed" = traseul FREE
-        if (freeC.isEmpty()) freeC = data.getIntegerList(base(u) + "claimed");
+        List<Integer> freeC = preview ? new ArrayList<Integer>() : new ArrayList<Integer>(store.claimed(u, seasonId(), false));
+        List<Integer> premC = preview ? new ArrayList<Integer>() : new ArrayList<Integer>(store.claimed(u, seasonId(), true));
         JsonArray rw = new JsonArray();
-        for (int l = 1; l <= maxLevel(); l++) {
+        for (int l = 1; l <= (visible ? maxLevel() : 0); l++) {
             JsonObject r = new JsonObject();
             r.addProperty("l", l);
             r.addProperty("free", rewardLabel(l, "free"));
@@ -1266,6 +1435,10 @@ public final class BattlepassModule extends JsonModule {
             r.addProperty("premiumClaimed", premC.contains(l));
             r.addProperty("freeRare", hasReward(l, "free") && isRare(l, "free"));
             r.addProperty("premiumRare", hasReward(l, "premium") && isRare(l, "premium"));
+            r.addProperty("freeRarity", rarityOf(l, "free").name());
+            r.addProperty("premiumRarity", rarityOf(l, "premium").name());
+            describe(r, "free", rewardSec(l, "free"));
+            describe(r, "premium", rewardSec(l, "premium"));
             rw.add(r);
         }
         o.add("rewards", rw);

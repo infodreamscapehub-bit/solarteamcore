@@ -14,7 +14,7 @@ public final class NotifyAction {
     public static final String SERVER = "SERVER";
     public static final String URL = "URL";
     public static final java.util.Set<String> OPEN_TARGETS = new java.util.HashSet<>(java.util.Arrays.asList(
-        "app:bank", "app:jobs", "app:news", "app:sms", "app:ads", "battlepass", "fjobs", "gps", "phone"));
+        "app:bank", "app:pay", "app:jobs", "app:news", "app:sms", "app:ads", "battlepass", "fjobs", "gps", "phone"));
 
     public final String kind;
     public final String target;
