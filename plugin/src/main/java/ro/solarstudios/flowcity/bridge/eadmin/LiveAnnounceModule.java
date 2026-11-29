@@ -122,7 +122,7 @@ public final class LiveAnnounceModule extends JsonModule {
     private long dedupMs = 6 * 3600_000L;
     private boolean animations = true;
     private List<String> socialDomains = AnnounceKinds.DEFAULT_SOCIAL;
-    /** Thumbnail-urile descarcate (JPEG in base64), per id de anunt; cel mult 12 in memorie. */
+    /** Thumbnail-urile descarcate (PNG in base64), per id de anunt; cel mult 12 in memorie. */
     private final Map<Long, String> thumbs = new LinkedHashMap<Long, String>();
     /** Iconitele oficiale ale platformelor (PNG in base64), puse de owner in announce-icons/. */
     private final Map<String, String> icons = new LinkedHashMap<String, String>();

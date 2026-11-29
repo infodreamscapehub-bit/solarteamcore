@@ -35,6 +35,26 @@ public final class AnnounceHud {
         int secs = 8;
         long born;
         long outAt;
+        // tipuri (kind goala = anunt clasic cu categorie)
+        String kind = "";
+        String creator = "";
+        String game = "";
+        String url = "";
+        String platform = "";
+        String timeStr = "";
+        boolean live;
+        boolean hasThumb;
+        boolean anim = true;
+        long id = -1;
+
+        float height() {
+            return kind.isEmpty() ? H : AnnounceStyle.height(this);
+        }
+    }
+
+    /** Anuntul afisat acum (sau null), pentru tasta de deschidere a linkului. */
+    static synchronized Banner current() {
+        return cur != null && cur.outAt == 0 ? cur : null;
     }
 
     private static Banner cur;
@@ -163,6 +183,10 @@ public final class AnnounceHud {
 
     /** Deseneaza banda la (x, y); alpha 0..1, progress 0..1 (cat din timp a trecut), t = secunde pentru animatii. */
     static void draw(GuiGraphics g, Banner b, float x, float y, float w, float alpha, float progress, double t) {
+        if (!b.kind.isEmpty()) {
+            AnnounceStyle.draw(g, b, x, y, w, alpha, progress, t);
+            return;
+        }
         int a = Math.max(0, Math.min(255, Math.round(alpha * 255)));
         int cc = catColor(b.cat);
         boolean urgent = "URGENT".equals(b.prio);
@@ -227,10 +251,11 @@ public final class AnnounceHud {
             float w = widthFor(sw);
             float x = (sw - w) / 2f;
             float baseY = 6f;
-            float y = baseY - (1f - slide) * (H + 12f);
-            bandBottom = Math.max(0f, slide) * (H + 4f);
+            float bh = b.height();
+            float y = baseY - (1f - slide) * (bh + 12f);
+            bandBottom = Math.max(0f, slide) * (bh + 4f);
             GuiGraphics g = new GuiGraphics(e.getMatrixStack());
-            if (!HudLayout.begin(g, "announce", x, baseY, w, H)) return;
+            if (!HudLayout.begin(g, "announce", x, baseY, w, bh)) return;
             draw(g, b, x, y, w, alpha, Math.min(1f, age / (float) life), now / 1000.0);
             HudLayout.end(g);
         }

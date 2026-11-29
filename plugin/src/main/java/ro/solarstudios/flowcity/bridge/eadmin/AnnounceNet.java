@@ -32,8 +32,8 @@ final class AnnounceNet {
     static final int TIMEOUT_MS = 6000;
     static final int THUMB_MAX_BYTES = 1_500_000;
     static final int THUMB_MAX_DIM = 4096;
-    static final int THUMB_W = 320;
-    static final int THUMB_H = 180;
+    static final int THUMB_W = 256;
+    static final int THUMB_H = 144;
 
     /** Adresa publica de internet (nu loopback, privata, link-local, multicast sau ULA IPv6). */
     static boolean publicAddress(InetAddress a) {
@@ -129,7 +129,7 @@ final class AnnounceNet {
         }
     }
 
-    /** Descarca o imagine (png/jpg), o verifica si o intoarce ca JPEG de cel mult 320x180 (aspect pastrat). null = esec. */
+    /** Descarca o imagine (png/jpg), o verifica si o intoarce ca PNG de cel mult 256x144 (aspect pastrat). null = esec. */
     static byte[] fetchThumb(String url) {
         try {
             String cur = url;
@@ -156,7 +156,7 @@ final class AnnounceNet {
         return null;
     }
 
-    /** Magic bytes PNG/JPEG, dimensiuni limitate, apoi redimensionare + JPEG. */
+    /** Magic bytes PNG/JPEG, dimensiuni limitate, apoi redimensionare + PNG (clientul citeste doar PNG). */
     static byte[] reencode(byte[] raw) throws IOException {
         if (raw.length < 12) return null;
         boolean png = (raw[0] & 0xFF) == 0x89 && raw[1] == 'P' && raw[2] == 'N' && raw[3] == 'G';
@@ -183,7 +183,7 @@ final class AnnounceNet {
                 g.drawImage(src, 0, 0, nw, nh, null);
                 g.dispose();
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
-                if (!ImageIO.write(dst, "jpg", out)) return null;
+                if (!ImageIO.write(dst, "png", out)) return null;
                 return out.toByteArray();
             } finally {
                 r.dispose();

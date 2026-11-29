@@ -2,7 +2,13 @@ package ro.solarstudios.flowcity.announce;
 
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import org.lwjgl.glfw.GLFW;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import ro.solarstudios.flowcity.module.ClientModules;
 import ro.solarstudios.flowcity.module.JsonClientModule;
 
@@ -34,8 +40,22 @@ public final class AnnounceClient extends JsonClientModule {
             b.prio = str(d, "prio", "INFO");
             b.closable = bool(d, "closable", true);
             b.secs = Math.max(1, integer(d, "secs", 8));
+            b.kind = str(d, "kind", "");
+            b.creator = str(d, "creator", "");
+            b.game = str(d, "game", "");
+            b.url = str(d, "url", "");
+            b.platform = str(d, "platform", "");
+            b.live = bool(d, "live", false);
+            b.hasThumb = bool(d, "hasThumb", false);
+            b.anim = bool(d, "anim", true);
+            b.id = (long) num(d, "id", -1);
+            long ts = (long) num(d, "ts", 0);
+            b.timeStr = ts > 0 ? new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(ts)) : "";
+            if (!b.hasThumb) AnnounceImages.releaseThumb();
             AnnounceHud.show(b);
         });
+        on("thumb", d -> AnnounceImages.setThumb((long) num(d, "id", -1), str(d, "data", "")));
+        on("icons", AnnounceImages::setIcons);
         on("stop", d -> AnnounceHud.stop());
         on("res", d -> {
             Minecraft mc = Minecraft.getInstance();
@@ -53,12 +73,59 @@ public final class AnnounceClient extends JsonClientModule {
         info = new JsonObject();
         infoAt = 0;
         AnnounceHud.clear();
+        AnnounceImages.clear();
+    }
+
+    public static KeyMapping openLinkKey;
+
+    public static void registerKeys(RegisterKeyMappingsEvent e) {
+        openLinkKey = new KeyMapping("key.flowcity.announce.open", GLFW.GLFW_KEY_K, "key.categories.flowcity");
+        e.register(openLinkKey);
+    }
+
+    /** Numele tastei de deschidere a linkului, asa cum e legata acum de jucator. */
+    static String keyName() {
+        try {
+            if (openLinkKey != null) return openLinkKey.getTranslatedKeyMessage().getString().toUpperCase();
+        } catch (RuntimeException ignored) {
+            // cheie nelegata
+        }
+        return "K";
+    }
+
+    /** Doar https (sau http) fara caractere de control; linkul vine de la server si a fost validat acolo, dar clientul nu are incredere oarba. */
+    static boolean safeUrl(String u) {
+        if (u == null || u.length() < 10 || u.length() > 600) return false;
+        String l = u.toLowerCase();
+        if (!l.startsWith("https://")) return false;
+        for (int i = 0; i < u.length(); i++) if (u.charAt(i) <= ' ' || u.charAt(i) == 127) return false;
+        return true;
+    }
+
+    public static final class Keys {
+        @SubscribeEvent
+        public void onTick(TickEvent.ClientTickEvent e) {
+            if (e.phase != TickEvent.Phase.END || openLinkKey == null) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            while (openLinkKey.consumeClick()) {
+                if (mc.screen != null) continue;
+                AnnounceHud.Banner b = AnnounceHud.current();
+                if (b == null || b.url.isEmpty()) continue;
+                if (!safeUrl(b.url)) {
+                    mc.player.displayClientMessage(Component.literal("§cLink invalid, nu a fost deschis."), true);
+                    continue;
+                }
+                mc.setScreen(new AnnounceLinkScreen(b.url, b.creator.isEmpty() ? b.title : b.creator));
+            }
+        }
     }
 
     public static void register() {
         instance = new AnnounceClient();
         ClientModules.register(instance);
         MinecraftForge.EVENT_BUS.register(new AnnounceHud.Events());
+        MinecraftForge.EVENT_BUS.register(new Keys());
     }
 
     /** Deschide ecranul de compunere (si cere starea de la server). */

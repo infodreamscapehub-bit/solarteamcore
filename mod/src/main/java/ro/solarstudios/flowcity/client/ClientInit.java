@@ -78,6 +78,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.fjobs.FJobsClient.registerKeys(event);
         ro.solarstudios.flowcity.cars.client.GaragesClient.registerKeys(event);
         ro.solarstudios.flowcity.beginner.BeginnerClient.registerKeys(event);
+        ro.solarstudios.flowcity.announce.AnnounceClient.registerKeys(event);
         ro.solarstudios.flowcity.battlepass.BattlepassClient.registerKeys(event);
     }
 
