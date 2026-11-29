@@ -36,7 +36,7 @@ public final class CityScreen extends FScreen {
         long now = System.currentTimeMillis();
         if (now - lastPoll > 4000) {
             lastPoll = now;
-            CityClient.send("wallet.get", null);
+            CityClient.post("wallet.get", null);
         }
     }
 

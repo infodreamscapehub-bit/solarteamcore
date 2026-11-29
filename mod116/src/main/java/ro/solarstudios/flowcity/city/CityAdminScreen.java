@@ -37,7 +37,7 @@ public final class CityAdminScreen extends FScreen {
         long now = System.currentTimeMillis();
         if (now - lastPoll > 6000 && (tab == 0 || tab == 1 || tab == 4)) {
             lastPoll = now;
-            CityClient.send("adm.get", null);
+            CityClient.post("adm.get", null);
         }
     }
 
@@ -146,7 +146,7 @@ public final class CityAdminScreen extends FScreen {
         JsonObject j = o("app", id);
         j.addProperty("ok", ok);
         j.addProperty("reason", reason);
-        CityClient.send("adm.decide", j);
+        CityClient.post("adm.decide", j);
         setText("ad-reason", "");
     }
 
@@ -154,7 +154,7 @@ public final class CityAdminScreen extends FScreen {
         JsonObject j = o("app", id);
         j.addProperty("pass", pass);
         j.addProperty("reason", reason);
-        CityClient.send("adm.practical", j);
+        CityClient.post("adm.practical", j);
     }
 
     // ------------------------------------------------------------------ DOCUMENTE
@@ -205,7 +205,7 @@ public final class CityAdminScreen extends FScreen {
         JsonObject j = o("id", id);
         j.addProperty("act", act);
         j.addProperty("reason", reason);
-        CityClient.send("adm.lic", j);
+        CityClient.post("adm.lic", j);
         setText("ad-reason", "");
     }
 
@@ -254,7 +254,7 @@ public final class CityAdminScreen extends FScreen {
         j.addProperty("duplicateFee", Math.max(0, t0.dupFee + dd));
         j.addProperty("validDays", Math.max(1, t0.validDays + dv));
         j.addProperty("approval", (flip ? !t0.manual : t0.manual) ? "MANUAL" : "AUTO");
-        CityClient.send("adm.def", j);
+        CityClient.post("adm.def", j);
     }
 
     // ------------------------------------------------------------------ VERIFICARE + JURNAL

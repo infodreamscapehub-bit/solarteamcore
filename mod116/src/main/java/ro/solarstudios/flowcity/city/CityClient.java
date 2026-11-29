@@ -42,16 +42,16 @@ public final class CityClient extends JsonClientModule {
         ClientModules.register(instance);
     }
 
-    static void send(String action, JsonObject body) {
+    static void post(String action, JsonObject body) {
         if (instance != null) instance.send(action, body == null ? new JsonObject() : body);
     }
 
     public static void openTerminal() {
-        send("open", null);
+        post("open", null);
     }
 
     public static void openWallet() {
-        send("wallet.get", null);
+        post("wallet.get", null);
         Minecraft.getInstance().setScreen(new WalletScreen());
     }
 
@@ -62,7 +62,7 @@ public final class CityClient extends JsonClientModule {
 
     /** Apelat din FAdmin: cere datele si deschide ecranul. */
     public static void openAdmin() {
-        send("adm.get", null);
+        post("adm.get", null);
         Minecraft.getInstance().setScreen(new CityAdminScreen());
     }
 
@@ -71,25 +71,25 @@ public final class CityClient extends JsonClientModule {
         o.addProperty("type", type);
         o.addProperty("kind", kind);
         o.addProperty("pay", pay);
-        send("apply", o);
+        post("apply", o);
     }
 
     static void app(String action, String appId) {
         JsonObject o = new JsonObject();
         o.addProperty("app", appId);
-        send(action, o);
+        post(action, o);
     }
 
     static void show(String id) {
         JsonObject o = new JsonObject();
         o.addProperty("id", id);
-        send("show", o);
+        post("show", o);
     }
 
     static void verify(String q) {
         JsonObject o = new JsonObject();
         o.addProperty("q", q);
-        send("verify", o);
+        post("verify", o);
     }
 
     static void submitExam(String appId, int[] answers) {
@@ -98,6 +98,6 @@ public final class CityClient extends JsonClientModule {
         JsonArray a = new JsonArray();
         for (int v : answers) a.add(v);
         o.add("answers", a);
-        send("exam.submit", o);
+        post("exam.submit", o);
     }
 }
