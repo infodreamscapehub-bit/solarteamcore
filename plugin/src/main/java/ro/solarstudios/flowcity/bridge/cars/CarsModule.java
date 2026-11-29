@@ -912,6 +912,8 @@ public final class CarsModule extends JsonModule {
             p.sendMessage("\u00a7cDealerul necesita modul FlowCity pe client.");
             return;
         }
+        ro.solarstudios.flowcity.bridge.auto.AutoModule am = ro.solarstudios.flowcity.bridge.auto.AutoModule.instance;
+        if (am != null && am.available() && am.open(p, "")) return;
         sessions.put(p.getUniqueId(), new Session(p.getLocation().clone(), System.currentTimeMillis()));
         send(p, "dealer_open", new JsonObject());
     }

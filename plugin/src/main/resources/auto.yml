@@ -1,0 +1,122 @@
+# FLOWCITY AUTO: dealership premium + FLOWCITY CUSTOM GARAGE (tuning).
+# Pretul vehiculelor se ia din hype.yml (dealership.vehicles), apoi se aplica "catalog:" de aici, apoi ce editezi din FAdmin.
+# Un vehicul din mod care nu are pret nu apare la vanzare (adauga-l din FAdmin > Dealership Management).
+enabled: true
+
+# ----------------------------------------------------------------- bani
+tax-percent: 19           # taxa aplicata pe vehicul + optiuni
+registration-fee: 150     # taxa fixa de inmatriculare
+plate:
+  prefix: "FC"
+  custom-allowed: true    # jucatorul isi poate alege numarul la cumparare / la atelier
+  custom-fee: 2500
+
+# ----------------------------------------------------------------- showroom-uri
+# categories: lista de categorii afisate ([] = toate); vehicles: lista de chei din catalog ([] = toate)
+# delivery-garage: id-ul garajului FlowCity unde ajunge masina (0 = primul garaj public)
+# testdrive: x/y/z/yaw/world locul de pornire (daca lipseste: langa jucator); return: unde esti adus la final
+showrooms:
+  central:
+    name: "FLOWCITY AUTO"
+    enabled: true
+    categories: []
+    vehicles: []
+    npc-radius: 12
+    delivery-garage: 0
+    default-stock: 5
+    restock-minutes: 30
+    restock-amount: 1
+    # traseu recomandat de test drive (afisat in detalii si la pornire)
+    route:
+      - "Ies pe artera principala spre nord"
+      - "Treci prin centru, apoi pe autostrada 2 km"
+      - "Intoarce-te la showroom inainte sa expire timpul"
+
+# Suprascrieri de catalog (optional): <cheie>: {price, category, name, desc, edition: GOLD, stock, hidden}
+catalog: {}
+
+# categoria dupa numele entitatii (daca nu e setata altfel): SEDANS SPORT SUPERCARS SUV OFFROAD MOTORCYCLES UTILITY COMMERCIAL SPECIAL
+auto-category:
+  sports_car: SPORT
+  go_kart: SPORT
+  smart_car: SEDANS
+  golf_cart: UTILITY
+  dune_buggy: OFFROAD
+  atv: OFFROAD
+  quad_bike: OFFROAD
+  off_roader: OFFROAD
+  moped: MOTORCYCLES
+  mini_bike: MOTORCYCLES
+  dirt_bike: MOTORCYCLES
+  mini_bus: COMMERCIAL
+  tractor: UTILITY
+  lawn_mower: UTILITY
+  shopping_cart: SPECIAL
+  bumper_car: SPECIAL
+  bath: SPECIAL
+
+# ----------------------------------------------------------------- test drive
+testdrive:
+  enabled: true
+  seconds: 180
+  cooldown-seconds: 300
+  max-active: 3
+  # permisul cerut (id din permits.yml); gol = fara cerinta
+  license-permit: ""
+  blocked-categories: [SPECIAL]
+
+# ----------------------------------------------------------------- finantare (FLOWCITY PAY)
+financing:
+  enabled: true
+  min-down-percent: 10
+  min-installments: 3
+  max-installments: 24
+  rate-percent-per-installment: 0.8   # dobanda fixa pe rata, din suma finantata (se vede in contract)
+  late-fee-percent: 2
+  grace-hours: 24
+  default-after-missed: 3
+  interval-hours: 48                  # la cate ore e scadenta o rata (timp real)
+  reminder-hours: 24
+  # ce se intampla la DEFAULT: none (doar blocat vanzarea) sau pound (masina ridicata la pound)
+  default-action: none
+  # limita de contracte active pe jucator
+  max-active-contracts: 3
+
+# ----------------------------------------------------------------- preturi de optiuni (config + FAdmin)
+options:
+  paint: 1500
+  rim: 700
+  plate: 2500
+  cosmetic: 800
+  engine:          # pret TOTAL al treptei (upgrade-ul costa diferenta fata de treapta curenta)
+    iron: 0
+    gold: 10000
+    diamond: 25000
+    netherite: 60000
+  wheels:
+    standard: 0
+    sports: 4000
+    off_road: 3500
+
+# ----------------------------------------------------------------- atelier (FLOWCITY CUSTOM GARAGE)
+tuning:
+  enabled: true
+  npc-radius: 12
+  # cine poate monta singur piese: players = oricine din atelier (piese simple), advanced-needs-mechanic = motorul cere mecanic
+  players-self-service: true
+  advanced-needs-mechanic: true
+  mechanic-job: "mechanic"
+  # mecanicul trebuie sa fie in tura (FJobs) ca sa poata emite facturi
+  mechanic-needs-shift: true
+  labour-per-line: 250
+  labour-percent-of-parts: 8
+  labour-hourly-note: "manopera"
+  tax-percent: 19
+  # serviciile (reparatie etc.); pret per procent de caroserie lipsa
+  repair-per-percent: 60
+  repair-needs-mechanic: false
+  diagnostics-fee: 200
+  invoice-expire-minutes: 10
+  presets-max: 8
+  # mecanicii cu reduceri la manopera nu exista: manopera o incaseaza mecanicul prin factura (procent)
+  mechanic-labour-share-percent: 70

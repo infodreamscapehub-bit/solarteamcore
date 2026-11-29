@@ -26,6 +26,7 @@ import ro.solarstudios.flowcity.bridge.phone.PinLogic;
  * Documente (kind): acct (cont/PIN/limite), card, tx, req (cereri), bill, rec (recurente), goal (economii), fav, audit, qr.
  */
 public final class FlowPayModule extends JsonModule {
+    public static volatile FlowPayModule instance;
     private YamlConfiguration cfg;
     private PayStore store;
     private final Map<String, String> idem = new HashMap<>(); // "owner:key" -> tx id
@@ -41,6 +42,7 @@ public final class FlowPayModule extends JsonModule {
         cfg = ModConfig.load(plugin, "fpay");
         if (!cfg.getBoolean("enabled", true)) return;
         store = new PayStore(plugin.db(), plugin.getLogger());
+        instance = this;
         for (JsonObject t : store.all("tx", null)) {
             String k = str(t, "idem", "");
             if (!k.isEmpty()) idem.put(str(t, "from", "") + ":" + k, str(t, "id", ""));
@@ -716,6 +718,20 @@ public final class FlowPayModule extends JsonModule {
         audit(me, p.getName(), "CARD_" + a, str(c, "id", ""), "", "");
         if (cat != null) NotifyApi.send(p, cat, NotifyCategory.Prio.NORMAL, cat == NotifyCategory.PAY_CARD_OK ? "Card activat" : "Card blocat", msg);
         res(p, "card.act", true, msg, null);
+    }
+
+    // ------------------------------------------------------------------ API pentru alte module (rate, finantare)
+
+    /**
+     * Incaseaza o suma din contul bancar al jucatorului, cu tranzactie in FLOWCITY PAY (vizibila in istoric, cu UUID), idempotent
+     * pe cheia data. Fara PIN si fara limite de utilizator: se foloseste doar pentru obligatii acceptate explicit (ex. rate de
+     * masina), iar apelantul notifica jucatorul. Intoarce id-ul tranzactiei sau null daca nu sunt fonduri.
+     */
+    public String autoDebit(UUID owner, double amount, String category, String note, String key) {
+        if (store == null) return null;
+        Move m = move(owner, null, amount, "FINANCE", "FINANCE:" + category, note, key, key);
+        if (m.err != null || m.tx == null) return null;
+        return str(m.tx, "id", "");
     }
 
     // ------------------------------------------------------------------ facturi
