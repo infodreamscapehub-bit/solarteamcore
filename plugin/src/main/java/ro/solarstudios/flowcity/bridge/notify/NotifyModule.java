@@ -267,7 +267,7 @@ public final class NotifyModule extends JsonModule implements Listener {
         if (s == null || s.to == null || db == null) return;
         final NotifyCategory cat = s.cat == null ? NotifyCategory.INFO : s.cat;
         final NotifyConfig.Eff eff = config.get(cat);
-        final String ti = ro.solarstudios.flowcity.bridge.core.SmallCaps.title(NotifyRules.clip(s.title, 48));
+        final String ti = NotifyRules.clip(s.title, 48) /* fara small caps: fontul Inter din client nu are literele ᴀᴛᴇᴘ... (apareau ca patratele) */;
         final String tx = NotifyRules.clip(s.text, 200);
         final Player online = Bukkit.getPlayer(s.to);
         final String who = online != null ? online.getName() : s.to.toString().substring(0, 8);
