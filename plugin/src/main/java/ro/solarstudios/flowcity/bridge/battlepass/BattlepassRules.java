@@ -81,4 +81,88 @@ public final class BattlepassRules {
             return true;
         }
     }
+
+    // ------------------------------------------------------------------ raritati, status sezon, nivele speciale
+
+    /** Raritatea unei recompense, in ordine crescatoare. */
+    public enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, EXCLUSIVE }
+
+    public static Rarity parseRarity(String s) {
+        if (s == null) return null;
+        try {
+            return Rarity.valueOf(s.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Raritatea efectiva: valoarea setata in config castiga; altfel se deduce din tipul si valoarea recompensei
+     * (flag-ul vechi "rare" = RARE, item FlowCity / comanda / badge = EPIC, suma peste prag = RARE).
+     */
+    public static Rarity rarityOf(String configured, Boolean rareFlag, String type, double amount, double rareFrom) {
+        Rarity c = parseRarity(configured);
+        if (c != null) return c;
+        if (rareFlag != null) return rareFlag.booleanValue() ? Rarity.RARE : Rarity.COMMON;
+        if ("fcitem".equals(type) || "command".equals(type) || "badge".equals(type)) return Rarity.EPIC;
+        if (rareFrom > 0 && amount >= rareFrom) return Rarity.RARE;
+        if (rareFrom > 0 && amount >= rareFrom / 4) return Rarity.UNCOMMON;
+        return Rarity.COMMON;
+    }
+
+    /** Raritatile RARE si peste dau animatia speciala la colectare. */
+    public static boolean isShowy(Rarity r) {
+        return r != null && r.ordinal() >= Rarity.RARE.ordinal();
+    }
+
+    /** Starea unui sezon in FAdmin: DRAFT (invizibil jucatorilor), PUBLISHED (activ), ARCHIVED (istoric). */
+    public enum SeasonStatus { DRAFT, PUBLISHED, ARCHIVED }
+
+    public static SeasonStatus parseStatus(String s) {
+        if (s == null) return SeasonStatus.PUBLISHED;
+        try {
+            return SeasonStatus.valueOf(s.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return SeasonStatus.PUBLISHED;
+        }
+    }
+
+    /** Jucatorii pot folosi sezonul doar cand e publicat (arhivat = doar vizualizare + colectarea a ce era deblocat). */
+    public static boolean playersCanSee(SeasonStatus st) {
+        return st != SeasonStatus.DRAFT;
+    }
+
+    /** Progresul (XP, misiuni, cumparare) merge doar intr-un sezon publicat si in perioada lui. */
+    public static boolean progressAllowed(SeasonStatus st, boolean inPeriod) {
+        return st == SeasonStatus.PUBLISHED && inPeriod;
+    }
+
+    /** "10, 25 50" -> [10,25,50], sortat, unic, doar in 1..max. */
+    public static List<Integer> parseLevels(String s, int max) {
+        java.util.TreeSet<Integer> out = new java.util.TreeSet<Integer>();
+        if (s != null) {
+            for (String t : s.split("[^0-9]+")) {
+                if (t.isEmpty()) continue;
+                try {
+                    int v = Integer.parseInt(t);
+                    if (v >= 1 && v <= max) out.add(v);
+                } catch (NumberFormatException ignored) {
+                    // numar prea mare: il sar
+                }
+            }
+        }
+        return new ArrayList<Integer>(out);
+    }
+
+    /** Nivelele pe care jucatorul tocmai le-a trecut (de la inainte la dupa), ca sa se afiseze cinematica o singura data. */
+    public static List<Integer> crossed(int before, int after) {
+        List<Integer> out = new ArrayList<Integer>();
+        for (int l = before + 1; l <= after; l++) out.add(l);
+        return out;
+    }
+
+    /** Cate recompense noi (neluate, deblocate) au aparut intre doua nivele; folosit ca sa nu se repete notificarea. */
+    public static boolean shouldNotifyReward(int lastNotifiedLevel, int currentLevel, int claimableCount) {
+        return claimableCount > 0 && currentLevel > lastNotifiedLevel;
+    }
 }

@@ -16,6 +16,10 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import ro.solarstudios.flowcity.bridge.battlepass.BattlepassRules.Rarity;
+import ro.solarstudios.flowcity.bridge.notify.NotifyAction;
+import ro.solarstudios.flowcity.bridge.notify.NotifyApi;
+import ro.solarstudios.flowcity.bridge.notify.NotifyCategory;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionDefault;
@@ -520,6 +524,54 @@ public final class BattlepassModule extends JsonModule {
         return changed;
     }
 
+    private BattlepassRules.SeasonStatus status() {
+        return BattlepassRules.parseStatus(seasons.getString("season.status", "published"));
+    }
+
+    private String theme() {
+        String t = seasons.getString("season.theme", "aurora");
+        return t == null || t.isEmpty() ? "aurora" : t;
+    }
+
+    private List<Integer> specialLevels() {
+        List<Integer> l = seasons.getIntegerList("season.special-levels");
+        if (l.isEmpty() && !seasons.contains("season.special-levels")) return java.util.Arrays.asList(10, 25, 50);
+        List<Integer> out = new ArrayList<Integer>();
+        for (Integer v : l) if (v != null && v >= 1 && v <= maxLevel()) out.add(v);
+        return out;
+    }
+
+    /** Jucatorii normali nu vad si nu progreseaza intr-un sezon draft; staff-ul cu drept de admin il poate previzualiza. */
+    private boolean seasonVisibleTo(Player p) {
+        return BattlepassRules.playersCanSee(status()) || can(p, "admin");
+    }
+
+    private boolean progressOpen() {
+        return BattlepassRules.progressAllowed(status(), seasonRunning());
+    }
+
+    private Rarity rarityOf(int level, String track) {
+        ConfigurationSection r = rewardSec(level, track);
+        if (r == null) return Rarity.COMMON;
+        Boolean flag = r.contains("rare") ? Boolean.valueOf(r.getBoolean("rare")) : null;
+        return BattlepassRules.rarityOf(r.getString("rarity", ""), flag, r.getString("type", "money"),
+            r.getDouble("amount", r.getDouble("money", 0)), rewards.getDouble("rare-from-amount", 20000));
+    }
+
+    /** Notificare de recompensa disponibila, o singura data pe nivel atins (anti-repetare, persistent). */
+    private void notifyRewards(Player p, int level) {
+        UUID u = p.getUniqueId();
+        String k = base(u) + "notified_level";
+        int last = data.getInt(k, 0);
+        int n = claimableNow(u, seasonId(), level).size();
+        if (!BattlepassRules.shouldNotifyReward(last, level, n)) return;
+        data.set(k, level);
+        store.touch();
+        NotifyApi.send(p, NotifyCategory.BP_REWARD, NotifyCategory.Prio.IMPORTANT, "Recompensă disponibilă",
+            n == 1 ? "Ai o recompensă de colectat în Battle Pass." : "Ai " + n + " recompense de colectat în Battle Pass.",
+            NotifyAction.open("battlepass", "Colectează"));
+    }
+
     private void addXp(Player p, int xp, String why) {
         String k = base(p.getUniqueId()) + "xp";
         long before = data.getLong(k, 0);
@@ -529,8 +581,16 @@ public final class BattlepassModule extends JsonModule {
         int lb = levelOf(before);
         int la = levelOf(after);
         if (la > lb) {
-            ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.BP_LEVEL, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, "Battlepass nivel " + la,
-                "Ai o recompensa de revendicat in meniul Battlepass.", ro.solarstudios.flowcity.bridge.notify.NotifyAction.open("battlepass", "Revendică"));
+            NotifyApi.send(p, NotifyCategory.BP_LEVEL, NotifyCategory.Prio.IMPORTANT, "Battle Pass nivel " + la,
+                "Ai avansat la nivelul " + la + ".", NotifyAction.open("battlepass", "Deschide"));
+            notifyRewards(p, la);
+            JsonObject ev = new JsonObject();
+            ev.addProperty("from", lb);
+            ev.addProperty("to", la);
+            JsonArray sp = new JsonArray();
+            for (int l : specialLevels()) if (l > lb && l <= la) sp.add(l);
+            ev.add("special", sp);
+            send(p, "levelup", ev);
         }
     }
 

@@ -85,4 +85,41 @@ class BattlepassRulesTest {
         assertTrue(af.allow(u, "repair", 200_000, 60_000, 3, "d1"));
         assertTrue(af.allow(u, "taxi", 300_000, 60_000, 3, "d2"));
     }
+
+    @Test
+    void raritateaSetataCastigaSiAltfelSeDeduce() {
+        assertEquals(BattlepassRules.Rarity.MYTHIC, BattlepassRules.rarityOf("mythic", null, "money", 5, 20000));
+        assertEquals(BattlepassRules.Rarity.EPIC, BattlepassRules.rarityOf("", null, "fcitem", 1, 20000));
+        assertEquals(BattlepassRules.Rarity.RARE, BattlepassRules.rarityOf("", null, "bank", 25000, 20000));
+        assertEquals(BattlepassRules.Rarity.UNCOMMON, BattlepassRules.rarityOf("", null, "bank", 6000, 20000));
+        assertEquals(BattlepassRules.Rarity.COMMON, BattlepassRules.rarityOf("", null, "money", 500, 20000));
+        assertEquals(BattlepassRules.Rarity.RARE, BattlepassRules.rarityOf("necunoscut", Boolean.TRUE, "money", 1, 20000));
+        assertTrue(BattlepassRules.isShowy(BattlepassRules.Rarity.EXCLUSIVE));
+        assertFalse(BattlepassRules.isShowy(BattlepassRules.Rarity.UNCOMMON));
+    }
+
+    @Test
+    void sezonulDraftNuSeVedeSiProgresulMergeDoarCandEPublicat() {
+        assertFalse(BattlepassRules.playersCanSee(BattlepassRules.SeasonStatus.DRAFT));
+        assertTrue(BattlepassRules.playersCanSee(BattlepassRules.SeasonStatus.ARCHIVED));
+        assertTrue(BattlepassRules.progressAllowed(BattlepassRules.SeasonStatus.PUBLISHED, true));
+        assertFalse(BattlepassRules.progressAllowed(BattlepassRules.SeasonStatus.PUBLISHED, false));
+        assertFalse(BattlepassRules.progressAllowed(BattlepassRules.SeasonStatus.ARCHIVED, true));
+        assertEquals(BattlepassRules.SeasonStatus.PUBLISHED, BattlepassRules.parseStatus("gunoi"));
+    }
+
+    @Test
+    void nivelurileSpecialeSeCurata() {
+        assertEquals(java.util.Arrays.asList(10, 25, 50), BattlepassRules.parseLevels("50, 10 25 25 999 0", 50));
+        assertTrue(BattlepassRules.parseLevels(null, 50).isEmpty());
+        assertEquals(java.util.Arrays.asList(4, 5, 6), BattlepassRules.crossed(3, 6));
+        assertTrue(BattlepassRules.crossed(6, 6).isEmpty());
+    }
+
+    @Test
+    void notificareaDeRecompensaNuSeRepeta() {
+        assertTrue(BattlepassRules.shouldNotifyReward(0, 3, 1));
+        assertFalse(BattlepassRules.shouldNotifyReward(3, 3, 1));
+        assertFalse(BattlepassRules.shouldNotifyReward(0, 3, 0));
+    }
 }
