@@ -324,6 +324,26 @@ public final class Stations {
         return s.inviters.get(target);
     }
 
+    /**
+     * Statia urmatoare (dir &gt; 0) sau anterioara (dir &lt; 0) pentru schimbarea rapida a canalului: statiile personale in care e
+     * membru + frecventele oficiale la care are acces, in ordinea id-urilor, circular. Daca nu e pe nicio statie, porneste de la prima
+     * (dir &gt; 0) sau ultima (dir &lt; 0). Intoarce null daca nu are nicio statie disponibila. Doar ALEGE statia; acordarea o face {@link #tune}.
+     */
+    public Station cycleTarget(UUID u, int dir) {
+        List<Station> opts = new ArrayList<Station>();
+        for (Station s : byId.values()) {
+            if (s.official ? access.canUseOfficial(u, s) : s.roleOf(u) != null) opts.add(s);
+        }
+        if (opts.isEmpty()) return null;
+        Collections.sort(opts, (a, b) -> Long.compare(a.id, b.id));
+        Station cur = activeOf(u);
+        int i = cur == null ? -1 : opts.indexOf(cur);
+        int n = opts.size();
+        int step = dir >= 0 ? 1 : -1;
+        int next = i < 0 ? (step > 0 ? 0 : n - 1) : ((i + step) % n + n) % n;
+        return opts.get(next);
+    }
+
     public Station activeOf(UUID u) {
         Long id = active.get(u);
         return id == null ? null : byId.get(id);

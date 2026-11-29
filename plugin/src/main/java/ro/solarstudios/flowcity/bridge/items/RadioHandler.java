@@ -90,6 +90,11 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
         return true;
     }
 
+    /** Are un radio valid (serial neanulat) la el, pornit sau nu. Fara efecte: pentru randarea statiei pe corp. */
+    public boolean carries(Player p) {
+        return radioOf(p) != null;
+    }
+
     /** Radio valid si pornit. */
     public boolean radioOn(Player p) {
         ItemStack r = radioOf(p);

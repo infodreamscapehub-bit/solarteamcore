@@ -338,4 +338,33 @@ class StationsTest {
         st.playerOffline(c);
         assertNull(st.activeOf(c));
     }
+
+    @Test
+    void cycleTargetCirculaDoarPrinStatiileLaCareAreDrept() {
+        assertNull(st.cycleTarget(a, 1)); // fara nicio statie
+        Stations.Station s1 = mk(a, "Unu", 1234, Stations.Type.PUBLIC, null);
+        Stations.Station s2 = mk(a, "Doi", 1300, Stations.Type.PUBLIC, null);
+        mk(b, "Altcuiva", 1400, Stations.Type.PUBLIC, null); // a nu e membru: nu apare
+        assertTrue(st.tune(a, s1.id, now).ok);
+        assertEquals(s2, st.cycleTarget(a, 1));
+        assertEquals(s2, st.cycleTarget(a, -1)); // cu 2 statii inainte si inapoi dau aceeasi
+        assertTrue(st.tune(a, s2.id, now).ok);
+        assertEquals(s1, st.cycleTarget(a, 1)); // circular
+        assertEquals(s1, st.cycleTarget(a, -1));
+        assertNull(st.cycleTarget(c, 1)); // alt jucator, nicio statie
+    }
+
+    @Test
+    void cycleTargetIncludeOficialeNumaiCuAcces() {
+        Stations.Station s1 = mk(a, "Unu", 1234, Stations.Type.PUBLIC, null);
+        Stations.Station pol = st.byOfficialKey("politie");
+        assertNotNull(pol);
+        assertEquals(s1, st.cycleTarget(a, 1)); // fara acces oficiala nu intra in ciclu
+        allowedOfficial.add(a);
+        assertTrue(st.tune(a, s1.id, now).ok);
+        assertEquals(pol, st.cycleTarget(a, 1)); // cu acces, ciclul are 2 statii
+        assertEquals(pol, st.cycleTarget(a, -1));
+        allowedOfficial.clear();
+        assertEquals(s1, st.cycleTarget(a, 1)); // accesul pierdut scoate oficiala din ciclu
+    }
 }

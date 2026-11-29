@@ -16,3 +16,19 @@
 - Addon propriu `FlowRadioAddon` (Plasmo Voice 2.1.9): linie `flowcity_radio` + activare push-to-talk "FlowCity Radio" (tasta se leaga in setarile Plasmo Voice). Audio primit de server e retransmis printr-o sursa broadcast doar catre cei acordati pe aceeasi statie.
 - Fara Plasmo Voice pe server: totul merge cu **radio text** (`/radio <mesaj>` pe statia activa). Statusul apare in ecran si in `/radiostatii`.
 - **Neverificat in joc:** incarcarea addonului pe Arclight/Mohist (Plasmo Voice ca mod Forge vs plugin), ecoul vorbitorului (primeste propria voce?), indicatorul "cine vorbeste".
+
+## Statia purtata pe corp (vizibila pentru ceilalti)
+- Cine are un radio valid (item `radio` cu serial) il poarta prins la piept (stanga). Il vad toti jucatorii care au modul, la persoana a 3-a; in prima persoana nu se deseneaza (item-ul din mana ramane cel normal). Modelul e original, desenat din cuburi in `radio/StationBody` (nu exista fisier de model; doar `textures/radio/white.png`, 4x4 alb, tintit prin culoarea varfurilor).
+- Ecran albastru aprins doar cu radioul PORNIT; LED verde = pornit, LED rosu intermitent = transmite; antena si butonul portocaliu laterale sunt doar decor.
+- **Vorbeste pe statie** (Plasmo Voice activeaza `talking` pe server): radioul se ridica langa gura (animatie ~0,2 s, cap + corp usor rotite spre privire), ecranul devine mai luminos, iar deasupra capului apar 3 bare animate "vorbeste". Cand tace, revine la piept. Nu se animeaza bratul jucatorului, doar obiectul. Nu se deseneaza cand jucatorul e spectator/invizibil/doarme/inoata/zboara cu elytra/e in vehicul.
+- **Sursa adevarului = serverul.** `RadioStationsModule` trimite actiunea `carry` (lista `{u, f}`, bit 1 = poarta radio valid, 2 = pornit, 4 = vorbeste) la toti cei cu modul, DOAR cand se schimba ceva (verificare la 2 s + la fiecare schimbare de vorbire) si la `ready`. Clientul nu poate afirma ca poarta un radio; fara intrare in lista nu se deseneaza nimic.
+- Config in `radio.yml`, sectiunea `carry`: `enabled` (oprire completa), `render-on-body`, `talk-indicator`, `render-distance` (8..128, implicit 48).
+
+## Interactiune
+- **Click dreapta cu radioul** (item `radio`): deschide panoul de statii din dreapta (comportament existent, neschimbat); `SHIFT + click dreapta`: schimba canalul. Tasta `;` deschide acelasi ecran.
+- **Schimbare rapida de statie:** `]` = urmatoarea, `[` = anterioara (taste in categoria FlowCity), sau `SHIFT + rotita`. Merge doar cu radioul pornit si fara ecran deschis; fara SHIFT rotita muta hotbar-ul normal. Ciclul parcurge statiile unde esti membru + cele oficiale la care ai acces (ordonat dupa id, circular) — `Stations.cycleTarget` (testat in `StationsTest`). Serverul valideaza (radio valid + pornit, statia exista, ai drept) si limiteaza la o schimbare / 250 ms; clientul doar cere, nu alege statia singur. Click scurt la schimbare.
+- **PTT:** ramane tasta de activare Plasmo Voice "FlowCity Radio" (setari Plasmo). Nu exista o tasta PTT FlowCity separata, fiindca vocea o controleaza Plasmo, nu modul nostru.
+- **HUD:** cat timp transmiti apare deasupra panoului radio o pastila rosie pulsanta "TRANSMIȚI" (se muta odata cu elementul "radio" din editorul de HUD).
+
+## Neverificat in joc
+Pozitia/orientarea radioului pe corp si pe cap, animatia la gura (viteza, intersectia cu modelul jucatorului, sneak), vizibilitatea pentru alti jucatori, bara animata deasupra capului, scroll-ul cu SHIFT pe 1.20.1 (`MouseScrollingEvent`), PTT cu Plasmo Voice pe Arclight, performanta cu multi jucatori (limita 40 desenati).

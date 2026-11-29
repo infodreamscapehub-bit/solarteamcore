@@ -2,6 +2,12 @@
 # Vocea reala merge doar cu pluginul/modul Plasmo Voice (server) instalat; fara el statiile functioneaza cu radio text.
 voice:
   enabled: true
+# Statia purtata: cine are o statie portabila valida se vede cu ea la piept; cand vorbeste o ridica la gura si apare un indicator.
+carry:
+  enabled: true            # intrerupatorul general (false = nimeni nu mai trimite/vede statii pe corp)
+  render-on-body: true     # clientii deseneaza stația pe jucator
+  talk-indicator: true     # semnul "vorbeste pe statie" deasupra capului
+  render-distance: 48      # la ce distanta (blocuri) se vad statiile pe ceilalti jucatori (8-128)
 limits:
   max-owned-per-player: 2
   freq-min: 100.0

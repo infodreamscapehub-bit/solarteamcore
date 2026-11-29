@@ -43,6 +43,13 @@ public final class RadioHud {
             if (!HudLayout.begin(g, "radio", x, y, W, H)) return;
             try {
                 int acc = HudLayout.accent("radio", GREEN);
+                if (RadioClient.ownTalking()) {
+                    float pulse = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() / 160.0);
+                    int al = 0x99 + (int) (0x66 * pulse);
+                    Gfx.rrect(g, x, y - 16, 74, 13, 6, 0xDD2A0F0D);
+                    Gfx.rrect(g, x + 7, y - 11, 4, 4, 2, (al << 24) | 0xFF3B30);
+                    Gfx.text(g, "TRANSMIȚI", x + 15, y - 13, 6.4f, 0xFFFF8A80, 0, true, 1f);
+                }
                 Gfx.rrect(g, x - 1, y + 2, W + 2, H + 2, 10, 0x55000000);
                 Gfx.rrect(g, x, y, W, H, 9, 0xEE15202F, 0xEE0A101A);
                 Gfx.rrect(g, x, y + 8, 3, H - 16, 0, acc);

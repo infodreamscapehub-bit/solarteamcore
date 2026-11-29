@@ -90,6 +90,8 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             boolean want = bool(j, "on", true);
             run(p, rh != null && rh.setPower(p, want) ? Result.ok(want ? "Stație pornită." : "Stație oprită.", null) : Result.err("Nu ai o stație portabilă la tine."));
         });
+        on("cycle", (p, j) -> run(p, cycle(p, integer(j, "dir", 1))));
+        on("carry", (p, j) -> pushCarry(p));
         on("off", (p, j) -> run(p, st.disconnect(p.getUniqueId())));
         on("leave", (p, j) -> run(p, st.leave(p.getUniqueId(), (long) num(j, "id", -1), now())));
         on("invite", (p, j) -> run(p, invite(p, j)));
@@ -166,6 +168,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             plugin.getLogger().severe("Stații: modulul de iteme (RadioHandler) NU e pornit - nimeni nu va putea folosi stațiile. Vezi eroarea 'Modulul items nu a pornit' mai sus în log.");
         }
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::carrySync, 40L, 40L);
     }
 
     @Override
@@ -334,6 +337,70 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         return st.tune(p.getUniqueId(), id, now());
     }
 
+    /** Schimbare rapida a statiei (tastele/scroll din client). Totul e validat aici: radio valid la jucator si drept pe statia aleasa. */
+    private Result cycle(Player p, int dir) {
+        if (!hasRadio(p)) return Result.err(org.bukkit.ChatColor.stripColor(radioWhy(p)));
+        if (!radioReady(p)) return Result.err("Stația e oprită. Pornește-o din panou.");
+        long nowMs = System.currentTimeMillis();
+        Long last = lastCycle.get(p.getUniqueId());
+        if (last != null && nowMs - last < 250L) return Result.err("");
+        lastCycle.put(p.getUniqueId(), nowMs);
+        Station t = st.cycleTarget(p.getUniqueId(), dir);
+        if (t == null) return Result.err("Nu ai nicio stație la care să te conectezi.");
+        return tune(p, t.id);
+    }
+
+    // ------------------------------------------------------------------ statia purtata (randare pe corp)
+
+    /** Ultimul set trimis: jucator -> flaguri (1 = are stație, 2 = pornită, 4 = vorbește). Se retrimite doar la schimbare. */
+    private final Map<UUID, Integer> carryLast = new HashMap<UUID, Integer>();
+    private final Map<UUID, Long> lastCycle = new HashMap<UUID, Long>();
+
+    private Map<UUID, Integer> carryNow() {
+        Map<UUID, Integer> out = new HashMap<UUID, Integer>();
+        if (!cfg.getBoolean("carry.enabled", true)) return out;
+        RadioHandler rh = RadioHandler.instance;
+        if (rh == null) return out;
+        for (Player q : Bukkit.getOnlinePlayers()) {
+            if (!rh.carries(q)) continue;
+            int f = 1;
+            if (rh.radioOn(q)) f |= 2;
+            if (talking.contains(q.getUniqueId()) && (f & 2) != 0) f |= 4;
+            out.put(q.getUniqueId(), f);
+        }
+        return out;
+    }
+
+    private JsonObject carryJson(Map<UUID, Integer> m) {
+        JsonObject o = new JsonObject();
+        JsonArray a = new JsonArray();
+        for (Map.Entry<UUID, Integer> e : m.entrySet()) {
+            JsonObject r = new JsonObject();
+            r.addProperty("u", e.getKey().toString());
+            r.addProperty("f", e.getValue());
+            a.add(r);
+        }
+        o.add("list", a);
+        o.addProperty("render", cfg.getBoolean("carry.render-on-body", true));
+        o.addProperty("indicator", cfg.getBoolean("carry.talk-indicator", true));
+        o.addProperty("distance", Math.max(8, Math.min(128, cfg.getInt("carry.render-distance", 48))));
+        return o;
+    }
+
+    /** Trimite tuturor clientilor lista cine poarta o stație (doar daca s-a schimbat ceva). Rapid: o parcurgere a jucatorilor pe secunda. */
+    private void carrySync() {
+        Map<UUID, Integer> now = carryNow();
+        if (now.equals(carryLast)) return;
+        carryLast.clear();
+        carryLast.putAll(now);
+        JsonObject j = carryJson(now);
+        for (Player q : Bukkit.getOnlinePlayers()) send(q, "carry", j);
+    }
+
+    private void pushCarry(Player p) {
+        send(p, "carry", carryJson(carryNow()));
+    }
+
     private Result invite(Player p, JsonObject j) {
         Player t = Bukkit.getPlayerExact(str(j, "player", ""));
         if (t == null || t.equals(p)) return Result.err("Jucator invalid sau offline.");
@@ -433,6 +500,8 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         st.ownerOffline(u, now());
         st.playerOffline(u);
         talking.remove(u);
+        carryLast.remove(u);
+        lastCycle.remove(u);
         lastSearch.remove(u);
         afterChange();
     }
@@ -440,6 +509,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     @Override
     public void onClientReady(Player p) {
         pushState(p);
+        pushCarry(p);
     }
 
     // ------------------------------------------------------------------ voce / text
@@ -451,6 +521,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
         if (on) talking.add(u);
         else talking.remove(u);
         if (s != null) pushTalk(s);
+        carrySync(); // animatia "vorbeste pe statie" apare imediat la ceilalti
     }
 
     private void pushTalk(Station s) {
