@@ -132,3 +132,7 @@ Un client modificat care trimite pachetul fara OP/permisiune e refuzat si inregi
 * Locatiile, zonele, categoriile, drumurile: `plugins/FlowCityBridge/gps/*.json` (backup automat, scriere atomica). Waypoint-urile personale: un fisier per UUID in `gps/waypoints/`. Favoritele, istoricul destinatiilor si setarile de afisare sunt salvate pe clientul jucatorului (`flowcity/gps.json`). Nu exista MySQL/SQLite in acest proiect, deci nu se folosesc.
 * Permisiuni: `flowcity.gps.use` (toti), `flowcity.gps.admin` (editor), `flowcity.gps.teleport` (impreuna cu OP), `flowcity.gps.upload` (harta partajata).
 * Testele pentru reguli (teleportare, vizibilitate, validari) sunt in `plugin/src/test` (`GpsPolicyTest`) si ruleaza la fiecare build.
+
+## Notificari
+Sistem unic pentru toate modulele (5 pozitii, prioritati, grupare, Centrul de notificari pe tasta **N**, setari per jucator,
+FAdmin > Notificari). Detalii in [NOTIFICATIONS.md](NOTIFICATIONS.md). Minimap-ul comuta acum cu tasta `.`.
