@@ -147,7 +147,7 @@ public final class RadioHandler implements FlowCityItemActions.Handler {
 
     // ------------------------------------------------------------------ transmisie
 
-    void send(Player p, String msgIn) {
+    public void send(Player p, String msgIn) {
         String msg = msgIn == null ? "" : msgIn.replaceAll("[\\p{Cntrl}]", " ").replace("§", "").trim();
         if (msg.length() > 160) msg = msg.substring(0, 160);
         ItemStack radio = radioOf(p);

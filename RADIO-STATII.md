@@ -30,5 +30,15 @@
 - **PTT:** ramane tasta de activare Plasmo Voice "FlowCity Radio" (setari Plasmo). Nu exista o tasta PTT FlowCity separata, fiindca vocea o controleaza Plasmo, nu modul nostru.
 - **HUD:** cat timp transmiti apare deasupra panoului radio o pastila rosie pulsanta "TRANSMIȚI" (se muta odata cu elementul "radio" din editorul de HUD).
 
+## Aparatul (interfata walkie-talkie)
+- `;`, click dreapta cu radioul si `/statie` deschid **aparatul** (`radio/RadioDeviceScreen`, desenat procedural cu `Gfx`, fara PNG), lipit in dreapta; editorul de HUD si scalarea raman cele normale. Vechiul panou (creare/administrare, invitatii, istoric, Admin) ramane si se deschide din butonul **STAȚII**.
+- **Ecran LCD:** ON/OFF, TX/RX, bare de semnal, frecventa mare (sau ce tastezi), numele statiei, `CH 03/12` (aceeasi ordine ca la ciclu), cine vorbeste, nr. in canal, mesajul serverului ("CANAL 12 — Poliție", "ACCES INTERZIS").
+- **Tastatura cu click** 0-9, `*` = punct zecimal, `#` = conecteaza pe frecventa tastata (`joinfreq`); merge si de la tastatura fizica (cifre, `.`, Backspace, Enter, ESC). ȘTERGE = backspace.
+- **Butoane:** PORNIT/OPRIT (`power`), CH-/CH+ (`cycle`), VOL-/VOL+ (si rotita / click pe buton), LISTĂ (tab-uri FAV / ALE MELE / OFICIALE / PUBLICE, rotita pentru derulare, lacat la statii cu parola/private, ★ favorite), SCAN, MSG, ÎNCHIDE.
+- **Parola:** daca statia cere parola, serverul raspunde "Parolă necesară." (actiunea `needsPassword`, nu consuma incercari) si LCD-ul cere PAROLĂ mascata; `#`/Enter trimite `join`/`joinfreq` cu parola. Private fara invitatie: "ACCES INTERZIS".
+- **MSG:** trimite text pe statia activa prin actiunea server `say` (aceeasi cale ca `/radio <mesaj>`, validata: radio valid, pornit, statie activa).
+- Toate actiunile sunt cereri catre server (serie, drept, statie existenta se valideaza acolo); LCD-ul arata doar starea primita.
+- **Limite oneste:** PTT ramane tasta Plasmo Voice (modul nu o poate apasa); LED-ul/TX arata ce zice serverul. Volumul din aparat (0..10) regleaza doar sunetele UI/beep-urile, nu vocea (volumul vocii e al Plasmo). Barele de semnal = starea legaturii (voce activa 4, doar text 2, fara statie 0), nu distanta. SCAN parcurge statiile tale (ciclul serverului, ~1,5 s) si se opreste la activitate sau la orice click. Favoritele si volumul se salveaza local in `config/flowcity_radio.properties`.
+
 ## Neverificat in joc
-Pozitia/orientarea radioului pe corp si pe cap, animatia la gura (viteza, intersectia cu modelul jucatorului, sneak), vizibilitatea pentru alti jucatori, bara animata deasupra capului, scroll-ul cu SHIFT pe 1.20.1 (`MouseScrollingEvent`), PTT cu Plasmo Voice pe Arclight, performanta cu multi jucatori (limita 40 desenati).
+Pozitia/orientarea radioului pe corp si pe cap, animatia la gura (viteza, intersectia cu modelul jucatorului, sneak), vizibilitatea pentru alti jucatori, bara animata deasupra capului, scroll-ul cu SHIFT pe 1.20.1 (`MouseScrollingEvent`), PTT cu Plasmo Voice pe Arclight, performanta cu multi jucatori (limita 40 desenati). Aparatul: aspectul si pozitionarea elementelor, click-urile pe butoane/taste, scan, fluxul de parola, lista/favorite, focusul de tastatura pe 1.20.1, rotita pe volum.

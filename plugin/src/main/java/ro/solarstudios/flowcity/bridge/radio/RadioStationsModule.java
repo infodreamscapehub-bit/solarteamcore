@@ -82,7 +82,7 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             pushState(p);
         });
         on("create", (p, j) -> run(p, create(p, j)));
-        on("join", (p, j) -> run(p, st.join(p.getUniqueId(), (long) num(j, "id", -1), str(j, "pass", ""), now())));
+        on("join", (p, j) -> run(p, joinId(p, (long) num(j, "id", -1), str(j, "pass", ""))));
         on("joinfreq", (p, j) -> run(p, joinFreq(p, j)));
         on("tune", (p, j) -> run(p, tune(p, (long) num(j, "id", -1))));
         on("power", (p, j) -> {
@@ -91,6 +91,20 @@ public final class RadioStationsModule extends JsonModule implements Listener {
             run(p, rh != null && rh.setPower(p, want) ? Result.ok(want ? "Stație pornită." : "Stație oprită.", null) : Result.err("Nu ai o stație portabilă la tine."));
         });
         on("cycle", (p, j) -> run(p, cycle(p, integer(j, "dir", 1))));
+        // mesaj text din panoul-aparat (aceeasi cale ca /radio <mesaj>): radio valid + pornit + statie activa, validate de RadioHandler
+        on("say", (p, j) -> {
+            RadioHandler rh = RadioHandler.instance;
+            if (rh == null || !rh.hasRadio(p)) {
+                run(p, Result.err("Nu ai o stație portabilă la tine."));
+            } else if (!radioReady(p)) {
+                run(p, Result.err("Stația e oprită."));
+            } else if (st.activeOf(p.getUniqueId()) == null) {
+                run(p, Result.err("Nu ești conectat pe nicio stație."));
+            } else {
+                rh.send(p, str(j, "text", ""));
+                run(p, Result.ok("Mesaj trimis.", null));
+            }
+        });
         on("carry", (p, j) -> pushCarry(p));
         on("off", (p, j) -> run(p, st.disconnect(p.getUniqueId())));
         on("leave", (p, j) -> run(p, st.leave(p.getUniqueId(), (long) num(j, "id", -1), now())));
@@ -329,7 +343,18 @@ public final class RadioStationsModule extends JsonModule implements Listener {
     }
 
     private Result joinFreq(Player p, JsonObject j) {
-        return st.joinByFreq(p.getUniqueId(), Stations.parseFreq(str(j, "freq", "")), str(j, "pass", ""), now());
+        int f = Stations.parseFreq(str(j, "freq", ""));
+        Station s = st.byFreq(f);
+        if (s == null) return st.joinByFreq(p.getUniqueId(), f, "", now());
+        return joinId(p, s.id, str(j, "pass", ""));
+    }
+
+    /** Conectare la o statie (id): doar cu radio valid; statiile cu parola cer parola FARA penalizare cand lipseste. */
+    private Result joinId(Player p, long id, String pass) {
+        if (!hasRadio(p)) return Result.err(org.bukkit.ChatColor.stripColor(radioWhy(p)));
+        Station s = st.get(id);
+        if (s != null && pass.isEmpty() && st.needsPassword(p.getUniqueId(), s, now())) return Result.err("Parolă necesară.");
+        return st.join(p.getUniqueId(), id, pass, now());
     }
 
     private Result tune(Player p, long id) {

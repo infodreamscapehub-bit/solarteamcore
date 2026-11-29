@@ -36,7 +36,7 @@ public final class RadioClient extends JsonClientModule {
     private RadioClient() {
         on("open", d -> {
             Minecraft mc = Minecraft.getInstance();
-            if (!(mc.screen instanceof RadioScreen)) mc.setScreen(new RadioScreen());
+            if (!(mc.screen instanceof RadioDeviceScreen)) mc.setScreen(new RadioDeviceScreen());
         });
         on("state", d -> {
             state = d;
@@ -67,6 +67,7 @@ public final class RadioClient extends JsonClientModule {
         on("result", d -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof RadioScreen) ((RadioScreen) mc.screen).result(bool(d, "ok", false), str(d, "text", ""));
+            else if (mc.screen instanceof RadioDeviceScreen) ((RadioDeviceScreen) mc.screen).result(bool(d, "ok", false), str(d, "text", ""));
         });
     }
 
@@ -145,7 +146,7 @@ public final class RadioClient extends JsonClientModule {
             while (key.consumeClick()) {
                 if (mc.player != null && mc.screen == null) {
                     act("refresh");
-                    mc.setScreen(new RadioScreen());
+                    mc.setScreen(new RadioDeviceScreen());
                 }
             }
         }

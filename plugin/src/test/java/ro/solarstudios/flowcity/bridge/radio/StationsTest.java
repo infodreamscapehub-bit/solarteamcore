@@ -367,4 +367,19 @@ class StationsTest {
         allowedOfficial.clear();
         assertEquals(s1, st.cycleTarget(a, 1)); // accesul pierdut scoate oficiala din ciclu
     }
+
+    @Test
+    void needsPasswordNuNumaraIncercari() {
+        Stations.Station s = mk(a, "Secret", 1700, Stations.Type.PASSWORD, "parola123");
+        Stations.Station pub = mk(a, "Deschis", 1710, Stations.Type.PUBLIC, null);
+        assertTrue(st.needsPassword(b, s, now)); // strain, fara invitatie
+        assertFalse(st.needsPassword(a, s, now)); // membru (owner)
+        assertFalse(st.needsPassword(b, pub, now)); // statie publica
+        assertFalse(st.needsPassword(b, st.byOfficialKey("politie"), now)); // oficiala
+        assertFalse(st.needsPassword(b, null, now));
+        // intrebarea nu consuma incercari: dupa multe verificari parola corecta tot merge
+        for (int i = 0; i < 20; i++) assertTrue(st.needsPassword(b, s, now));
+        assertTrue(st.join(b, s.id, "parola123", now).ok);
+        assertFalse(st.needsPassword(b, s, now)); // acum e membru
+    }
 }

@@ -565,6 +565,16 @@ public final class Stations {
         return Result.ok("Esti conectat pe " + s.name + " (" + fmtFreq(s.freq) + ").", s);
     }
 
+    /**
+     * Statia cere parola ca sa intri: tip PASSWORD, neoficiala, nu esti membru si nu ai invitatie valida.
+     * Folosit de panoul-aparat ca sa ceara parola FARA sa numere o incercare gresita.
+     */
+    public boolean needsPassword(UUID u, Station s, long now) {
+        if (s == null || s.official || s.type != Type.PASSWORD || s.roleOf(u) != null) return false;
+        Long inv = s.invites.get(u);
+        return inv == null || inv <= now;
+    }
+
     public Result joinByFreq(UUID u, int freq, String password, long now) {
         Station s = byFreq(freq);
         if (s == null) return Result.err("Nicio statie pe frecventa " + fmtFreq(freq) + ".");
