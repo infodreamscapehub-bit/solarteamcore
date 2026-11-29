@@ -44,6 +44,8 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
     // API PlasmoVoice 2.1.9 (doar la compilare; vocea ruleaza prin PlasmoVoice de pe server)
     compileOnly files('libs/plasmovoice-api.jar')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
     // vehiculele MrCrayfish (port neoficial 1.20.1) - optionale la rulare: codul care le foloseste porneste doar daca modul "vehicle" e instalat
     compileOnly fg.deobf('curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233')
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
@@ -66,4 +68,8 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
 }

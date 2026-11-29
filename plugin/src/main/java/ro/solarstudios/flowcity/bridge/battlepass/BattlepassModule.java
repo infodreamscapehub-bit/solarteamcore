@@ -513,7 +513,7 @@ public final class BattlepassModule extends JsonModule {
             changed = true;
             if (now >= o.target) {
                 data.set(b + o.id + ".done", true);
-                plugin.notifications().send(p, NotifyModule.Type.OK, "Misiune terminata", o.label + " (+" + o.xp + " XP)");
+                ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.BP_MISSION, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.NORMAL, "Misiune terminata", o.label + " (+" + o.xp + " XP)", ro.solarstudios.flowcity.bridge.notify.NotifyAction.open("battlepass", "Deschide Battle Pass"));
                 addXp(p, o.xp, o.label);
             }
         }
@@ -525,12 +525,12 @@ public final class BattlepassModule extends JsonModule {
         long before = data.getLong(k, 0);
         long after = before + xp;
         data.set(k, after);
-        plugin.notifications().send(p, NotifyModule.Type.JOB, "Battlepass +" + xp + " XP", why);
+        ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.BP_XP, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.LOW, "Battlepass +" + xp + " XP", why);
         int lb = levelOf(before);
         int la = levelOf(after);
         if (la > lb) {
-            plugin.notifications().send(p, NotifyModule.Type.OK, "Battlepass nivel " + la,
-                "Ai o recompensa de revendicat in meniul Battlepass.");
+            ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.BP_LEVEL, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, "Battlepass nivel " + la,
+                "Ai o recompensa de revendicat in meniul Battlepass.", ro.solarstudios.flowcity.bridge.notify.NotifyAction.open("battlepass", "Revendică"));
         }
     }
 

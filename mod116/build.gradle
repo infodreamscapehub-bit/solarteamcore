@@ -57,6 +57,8 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.39'
     // API PlasmoVoice 2.1.8 (doar la compilare; modul real e pe server)
     compileOnly files('libs/plasmovoice-api.jar')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
 jar {
@@ -78,4 +80,8 @@ jar.finalizedBy('reobfJar')
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+test {
+    useJUnitPlatform()
 }

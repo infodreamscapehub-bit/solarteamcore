@@ -626,7 +626,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         // tura incheiata normal si lucrata cel putin 5 minute efective: misiune Battle Pass
         if (notify && sec >= 300) ro.solarstudios.flowcity.bridge.battlepass.BattlepassModule.activity(p, "shift");
         if (notify) {
-            plugin.notifications().send(p, NotifyModule.Type.JOB, "Tura incheiata", text);
+            ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.JOB_DONE, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.NORMAL, "Tura incheiata", text);
             if (note != null && !note.isEmpty()) msg(p, true, note);
         }
     }
@@ -841,7 +841,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             if (money > 0) plugin.money().deposit(p.getUniqueId(), money);
         }
         String text = jd.name + " - nivel " + newLevel + (money > 0 ? " (+" + (long) money + "$)" : "");
-        plugin.notifications().send(p, NotifyModule.Type.JOB, "Nivel nou!", text);
+        ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.JOB_LEVEL, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, "Nivel nou!", text);
         store.addHistory(pr, "level", jd.id, text, money);
         pr.dirty = true;
     }
@@ -1078,7 +1078,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
                 FJobDef.Point to = pickDrop(dv, from);
                 if (to == null) break;
                 trips.put(p.getUniqueId(), new Trip(jd.id, from, to));
-                plugin.notifications().send(p, NotifyModule.Type.JOB, "Livrare noua",
+                ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(p, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.JOB_NEW, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.NORMAL, "Livrare noua",
                     "Du " + dv.item + " la " + to.name + " (X " + (int) to.x + ", Z " + (int) to.z + ").");
                 gpsTo(p, to.x, to.z, to.name);
                 break;

@@ -1,4 +1,7 @@
 {
+  "key.flowcity.notify.center": "Centrul de notificări",
+  "key.flowcity.notify.action": "Notificare: acțiune",
+  "key.flowcity.notify.dismiss": "Notificare: închide",
   "key.flowcity.admin": "Deschide FAdmin",
   "key.flowcity.radio": "Deschide radioul (statii)",
   "key.categories.flowcity": "FlowCity"

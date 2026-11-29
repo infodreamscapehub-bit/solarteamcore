@@ -414,7 +414,8 @@ public final class AtmService {
         plugin.service().logTransaction(u, "ATM_TRANSFER", -a, tname + (cleanNote(note).isEmpty() ? "" : " | " + cleanNote(note)), where(p));
         plugin.service().logTransaction(t, "ATM_TRANSFER_IN", a, p.getName(), where(p));
         String n = cleanNote(note);
-        plugin.notifications().send(t, ro.solarstudios.flowcity.bridge.notify.NotifyModule.Type.MONEY, "Transfer primit", "$" + Fmt.money(a) + " de la " + p.getName() + (n.isEmpty() ? "" : " - " + n));
+        ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(t, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.BANK_IN, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, "Transfer primit", "$" + Fmt.money(a) + " de la " + p.getName() + (n.isEmpty() ? "" : " - " + n),
+            ro.solarstudios.flowcity.bridge.notify.NotifyAction.open("app:bank", "Vezi tranzacția"));
         return new Result(true, "Ai transferat $" + Fmt.money(a) + " catre " + tname + " (taxa $" + Fmt.money(fee) + ").");
     }
 }

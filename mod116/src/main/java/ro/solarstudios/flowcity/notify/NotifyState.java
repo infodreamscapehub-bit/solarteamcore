@@ -4,19 +4,31 @@ import java.util.ArrayList;
 import java.util.List;
 import ro.solarstudios.flowcity.client.ui.Theme;
 
-/** Starea notificarilor pe client + stilul pe tipuri. Doar thread-ul clientului. */
+/** Starea notificarilor pe client (istoric + contor necitite) si culorile/pictogramele pe tipuri. Doar thread-ul clientului. */
 public final class NotifyState {
     private NotifyState() {}
 
     public static final class Item {
         public long id;
+        /** Tipul vechi (INFO/OK/WARN/BAD/MONEY/JOB/NEWS/PAYDAY), pastrat pentru telefon si compatibilitate. */
         public String type = "INFO";
+        /** Categoria noua (vezi {@link NotifyCatalog}). */
+        public String cat = "INFO";
+        public int prio = NotifyQueue.NORMAL;
+        public int cnt = 1;
         public String title = "";
         public String text = "";
         public long ts;
         public boolean read;
         /** Aplicatia de telefon care se deschide la apasare (sms, call, news, ads, bank, jobs); gol = dupa tip. */
         public String app = "";
+        /** Butonul de actiune (verificat pe server): eticheta si tipul (OPEN/SERVER/URL); goale = fara actiune. */
+        public String actLabel = "";
+        public String actKind = "";
+
+        public boolean hasAction() {
+            return !actLabel.isEmpty();
+        }
 
         public String targetApp() {
             if (!app.isEmpty()) return app;
@@ -26,6 +38,10 @@ public final class NotifyState {
                 case "JOB": return "jobs";
                 default: return "";
             }
+        }
+
+        public NotifyCatalog.Cat category() {
+            return NotifyCatalog.get(cat);
         }
     }
 

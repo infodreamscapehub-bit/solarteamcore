@@ -269,7 +269,7 @@ public final class PhoneModule extends JsonModule implements org.bukkit.event.Li
                 if (o.hasPermission(perm)) {
                     o.sendMessage(msg);
                     if (plugin.notifications() != null) {
-                        plugin.notifications().send(o, ro.solarstudios.flowcity.bridge.notify.NotifyModule.Type.INFO, "Urgenta 112", p.getName() + " - " + where);
+                        ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(o, perm.contains("ems") ? ro.solarstudios.flowcity.bridge.notify.NotifyCategory.CALL_EMS : ro.solarstudios.flowcity.bridge.notify.NotifyCategory.CALL_POLICE, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.HIGH, "Urgenta 112", p.getName() + " - " + where);
                     }
                     n++;
                     break;

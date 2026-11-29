@@ -35,7 +35,7 @@ public final class MiniMapClient {
     }
 
     public static void registerKeys(RegisterKeyMappingsEvent e) {
-        toggleKey = new KeyMapping("key.flowcity.minimap.toggle", GLFW.GLFW_KEY_N, "key.categories.flowcity");
+        toggleKey = new KeyMapping("key.flowcity.minimap.toggle", GLFW.GLFW_KEY_PERIOD, "key.categories.flowcity");
         zoomInKey = new KeyMapping("key.flowcity.minimap.zoomin", GLFW.GLFW_KEY_EQUAL, "key.categories.flowcity");
         zoomOutKey = new KeyMapping("key.flowcity.minimap.zoomout", GLFW.GLFW_KEY_MINUS, "key.categories.flowcity");
         centerKey = new KeyMapping("key.flowcity.minimap.center", GLFW.GLFW_KEY_HOME, "key.categories.flowcity");

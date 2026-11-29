@@ -113,7 +113,11 @@ public final class HudLayout {
         add("hud", "Panou principal");
         add("status", "Status jucător");
         add("speedo", "Bord mașină");
-        add("toasts", "Notificări");
+        add("toasts", "Notificări (dreapta)");
+        add("notify_left", "Notificări (stânga)");
+        add("notify_top", "Notificări (sus)");
+        add("notify_center", "Notificări (centru)");
+        add("notify_compact", "Notificări (compact)");
         add("announce", "Anunț LIVE");
         add("battlepass", "Battle Pass (stea)");
         add("news", "Știri CNN");
@@ -278,7 +282,15 @@ public final class HudLayout {
             case "speedo":
                 return ro.solarstudios.flowcity.cars.client.CarHud.defaultRect(sw, sh);
             case "toasts":
-                return new float[] {sw - 218f, Math.max(8f, ro.solarstudios.flowcity.hype.HypeHud.occupiedBottom), 208f, 64f};
+                return ro.solarstudios.flowcity.notify.NotifyManager.anchor("RIGHT", sw, sh);
+            case "notify_left":
+                return ro.solarstudios.flowcity.notify.NotifyManager.anchor("LEFT", sw, sh);
+            case "notify_top":
+                return ro.solarstudios.flowcity.notify.NotifyManager.anchor("TOP", sw, sh);
+            case "notify_center":
+                return ro.solarstudios.flowcity.notify.NotifyManager.anchor("CENTER", sw, sh);
+            case "notify_compact":
+                return ro.solarstudios.flowcity.notify.NotifyManager.anchor("COMPACT", sw, sh);
             case "news": {
                 float w = Math.min(372f, sw - 20f);
                 return new float[] {(sw - w) / 2f, 6f, w, 54f};

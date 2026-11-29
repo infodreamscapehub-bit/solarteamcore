@@ -1,4 +1,7 @@
 {
+  "key.flowcity.notify.center": "Notification center",
+  "key.flowcity.notify.action": "Notification: action",
+  "key.flowcity.notify.dismiss": "Notification: dismiss",
   "key.flowcity.minimap.toggle": "Minimap: show/hide",
   "key.flowcity.minimap.zoomin": "Minimap: zoom in",
   "key.flowcity.minimap.zoomout": "Minimap: zoom out",

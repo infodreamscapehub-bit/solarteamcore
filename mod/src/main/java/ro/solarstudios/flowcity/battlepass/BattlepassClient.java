@@ -315,7 +315,7 @@ public final class BattlepassClient extends JsonClientModule {
         if (instance != null) instance.send(name, o);
     }
 
-    static void refresh() {
+    public static void refresh() {
         if (instance != null) instance.send("open", new JsonObject());
     }
 

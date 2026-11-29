@@ -15,11 +15,18 @@ public final class FlowSounds {
     public static float volume = 1.0F;
 
     public static void play(String name, float vol) {
+        play(name, vol, 1.0F);
+    }
+
+    /** Ca play(name, vol), dar cu inaltime (pitch 0.5..2): din cele cateva sunete se obtin tonuri diferite pe categorii. */
+    public static void play(String name, float vol, float pitch) {
+        if (name == null || name.isEmpty() || "none".equals(name)) return;
+        pitch = Math.max(0.5F, Math.min(2.0F, pitch));
         if (FlowSounds.volume <= 0.01F) return;
         vol *= FlowSounds.volume;
         Minecraft mc = Minecraft.getInstance();
         if (mc.getSoundManager() == null) return;
         mc.getSoundManager().play(new SimpleSound(new ResourceLocation("flowcitycore", name), SoundCategory.MASTER,
-            vol, 1.0F, false, 0, ISound.AttenuationType.NONE, 0.0D, 0.0D, 0.0D, true));
+            vol, pitch, false, 0, ISound.AttenuationType.NONE, 0.0D, 0.0D, 0.0D, true));
     }
 }

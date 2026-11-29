@@ -1,4 +1,7 @@
 {
+  "key.flowcity.notify.center": "Notification center",
+  "key.flowcity.notify.action": "Notification: action",
+  "key.flowcity.notify.dismiss": "Notification: dismiss",
   "key.flowcity.admin": "Deschide FAdmin",
   "key.flowcity.radio": "Open radio (stations)",
   "key.categories.flowcity": "FlowCity"

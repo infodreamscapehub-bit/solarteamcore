@@ -1,4 +1,7 @@
 {
+  "key.flowcity.notify.center": "Centrul de notificări",
+  "key.flowcity.notify.action": "Notificare: acțiune",
+  "key.flowcity.notify.dismiss": "Notificare: închide",
   "key.flowcity.minimap.toggle": "Minimap: afișează/ascunde",
   "key.flowcity.minimap.zoomin": "Minimap: mărește",
   "key.flowcity.minimap.zoomout": "Minimap: micșorează",

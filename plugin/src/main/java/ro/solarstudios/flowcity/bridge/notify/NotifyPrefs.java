@@ -20,7 +20,7 @@ public final class NotifyPrefs {
     public float vol = 1f;        // 0 .. 1
     public boolean sound = true;
     public boolean anim = true;
-    public boolean compact = false;
+    public boolean compact = true;
     public final Set<NotifyCategory.Group> off = EnumSet.noneOf(NotifyCategory.Group.class);
     public final Map<NotifyCategory.Group, Float> groupVol = new EnumMap<>(NotifyCategory.Group.class);
     /** Doar RIGHT <-> LEFT pentru categoriile care implicit sunt pe lateral. */

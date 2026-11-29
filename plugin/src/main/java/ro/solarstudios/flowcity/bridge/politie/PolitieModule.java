@@ -495,7 +495,7 @@ public final class PolitieModule extends JsonModule {
         for (Player o : Bukkit.getOnlinePlayers()) {
             if (o.equals(p) || !officer(o)) continue;
             String head = (job ? "Cerere de angajare" : "Sesizare noua") + " #" + id;
-            if (plugin.notifications() != null) plugin.notifications().send(o, NotifyModule.Type.INFO, head, title + " - " + p.getName());
+            if (plugin.notifications() != null) ro.solarstudios.flowcity.bridge.notify.NotifyApi.send(o, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.DISPATCH, ro.solarstudios.flowcity.bridge.notify.NotifyCategory.Prio.IMPORTANT, head, title + " - " + p.getName());
             else o.sendMessage("§9[Politie] §f" + head + " §7de la " + p.getName());
             if (plugin.channel().hasMod(o)) sendOpen(o);
         }

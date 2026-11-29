@@ -82,6 +82,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.beginner.BeginnerClient.registerKeys(event);
         ro.solarstudios.flowcity.announce.AnnounceClient.registerKeys(event);
         ro.solarstudios.flowcity.battlepass.BattlepassClient.registerKeys(event);
+        ro.solarstudios.flowcity.notify.NotifyKeys.register(event);
     }
 
     private static boolean openHudEditor;
