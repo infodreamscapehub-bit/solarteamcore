@@ -93,6 +93,8 @@ public final class CityModel {
         public String note = "";
         public String decidedBy = "";
         public String licenseId = "";
+        /** Taxa s-a platit cu cardul (returnarea merge pe acelasi drum). */
+        public boolean card;
     }
 
     public static final class Audit {

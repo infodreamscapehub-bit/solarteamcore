@@ -46,6 +46,12 @@ public final class CityStore {
         }
     }
 
+    /** Documente care nu sunt gestionate aici (ex. buletinul din DocsModule) dar pot fi cerute ca precondtie. */
+    public interface External {
+        boolean valid(UUID owner, String type);
+    }
+
+    private External external;
     private final Map<String, Def> defs = new LinkedHashMap<>();
     private final Map<String, License> licenses = new LinkedHashMap<>();
     private final Map<String, Application> apps = new LinkedHashMap<>();
@@ -56,6 +62,10 @@ public final class CityStore {
     public synchronized void setDefs(Map<String, Def> d) {
         defs.clear();
         defs.putAll(d);
+    }
+
+    public synchronized void setExternal(External e) {
+        external = e;
     }
 
     public synchronized void setRefundPct(double pct) {
@@ -137,9 +147,14 @@ public final class CityStore {
 
     /** Are jucatorul un document valabil (ACTIVE/EXPIRING)? Folosit de magazinul de arme, pe server. */
     public synchronized boolean valid(UUID owner, String type, long now) {
-        License l = licenseOf(owner, type);
         Def d = defs.get(type);
+        if (d == null) return external != null && external.valid(owner, type);
+        License l = licenseOf(owner, type);
         return l != null && CityRules.grants(CityRules.status(l, now, d == null ? 7 : d.warnDays));
+    }
+
+    public synchronized void recordAudit(long now, String by, String action, String target, String reason) {
+        log(now, by, action, target, reason);
     }
 
     private void log(long now, String by, String action, String target, String reason) {
@@ -336,9 +351,10 @@ public final class CityStore {
     }
 
     /** Documente care trebuie anuntate (expira curand / expirate), o singura data per nivel. */
-    public synchronized List<License> dueNotices(long now) {
+    public synchronized List<License> dueNotices(long now, java.util.function.Predicate<UUID> reachable) {
         List<License> out = new ArrayList<>();
         for (License l : licenses.values()) {
+            if (!reachable.test(l.owner)) continue;
             Def d = defs.get(l.type);
             Status s = CityRules.status(l, now, d == null ? 7 : d.warnDays);
             if (s == Status.EXPIRING && l.notified < 1) {

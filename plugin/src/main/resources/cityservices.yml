@@ -1,0 +1,182 @@
+# FlowCity - Servicii Primarie / Licente (permise, autorizatii). Se reincarca cu: /servicii reload  (flowcity.cityservices.admin)
+# Taxele, valabilitatea si aprobarea se pot modifica si din FAdmin > Permise (se salveaza in cityservices-data.yml si bat acest fisier).
+#
+# Fluxul unei cereri:  cerere -> taxa -> (examen teoretic) -> (examen practic) -> aprobare (auto / manuala) -> emitere
+# Taxa se retrage DUPA ce cererea e inregistrata; daca plata esueaza, cererea nu ramane. Reinnoirea si duplicatul NU cer examen nou.
+# Documentul da drepturi (permisiunea LuckPerms din "permit", acces la magazine) doar cat e ACTIV sau EXPIRA CURAND;
+# expirat / suspendat / revocat inseamna ca permisiunea se retrage automat (verificat pe server).
+#
+# Campuri pe tip:
+#   name, desc, issuer, icon (item), theme (culoarea cardului in Wallet: slate|blue|green|amber|red|violet|teal), code (prefix serie)
+#   fee / renew-fee / duplicate-fee      taxe (lei)
+#   valid-days                            cat e valabil documentul
+#   warn-days                             cu cate zile inainte apare "expira curand" + notificare
+#   renew-window-days                     reinnoirea e permisa doar in ultimele N zile (sau dupa expirare)
+#   theory-questions / theory-pass-pct    cate intrebari din banca (exams.<tip>) si pragul de promovare; 0 = fara examen teoretic
+#   theory-seconds                        timp limita pentru test
+#   practical                             true = examen practic (traseu din routes.<tip>, sau instructor din FAdmin daca nu ai traseu)
+#   approval                              auto = emis imediat dupa examene | manual = il aproba un functionar/politist (approvers)
+#   requires                              alte documente necesare (ex. buletin din Primarie, sau alt tip de aici)
+#   permit                                id-ul din permits.yml legat de acest document (LuckPerms + magazinul de arme)
+#   cooldown-hours                        dupa respingere nu se poate depune din nou o vreme
+settings:
+  refund-percent: 50          # cat din taxa se returneaza cand o cerere e respinsa
+  verify-permission: flowcity.politie.officer   # cine poate verifica documente in MDT (pe langa flowcity.mdt.use si op)
+  notify-minutes: 5           # cat de des se cauta documente care expira
+
+# Cine aproba manual, per tip (op si flowcity.cityservices.admin pot oricand)
+approvers:
+  port_arma: flowcity.politie.officer
+  permis_vanatoare: flowcity.politie.officer
+  licenta_afaceri: flowcity.cityservices.clerk
+  licenta_comert: flowcity.cityservices.clerk
+
+types:
+  permis_auto:
+    name: "Permis auto cat. B"
+    desc: "Autorizatie de conducere pentru autoturisme"
+    issuer: "Politia Rutiera FlowCity"
+    icon: "minecraft:minecart"
+    theme: blue
+    code: PA
+    fee: 600
+    renew-fee: 250
+    duplicate-fee: 120
+    valid-days: 60
+    warn-days: 7
+    renew-window-days: 14
+    theory-questions: 8
+    theory-pass-pct: 75
+    theory-seconds: 420
+    practical: true
+    approval: auto
+    requires: [buletin]
+    permit: permis_auto
+    cooldown-hours: 2
+  permis_moto:
+    name: "Permis moto cat. A"
+    desc: "Autorizatie de conducere pentru motociclete"
+    issuer: "Politia Rutiera FlowCity"
+    icon: "minecraft:saddle"
+    theme: amber
+    code: PM
+    fee: 450
+    renew-fee: 200
+    duplicate-fee: 100
+    valid-days: 60
+    warn-days: 7
+    renew-window-days: 14
+    theory-questions: 6
+    theory-pass-pct: 75
+    theory-seconds: 360
+    practical: true
+    approval: auto
+    requires: [buletin]
+    permit: permis_moto
+    cooldown-hours: 2
+  port_arma:
+    name: "Autorizatie port-arma"
+    desc: "Proces administrativ de autorizare (RP): dosar, test de legislatie si aprobare de un politist"
+    issuer: "Politia FlowCity"
+    icon: "minecraft:iron_sword"
+    theme: red
+    code: PW
+    fee: 2500
+    renew-fee: 1200
+    duplicate-fee: 400
+    valid-days: 45
+    warn-days: 7
+    renew-window-days: 10
+    theory-questions: 6
+    theory-pass-pct: 80
+    theory-seconds: 360
+    practical: false
+    approval: manual
+    requires: [buletin]
+    permit: port_arma
+    cooldown-hours: 12
+  permis_vanatoare:
+    name: "Permis de vanatoare"
+    desc: "Autorizatie pentru activitati de vanatoare reglementate (RP)"
+    issuer: "Politia FlowCity"
+    icon: "minecraft:bow"
+    theme: green
+    code: PV
+    fee: 1200
+    renew-fee: 600
+    duplicate-fee: 200
+    valid-days: 45
+    warn-days: 7
+    renew-window-days: 10
+    theory-questions: 5
+    theory-pass-pct: 80
+    theory-seconds: 300
+    practical: false
+    approval: manual
+    requires: [buletin]
+    permit: permis_vanatoare
+    cooldown-hours: 6
+  licenta_afaceri:
+    name: "Licenta de afaceri"
+    desc: "Necesara pentru a detine si conduce un magazin"
+    issuer: "Primaria FlowCity"
+    icon: "minecraft:emerald"
+    theme: teal
+    code: LA
+    fee: 5000
+    renew-fee: 2500
+    duplicate-fee: 300
+    valid-days: 60
+    warn-days: 10
+    renew-window-days: 14
+    theory-questions: 0
+    practical: false
+    approval: manual
+    requires: [buletin]
+    permit: licenta_afaceri
+    cooldown-hours: 0
+
+# Banca de intrebari pentru examenul teoretic. answer = indexul variantei corecte (de la 0). Raspunsurile corecte raman DOAR pe server.
+exams:
+  permis_auto:
+    - {q: "La o intersectie fara semafor si fara indicatoare, cine are prioritate?", options: ["Vehiculul din dreapta", "Vehiculul mai rapid", "Vehiculul mai mare", "Cel care claxoneaza"], answer: 0}
+    - {q: "Culoarea galbena fixa a semaforului inseamna:", options: ["Accelerezi", "Te pregatesti sa te opresti", "Treci doar pe jos", "Semaforul e defect"], answer: 1}
+    - {q: "In localitate, viteza maxima generala este de:", options: ["30 km/h", "50 km/h", "90 km/h", "Nu exista limita"], answer: 1}
+    - {q: "Centura de siguranta se poarta:", options: ["Doar pe autostrada", "Doar sofer", "Toti ocupantii", "Doar noaptea"], answer: 2}
+    - {q: "Cand depasirea este interzisa?", options: ["Cand vezi linie continua", "Niciodata", "Doar ziua", "Cand ai graba"], answer: 0}
+    - {q: "Dupa consum de alcool, ai voie sa conduci?", options: ["Da, un singur pahar", "Nu", "Da, daca e bere", "Da, pe drumuri laturalnice"], answer: 1}
+    - {q: "Un pieton se afla pe trecerea de pietoni. Ce faci?", options: ["Claxonezi", "Il lasi sa treaca", "Treci repede", "Il ocolesti pe stanga"], answer: 1}
+    - {q: "Faza scurta se foloseste:", options: ["Cand intalnesti alt vehicul", "Niciodata", "Doar in oras", "Doar la ceata"], answer: 0}
+    - {q: "Vehiculul cu girofar si sirena activa:", options: ["Are prioritate, ii faci loc", "Trebuie ignorat", "Se depaseste", "Il urmaresti"], answer: 0}
+    - {q: "Distanta de siguranta fata de vehiculul din fata:", options: ["Una cat sa poti frana in siguranta", "Cat mai mica", "Zero", "Nu conteaza"], answer: 0}
+  permis_moto:
+    - {q: "Casca de protectie se poarta:", options: ["Doar in oras", "Intotdeauna", "Doar pe ploaie", "Doar pasagerul"], answer: 1}
+    - {q: "Pe carosabil umed, distanta de franare:", options: ["Scade", "Ramane la fel", "Creste", "Dispare"], answer: 2}
+    - {q: "Motocicleta poate circula intre doua benzi pline de masini?", options: ["Da, oricand", "Nu, ramai pe banda ta", "Doar noaptea", "Doar pe trotuar"], answer: 1}
+    - {q: "Inainte de a vira semnalizezi:", options: ["Cu un moment inainte", "Dupa viraj", "Nu semnalizezi", "Doar in oras"], answer: 0}
+    - {q: "Echipamentul de protectie recomandat include:", options: ["Casca si manusi", "Doar ochelari de soare", "Nimic", "Doar geaca subtire"], answer: 0}
+    - {q: "Permisul cat. A se prezinta:", options: ["La control, cand ti se cere", "Niciodata", "Doar duminica", "Doar la benzinarie"], answer: 0}
+  port_arma:
+    - {q: "Autorizatia de port-arma trebuie sa fie:", options: ["In termen de valabilitate si la tine", "Expirata, dar pastrata acasa", "Imprumutata", "Nu e necesara"], answer: 0}
+    - {q: "Cand ti se solicita documentele de un politist, procedezi:", options: ["Le prezinti calm", "Pleci", "Refuzi", "Le ascunzi"], answer: 0}
+    - {q: "Pierderea autorizatiei trebuie raportata:", options: ["Imediat, pentru duplicat", "Niciodata", "Peste un an", "Doar vecinilor"], answer: 0}
+    - {q: "Autorizatia poate fi transmisa altei persoane?", options: ["Da", "Nu, este personala", "Doar prietenilor", "Doar contra cost"], answer: 1}
+    - {q: "Suspendarea autorizatiei inseamna ca drepturile:", options: ["Raman active", "Sunt oprite pana la clarificare", "Se dubleaza", "Se muta altcuiva"], answer: 1}
+    - {q: "Orice incident cu implicarea unui bun reglementat se anunta:", options: ["Politiei, fara intarziere", "Nimanui", "Pe social media", "Doar la urmatoarea reinnoire"], answer: 0}
+    - {q: "Cine decide emiterea autorizatiei?", options: ["Un functionar autorizat al Politiei", "Orice jucator", "Un magazin", "Automat, fara dosar"], answer: 0}
+  permis_vanatoare:
+    - {q: "Activitatile de vanatoare se desfasoara:", options: ["Doar in zone si perioade permise", "Oriunde", "In orase", "Oricand"], answer: 0}
+    - {q: "Permisul de vanatoare se poate folosi dupa expirare?", options: ["Da", "Nu", "Doar duminica", "Daca nu te vede nimeni"], answer: 1}
+    - {q: "Protectia faunei inseamna:", options: ["Respectarea speciilor si cotelor protejate", "Vanatoare nelimitata", "Ignorarea regulilor", "Nimic"], answer: 0}
+    - {q: "Documentele de vanatoare se prezinta:", options: ["La controlul autoritatilor", "Niciodata", "Doar la magazin", "Doar vara"], answer: 0}
+    - {q: "Autorizatia pierduta:", options: ["Se raporteaza pentru duplicat", "Se ignora", "Se vinde", "Se inlocuieste singur"], answer: 0}
+
+# Traseul examenului practic (conducere). Punctele se ating IN ORDINE, in timpul limita. Fara puncte = examinare de instructor din FAdmin.
+# Coordonatele se pun din FAdmin sau aici; exemplu:
+#   routes:
+#     permis_auto:
+#       world: world
+#       limit-seconds: 300
+#       points:
+#         - {x: 100, y: 64, z: 200, r: 6}
+routes: {}

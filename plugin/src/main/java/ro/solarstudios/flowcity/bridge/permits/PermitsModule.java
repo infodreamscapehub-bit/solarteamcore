@@ -122,6 +122,12 @@ public final class PermitsModule extends JsonModule {
     /** Are jucatorul permisul? (inregistrat aici SAU permisiunea LuckPerms setata de mana). */
     public boolean has(Player p, String id) {
         String k = norm(id);
+        // permis gestionat de Serviciile Primariei: contează valabilitatea (expirat/suspendat/revocat = nu il are), decisa pe server
+        ro.solarstudios.flowcity.bridge.cityservices.CityServicesModule cs = ro.solarstudios.flowcity.bridge.cityservices.CityServicesModule.instance;
+        if (cs != null) {
+            String type = cs.typeForPermit(k);
+            if (type != null) return cs.valid(p.getUniqueId(), type);
+        }
         return data.contains(path(p.getUniqueId(), k)) || p.hasPermission(prefix + k);
     }
 
