@@ -62,11 +62,11 @@ public final class FlowPayClient extends JsonClientModule {
         Minecraft.getInstance().setScreen(new FlowPayScreen());
     }
 
-    static String str(JsonObject o, String k, String d) {
+    static String jstr(JsonObject o, String k, String d) {
         return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : d;
     }
 
-    static double num(JsonObject o, String k, double d) {
+    static double jnum(JsonObject o, String k, double d) {
         try {
             return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : d;
         } catch (NumberFormatException e) {
@@ -74,7 +74,7 @@ public final class FlowPayClient extends JsonClientModule {
         }
     }
 
-    static boolean bool(JsonObject o, String k, boolean d) {
+    static boolean jbool(JsonObject o, String k, boolean d) {
         return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsBoolean() : d;
     }
 }

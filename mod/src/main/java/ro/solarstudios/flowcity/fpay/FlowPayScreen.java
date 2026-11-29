@@ -76,11 +76,11 @@ public final class FlowPayScreen extends FScreen {
     }
 
     private static String s(JsonObject o, String k) {
-        return FlowPayClient.str(o, k, "");
+        return FlowPayClient.jstr(o, k, "");
     }
 
     private static double d(JsonObject o, String k) {
-        return FlowPayClient.num(o, k, 0);
+        return FlowPayClient.jnum(o, k, 0);
     }
 
     private static JsonArray arr(JsonObject o, String k) {
@@ -104,7 +104,7 @@ public final class FlowPayScreen extends FScreen {
 
     void onResult(JsonObject r) {
         toast = s(r, "msg");
-        toastOk = FlowPayClient.bool(r, "ok", false);
+        toastOk = FlowPayClient.jbool(r, "ok", false);
         toastAt = System.currentTimeMillis();
         String act = s(r, "act");
         if (toastOk && r.has("receipt")) {
@@ -117,7 +117,7 @@ public final class FlowPayScreen extends FScreen {
             receipt = arr(r, "receipts").get(0).getAsJsonObject();
             billSel.clear();
             go(Page.RECEIPT);
-        } else if (act.equals("send") && FlowPayClient.bool(r, "needConfirm", false)) {
+        } else if (act.equals("send") && FlowPayClient.jbool(r, "needConfirm", false)) {
             confirmBig = true;
         } else if (act.equals("sec.logout") && toastOk) {
             onClose();
@@ -190,7 +190,7 @@ public final class FlowPayScreen extends FScreen {
     @Override
     protected void paint(GuiGraphics g, int mx, int my) {
         shell(g);
-        if (!FlowPayClient.bool(st(), "hasPin", false) && st().has("name")) {
+        if (!FlowPayClient.jbool(st(), "hasPin", false) && st().has("name")) {
             setupPage(g, mx, my);
         } else {
             header(g, mx, my);
@@ -361,7 +361,7 @@ public final class FlowPayScreen extends FScreen {
         float y = 84;
         JsonObject lk = FlowPayClient.lookup;
         if (checked && lk != null) {
-            if (FlowPayClient.bool(lk, "found", false)) {
+            if (FlowPayClient.jbool(lk, "found", false)) {
                 FUi.message(g, FUi.MSG_OK, "Destinatar: " + s(lk, "name") + "  (ID #" + (int) d(lk, "flowId") + ")", 14, y, W - 28);
                 btn(g, "fp-fav", "FAVORIT", "star", W - 14 - 70, y + 30, 70, 16, FUi.GHOST, true, mx, my, () -> call("fav.add", obj("q", s(lk, "uuid"))));
             } else {
@@ -395,7 +395,7 @@ public final class FlowPayScreen extends FScreen {
         double amt = parse(text("amt"));
         t(g, "Limită per tranzacție: " + money(d(s, "perTx")) + "   Zilnic rămas: " + money(Math.max(0, d(s, "daily") - d(s, "spentToday"))), 16, y, 6f, FTheme.FAINT);
         y += 14;
-        boolean ok = checked && lk != null && FlowPayClient.bool(lk, "found", false) && amt > 0;
+        boolean ok = checked && lk != null && FlowPayClient.jbool(lk, "found", false) && amt > 0;
         btn(g, "fp-send", "PREVIZUALIZARE", "send", 14, y, W - 28, 26, FUi.PRIMARY, ok, mx, my, () -> openModal(() -> {
             JsonObject o = obj("to", s(lk, "uuid"), "amount", amt, "note", text("note"), "idem", idem, "confirm", confirmBig);
             ask("PIN pentru transfer", pin -> {
@@ -548,7 +548,7 @@ public final class FlowPayScreen extends FScreen {
         });
         JsonObject qi = FlowPayClient.qrInfo;
         if (qi != null) {
-            if (FlowPayClient.bool(qi, "found", false)) {
+            if (FlowPayClient.jbool(qi, "found", false)) {
                 double fixed = d(qi, "amount");
                 FUi.message(g, FUi.MSG_OK, "Plătești lui " + s(qi, "name") + (fixed > 0 ? ": " + money(fixed) : ""), 14, 266, W - 28);
                 if (fixed <= 0) input(g, "qpay", "Sumă (lei)", 14, 298, 120, 22, 10, mx, my);
@@ -614,7 +614,7 @@ public final class FlowPayScreen extends FScreen {
         for (int i = 0; i < Math.min(4, r.size()); i++) {
             JsonObject x = r.get(i).getAsJsonObject();
             FUi.card(g, "fp-r" + i, 14, y, W - 28, 38, false, mx, my);
-            boolean on = FlowPayClient.bool(x, "active", true);
+            boolean on = FlowPayClient.jbool(x, "active", true);
             t(g, s(x, "toName") + "  " + money(d(x, "amount")), 22, y + 15, 7.6f, FTheme.TEXT);
             t(g, "la " + (int) d(x, "days") + " zile · următoarea " + day((long) d(x, "next")), 22, y + 27, 6f, FTheme.MUTED);
             final String id = s(x, "id");
@@ -663,7 +663,7 @@ public final class FlowPayScreen extends FScreen {
                     tx(g, statusRo(stt.equals("EXPIRED") ? "EXPIRED_CARD" : stt), cx + 14, 90, 9f, FTheme.TEXT);
                     t(g, "LIMITĂ CARD", cx + 14, 108, 6f, FTheme.MUTED);
                     tx(g, d(c, "limit") > 0 ? money(d(c, "limit")) : "fără limită", cx + 14, 122, 8f, FTheme.TEXT);
-                    t(g, "PIN card: " + (FlowPayClient.bool(c, "hasPin", false) ? "setat" : "nesetat"), cx + 14, 142, 6.4f, FTheme.MUTED);
+                    t(g, "PIN card: " + (FlowPayClient.jbool(c, "hasPin", false) ? "setat" : "nesetat"), cx + 14, 142, 6.4f, FTheme.MUTED);
                 }
             }
             hit(14, 54, W - 28, 100, () -> flipped = !flipped);
@@ -888,7 +888,7 @@ public final class FlowPayScreen extends FScreen {
         });
         btn(g, "fp-out", "IEȘI DIN APLICAȚIE", "lock", 14, 278, W - 28, 22, FUi.DANGER, true, mx, my, () -> call("sec.logout", null));
         t(g, "Autentificarea se face doar prin PIN. Nu există biometrie în joc.", 18, 316, 6f, FTheme.FAINT);
-        if (FlowPayClient.bool(s, "admin", false)) {
+        if (FlowPayClient.jbool(s, "admin", false)) {
             btn(g, "fp-adm", "FLOWCITY BANK (ADMIN)", "gear", 14, 330, W - 28, 22, FUi.GHOST, true, mx, my, () -> Minecraft.getInstance().setScreen(new FlowPayAdminScreen()));
         }
     }

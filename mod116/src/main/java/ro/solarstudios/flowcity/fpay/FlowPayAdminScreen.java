@@ -43,11 +43,11 @@ public final class FlowPayAdminScreen extends FScreen {
     }
 
     private static String s(JsonObject o, String k) {
-        return FlowPayClient.str(o, k, "");
+        return FlowPayClient.jstr(o, k, "");
     }
 
     private static double d(JsonObject o, String k) {
-        return FlowPayClient.num(o, k, 0);
+        return FlowPayClient.jnum(o, k, 0);
     }
 
     private static JsonArray arr(JsonObject o, String k) {
@@ -112,7 +112,7 @@ public final class FlowPayAdminScreen extends FScreen {
 
     void onResult(JsonObject r) {
         msg = s(r, "msg");
-        msgOk = FlowPayClient.bool(r, "ok", false);
+        msgOk = FlowPayClient.jbool(r, "ok", false);
         msgAt = System.currentTimeMillis();
         if (msgOk && !sel.isEmpty()) FlowPayClient.call("adm.view", obj("uuid", sel));
     }
@@ -123,7 +123,7 @@ public final class FlowPayAdminScreen extends FScreen {
     public void tick() {
         super.tick();
         JsonObject r = FlowPayClient.lastResult;
-        if (r != null && r.has("act") && s(r, "act").startsWith("adm.") && FlowPayClient.bool(r, "ok", true) | !s(r, "msg").isEmpty()) {
+        if (r != null && r.has("act") && s(r, "act").startsWith("adm.") && FlowPayClient.jbool(r, "ok", true) | !s(r, "msg").isEmpty()) {
             long id = System.identityHashCode(r);
             if (id != seen) {
                 seen = id;
