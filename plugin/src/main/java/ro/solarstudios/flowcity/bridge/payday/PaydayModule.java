@@ -641,16 +641,4 @@ public final class PaydayModule extends JsonModule {
             plugin.getLogger().warning("PayDay: nu am putut salva jurnalul: " + ex.getMessage());
         }
     }
-
-    private static String str(JsonObject j, String k, String def) {
-        return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsString() : def;
-    }
-
-    private static double num(JsonObject j, String k, double def) {
-        try {
-            return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsDouble() : def;
-        } catch (RuntimeException e) {
-            return def;
-        }
-    }
 }
