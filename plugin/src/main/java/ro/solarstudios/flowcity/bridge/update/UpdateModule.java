@@ -37,6 +37,7 @@ public final class UpdateModule extends JsonModule {
     private volatile long pluginSize;
     private volatile String modName = "";
     private volatile long modSize;
+    private volatile long modSize120;
     private volatile boolean announced;
     private volatile boolean downloaded;
 
@@ -74,6 +75,7 @@ public final class UpdateModule extends JsonModule {
         o.addProperty("serverBuild", current);
         o.addProperty("notes", notes);
         o.addProperty("modSize", modSize);
+        o.addProperty("modSize120", modSize120);
         o.addProperty("pluginSize", pluginSize);
         return o;
     }
@@ -131,6 +133,7 @@ public final class UpdateModule extends JsonModule {
             long pSize = 0;
             String mName = "";
             long mSize = 0;
+            long mSize120 = 0;
             if (r.has("assets")) {
                 for (JsonElement e : r.getAsJsonArray("assets")) {
                     JsonObject a = e.getAsJsonObject();
@@ -139,6 +142,8 @@ public final class UpdateModule extends JsonModule {
                         pName = n;
                         pUrl = a.get("browser_download_url").getAsString();
                         pSize = a.get("size").getAsLong();
+                    } else if (n.startsWith("FlowCityCore-1.20.1")) {
+                        mSize120 = a.get("size").getAsLong();
                     } else if (n.startsWith("FlowCityCore-1.16.5")) {
                         mName = n;
                         mSize = a.get("size").getAsLong();
@@ -155,6 +160,7 @@ public final class UpdateModule extends JsonModule {
             pluginSize = pSize;
             modName = mName;
             modSize = mSize;
+            modSize120 = mSize120;
             if (fresh) {
                 downloaded = false;
                 announced = false;

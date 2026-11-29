@@ -9,7 +9,7 @@ import ro.solarstudios.flowcity.notify.NotifyToasts;
 public final class UpdateClient extends JsonClientModule {
     private UpdateClient() {
         on("info", d -> {
-            UpdateChecker.fromServer(integer(d, "build", 0), str(d, "notes", ""), lng(d, "modSize", 0));
+            UpdateChecker.fromServer(integer(d, "build", 0), str(d, "notes", ""), lng(d, "modSize120", lng(d, "modSize", 0)));
             if (UpdateChecker.updateAvailable() && UpdateChecker.toastOnce()) {
                 NotifyToasts.add("INFO", "Update FlowCity", "Build #" + UpdateChecker.latestBuild + " disponibil. Scrie /flowcity update.");
             }
