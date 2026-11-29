@@ -1,0 +1,137 @@
+# FlowCity - Magazine premium (stoc pe server, proprietari, angajati, casa, facturi). Se reincarca cu: /magazin reload  (flowcity.stores.admin)
+# Se deschid de la un NPC:   /npc command add magazin open <p> <id-magazin> -c     (sau consola: magazin open <jucator> <id>)
+# sau de la un punct fizic (bloc) din "points", cu click dreapta. Administrare: FAdmin > Magazine (stoc, preturi, proprietari, angajati, casa).
+#
+# Plata trece prin PayModule (cash sau card, economia existenta). Stocul se rezerva ATOMIC inainte de plata si se confirma doar dupa plata;
+# daca plata esueaza, stocul se elibereaza. Articolele cu "requires" cer document valabil (Servicii Primarie / permits.yml), verificat pe server.
+#
+# Tipuri (alegi aspectul): market | clothing | electronics | hardware | farm | autoparts | sport | weapons
+# Fiecare produs:
+#   name, item (iconita + give), amount (bucati per unitate), price (pret vanzare), buy (pret de achizitie, pentru reaprovizionare),
+#   stock (cantitate initiala; -1 = nelimitat), min (alerta de stoc mic), desc, tags [..] (filtre), requires (permis/document),
+#   commands (in loc de give; %player% %amount%), slot (clothing: head|chest|legs|feet|hand - pentru previzualizare), color (clothing: #RRGGBB)
+settings:
+  radius: 10                 # cat de departe de punct poti fi cand platesti
+  payroll-minutes: 60        # la cat timp se platesc salariile angajatilor (din casa magazinului)
+  max-per-line: 64
+  hold-seconds: 120          # cat timp se tine rezervat stocul cat astepti sa platesti
+
+stores:
+  market:
+    type: market
+    title: "Market Central"
+    tagline: "Proaspăt, zilnic"
+    categories:
+      - name: "Alimente"
+        products:
+          - {id: paine, name: "Pâine", item: "minecraft:bread", price: 6, buy: 3, stock: 200, min: 30, desc: "Proaspătă din cuptor", tags: [brutarie]}
+          - {id: mere, name: "Mere", item: "minecraft:apple", price: 4, buy: 2, stock: 160, min: 20, desc: "Din livadă", tags: [fructe]}
+          - {id: morcovi, name: "Morcovi", item: "minecraft:carrot", price: 3, buy: 1.5, stock: 160, min: 20, tags: [legume]}
+          - {id: carne, name: "Friptură de vită", item: "minecraft:cooked_beef", price: 18, buy: 10, stock: 90, min: 10, tags: [carne]}
+          - {id: peste, name: "Pește copt", item: "minecraft:cooked_salmon", price: 14, buy: 8, stock: 90, min: 10, tags: [carne]}
+      - name: "Băuturi"
+        products:
+          - {id: lapte, name: "Lapte", item: "minecraft:milk_bucket", price: 9, buy: 5, stock: 60, min: 10, tags: [lactate]}
+          - {id: suc, name: "Suc de mere", item: "minecraft:honey_bottle", price: 7, buy: 3.5, stock: 120, min: 15, tags: [bauturi]}
+  haine:
+    type: clothing
+    title: "Boutique Urban"
+    tagline: "Colecția curentă"
+    categories:
+      - name: "Cap și față"
+        products:
+          - {id: casca_neagra, name: "Cască de stradă", item: "minecraft:leather_helmet", price: 120, buy: 60, stock: 40, min: 5, slot: head, color: "#1F2937", tags: [unisex]}
+          - {id: sapca_rosie, name: "Șapcă roșie", item: "minecraft:leather_helmet", price: 90, buy: 45, stock: 40, min: 5, slot: head, color: "#B91C1C", tags: [unisex]}
+      - name: "Tricouri și geci"
+        products:
+          - {id: geaca_albastra, name: "Geacă albastră", item: "minecraft:leather_chestplate", price: 380, buy: 190, stock: 30, min: 4, slot: chest, color: "#1D4ED8", tags: [iarna]}
+          - {id: tricou_verde, name: "Tricou verde", item: "minecraft:leather_chestplate", price: 140, buy: 70, stock: 50, min: 6, slot: chest, color: "#15803D", tags: [vara]}
+          - {id: vesta, name: "Vestă reflectorizantă", item: "flowcitycore:vesta_reflect", price: 160, buy: 80, stock: 40, min: 5, slot: chest, color: "#F59E0B", tags: [munca]}
+      - name: "Pantaloni și încălțăminte"
+        products:
+          - {id: blugi, name: "Blugi", item: "minecraft:leather_leggings", price: 220, buy: 110, stock: 40, min: 5, slot: legs, color: "#374151", tags: [unisex]}
+          - {id: ghete, name: "Ghete de lucru", item: "minecraft:leather_boots", price: 260, buy: 130, stock: 40, min: 5, slot: feet, color: "#78350F", tags: [munca]}
+  electronice:
+    type: electronics
+    title: "Volt Electronics"
+    tagline: "Tehnologie la prețuri corecte"
+    categories:
+      - name: "Dispozitive"
+        products:
+          - {id: radio, name: "Stație radio", item: "flowcitycore:radio", price: 450, buy: 280, stock: 25, min: 4, commands: ["fcitem give %player% radio"], desc: "Comunicații pe frecvență", tags: [comunicatii]}
+          - {id: camera, name: "Cameră foto", item: "flowcitycore:camera_foto", price: 900, buy: 600, stock: 15, min: 3, commands: ["fcitem give %player% camera_foto"], tags: [foto]}
+          - {id: bodycam, name: "Bodycam", item: "flowcitycore:bodycam", price: 2500, buy: 1700, stock: 10, min: 2, commands: ["fcitem give %player% bodycam"], tags: [profesional]}
+      - name: "Componente"
+        products:
+          - {id: redstone, name: "Kit componente", item: "minecraft:redstone", amount: 16, price: 60, buy: 35, stock: 80, min: 10, tags: [componente]}
+          - {id: lampa, name: "Lampă LED", item: "minecraft:sea_lantern", price: 85, buy: 50, stock: 50, min: 8, tags: [iluminat]}
+  bricolaj:
+    type: hardware
+    title: "Bricolaj Total"
+    tagline: "Tot ce construiești"
+    categories:
+      - name: "Scule"
+        products:
+          - {id: tarnacop, name: "Târnăcop", item: "minecraft:iron_pickaxe", price: 220, buy: 130, stock: 40, min: 6, tags: [scule]}
+          - {id: topor, name: "Topor", item: "minecraft:iron_axe", price: 200, buy: 120, stock: 40, min: 6, tags: [scule]}
+          - {id: lopata, name: "Lopată", item: "minecraft:iron_shovel", price: 140, buy: 80, stock: 40, min: 6, tags: [scule]}
+      - name: "Materiale"
+        products:
+          - {id: lemn, name: "Scânduri (64)", item: "minecraft:oak_planks", amount: 64, price: 120, buy: 70, stock: 60, min: 8, tags: [materiale]}
+          - {id: piatra, name: "Piatră (64)", item: "minecraft:stone", amount: 64, price: 100, buy: 55, stock: 60, min: 8, tags: [materiale]}
+          - {id: manusi, name: "Mănuși de lucru", item: "flowcitycore:manusi_lucru", price: 70, buy: 35, stock: 50, min: 6, tags: [protectie]}
+  agro:
+    type: farm
+    title: "Agro Ferma"
+    tagline: "Pentru fermieri"
+    categories:
+      - name: "Semințe"
+        products:
+          - {id: seminte_grau, name: "Semințe de grâu", item: "minecraft:wheat_seeds", amount: 16, price: 20, buy: 10, stock: 150, min: 20, tags: [seminte]}
+          - {id: cartofi, name: "Cartofi de sămânță", item: "minecraft:potato", amount: 8, price: 18, buy: 9, stock: 120, min: 20, tags: [seminte]}
+      - name: "Unelte și hrană animale"
+        products:
+          - {id: sapa, name: "Sapă", item: "minecraft:iron_hoe", price: 120, buy: 70, stock: 40, min: 6, tags: [unelte]}
+          - {id: grau, name: "Grâu (32)", item: "minecraft:wheat", amount: 32, price: 55, buy: 30, stock: 100, min: 12, tags: [furaj]}
+          - {id: faina_os, name: "Făină de oase", item: "minecraft:bone_meal", amount: 16, price: 40, buy: 20, stock: 100, min: 12, tags: [ingrasamant]}
+  piese:
+    type: autoparts
+    title: "Auto Piese Prestige"
+    tagline: "Pentru atelierul tău"
+    categories:
+      - name: "Echipament atelier"
+        products:
+          - {id: scanner, name: "Scanner diagnoză", item: "flowcitycore:scanner_diagnoza", price: 1800, buy: 1200, stock: 12, min: 2, commands: ["fcitem give %player% scanner_diagnoza"], desc: "Citește starea vehiculului (mecanic)", tags: [mecanic, diagnoza]}
+          - {id: trusa, name: "Trusă reparații", item: "flowcitycore:trusa_reparatii", price: 1200, buy: 800, stock: 15, min: 3, commands: ["fcitem give %player% trusa_reparatii"], desc: "Repară vehicule (mecanic)", tags: [mecanic, reparatii]}
+      - name: "Piese"
+        products:
+          - {id: piesa, name: "Piesă auto", item: "flowcitycore:piesa_auto", price: 350, buy: 220, stock: 40, min: 6, commands: ["fcitem give %player% piesa_auto"], desc: "Înlocuiește o componentă defectă", tags: [mecanic, piese]}
+          - {id: vesta2, name: "Vestă atelier", item: "flowcitycore:vesta_reflect", price: 150, buy: 75, stock: 30, min: 4, tags: [protectie]}
+  sport:
+    type: sport
+    title: "Sport & Outdoor Arena"
+    tagline: "Mișcare și natură"
+    categories:
+      - name: "Outdoor"
+        products:
+          - {id: arc, name: "Arc", item: "minecraft:bow", price: 260, buy: 150, stock: 20, min: 3, tags: [outdoor]}
+          - {id: sageti, name: "Săgeți (16)", item: "minecraft:arrow", amount: 16, price: 40, buy: 20, stock: 100, min: 12, tags: [outdoor]}
+          - {id: undita, name: "Undiță", item: "minecraft:fishing_rod", price: 90, buy: 50, stock: 40, min: 6, tags: [pescuit]}
+      - name: "Echipament"
+        products:
+          - {id: cizme, name: "Bocanci de drumeție", item: "minecraft:leather_boots", price: 240, buy: 140, stock: 30, min: 4, tags: [drumetie]}
+          - {id: cort, name: "Cort (pat)", item: "minecraft:red_bed", price: 180, buy: 100, stock: 30, min: 4, tags: [camping]}
+  armurarie:
+    type: weapons
+    title: "Armurărie autorizată"
+    tagline: "Doar cu autorizație valabilă"
+    requires: [port_arma]
+    categories:
+      - name: "Autorizat"
+        products:
+          - {id: m1911, name: "M1911", item: "tac:m1911", price: 2500, buy: 1800, stock: 6, min: 1, desc: "Arma de serviciu clasică", tags: [pistol]}
+          - {id: glock, name: "Glock 17", item: "tac:glock_17", price: 3000, buy: 2100, stock: 6, min: 1, tags: [pistol]}
+          - {id: munitie9, name: "Muniție 9mm", item: "tac:pistol_ammo", amount: 30, price: 5, buy: 3, stock: 400, min: 60, desc: "30 buc", tags: [munitie]}
+      - name: "Accesorii"
+        products:
+          - {id: teaca, name: "Toc de umăr", item: "minecraft:leather", price: 160, buy: 90, stock: 20, min: 3, tags: [accesorii]}
