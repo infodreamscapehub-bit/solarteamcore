@@ -71,6 +71,11 @@ public final class BattlepassHud {
             if (mc.player == null || mc.options.hideGui || !BattlepassClient.enabled || !BattlepassClient.stateSeen) return;
             if (mc.screen instanceof BattlepassScreen) return;
             int sh = mc.getWindow().getGuiScaledHeight();
+            if (BattlepassFx.levelUpActive()) {
+                // cinematica Level Up si cand meniul nu e deschis (nivelul vine de la server, clientul doar o deseneaza)
+                int sw = mc.getWindow().getGuiScaledWidth();
+                BattlepassFx.levelUp(new GuiGraphics(e.getMatrixStack()), sw, sh);
+            }
             float x = 6f;
             float y = Math.max(40f, sh / 2f - 60f);
             GuiGraphics g = new GuiGraphics(e.getMatrixStack());

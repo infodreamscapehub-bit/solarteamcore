@@ -41,13 +41,47 @@ public final class BattlepassClient extends JsonClientModule {
     static int levelUpTo;
     static long rareAt;
     static String rareLabel = "";
+    static String rareRarity = "RARE";
     static boolean stateSeen;
+    /** Cinematica Level Up venita de la server: interval de niveluri, nivel special (configurat), momentul. */
+    static long luAt;
+    static int luFrom;
+    static int luTo;
+    static int luSpecial;
+    static String status = "PUBLISHED";
+    static boolean preview;
+    static boolean visible = true;
+    static String seasonId = "";
+    static String descr = "";
+    static String theme = "aurora";
+    static int endsInDays = -1;
+    static long dailyReset;
+    static long weeklyReset;
+    static long stateAt;
+    static final List<String> benefits = new ArrayList<>();
+    static final List<Integer> special = new ArrayList<>();
+    static final List<SeasonRow> seasonRows = new ArrayList<>();
+
+    static final class SeasonRow {
+        String id = "";
+        int no;
+        String name = "";
+        String status = "";
+        boolean current;
+        int levels;
+        String end = "";
+        String theme = "aurora";
+        int myLevel;
+        boolean myPremium;
+        int myClaimed;
+    }
     static long lastAsk;
 
     static final class Obj {
         String period;
         String label;
         String type = "";
+        String cat = "daily";
         long n;
         long t;
         int xp;
@@ -62,6 +96,16 @@ public final class BattlepassClient extends JsonClientModule {
         boolean premiumClaimed;
         boolean freeRare;
         boolean premiumRare;
+        String freeRarity = "COMMON";
+        String premiumRarity = "COMMON";
+        String freeType = "";
+        String premiumType = "";
+        String freeMat = "";
+        String premiumMat = "";
+        String freeDescr = "";
+        String premiumDescr = "";
+        double freeAmount;
+        double premiumAmount;
     }
 
     /** Datele editorului de administrare. */
@@ -85,7 +129,12 @@ public final class BattlepassClient extends JsonClientModule {
         double premiumCost;
         boolean enabled = true;
         boolean running = true;
+        String status = "PUBLISHED";
+        String theme = "aurora";
+        String special = "";
+        String benefits = "";
     }
+    static final List<String> auditRows = new ArrayList<>();
 
     static final class PRow {
         String uuid = "";
@@ -130,8 +179,42 @@ public final class BattlepassClient extends JsonClientModule {
             int old = lv;
             lv = integer(d, "level", 0);
             seasonNo = integer(d, "seasonNo", 0);
+            status = str(d, "status", "PUBLISHED");
+            preview = bool(d, "preview", false);
+            visible = bool(d, "visible", true);
+            seasonId = str(d, "seasonId", "");
+            descr = str(d, "descr", "");
+            theme = str(d, "theme", "aurora");
+            endsInDays = integer(d, "endsInDays", -1);
+            dailyReset = (long) num(d, "dailyReset", 0);
+            weeklyReset = (long) num(d, "weeklyReset", 0);
+            stateAt = System.currentTimeMillis();
+            benefits.clear();
+            special.clear();
+            seasonRows.clear();
+            if (d.has("benefits") && d.get("benefits").isJsonArray()) for (JsonElement e : d.getAsJsonArray("benefits")) benefits.add(e.getAsString());
+            if (d.has("special") && d.get("special").isJsonArray()) for (JsonElement e : d.getAsJsonArray("special")) special.add(e.getAsInt());
+            if (d.has("seasons") && d.get("seasons").isJsonArray()) {
+                for (JsonElement e : d.getAsJsonArray("seasons")) {
+                    if (!e.isJsonObject()) continue;
+                    JsonObject o = e.getAsJsonObject();
+                    SeasonRow r = new SeasonRow();
+                    r.id = str(o, "id", "");
+                    r.no = integer(o, "no", 0);
+                    r.name = str(o, "name", "");
+                    r.status = str(o, "status", "");
+                    r.current = bool(o, "current", false);
+                    r.levels = integer(o, "levels", 30);
+                    r.end = str(o, "end", "");
+                    r.theme = str(o, "theme", "aurora");
+                    r.myLevel = integer(o, "myLevel", 0);
+                    r.myPremium = bool(o, "myPremium", false);
+                    r.myClaimed = integer(o, "myClaimed", 0);
+                    seasonRows.add(r);
+                }
+            }
             claimable = integer(d, "claimable", 0);
-            if (stateSeen && lv > old) {
+            if (stateSeen && lv > old && !preview) {
                 levelUpAt = System.currentTimeMillis();
                 levelUpTo = lv;
             }
@@ -148,6 +231,7 @@ public final class BattlepassClient extends JsonClientModule {
                     JsonObject o = e.getAsJsonObject();
                     Obj x = new Obj();
                     x.period = str(o, "p", "daily");
+                    x.cat = str(o, "cat", x.period);
                     x.label = str(o, "label", "?");
                     x.type = str(o, "type", "");
                     x.n = (long) num(o, "n", 0);
@@ -170,14 +254,35 @@ public final class BattlepassClient extends JsonClientModule {
                     r.premiumClaimed = bool(o, "premiumClaimed", false);
                     r.freeRare = bool(o, "freeRare", false);
                     r.premiumRare = bool(o, "premiumRare", false);
+                    r.freeRarity = str(o, "freeRarity", "COMMON");
+                    r.premiumRarity = str(o, "premiumRarity", "COMMON");
+                    r.freeType = str(o, "freeType", "");
+                    r.premiumType = str(o, "premiumType", "");
+                    r.freeMat = str(o, "freeMat", "");
+                    r.premiumMat = str(o, "premiumMat", "");
+                    r.freeDescr = str(o, "freeDescr", "");
+                    r.premiumDescr = str(o, "premiumDescr", "");
+                    r.freeAmount = num(o, "freeAmount", 0);
+                    r.premiumAmount = num(o, "premiumAmount", 0);
                     rewards.add(r);
                 }
             }
+        });
+        on("levelup", d -> {
+            if (preview) return;
+            luFrom = integer(d, "from", 0);
+            luTo = integer(d, "to", 0);
+            luSpecial = 0;
+            if (d.has("special") && d.get("special").isJsonArray()) {
+                for (JsonElement e : d.getAsJsonArray("special")) luSpecial = Math.max(luSpecial, e.getAsInt());
+            }
+            luAt = System.currentTimeMillis();
         });
         on("claimed", d -> {
             if (bool(d, "rare", false)) {
                 rareAt = System.currentTimeMillis();
                 rareLabel = str(d, "label", "");
+                rareRarity = str(d, "rarity", "RARE");
             }
         });
         on("admin_players", d -> {
@@ -222,7 +327,13 @@ public final class BattlepassClient extends JsonClientModule {
                 adminSeason.premiumCost = num(o, "premiumCost", 0);
                 adminSeason.enabled = bool(o, "enabled", true);
                 adminSeason.running = bool(o, "running", true);
+                adminSeason.status = str(o, "status", "PUBLISHED");
+                adminSeason.theme = str(o, "theme", "aurora");
+                adminSeason.special = str(o, "special", "");
+                adminSeason.benefits = str(o, "benefits", "");
             }
+            auditRows.clear();
+            if (d.has("audit") && d.get("audit").isJsonArray()) for (JsonElement e : d.getAsJsonArray("audit")) auditRows.add(e.getAsString());
             adminRewards.clear();
             if (d.has("rewards") && d.get("rewards").isJsonArray()) {
                 for (JsonElement e : d.getAsJsonArray("rewards")) {
@@ -232,6 +343,8 @@ public final class BattlepassClient extends JsonClientModule {
                     r.lv = integer(o, "level", 0);
                     r.free = str(o, "free", "");
                     r.premium = str(o, "premium", "");
+                    r.freeRarity = str(o, "freeRarity", "COMMON");
+                    r.premiumRarity = str(o, "premiumRarity", "COMMON");
                     adminRewards.add(r);
                 }
             }
@@ -287,6 +400,13 @@ public final class BattlepassClient extends JsonClientModule {
         JsonObject o = new JsonObject();
         o.addProperty("confirm", true);
         if (instance != null) instance.send("buyPremium", o);
+    }
+
+    static void requestPreview(int level, boolean premium) {
+        JsonObject o = new JsonObject();
+        o.addProperty("level", level);
+        o.addProperty("premium", premium);
+        if (instance != null) instance.send("preview", o);
     }
 
     static void claimPending() {

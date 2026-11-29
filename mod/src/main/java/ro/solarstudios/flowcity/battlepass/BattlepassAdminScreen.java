@@ -16,7 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
  * Totul se salveaza pe server, in battlepass.yml.
  */
 public final class BattlepassAdminScreen extends FlowScreen {
-    private static final String[] TABS = {"SEZON", "NIVELURI", "MISIUNI", "JUCATORI"};
+    private static final String[] TABS = {"SEZON", "NIVELURI", "MISIUNI", "JUCATORI", "PUBLICARE"};
     private static final String[] REWARD_TYPES = {"", "money", "bank", "item", "fcitem", "badge", "xp", "command"};
     private static final String[] MISSION_TYPES = {"missions", "actions", "earn", "xp", "hours", "drive", "fuel", "shop", "phone",
         "taxi", "repair", "ems", "police", "shift", "news", "event"};
@@ -36,6 +36,9 @@ public final class BattlepassAdminScreen extends FlowScreen {
     private final EditBox sXp = field("XP / nivel", 6, null);
     private final EditBox sCost = field("cost premium", 10, null);
     private final EditBox sNewId = field("id sezon nou", 16, null);
+    private final EditBox sSpecial = field("niveluri speciale: 10,25,50", 60, null);
+    private final EditBox sBenefits = field("avantaje Premium separate cu |", 300, null);
+    private final EditBox pvLevel = field("nivel previzualizare", 3, null);
     // recompensa
     private final EditBox rAmount = field("cantitate / suma", 10, null);
     private final EditBox rMaterial = field("material", 48, null);
@@ -65,13 +68,16 @@ public final class BattlepassAdminScreen extends FlowScreen {
     private String mType = "actions";
     private boolean loaded;
     private boolean rRare;
+    private String rRarity = "";
+    private boolean pvPremium;
+    private static final String[] RARITIES = {"", "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "EXCLUSIVE"};
     private int pSel = -1;
     private int pPage;
 
     public BattlepassAdminScreen() {
         super("Battlepass - editor", 540, 300);
         java.util.Collections.addAll(all, sName, sDescr, sStart, sEnd, sLevels, sXp, sCost, sNewId,
-            rAmount, rMaterial, rCommand, rLabel, rFcItem, rBadge, pSearch, pReason, pAmount, pEvent, mId, mLabel, mTarget, mXp, mJob);
+            sSpecial, sBenefits, pvLevel, rAmount, rMaterial, rCommand, rLabel, rFcItem, rBadge, pSearch, pReason, pAmount, pEvent, mId, mLabel, mTarget, mXp, mJob);
     }
 
     @Override
@@ -99,6 +105,8 @@ public final class BattlepassAdminScreen extends FlowScreen {
         sLevels.setValue(String.valueOf(s.levels));
         sXp.setValue(String.valueOf(s.xpPerLevel));
         sCost.setValue(String.valueOf((long) s.premiumCost));
+        sSpecial.setValue(s.special);
+        sBenefits.setValue(s.benefits);
         loaded = true;
     }
 
@@ -109,8 +117,10 @@ public final class BattlepassAdminScreen extends FlowScreen {
         rFcItem.setValue("");
         rBadge.setValue("");
         rRare = false;
+        rRarity = "";
         for (BattlepassClient.Reward r : BattlepassClient.adminRewards) {
             if (r.lv == selLevel) {
+                rRarity = "free".equals(selTrack) ? r.freeRarity : r.premiumRarity;
                 rLabel.setValue("free".equals(selTrack) ? r.free : r.premium);
                 return;
             }
@@ -158,6 +168,7 @@ public final class BattlepassAdminScreen extends FlowScreen {
         if (tab == 0) season(g, mx, my, x0, y);
         else if (tab == 1) levels(g, mx, my, x0, y);
         else if (tab == 2) missions(g, mx, my, x0, y);
+        else if (tab == 4) publish(g, mx, my, x0, y);
         else players(g, mx, my, x0, y);
     }
 
@@ -311,7 +322,11 @@ public final class BattlepassAdminScreen extends FlowScreen {
         show(rLabel);
         drawField(g, rLabel, rx, ry + 10, rw, 15, mx, my);
         ry += 30;
-        chip(g, rRare ? "RARA: DA (animatie speciala)" : "RARA: NU", rx, ry, rw, 13, mx, my, rRare, Theme.WARN, () -> rRare = !rRare);
+        chip(g, "RARITATE: " + (rRarity.isEmpty() ? "AUTO" : rRarity) + "  (click schimba)", rx, ry, rw, 13, mx, my, !rRarity.isEmpty(), Theme.WARN, () -> {
+            int i = 0;
+            for (int k = 0; k < RARITIES.length; k++) if (RARITIES[k].equalsIgnoreCase(rRarity)) i = k;
+            rRarity = RARITIES[(i + 1) % RARITIES.length];
+        });
         ry += 18;
         button(g, "SALVEAZA RECOMPENSA", rx, ry, rw, 16, mx, my, !rType.isEmpty(), Theme.ACCENT, this::saveReward);
         ry += 20;
@@ -335,8 +350,84 @@ public final class BattlepassAdminScreen extends FlowScreen {
         o.addProperty("label", rLabel.getValue().trim());
         o.addProperty("item", rFcItem.getValue().trim());
         o.addProperty("badge", rBadge.getValue().trim());
-        o.addProperty("rare", rRare);
+        o.addProperty("rarity", rRarity);
         BattlepassClient.action("admin_reward", o);
+    }
+
+    // ------------------------------------------------------------------ PUBLICARE / PREVIZUALIZARE / JURNAL
+
+    private void status(String st) {
+        JsonObject o = new JsonObject();
+        o.addProperty("status", st);
+        BattlepassClient.action("admin_season", o);
+    }
+
+    private void publish(GuiGraphics g, int mx, int my, int x, int y) {
+        int w = pw - 24;
+        BattlepassClient.AdminSeason s = BattlepassClient.adminSeason;
+        int stc = "PUBLISHED".equals(s.status) ? Theme.OK : "DRAFT".equals(s.status) ? Theme.WARN : Theme.MUTED;
+        Ui.text(g, "Stare sezon: " + ("PUBLISHED".equals(s.status) ? "PUBLICAT (vizibil jucatorilor)"
+            : "DRAFT".equals(s.status) ? "DRAFT (doar staff il vede)" : "ARHIVAT (doar istoric)"), x, y, stc);
+        y += 13;
+        int third = (w - 12) / 3;
+        button(g, "PUBLICA", x, y, third, 16, mx, my, !"PUBLISHED".equals(s.status), Theme.OK, () -> status("published"));
+        button(g, "MUTA IN DRAFT", x + third + 6, y, third, 16, mx, my, !"DRAFT".equals(s.status), Theme.WARN, () -> status("draft"));
+        button(g, "ARHIVEAZA", x + 2 * (third + 6), y, third, 16, mx, my, !"ARCHIVED".equals(s.status), Theme.PANEL_3, () -> status("archived"));
+        y += 24;
+        Ui.text(g, "Tema artei din antet", x, y, Theme.MUTED);
+        y += 11;
+        String[] th = BattlepassFx.themes();
+        int cw = (w - (th.length - 1) * 4) / th.length;
+        for (int i = 0; i < th.length; i++) {
+            final String tn = th[i];
+            chip(g, tn, x + i * (cw + 4), y, cw, 14, mx, my, tn.equals(s.theme), Theme.ACCENT, () -> {
+                JsonObject o = new JsonObject();
+                o.addProperty("theme", tn);
+                BattlepassClient.action("admin_season", o);
+            });
+        }
+        y += 22;
+        int half = (w - 6) / 2;
+        Ui.text(g, "Niveluri speciale (cinematica)", x, y, Theme.MUTED);
+        Ui.text(g, "Avantaje Premium (separate cu |)", x + half + 6, y, Theme.MUTED);
+        show(sSpecial);
+        show(sBenefits);
+        drawField(g, sSpecial, x, y + 10, half, 15, mx, my);
+        drawField(g, sBenefits, x + half + 6, y + 10, half, 15, mx, my);
+        y += 30;
+        button(g, "SALVEAZA", x, y, third, 15, mx, my, true, Theme.ACCENT, () -> {
+            JsonObject o = new JsonObject();
+            o.addProperty("special", sSpecial.getValue().trim());
+            o.addProperty("benefits", sBenefits.getValue().trim());
+            BattlepassClient.action("admin_season", o);
+        });
+        show(pvLevel);
+        drawField(g, pvLevel, x + third + 6, y, third - 30, 15, mx, my);
+        chip(g, pvPremium ? "PREMIUM" : "FREE", x + 2 * (third + 6) - 24, y, 54, 15, mx, my, pvPremium, Theme.WARN, () -> pvPremium = !pvPremium);
+        button(g, "PREVIZUALIZEAZA", x + 2 * (third + 6) + 36, y, third - 36, 15, mx, my, true, Theme.PANEL_3, () -> {
+            BattlepassClient.requestPreview(Math.max(0, intOr(pvLevel.getValue(), 0)), pvPremium);
+            net.minecraft.client.Minecraft.getInstance().setScreen(new BattlepassScreen());
+        });
+        y += 22;
+        Ui.text(g, "Jurnal de audit (ultimele actiuni)", x, y, Theme.MUTED);
+        y += 11;
+        int shown = 0;
+        for (String line : BattlepassClient.auditRows) {
+            if (shown >= 7) break;
+            String[] a = line.split("\\|");
+            if (a.length < 3) continue;
+            String when = a[0];
+            try {
+                when = new java.text.SimpleDateFormat("dd.MM HH:mm").format(new java.util.Date(Long.parseLong(a[0])));
+            } catch (NumberFormatException ignored) {
+                // text brut
+            }
+            String chg = a.length > 4 && (!a[3].isEmpty() || !a[4].isEmpty()) ? " " + a[3] + " > " + a[4] : "";
+            Ui.text(g, Ui.clip(when + " " + a[1] + " " + a[2] + chg, w), x, y, Theme.TEXT);
+            y += 11;
+            shown++;
+        }
+        if (shown == 0) Ui.text(g, "Nicio actiune inregistrata.", x, y, Theme.FAINT);
     }
 
     // ------------------------------------------------------------------ MISIUNI
