@@ -201,6 +201,7 @@ public final class CarHud {
     private static float appear;
     private static boolean snap;
     private static int dialMax = 60;
+    private static float peakKmh;
     private static boolean sEngine;
     private static boolean sBoost;
     private static boolean sFuel;
@@ -223,10 +224,14 @@ public final class CarHud {
         sPlate = plateFor == id ? plate : "";
         double rawSpeed = num(v, "getSpeed", 0);
         double speed = Math.abs(rawSpeed);
-        float kmh = (float) Math.abs(num(v, "getKilometersPreHour", 0));
+        // portul 1.20.1 nu mai are getKilometersPreHour: getSpeed() e in blocuri/secunda (miscare*20) => km/h = *3.6
+        float kmh = call(v, "getKilometersPreHour") instanceof Number
+            ? (float) Math.abs(num(v, "getKilometersPreHour", 0)) : (float) (speed * 3.6);
         if (speed > 0.5 && kmh > 1) kmhPerUnit = kmh / speed;
         double max = num(v, "getActualMaxSpeed", num(v, "getMaxSpeed", 0));
-        dialMax = (int) Math.max(60, Math.ceil(max * kmhPerUnit / 30.0) * 30);
+        peakKmh = Math.max(peakKmh * 0.9995f, kmh);
+        double cfgMax = max * kmhPerUnit;
+        dialMax = (int) Math.min(360, Math.max(60, Math.ceil(Math.max(Math.min(cfgMax, 360), peakKmh) / 30.0) * 30));
         shownSpeed += (kmh - shownSpeed) * 0.25f;
         float frac = Math.min(1f, shownSpeed / dialMax);
         shownFrac += (frac - shownFrac) * 0.3f;
@@ -235,11 +240,13 @@ public final class CarHud {
         double maxHp = num(v, "getMaxHealth", 0);
         sHpKnown = maxHp > 0;
         sHp = maxHp <= 0 ? 1f : (float) Math.max(0.0, Math.min(1.0, num(v, "getHealth", maxHp) / maxHp));
-        sFuel = bool(v, "requiresFuel", false);
+        sFuel = bool(v, "requiresFuel", bool(v, "getRequiresFuel", false));
         sFrac = 1f;
         if (sFuel) {
-            double cap = num(v, "getFuelCapacity", 0);
-            sFrac = cap <= 0 ? 0 : (float) (num(v, "getCurrentFuel", 0) / cap);
+            // portul 1.20.1 foloseste "energie": getCurrentEnergy / getEnergyCapacity; versiunile vechi: getCurrentFuel / getFuelCapacity
+            double cap = num(v, "getEnergyCapacity", num(v, "getFuelCapacity", 0));
+            double cur = num(v, "getCurrentEnergy", num(v, "getCurrentFuel", 0));
+            sFrac = cap <= 0 ? 1f : (float) Math.max(0.0, Math.min(1.0, cur / cap));
         }
         sGear = shownSpeed < 1.5f ? "N" : (rawSpeed < -0.01 ? "R" : "D");
         sHas = odoFor == id;

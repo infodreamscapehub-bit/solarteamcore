@@ -18,7 +18,12 @@ public final class CarsClient extends JsonClientModule {
         Class<?> c = v.getClass();
         while (c != null) {
             try {
-                java.lang.reflect.Method m = c.getDeclaredMethod("getCurrentFuel");
+                java.lang.reflect.Method m;
+                try {
+                    m = c.getDeclaredMethod("getCurrentFuel");
+                } catch (NoSuchMethodException nf) {
+                    m = c.getDeclaredMethod("getCurrentEnergy"); // portul 1.20.1
+                }
                 m.setAccessible(true);
                 Object o = m.invoke(v);
                 return o instanceof Number ? ((Number) o).floatValue() / 1000f : -1;

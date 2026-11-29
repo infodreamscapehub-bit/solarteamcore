@@ -486,12 +486,14 @@ public final class CarsServer {
     /** Benzina din rezervor, in unitati MrCrayfish (1 L = 1000). */
     static float currentFuel(Entity v) {
         Object o = callNum(v, "getCurrentFuel");
+        if (o == null) o = callNum(v, "getCurrentEnergy"); // portul 1.20.1: "energie" (20000 = 20 L)
         return o instanceof Number ? ((Number) o).floatValue() : 0f;
     }
 
     /** Capacitatea rezervorului, in unitati MrCrayfish. */
     static float fuelCapacity(Entity v) {
         Object o = callNum(v, "getFuelCapacity");
+        if (o == null) o = callNum(v, "getEnergyCapacity");
         return o instanceof Number ? ((Number) o).floatValue() : 0f;
     }
 
@@ -528,6 +530,12 @@ public final class CarsServer {
             java.lang.reflect.Method cur = findMethod(v.getClass(), "getCurrentFuel");
             java.lang.reflect.Method cap = findMethod(v.getClass(), "getFuelCapacity");
             java.lang.reflect.Method set = findMethod(v.getClass(), "setCurrentFuel", float.class);
+            if (cur == null && cap == null && set == null) {
+                // portul 1.20.1: energie
+                cur = findMethod(v.getClass(), "getCurrentEnergy");
+                cap = findMethod(v.getClass(), "getEnergyCapacity");
+                set = findMethod(v.getClass(), "setCurrentEnergy", float.class);
+            }
             if (cur == null || cap == null || set == null) return false;
             float now = ((Number) cur.invoke(v)).floatValue();
             float max = ((Number) cap.invoke(v)).floatValue();
