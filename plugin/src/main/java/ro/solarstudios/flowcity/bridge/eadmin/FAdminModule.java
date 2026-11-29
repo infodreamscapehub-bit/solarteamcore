@@ -529,6 +529,17 @@ public final class FAdminModule extends JsonModule {
             r.add("detail", det);
             rows.add(r);
         }
+        ro.solarstudios.flowcity.bridge.gates.GatesModule gates = ro.solarstudios.flowcity.bridge.gates.GatesModule.instance;
+        if (gates != null) {
+            int faulty = 0;
+            int total = 0;
+            for (ro.solarstudios.flowcity.bridge.gates.Gate g : gates.reg.all()) {
+                total++;
+                if (!g.faults.isEmpty()) faulty++;
+            }
+            JsonObject r = rpRow("Porți (GATES)", total, "înregistrate · " + faulty + " defecte · tichete: " + gates.reg.openTickets().size());
+            rows.add(r);
+        }
         if (MdtModule.instance != null) {
             int total = 0;
             int stolen = 0;

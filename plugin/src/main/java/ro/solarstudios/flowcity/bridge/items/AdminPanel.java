@@ -32,6 +32,7 @@ public final class AdminPanel implements FlowCityItemActions.Handler {
             }
             pn.button("release", "Elibereaza cel mai apropiat (catuse)", Panel.WARN);
             pn.button("revive", "Ridica cel mai apropiat (la pamant)", Panel.WARN);
+            pn.button("gates", "Administrare porti FlowCity", Panel.WARN);
             for (String id : ids) pn.button("g:" + id, "Da: " + ChatStrip.strip(fx.name(id)), Panel.OK);
             fx.openPanel(p, "_admin", pn, null);
         }));
@@ -56,6 +57,11 @@ public final class AdminPanel implements FlowCityItemActions.Handler {
         Player p = c.player;
         if (!p.hasPermission("flowcity.items.admin")) {
             c.err("Nu ai permisiunea.");
+            return;
+        }
+        if ("gates".equals(button)) {
+            ro.solarstudios.flowcity.bridge.gates.GatesModule gm = ro.solarstudios.flowcity.bridge.gates.GatesModule.instance;
+            if (gm != null && gm.staff(p)) gm.ui.openAdmin(p);
             return;
         }
         if (button.startsWith("g:")) {

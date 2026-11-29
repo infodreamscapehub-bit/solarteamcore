@@ -93,6 +93,9 @@ public final class HousesModule extends JsonModule implements Listener {
         }
     }
 
+    /** Pentru modulul de porti: proprietatea la o locatie (proprietarul/chiriasul o administreaza). */
+    public static volatile HousesModule instance;
+
     private final Map<String, House> houses = new LinkedHashMap<>();
     private final Map<UUID, Location[]> picks = new HashMap<>();
     private final Map<UUID, Long> tpCooldown = new HashMap<>();
@@ -107,6 +110,7 @@ public final class HousesModule extends JsonModule implements Listener {
 
     @Override
     protected void onEnable() {
+        instance = this;
         cfg = ModConfig.load(plugin, "houses");
         dataFile = new File(plugin.getDataFolder(), "houses-data.yml");
         data = YamlConfiguration.loadConfiguration(dataFile);
@@ -748,6 +752,24 @@ public final class HousesModule extends JsonModule implements Listener {
     }
 
     // ------------------------------------------------------------------ protectie
+
+    /** Id-ul proprietatii de la locatie, sau null. */
+    public String propertyAt(Location l) {
+        House h = at(l);
+        return h == null ? null : h.id;
+    }
+
+    /** Titularul (proprietar sau chirias) al proprietatii de la locatie, sau null. */
+    public UUID holderAt(Location l) {
+        House h = at(l);
+        return h == null ? null : h.holder();
+    }
+
+    /** Membru (titular, coleg de casa) al proprietatii de la locatie. */
+    public boolean memberAt(UUID u, Location l) {
+        House h = at(l);
+        return h != null && u != null && h.member(u);
+    }
 
     private House at(Location l) {
         for (House h : houses.values()) if (h.contains(l)) return h;

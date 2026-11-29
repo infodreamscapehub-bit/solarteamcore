@@ -46,6 +46,7 @@ public final class ItemsModule extends JsonModule {
         actions.register(new AdminPanel());
         actions.register(new CameraHandler());
         actions.register(new TaxiMeterHandler());
+        ro.solarstudios.flowcity.bridge.gates.GatesModule.registerItems(actions);
         actions.enable();
         on("act", (p, j) -> actions.panelAction(p, str(j, "panel", ""), str(j, "btn", "")));
         on("close", (p, j) -> actions.closePanel(p));

@@ -152,3 +152,42 @@ items:
   # aparatul de taxat existent (FJobs): arata cursa reala din Taxi
   taximetru:
     name: "&eTaximetru"
+
+  # ---------------------------------------------------------------- PORTI SI TELECOMENZI (modulul gates, vezi GATES.md)
+  # Telecomenzile se asociaza cu porti pe SERVER (serial + ID de poarta); fara asociere nu deschid nimic. Se emit cu /fcitem give.
+  telecomanda_casa:
+    name: "&6Telecomanda casa"
+    lore: ["&7Click dreapta: deschide/inchide portile asociate din raza.", "&7Shift+click: asociere, baterie, duplicat."]
+    uses: -1
+  telecomanda_garaj:
+    name: "&6Telecomanda garaj"
+    lore: ["&7Click dreapta: deschide/inchide portile asociate din raza.", "&7Shift+click: asociere, baterie, duplicat."]
+    uses: -1
+  telecomanda_industriala:
+    name: "&6Telecomanda industriala"
+    lore: ["&7Pentru porti industriale si de facțiune.", "&7Shift+click: asociere, baterie, duplicat."]
+    uses: -1
+  telecomanda_bariera:
+    name: "&6Telecomanda bariera"
+    lore: ["&7Pentru barierele de parcare.", "&7Shift+click: asociere, baterie, duplicat."]
+    uses: -1
+  telecomanda_comerciala:
+    name: "&6Telecomanda comerciala"
+    lore: ["&7Pentru firme: porti culisante, bariere, usi securizate.", "&7Shift+click: asociere, baterie, duplicat."]
+    uses: -1
+  telecomanda_universala:
+    name: "&cTelecomanda universala"
+    lore: ["&7Doar personal autorizat (politie, pompieri, electricieni, admin).", "&7Functioneaza pe portile asociate; cu dreptul special, pe orice poarta din raza."]
+    permissions: [flowcity.gates.universal, flowcity.gates.admin]
+    jobs: [electrician]
+    uses: -1
+  card_acces:
+    name: "&bCard de acces"
+    lore: ["&7NU este cardul bancar.", "&7Click dreapta pe panoul portii; Shift+click: asociere/duplicat."]
+    uses: -1
+  panou_poarta:
+    name: "&ePanou poarta"
+    lore: ["&7Unealta pentru porti: construieste (2-3 marimi),", "&7inregistreaza blocuri de poarta si ataseaza panouri."]
+    permissions: [flowcity.gates.build, flowcity.gates.admin]
+    uses: -1
+    move-tolerance: 0.7

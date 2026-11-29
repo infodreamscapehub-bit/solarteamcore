@@ -138,6 +138,11 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         return "fjobs";
     }
 
+    /** Definitia unui job dupa id (pentru integrari: ex. portile platesc electricianul la reparatie). */
+    public FJobDef jobDef(String id) {
+        return id == null ? null : jobs.get(id.toLowerCase(Locale.ROOT));
+    }
+
     /** Jucatorul e in tura acum? Folosit de battlepass pentru misiunile pe ore lucrate. */
     public static boolean inShift(Player p) {
         FJobsModule m = instance;

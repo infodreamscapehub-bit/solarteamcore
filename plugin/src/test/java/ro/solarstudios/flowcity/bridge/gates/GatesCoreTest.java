@@ -340,4 +340,51 @@ class GatesCoreTest {
             assertTrue(t.accepts(RemoteKind.UNIVERSALA), t.id);
         }
     }
+
+    @Test
+    void geometryAnalysesWidthAxisAndLimits() {
+        java.util.List<int[]> bl = new java.util.ArrayList<int[]>();
+        for (int x = 10; x < 14; x++) for (int y = 64; y < 66; y++) bl.add(new int[] {x, y, 5});
+        GateGeometry g = GateGeometry.of(bl);
+        assertEquals('X', g.axis);
+        assertEquals(4, g.width);
+        assertEquals(2, g.height);
+        assertEquals(1, g.thickness);
+        assertTrue(g.solid);
+        assertNull(g.problem(GateType.CULISANTA));
+        assertNotNull(g.problem(GateType.SECURIZATA)); // prea lata (max 3)
+        assertNotNull(g.problem(GateType.BARIERA));    // prea inalta (max 1)
+        bl.remove(0);
+        assertNotNull(GateGeometry.of(bl).problem(GateType.CULISANTA)); // gaura: nu e dreptunghi plin
+        java.util.List<int[]> thick = new java.util.ArrayList<int[]>();
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) thick.add(new int[] {x, 0, z});
+        assertNotNull(GateGeometry.of(thick).problem(GateType.CASA));
+    }
+
+    @Test
+    void floodFillStopsAtLimit() {
+        java.util.Set<String> blocks = new java.util.HashSet<String>();
+        for (int x = 0; x < 6; x++) blocks.add(x + ",0,0");
+        java.util.function.Predicate<int[]> is = c -> blocks.contains(c[0] + "," + c[1] + "," + c[2]);
+        assertEquals(6, GateGeometry.floodFill(new int[] {2, 0, 0}, is, 10).size());
+        assertNull(GateGeometry.floodFill(new int[] {2, 0, 0}, is, 3));
+        assertEquals(0, GateGeometry.floodFill(new int[] {50, 0, 0}, is, 10).size());
+    }
+
+    @Test
+    void insideSideAndRateLimit() {
+        Gate g = new Gate(1, "x", GateType.CASA);
+        g.blocks.add(new int[] {10, 64, 10});
+        assertFalse(g.onInsideSide(10.5, 20)); // fara directie
+        g.iz = 1;
+        assertTrue(g.onInsideSide(10.5, 12.0));
+        assertFalse(g.onInsideSide(10.5, 8.0));
+        RateLimiter rl = new RateLimiter(3, 1000);
+        assertTrue(rl.tryAcquire("a", 0));
+        assertTrue(rl.tryAcquire("a", 10));
+        assertTrue(rl.tryAcquire("a", 20));
+        assertFalse(rl.tryAcquire("a", 30));
+        assertTrue(rl.tryAcquire("b", 30));
+        assertTrue(rl.tryAcquire("a", 1500));
+    }
 }

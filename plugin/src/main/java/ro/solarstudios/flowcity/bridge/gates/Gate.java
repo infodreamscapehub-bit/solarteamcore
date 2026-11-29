@@ -59,6 +59,9 @@ public final class Gate {
     public final List<int[]> panels = new ArrayList<int[]>();
     public String faction = "";
     public String house = "";
+    /** Directia (cardinala, dx/dz) spre INTERIOR: partea proprietatii. Folosita pentru "deschidere din interior" si vehicule care ies. */
+    public int ix;
+    public int iz;
     public Motion motion = Motion.CLOSED;
     public long since;
     public boolean locked;
@@ -179,7 +182,8 @@ public final class Gate {
 
     /** Avanseaza automatul. {@code occupied} = ceva (jucator/vehicul) in calea portii: nu se inchide automat. */
     public Tick tick(long now, TimingOverride t, boolean occupied) {
-        if (!faults.isEmpty()) return Tick.NONE;
+        // defecta si nu in mod manual: poarta nu se misca (in modul de urgenta motorul e decuplat si se misca de mana)
+        if (!faults.isEmpty() && !emergency) return Tick.NONE;
         switch (motion) {
             case OPENING:
                 if (now - since >= durationMs(Motion.OPENING, t)) {
@@ -251,6 +255,13 @@ public final class Gate {
         while (history.size() > HISTORY_MAX) history.remove(0);
     }
 
+    /** Punctul (x,z) e pe partea interioara a portii (fata de centrul ei)? Fara directie setata = nu se poate sti. */
+    public boolean onInsideSide(double x, double z) {
+        if (ix == 0 && iz == 0) return false;
+        int[] c = center();
+        return (x - (c[0] + 0.5)) * ix + (z - (c[2] + 0.5)) * iz > 0;
+    }
+
     public int[] center() {
         if (blocks.isEmpty()) return new int[] {0, 0, 0};
         long sx = 0, sy = 0, sz = 0;
@@ -296,6 +307,8 @@ public final class Gate {
         o.add("panels", cells(panels));
         o.addProperty("faction", faction);
         o.addProperty("house", house);
+        o.addProperty("ix", ix);
+        o.addProperty("iz", iz);
         o.addProperty("motion", motion.name());
         o.addProperty("since", since);
         o.addProperty("locked", locked);
@@ -341,6 +354,8 @@ public final class Gate {
         readCells(o, "panels", g.panels);
         g.faction = str(o, "faction");
         g.house = str(o, "house");
+        g.ix = o.has("ix") ? o.get("ix").getAsInt() : 0;
+        g.iz = o.has("iz") ? o.get("iz").getAsInt() : 0;
         try {
             g.motion = Motion.valueOf(str(o, "motion"));
         } catch (IllegalArgumentException e) {

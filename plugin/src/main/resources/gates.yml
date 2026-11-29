@@ -1,0 +1,53 @@
+# Porti, bariere si telecomenzi FlowCity (modul "gates"). Documentatie: GATES.md. Se aplica la restart (sau /fcitem reload pentru items.yml).
+
+# Durate de animatie (ms) per tip; lipsa = valorile implicite din cod (casa 6000, culisanta 7000, batanta 5000, bariera 2500, industriala 9000, securizata 4000, factiune 8000).
+timing:
+  bariera:
+    open-ms: 2500
+    close-ms: 2500
+
+remotes:
+  max-gates: 8                 # cate porti poate comanda o telecomanda/un card
+  battery-drain: 2             # % per utilizare (0 = baterie infinita)
+  recharge-fee: 25             # lei din cont pentru reincarcare
+  duplicate-fee: 150           # lei din cont pentru un duplicat (doar proprietarul portii)
+  range:                       # raza (blocuri) in care telecomanda cauta porti; lipsa = valoarea tipului
+    casa: 30
+    garaj: 30
+    industriala: 60
+    bariera: 40
+    comerciala: 40
+    universala: 50
+
+vehicles:
+  sensor-radius: 5             # blocuri in jurul portii in care modul detecteaza vehicule
+  cooldown-seconds: 6          # pauza intre doua raportari pentru aceeasi masina la aceeasi poarta
+  inside-opens: true           # un vehicul aflat in INTERIOR (iese) deschide poarta
+
+intercom:
+  cooldown-seconds: 20
+
+gui:
+  range: 30                    # distanta maxima de la care proprietarul deschide/inchide din panou (staff: oricat)
+
+limits:
+  gates-per-player: 6
+
+build:
+  max-blocks: 80               # blocuri conectate acceptate la inregistrare
+  cost-per-block: 0            # lei din cont per bloc la constructie (0 = gratuit)
+  require-property: false      # true = jucatorii obisnuiti pot construi doar pe proprietati (case) ale lor
+
+faults:
+  check-minutes: 10            # la cate minute se verifica defectiunile aleatorii
+  random:
+    enabled: true
+    chance: 0.015              # probabilitate per poarta si per verificare (rara)
+  repair:
+    motor:   {seconds: 10, pay: 80, xp: 30, gear: [el_surubelnita, el_cleste], consume: []}
+    power:   {seconds: 8,  pay: 60, xp: 25, gear: [el_cablu],                  consume: [el_cablu]}
+    fuse:    {seconds: 6,  pay: 50, xp: 20, gear: [el_siguranta],              consume: [el_siguranta]}
+    control: {seconds: 12, pay: 90, xp: 35, gear: [el_multimetru],             consume: []}
+
+client:
+  sync-radius: 160             # blocuri: portile din aceasta raza sunt trimise clientului pentru animatie
