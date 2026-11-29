@@ -1,0 +1,34 @@
+package ro.solarstudios.flowcity.vehicles;
+
+import com.mrcrayfish.vehicle.common.VehicleRegistry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import ro.solarstudios.flowcity.FlowCity;
+
+/** Inregistrarea entitatilor-vehicul FlowCity (in registrul nostru, ca sa nu depindem de al lui). */
+public final class FcVehicles {
+    private FcVehicles() {}
+
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FlowCity.MODID);
+
+    public static final RegistryObject<EntityType<LoganPdEntity>> LOGAN_PD = vehicle("loganpd", LoganPdEntity::new, 1.5F, 1.3F);
+
+    private static <T extends com.mrcrayfish.vehicle.entity.VehicleEntity> RegistryObject<EntityType<T>> vehicle(
+        String name, EntityType.EntityFactory<T> factory, float w, float h) {
+        ResourceLocation id = new ResourceLocation(FlowCity.MODID, name);
+        RegistryObject<EntityType<T>> ro = ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
+            .sized(w, h).setTrackingRange(256).setUpdateInterval(1).fireImmune().setShouldReceiveVelocityUpdates(true).build(id.toString()));
+        // le spunem modului "vehicle" ca exista (proprietati, catalog); entitatea o ia din registrul nostru
+        VehicleRegistry.registerVehicle(new VehicleRegistry.Entry<>(id, ro));
+        return ro;
+    }
+
+    public static void register(IEventBus bus) {
+        ENTITIES.register(bus);
+    }
+}
