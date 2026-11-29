@@ -19,6 +19,8 @@ public final class NotifyScreen extends FScreen {
     private static final int H = 330;
     private static final int ROW = 42;
     private final long opened = System.currentTimeMillis();
+    /** Setat de PhoneClient: deschide aplicatia potrivita din telefon la apasarea pe o notificare. */
+    public static java.util.function.Consumer<String> openApp;
     private int scroll;
     /** "" = toate, "#unread" = necitite, altfel id-ul unui grup. */
     private String filter = "";
@@ -137,7 +139,10 @@ public final class NotifyScreen extends FScreen {
         final String target = it.targetApp();
         hit(x, (int) y, w, ROW - 5, () -> {
             NotifyClient.markRead(id);
-            if (!act && !target.isEmpty()) ro.solarstudios.flowcity.phone.PhoneScreen.openFor(target);
+            if (!act && !target.isEmpty()) {
+                if (openApp != null) openApp.accept(target);
+                else ro.solarstudios.flowcity.phone.PhoneScreen.openFor(target);
+            }
         });
         if (act) {
             btn(g, "nc-a" + id, it.actLabel, null, right - actW - 40, y + (ROW - 5) / 2f - 8, actW, 16, FUi.PRIMARY, true, mx, my, () -> NotifyClient.act(id));
