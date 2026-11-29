@@ -112,12 +112,16 @@ public final class GpsModule extends JsonModule {
         if (map != null) map.shutdown();
     }
 
+    /** Regulile cuvant-din-nume -> categorie (gps.yml: import-rules, apoi cele implicite). */
+    private NameRules rules = NameRules.of(null);
+
     private void load() {
         YamlConfiguration cfg = ModConfig.load(plugin, "gps");
         YamlConfiguration legacy = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "gps-data.yml"));
         store = new GpsStore(plugin.getDataFolder(), plugin.getLogger());
         store.load(cfg, legacy);
         tpEnabled = cfg.getBoolean("teleport.enabled", true);
+        rules = NameRules.of(cfg.getStringList("import-rules"));
         File gpsDir = new File(plugin.getDataFolder(), "gps");
         map = new SharedMap(this, plugin, gpsDir, cfg);
         wps = new GpsWaypoints(this, plugin.getLogger(), gpsDir, cfg);
@@ -272,6 +276,11 @@ public final class GpsModule extends JsonModule {
             cats.add(j);
         }
         o.add("cats", cats);
+        if (admin) {
+            JsonArray ra = new JsonArray();
+            for (String r : rules.lines()) ra.add(r);
+            o.add("rules", ra);
+        }
         JsonArray la = new JsonArray();
         for (GpsStore.Loc l : store.locs) {
             if (!admin) {
@@ -421,7 +430,7 @@ public final class GpsModule extends JsonModule {
         }
         WaypointImport.Result r;
         try {
-            r = WaypointImport.read(f);
+            r = WaypointImport.read(f, rules);
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("[GPS] Nu pot citi " + f.getPath() + ": " + e);
             return "Nu pot citi fisierul (vezi consola).";
@@ -457,12 +466,13 @@ public final class GpsModule extends JsonModule {
                 bad++;
                 continue;
             }
-            double y = num(o, "y", 0d);
-            if (Double.isNaN(y) || Double.isInfinite(y)) y = 0d;
+            // fara "y" (sau cu o valoare invalida) locatia ramane fara inaltime; nu e motiv de respingere
+            double y = o.has("y") ? num(o, "y", Double.NaN) : Double.NaN;
+            boolean hasY = !Double.isNaN(y) && !Double.isInfinite(y);
             int color = WaypointImport.paletteColor((int) num(o, "c", -1));
             String label = GpsStore.cut(str(o, "l", ""), 4).trim();
             boolean disabled = o.has("d") && o.get("d").getAsBoolean();
-            entries.add(new WaypointImport.Entry(name, x, y, z, WaypointImport.guessCategory(name), color, label, disabled));
+            entries.add(new WaypointImport.Entry(name, x, y, hasY, z, rules.match(name), color, label, disabled));
         }
         if (entries.isEmpty()) return "Niciun waypoint valid in mesaj.";
         int part = (int) num(j, "part", 0);
@@ -476,72 +486,13 @@ public final class GpsModule extends JsonModule {
      * Pune rezultatul in {@link #okMsg}; intoarce un mesaj de eroare doar daca nu se poate continua deloc.
      */
     private String addImported(List<WaypointImport.Entry> list, int bad, int dups, String label) {
-        int added = 0;
-        int skipped = 0;
-        int newCats = 0;
-        for (WaypointImport.Entry e : list) {
-            if (store.locs.size() >= GpsStore.MAX_LOCS) {
-                skipped += list.size() - added - skipped;
-                break;
-            }
-            if (hasLoc(e.name, e.x, e.z)) {
-                skipped++;
-                continue;
-            }
-            GpsStore.Cat cat = catByName(e.cat);
-            if (cat == null) {
-                if (store.cats.size() >= GpsStore.MAX_CATS) {
-                    skipped++;
-                    continue;
-                }
-                cat = new GpsStore.Cat();
-                cat.name = e.cat;
-                cat.icon = WaypointImport.iconFor(e.cat);
-                cat.color = WaypointImport.colorFor(e.cat);
-                cat.enabled = true;
-                String base = slugUpper(e.cat);
-                String id = base;
-                int i = 2;
-                while (store.cat(id) != null) id = base + "_" + (i++);
-                cat.id = id;
-                store.cats.add(cat);
-                newCats++;
-            }
-            GpsStore.Loc l = new GpsStore.Loc();
-            l.name = e.name;
-            l.cat = cat.id;
-            l.x = e.x;
-            l.z = e.z;
-            // culoarea din fisier bate culoarea categoriei; fara ea, locatia o mosteneste
-            if (e.color != 0) l.color = String.format(java.util.Locale.ROOT, "#%06X", e.color & 0xFFFFFF);
-            l.enabled = !e.disabled;
-            // numele poate fi scris cu litere mici-majuscule Unicode; id-ul se face din forma normalizata
-            l.id = store.uniqueId(WaypointImport.normalize(l.name), false);
-            store.locs.add(l);
-            added++;
-        }
-        if (newCats > 0) store.saveCats(true);
-        if (added > 0) store.saveLocs(true);
-        okMsg = label + ": " + added + " locatii noi, " + (skipped + dups) + " sarite"
-            + (newCats > 0 ? ", " + newCats + " categorii create" : "")
+        WaypointApply.Stats st = WaypointApply.apply(store, list);
+        if (st.newCats > 0) store.saveCats(true);
+        if (st.added > 0) store.saveLocs(true);
+        okMsg = label + ": " + st.added + " locatii noi, " + (st.skipped + dups) + " sarite"
+            + (st.newCats > 0 ? ", " + st.newCats + " categorii create" : "")
+            + (st.generic > 0 ? ", " + st.generic + " fara categorie recunoscuta (Puncte de interes)" : "")
             + (bad > 0 ? ", " + bad + " linii gresite" : "") + ".";
-        return null;
-    }
-
-    /** Exista deja o locatie cu acelasi nume, aproape de aceste coordonate? */
-    private boolean hasLoc(String name, double x, double z) {
-        for (GpsStore.Loc l : store.locs) {
-            // comparam formele normalizate: "ʙᴀɴᴄᴀ" si "Banca" sunt aceeasi locatie
-            if (!WaypointImport.normalize(l.name).equalsIgnoreCase(WaypointImport.normalize(name))) continue;
-            double dx = l.x - x;
-            double dz = l.z - z;
-            if (dx * dx + dz * dz <= 24d * 24d) return true;
-        }
-        return false;
-    }
-
-    private GpsStore.Cat catByName(String name) {
-        for (GpsStore.Cat c : store.cats) if (c.name.equalsIgnoreCase(name)) return c;
         return null;
     }
 

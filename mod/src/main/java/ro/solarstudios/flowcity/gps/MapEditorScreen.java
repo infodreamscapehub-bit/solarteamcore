@@ -1828,7 +1828,7 @@ public final class MapEditorScreen extends FlowScreen {
             JsonObject o = new JsonObject();
             o.addProperty("n", e.name);
             o.addProperty("x", e.x);
-            o.addProperty("y", e.y);
+            if (!Double.isNaN(e.y)) o.addProperty("y", e.y);
             o.addProperty("z", e.z);
             if (e.color >= 0) o.addProperty("c", e.color);
             if (!e.label.isEmpty()) o.addProperty("l", e.label);
@@ -1893,6 +1893,13 @@ public final class MapEditorScreen extends FlowScreen {
         selector(g, "CATEGORIE", catName(d.cat), x, y, halfC, mx, my, () -> d.cat = cycleCat(cs, d.cat, -1), () -> d.cat = cycleCat(cs, d.cat, 1));
         selector(g, "DIMENSIUNE", dimLabel(d.dim), x + halfC + 8f, y, halfC, mx, my, () -> d.dim = cycleDim(d.dim, -1), () -> d.dim = cycleDim(d.dim, 1));
         y += 34;
+        // sugestie de categorie dupa nume (aceleasi reguli ca la import, din gps.yml)
+        final String sug = GpsNameRules.suggest(GpsData.rules, fName.getValue());
+        if (!sug.isEmpty() && !sug.equals(d.cat) && GpsData.catById.containsKey(sug)) {
+            Gfx.text(g, "SUGESTIE: " + clip(catName(sug), 7f, true, w - 96f), x, y + 12f, 7f, AMBER, 0, true, 0.8f);
+            btn(g, "APLICĂ", x + w - 80, y + 2, 80, 18, 1, mx, my, () -> d.cat = sug);
+            y += 24;
+        }
         // iconita + marime
         float half = (w - 10f) / 2f;
         if (y + 34f <= formLimit) {

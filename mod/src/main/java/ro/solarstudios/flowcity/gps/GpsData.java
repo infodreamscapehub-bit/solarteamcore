@@ -166,6 +166,8 @@ public final class GpsData {
     public static final List<Cat> cats = new ArrayList<>();
     public static final Map<String, Cat> catById = new LinkedHashMap<>();
     public static final List<String> groups = new ArrayList<>();
+    /** Regulile cuvant=ID_CATEGORIE trimise adminilor (sugestia de categorie din ADMIN EDIT). */
+    public static final List<String> rules = new ArrayList<>();
     public static final List<Loc> locs = new ArrayList<>();
     public static final List<Zone> zones = new ArrayList<>();
     /** Iconite vectoriale personalizate (icons.json de pe server): id -> forme normalizate (-1..1). */
@@ -193,6 +195,7 @@ public final class GpsData {
         cats.clear();
         catById.clear();
         groups.clear();
+        rules.clear();
         locs.clear();
         zones.clear();
         customIcons.clear();
@@ -208,6 +211,8 @@ public final class GpsData {
         List<Loc> nl = new ArrayList<>();
         List<Zone> nz = new ArrayList<>();
         for (JsonElement e : arr(d, "groups")) ng.add(e.getAsString());
+        List<String> nr = new ArrayList<>();
+        for (JsonElement e : arr(d, "rules")) nr.add(e.getAsString());
         for (JsonElement e : arr(d, "cats")) {
             JsonObject o = e.getAsJsonObject();
             Cat c = new Cat();
@@ -308,6 +313,8 @@ public final class GpsData {
         catById.putAll(nm);
         groups.clear();
         groups.addAll(ng);
+        rules.clear();
+        rules.addAll(nr);
         locs.clear();
         locs.addAll(nl);
         zones.clear();

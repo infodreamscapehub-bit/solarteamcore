@@ -40,6 +40,7 @@ public final class WaypointFiles {
     public static final class Entry {
         public final String name;
         public final double x;
+        /** Inaltimea din fisier; {@code NaN} cand Xaero a scris {@code ~} (necunoscuta). */
         public final double y;
         public final double z;
         /** Indicele de culoare din fisier (0-15) sau -1 daca lipseste. */
@@ -153,12 +154,12 @@ public final class WaypointFiles {
                 double z;
                 try {
                     x = Double.parseDouble(p[3].trim());
-                    y = Double.parseDouble(p[4].trim());
                     z = Double.parseDouble(p[5].trim());
                 } catch (NumberFormatException e) {
                     continue;
                 }
-                if (!ok(x) || !ok(z) || Double.isNaN(y) || Double.isInfinite(y)) continue;
+                y = parseY(p[4]);
+                if (!ok(x) || !ok(z)) continue;
                 int color = -1;
                 if (p.length > 6) {
                     try {
@@ -176,6 +177,16 @@ public final class WaypointFiles {
             // fisier ilizibil: il tratam ca gol
         }
         return out;
+    }
+
+    /** Inaltimea; {@code ~} sau orice valoare neciteta = necunoscuta (NaN), nu o linie gresita. */
+    static double parseY(String raw) {
+        try {
+            double y = Double.parseDouble(raw.trim());
+            return Double.isInfinite(y) ? Double.NaN : y;
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     private static boolean ok(double v) {

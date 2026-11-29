@@ -90,3 +90,15 @@ locations:
 zones:
   - {id: exemplu_zona_legala, name: "Zona legală - Centru", type: LEGAL, x1: 0, z1: 0, x2: 0, z2: 0, enabled: false}
   - {id: exemplu_zona_ilegala, name: "Zona ilegală - Port", type: ILEGAL, points: [[0, 0], [0, 0], [0, 0]], enabled: false}
+
+# ---------------------------------------------------------------------------------------------------------------
+# REGULI DE IMPORT (waypoint-uri Xaero): cuvant din nume -> ID de categorie (vezi lista din GPS > ADMIN EDIT > Categorii).
+# Se verifica INAINTE de regulile implicite din plugin; prima potrivire castiga. Un cuvant se potriveste cu inceputul
+# oricarui cuvant din nume (litere mici/mari, diacriticele si „small caps" nu conteaza): "bloc" prinde "Blocuri RO".
+# Un cuvant cu spatiu se potriveste oriunde in nume. Nume nerecunoscut -> categoria "Puncte de interes".
+# Aceleasi reguli apar ca sugestie in ADMIN EDIT cand scrii numele unei locatii. Se reincarca cu /gps reload.
+import-rules:
+  - "hotel=HOTEL"
+  - "bloc=APARTAMENT"
+  - "metro=METROU"
+  - "ikea=MOBILA"

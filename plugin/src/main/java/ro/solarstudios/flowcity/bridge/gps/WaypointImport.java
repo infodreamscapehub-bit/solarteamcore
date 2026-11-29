@@ -52,15 +52,18 @@ final class WaypointImport {
         final String label;
         /** {@code disabled} din fisier: locatia intra ascunsa. */
         final boolean disabled;
+        /** Fals cand fisierul nu are inaltime (Xaero scrie {@code ~}): Y-ul nu se salveaza si nu se foloseste la teleport. */
+        final boolean hasY;
 
         Entry(String name, double x, double z, String cat) {
-            this(name, x, 0d, z, cat, 0, "", false);
+            this(name, x, 0d, false, z, cat, 0, "", false);
         }
 
-        Entry(String name, double x, double y, double z, String cat, int color, String label, boolean disabled) {
+        Entry(String name, double x, double y, boolean hasY, double z, String cat, int color, String label, boolean disabled) {
             this.name = name;
             this.x = x;
-            this.y = y;
+            this.y = hasY ? y : 0d;
+            this.hasY = hasY;
             this.z = z;
             this.cat = cat;
             this.color = color;
@@ -86,7 +89,7 @@ final class WaypointImport {
     }
 
     /** Citeste si analizeaza fisierul; arunca IOException daca nu poate fi citit. */
-    static Result read(File f) throws IOException {
+    static Result read(File f, NameRules rules) throws IOException {
         Result r = new Result();
         List<String> seen = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(Files.newInputStream(f.toPath()), StandardCharsets.UTF_8))) {
@@ -115,8 +118,8 @@ final class WaypointImport {
                 double z;
                 try {
                     x = Double.parseDouble(p[3].trim());
-                    y = Double.parseDouble(p[4].trim());
                     z = Double.parseDouble(p[5].trim());
+                    y = parseY(p[4]);
                 } catch (NumberFormatException e) {
                     r.bad++;
                     continue;
@@ -125,7 +128,7 @@ final class WaypointImport {
                     r.bad++;
                     continue;
                 }
-                if (Double.isNaN(y) || Double.isInfinite(y)) y = 0d;
+                boolean hasY = !Double.isNaN(y);
                 int color = 0;
                 if (p.length > 6) {
                     try {
@@ -143,10 +146,20 @@ final class WaypointImport {
                     continue;
                 }
                 seen.add(key);
-                r.entries.add(new Entry(name, x, y, z, guessCategory(name), color, label, disabled));
+                r.entries.add(new Entry(name, x, y, hasY, z, rules.match(name), color, label, disabled));
             }
         }
         return r;
+    }
+
+    /** Inaltimea din fisier; {@code ~} sau orice valoare neciteta inseamna „necunoscuta" (NaN), nu o linie gresita. */
+    static double parseY(String raw) {
+        try {
+            double y = Double.parseDouble(raw.trim());
+            return Double.isInfinite(y) ? Double.NaN : y;
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     /**
@@ -188,76 +201,4 @@ final class WaypointImport {
     private static final String SMALL_CAPS_PLAIN = "abcdeffghijklmnopqrsstuvwyz";
     private static final String DIACRITICS = "ăâîșşțţĂÂÎȘŞȚŢáàäéèëíìïóòöúùüÁÀÄÉÈËÍÌÏÓÒÖÚÙÜçÇñÑ";
     private static final String DIACRITICS_PLAIN = "aaissttAAISSTTaaaeeeiiiooouuuAAAEEEIIIOOOUUUcCnN";
-
-    /** Perechi (cuvant din nume, categorie). Prima potrivire castiga, deci ordinea conteaza. */
-    private static final String[][] RULES = {
-        {"benzinar", "Benzinarii"},
-        {"politi", "Politie"},
-        {"spital", "Spital"},
-        {"banca", "Banca"},
-        {"bank", "Banca"},
-        {"dealership", "Dealership"},
-        {"dealer", "Dealership"},
-        {"mecanic", "Service"},
-        {"service", "Service"},
-        {"apartament", "Locuinte"},
-        {"penthouse", "Locuinte"},
-        {"conac", "Locuinte"},
-        {"casa", "Locuinte"},
-        {"case", "Locuinte"},
-        {"vila", "Locuinte"},
-        {"hotel", "Locuinte"},
-        {"parcare", "Parcare"},
-        {"parking", "Parcare"},
-        {"garaj", "Parcare"},
-        {"aeroport", "Transport"},
-        {"port", "Transport"},
-        {"metro", "Transport"},
-        {"statie", "Transport"},
-        {"taxi", "Transport"},
-        {"kfc", "Restaurante"},
-        {"restaurant", "Restaurante"},
-        {"cafenea", "Restaurante"},
-        {"pizza", "Restaurante"},
-        {"shop", "Magazine"},
-        {"magazin", "Magazine"},
-        {"market", "Magazine"},
-        {"depozit", "Magazine"},
-        {"primarie", "Primarie"},
-        {"inchisoare", "Politie"},
-        {"vama", "Politie"},
-    };
-
-    /** Ghiceste categoria dupa cuvintele din nume; restul ajung la „Puncte de interes". */
-    static String guessCategory(String name) {
-        String n = normalize(name).toLowerCase(Locale.ROOT);
-        for (String[] r : RULES) if (n.contains(r[0])) return r[1];
-        return "Puncte de interes";
-    }
-
-    /** Culoarea implicita a unei categorii nou create (stabila, dupa nume). */
-    static String colorFor(String cat) {
-        String[] palette = {"#4DA3FF", "#22C55E", "#F59E0B", "#EF4444", "#8B5CF6", "#38BDF8", "#F472B6", "#A3E635"};
-        int h = Math.abs(cat.toLowerCase(Locale.ROOT).hashCode());
-        return palette[h % palette.length];
-    }
-
-    /** Iconita implicita a unei categorii nou create, din setul desenat in mod. */
-    static String iconFor(String cat) {
-        switch (cat) {
-            case "Politie": return "flag";
-            case "Spital": return "plus";
-            case "Banca": return "star";
-            case "Benzinarii": return "target";
-            case "Service": return "gear";
-            case "Dealership": return "nav";
-            case "Locuinte": return "home";
-            case "Parcare": return "grid";
-            case "Transport": return "route";
-            case "Restaurante": return "bell";
-            case "Magazine": return "layers";
-            case "Primarie": return "map";
-            default: return "pin";
-        }
-    }
 }

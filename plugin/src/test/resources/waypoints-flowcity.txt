@@ -1,0 +1,35 @@
+#
+#waypoint:name:initials:x:y:z:color:disabled:type:set:rotate_on_tp:tp_yaw:visibility_type:destination
+#
+waypoint:SPITAL:S:1213:37:-258:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:PLOTURI:P:-411:37:658:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:CARTIER:C:-443:49:120:16:false:0:gui.xaero_default:false:0:0:false
+waypoint:hotel:H:137:185:393:1:false:0:gui.xaero_default:false:0:0:false
+waypoint:hotel:H:435:~:261:0:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc turn:B:539:164:301:1:false:0:gui.xaero_default:false:0:0:false
+waypoint:parcare subterana:P:587:35:365:20:false:0:gui.xaero_default:false:0:0:false
+waypoint:hotel:H:515:127:488:14:false:0:gui.xaero_default:false:0:0:false
+waypoint:OFFICE:O:473:142:487:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:metro:M:436:42:502:6:false:0:gui.xaero_default:false:0:0:false
+waypoint:hotel:H:410:116:494:14:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc:B:369:80:447:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:iStyle:I:369:103:402:15:false:0:gui.xaero_default:false:0:0:false
+waypoint:blocuri RO:B:1188:68:148:2:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc:B:637:58:149:6:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc cetateni:B:594:57:149:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc prezidential 2:B:573:57:156:11:false:0:gui.xaero_default:false:0:0:false
+waypoint:metrou1:M:467:38:281:2:false:0:gui.xaero_default:false:0:0:false
+waypoint:penhouse:P:623:63:357:17:false:0:gui.xaero_default:false:0:0:false
+waypoint:penthouse:P:649:66:345:10:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc rezidential:B:726:58:342:0:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc:B:772:53:362:19:false:0:gui.xaero_default:false:0:0:false
+waypoint:bloc:B:800:59:267:2:false:0:gui.xaero_default:false:0:0:false
+waypoint:gara:G:508:50:362:11:false:0:gui.xaero_default:false:0:0:false
+waypoint:petshop:P:790:44:216:13:false:0:gui.xaero_default:false:0:0:false
+waypoint:blocuri:B:1133:37:235:18:false:0:gui.xaero_default:false:0:0:false
+waypoint:blocuri:B:1167:37:132:7:false:0:gui.xaero_default:false:0:0:false
+waypoint:market:M:1132:49:-36:12:false:0:gui.xaero_default:false:0:0:false
+waypoint:kfc:K:1079:45:82:3:false:0:gui.xaero_default:false:0:0:false
+waypoint:aeroport:A:626:37:-534:8:false:0:gui.xaero_default:false:0:0:false
+waypoint:IKEA:I:897:51:-240:18:false:0:gui.xaero_default:false:0:0:false
+waypoint:primarie:P:770:38:18:10:false:0:gui.xaero_default:false:0:0:false
