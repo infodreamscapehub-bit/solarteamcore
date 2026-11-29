@@ -41,6 +41,10 @@ public final class ModContent {
     public static final RegistryObject<Block> GPS_TWOWAY = BLOCKS.register("gps_twoway", () -> new GpsDirBlock(GpsNetwork.TWOWAY));
     public static final RegistryObject<Block> DEALER = BLOCKS.register("dealer_auto", () -> new ro.solarstudios.flowcity.cars.CarsBlock(true));
     public static final RegistryObject<Item> DEALER_ITEM = ITEMS.register("dealer_auto", () -> new BlockItem(DEALER.get(), new Item.Properties()));
+    public static final RegistryObject<Block> POARTA_BLOC = BLOCKS.register("poarta_bloc", ro.solarstudios.flowcity.gates.PoartaBlock::new);
+    public static final RegistryObject<Item> POARTA_BLOC_ITEM = ITEMS.register("poarta_bloc", () -> new BlockItem(POARTA_BLOC.get(), new Item.Properties()));
+    public static final RegistryObject<Block> POARTA_PANOU = BLOCKS.register("poarta_panou", ro.solarstudios.flowcity.gates.PoartaPanouBlock::new);
+    public static final RegistryObject<Item> POARTA_PANOU_ITEM = ITEMS.register("poarta_panou", () -> new BlockItem(POARTA_PANOU.get(), new Item.Properties()));
     public static final RegistryObject<Item> PHONE = ITEMS.register("phone", PhoneItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("flowcity", () -> CreativeModeTab.builder()
@@ -116,7 +120,9 @@ public final class ModContent {
     /** Itemele de echipament cu functie reala (framework-ul de pe server: serial unic in PDC). Fiecare e unic, deci nu se stivuieste. */
     private static final String[] EQUIPMENT = {
         "catuse", "scanner_amprente", "proba_amprenta", "bodycam", "radio", "geanta_medicala", "defibrilator",
-        "scanner_diagnoza", "trusa_reparatii", "piesa_auto", "camera_foto", "fotografie"
+        "scanner_diagnoza", "trusa_reparatii", "piesa_auto", "camera_foto", "fotografie",
+        "telecomanda_casa", "telecomanda_garaj", "telecomanda_industriala", "telecomanda_bariera", "telecomanda_comerciala", "telecomanda_universala",
+        "card_acces", "panou_poarta"
     };
 
     static {

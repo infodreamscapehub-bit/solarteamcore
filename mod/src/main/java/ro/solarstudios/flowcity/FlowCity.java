@@ -22,6 +22,7 @@ public class FlowCity {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.FuelPumps.PumpEvents());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.content.GpsEvents());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.content.CityMapScanner.Events());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.gates.GatesServer.GateEvents());
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> Bridge::init);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientInit::register);
     }

@@ -55,6 +55,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.battlepass.BattlepassClient.register();
         ro.solarstudios.flowcity.cars.client.CarsClient.register();
         ro.solarstudios.flowcity.cars.client.GaragesClient.register();
+        ro.solarstudios.flowcity.gates.GatesClient.register();
         ro.solarstudios.flowcity.cars.client.MecanicClient.register();
         ro.solarstudios.flowcity.cars.client.GarageAdminClient.register();
         ro.solarstudios.flowcity.client.fadmin.FAdminClient.register();
