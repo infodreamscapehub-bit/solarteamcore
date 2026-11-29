@@ -823,6 +823,13 @@ public final class CityServicesModule extends JsonModule {
                 continue;
             }
             org.bukkit.Location l = p.getLocation();
+            if (!r.route.done()) {
+                CityRules.Checkpoint nx = r.pts.get(r.route.next());
+                double dx = nx.x - l.getX(), dz = nx.z - l.getZ();
+                int secs = (int) Math.max(0, r.route.secondsLeft(now));
+                p.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR, new net.md_5.bungee.api.chat.TextComponent(
+                    "§bExamen: punctul " + (r.route.next() + 1) + "/" + r.route.total() + " §7· §f" + (int) Math.sqrt(dx * dx + dz * dz) + " m §7· §e" + secs + "s"));
+            }
             if (r.route.update(l.getWorld() == null ? "" : l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), now)) {
                 if (r.route.done()) {
                     runs.remove(p.getUniqueId());

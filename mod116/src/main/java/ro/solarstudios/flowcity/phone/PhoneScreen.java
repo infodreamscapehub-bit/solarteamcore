@@ -867,6 +867,12 @@ public final class PhoneScreen extends FlowScreen {
                 Gfx.rrect(ms, cx - 9f, cy - 4f, 18f, 12f, 2.5f, c);
                 Gfx.rrect(ms, cx - 9f, cy + 0.5f, 18f, 1.2f, 0f, a.color2);
                 break;
+            case "wallet":
+                Gfx.rrect(ms, cx - 9f, cy - 6f, 18f, 14f, 3f, c);
+                Gfx.rrect(ms, cx - 9f, cy - 8.5f, 14f, 4f, 2f, c);
+                Gfx.rrect(ms, cx + 2f, cy - 1.5f, 8f, 6f, 2f, a.color2);
+                Gfx.disc(ms, cx + 5.5f, cy + 1.5f, 1.3f, c);
+                break;
             case "wheel":
                 Gfx.ring(ms, cx, cy, 6.8f, 8.6f, c, c);
                 for (int i = 0; i < 4; i++) {
@@ -949,6 +955,7 @@ public final class PhoneScreen extends FlowScreen {
             case "pay": ro.solarstudios.flowcity.fpay.FlowPayClient.open(); break;
             case "notify": NotifyClient.requestHistory(false); mc.setScreen(new NotifyScreen()); break;
             case "jobs": ro.solarstudios.flowcity.fjobs.FJobsClient.open(); break;
+            case "wallet": ro.solarstudios.flowcity.city.CityClient.openWallet(); break;
             case "wheel": WheelClient.requestInfo(); mc.setScreen(new WheelScreen()); break;
             case "gps": mc.setScreen(new ro.solarstudios.flowcity.gps.GpsScreen()); break;
             case "ads":

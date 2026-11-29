@@ -119,6 +119,10 @@ public final class CityRules {
             return next >= pts.size();
         }
 
+        public long secondsLeft(long now) {
+            return Math.max(0, (deadline - now) / 1000);
+        }
+
         public boolean expired(long now) {
             return !done() && now > deadline;
         }
