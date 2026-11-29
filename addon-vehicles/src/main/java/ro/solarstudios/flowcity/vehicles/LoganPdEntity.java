@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Logan PD - berlina de politie (original FlowCity). Fizica, motorul, combustibilul, cheia, locurile vin din modulul
- * "vehicle" prin proprietatile din data/flowcitycore/vehicles/properties/loganpd.json. Girofarul/sirena sunt
+ * "vehicle" prin proprietatile din data/flowcityvehicles/vehicles/properties/loganpd.json. Girofarul/sirena sunt
  * comandate de claxon (starea HORN e deja sincronizata de modul).
  */
 public class LoganPdEntity extends LandVehicleEntity {

@@ -1,19 +1,18 @@
 package ro.solarstudios.flowcity.vehicles;
 
 import com.mrcrayfish.vehicle.client.model.ComponentModel;
-import com.mrcrayfish.vehicle.client.render.VehicleRenderRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import ro.solarstudios.flowcity.FlowCity;
+
 
 /** Partea de client: modelele (ComponentModel) si randarea vehiculelor FlowCity. */
 public final class FcVehiclesClient {
     private FcVehiclesClient() {}
 
     private static ComponentModel model(String path) {
-        return new ComponentModel(new ResourceLocation(FlowCity.MODID, path));
+        return new ComponentModel(new ResourceLocation(FlowCityVehicles.MODID, path));
     }
 
     public static final ComponentModel LOGAN_BODY = model("vehicle/loganpd/body");

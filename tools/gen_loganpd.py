@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Genereaza modelul ORIGINAL Logan PD (cuburi procedurale + textura de paleta + text POLITIA). Fara asset-uri din alte moduri.
-Rulare: python3 tools/gen_loganpd.py   (scrie in mod/src/main/resources/assets/flowcitycore/...)"""
+Rulare: python3 tools/gen_loganpd.py   (scrie in addon-vehicles/src/main/resources/assets/flowcityvehicles/...)"""
 import json, os
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "mod", "src", "main", "resources", "assets", "flowcitycore")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "addon-vehicles", "src", "main", "resources", "assets", "flowcityvehicles")
 MODELS = os.path.join(ROOT, "models", "vehicle", "loganpd")
 TEX = os.path.join(ROOT, "textures", "vehicle")
 os.makedirs(MODELS, exist_ok=True); os.makedirs(TEX, exist_ok=True)

@@ -116,6 +116,5 @@
   "block.flowcitycore.poarta_bloc": "Bloc poartă",
   "item.flowcitycore.poarta_bloc": "Bloc poartă",
   "block.flowcitycore.poarta_panou": "Panou control poartă",
-  "item.flowcitycore.poarta_panou": "Panou control poartă",
-  "entity.flowcitycore.loganpd": "Logan PD"
+  "item.flowcitycore.poarta_panou": "Panou control poartă"
 }

@@ -116,6 +116,5 @@
   "block.flowcitycore.poarta_bloc": "Gate block",
   "item.flowcitycore.poarta_bloc": "Gate block",
   "block.flowcitycore.poarta_panou": "Gate control panel",
-  "item.flowcitycore.poarta_panou": "Gate control panel",
-  "entity.flowcitycore.loganpd": "Logan PD"
+  "item.flowcitycore.poarta_panou": "Gate control panel"
 }

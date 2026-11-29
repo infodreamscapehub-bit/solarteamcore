@@ -1,7 +1,7 @@
 {
  "textures": {
-  "0": "flowcitycore:vehicle/loganpd",
-  "particle": "flowcitycore:vehicle/loganpd"
+  "0": "flowcityvehicles:vehicle/loganpd",
+  "particle": "flowcityvehicles:vehicle/loganpd"
  },
  "texture_size": [
   64,
