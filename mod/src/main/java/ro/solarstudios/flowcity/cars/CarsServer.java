@@ -772,7 +772,7 @@ public final class CarsServer {
     }
 
     /** Scoate din NBT ce tine de pozitie / identitate, ca masina sa poata fi pusa oriunde. */
-    private static CompoundTag strip(CompoundTag t) {
+    static CompoundTag strip(CompoundTag t) {
         for (String k : new String[] {"UUID", "Pos", "Motion", "Rotation", "Passengers", "FallDistance", "Fire", "Air", "OnGround", "PortalCooldown", "ForgeData"}) t.remove(k);
         return t;
     }
@@ -1569,6 +1569,7 @@ public final class CarsServer {
                                         p.displayClientMessage(Component.literal(car.name + " (" + car.plate + ") te asteapta in orice garaj. Ai primit cheia."), false);
                                         return 1;
                                     })))))))))
+            .then(AutoServer.command())
             .then(Commands.literal("tune").then(Commands.argument("player", EntityArgument.player())
                 .then(Commands.argument("car", IntegerArgumentType.integer(1))
                     .then(Commands.argument("mode", StringArgumentType.word())

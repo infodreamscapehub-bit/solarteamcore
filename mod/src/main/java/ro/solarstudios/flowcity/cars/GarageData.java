@@ -137,6 +137,10 @@ public final class GarageData extends SavedData {
         public double tripBM;
         /** Data inregistrarii (epoch ms; 0 = masina veche, inregistrata inainte de chilometraj). */
         public long registeredAt;
+        /** Identitate permanenta (UUID) data de dealer; gol = masina veche. */
+        public String vuuid = "";
+        /** Garajul de livrare/domiciliu (id) sau 0. */
+        public int homeGarage;
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
@@ -160,6 +164,8 @@ public final class GarageData extends SavedData {
             t.putDouble("TripM", tripM);
             t.putDouble("TripBM", tripBM);
             t.putLong("RegAt", registeredAt);
+            if (!vuuid.isEmpty()) t.putString("VUuid", vuuid);
+            if (homeGarage != 0) t.putInt("HomeGarage", homeGarage);
             return t;
         }
 
@@ -185,6 +191,8 @@ public final class GarageData extends SavedData {
             c.tripM = t.getDouble("TripM");
             c.tripBM = t.getDouble("TripBM");
             c.registeredAt = t.getLong("RegAt");
+            c.vuuid = t.getString("VUuid");
+            c.homeGarage = t.getInt("HomeGarage");
             return c;
         }
     }
