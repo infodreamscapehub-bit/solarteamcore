@@ -483,7 +483,7 @@ public final class GatesModule extends JsonModule implements Listener {
             if (sb.length() > 0) sb.append(';');
             sb.append(c[0]).append(',').append(c[1]).append(',').append(c[2]);
         }
-        console("fcgatemod set " + dimOf(w) + " " + (open ? 1 : 0) + " " + b64(sb.toString()));
+        console("fcgatemod set " + (open ? 1 : 0) + " " + b64(dimOf(w) + "|" + sb));
     }
 
     private void resyncAllBlocks() {

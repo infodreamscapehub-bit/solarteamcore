@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "flowcitycore:block/poarta_panou",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "flowcitycore:block/poarta_panou",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "flowcitycore:block/poarta_panou",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "flowcitycore:block/poarta_panou",
+      "y": 90
+    }
+  }
+}

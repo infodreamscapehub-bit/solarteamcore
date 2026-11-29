@@ -42,6 +42,10 @@ public final class ModContent {
     public static final RegistryObject<Item> BANCOMAT_ITEM = ITEMS.register("bancomat", () -> new BlockItem(BANCOMAT.get(), props()));
     public static final RegistryObject<Block> DEALER = BLOCKS.register("dealer_auto", () -> new ro.solarstudios.flowcity.cars.CarsBlock(true));
     public static final RegistryObject<Item> DEALER_ITEM = ITEMS.register("dealer_auto", () -> new BlockItem(DEALER.get(), props()));
+    public static final RegistryObject<Block> POARTA_BLOC = BLOCKS.register("poarta_bloc", ro.solarstudios.flowcity.gates.PoartaBlock::new);
+    public static final RegistryObject<Item> POARTA_BLOC_ITEM = ITEMS.register("poarta_bloc", () -> new BlockItem(POARTA_BLOC.get(), props()));
+    public static final RegistryObject<Block> POARTA_PANOU = BLOCKS.register("poarta_panou", ro.solarstudios.flowcity.gates.PoartaPanouBlock::new);
+    public static final RegistryObject<Item> POARTA_PANOU_ITEM = ITEMS.register("poarta_panou", () -> new BlockItem(POARTA_PANOU.get(), props()));
     public static final RegistryObject<Item> PHONE = ITEMS.register("phone", PhoneItem::new);
 
 
@@ -104,7 +108,9 @@ public final class ModContent {
     /** Itemele de echipament cu functie reala (framework-ul de pe server: serial unic in PDC). Fiecare e unic, deci nu se stivuieste. */
     private static final String[] EQUIPMENT = {
         "catuse", "scanner_amprente", "proba_amprenta", "bodycam", "radio", "geanta_medicala", "defibrilator",
-        "scanner_diagnoza", "trusa_reparatii", "piesa_auto", "camera_foto", "fotografie"
+        "scanner_diagnoza", "trusa_reparatii", "piesa_auto", "camera_foto", "fotografie",
+        "telecomanda_casa", "telecomanda_garaj", "telecomanda_industriala", "telecomanda_bariera", "telecomanda_comerciala", "telecomanda_universala",
+        "card_acces", "panou_poarta"
     };
 
     /** Harta GPS (aceeasi ca pe 1.20.1): click dreapta deschide GPS-ul real. */

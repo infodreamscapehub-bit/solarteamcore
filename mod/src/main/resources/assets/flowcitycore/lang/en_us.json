@@ -104,5 +104,17 @@
   "item.flowcitycore.trusa_reparatii": "Repair Kit",
   "item.flowcitycore.piesa_auto": "Auto Part",
   "item.flowcitycore.camera_foto": "Camera",
-  "item.flowcitycore.fotografie": "Photograph"
+  "item.flowcitycore.fotografie": "Photograph",
+  "item.flowcitycore.telecomanda_casa": "House remote",
+  "item.flowcitycore.telecomanda_garaj": "Garage remote",
+  "item.flowcitycore.telecomanda_industriala": "Industrial remote",
+  "item.flowcitycore.telecomanda_bariera": "Barrier remote",
+  "item.flowcitycore.telecomanda_comerciala": "Commercial remote",
+  "item.flowcitycore.telecomanda_universala": "Universal remote (staff)",
+  "item.flowcitycore.card_acces": "Access card",
+  "item.flowcitycore.panou_poarta": "Gate panel tool",
+  "block.flowcitycore.poarta_bloc": "Gate block",
+  "item.flowcitycore.poarta_bloc": "Gate block",
+  "block.flowcitycore.poarta_panou": "Gate control panel",
+  "item.flowcitycore.poarta_panou": "Gate control panel"
 }

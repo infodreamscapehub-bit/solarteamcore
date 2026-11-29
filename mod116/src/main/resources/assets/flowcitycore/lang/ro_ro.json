@@ -105,5 +105,17 @@
   "item.flowcitycore.piesa_auto": "Piesă auto",
   "item.flowcitycore.camera_foto": "Cameră foto",
   "item.flowcitycore.fotografie": "Fotografie",
-  "item.flowcitycore.harta": "Harta GPS"
+  "item.flowcitycore.harta": "Harta GPS",
+  "item.flowcitycore.telecomanda_casa": "Telecomandă casă",
+  "item.flowcitycore.telecomanda_garaj": "Telecomandă garaj",
+  "item.flowcitycore.telecomanda_industriala": "Telecomandă industrială",
+  "item.flowcitycore.telecomanda_bariera": "Telecomandă barieră",
+  "item.flowcitycore.telecomanda_comerciala": "Telecomandă comercială",
+  "item.flowcitycore.telecomanda_universala": "Telecomandă universală (staff)",
+  "item.flowcitycore.card_acces": "Card acces",
+  "item.flowcitycore.panou_poarta": "Panou poartă",
+  "block.flowcitycore.poarta_bloc": "Bloc poartă",
+  "item.flowcitycore.poarta_bloc": "Bloc poartă",
+  "block.flowcitycore.poarta_panou": "Panou control poartă",
+  "item.flowcitycore.poarta_panou": "Panou control poartă"
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "flowcitycore:block/poarta_bloc"
+    },
+    "open=true": {
+      "model": "flowcitycore:block/poarta_bloc"
+    }
+  }
+}

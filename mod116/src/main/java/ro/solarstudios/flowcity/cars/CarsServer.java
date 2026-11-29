@@ -397,6 +397,14 @@ public final class CarsServer {
 
     // ------------------------------------------------------------------ chei + incuiere
 
+    /** Pentru porti: identitatea PERMANENTA a masinii din garajul FlowCity ({id, placuta, proprietar, factiune}; "-" = lipsa), sau null daca nu e masina de garaj scoasa in lume. */
+    public static String[] gateIdentity(MinecraftServer server, Entity v) {
+        GarageData.Car c = carOf(server, v);
+        if (c == null) return null;
+        return new String[] {Integer.toString(c.id), c.plate == null || c.plate.isEmpty() ? "-" : c.plate, c.owner == null ? "-" : c.owner.toString(),
+            c.faction == null || c.faction.isEmpty() ? "-" : c.faction};
+    }
+
     static GarageData.Car carOf(MinecraftServer server, Entity v) {
         if (v == null || !v.getPersistentData().contains(TAG)) return null;
         GarageData.Car c = GarageData.get(server).get(v.getPersistentData().getInt(TAG));
