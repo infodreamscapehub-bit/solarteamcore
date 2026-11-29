@@ -29,3 +29,54 @@ limits:
   cooldown-seconds: 30      # anti-spam per trimitator
   max-pending: 10           # anunturi programate simultan
   queue-max: 8              # cate anunturi pot astepta la coada (URGENT trece oricum)
+  live-dedup-hours: 6       # un acelasi stream nu e anuntat din nou cat timp nu e incheiat (sau cel mult atatea ore)
+
+# ===== Tipuri de anunturi (14) + LIVE social media =====
+animations: true            # false = fara animatii pe banda (performanta / preferinta)
+# Tipuri: YOUTUBE_LIVE TIKTOK_LIVE TWITCH_LIVE KICK_LIVE FOUNDER COMMUNITY IMPORTANT_NEWS UPCOMING_EVENT EVENT_STARTING EVENT_RESULTS
+#         SERVER_UPDATE MAINTENANCE EMERGENCY SOCIAL_MEDIA
+# Pentru fiecare: enabled (poate fi trimis), secs (durata implicita in formular), sound (sunet implicit). Doar suprascrii ce vrei:
+kinds:
+  YOUTUBE_LIVE: {enabled: true, secs: 20, sound: true}
+  TIKTOK_LIVE: {enabled: true, secs: 20, sound: true}
+  TWITCH_LIVE: {enabled: true, secs: 20, sound: true}
+  KICK_LIVE: {enabled: true, secs: 20, sound: true}
+  MAINTENANCE: {secs: 16}
+  EMERGENCY: {secs: 20}
+# Domeniile permise pentru linkul din tipul SOCIAL_MEDIA (https obligatoriu). Linkurile LIVE sunt limitate la domeniul platformei.
+social-domains: [youtube.com, youtu.be, tiktok.com, instagram.com, facebook.com, fb.com, x.com, twitter.com, twitch.tv, kick.com, discord.gg, discord.com]
+
+# Detectare automata a transmisiunilor (OPTIONALA; pornesti/opresti si setezi conturile din FAdmin > Anunturi > Setari).
+# Doar API-uri oficiale, fara scraping. Kick si TikTok NU se detecteaza automat: se publica manual din formular.
+# Cheile sunt secrete: raman doar in acest fisier, NU se afiseaza in joc si nu se pun in repo.
+detect:
+  twitch:
+    client-id: ""           # dev.twitch.tv -> Console -> Register Your Application
+    client-secret: ""
+    interval-seconds: 120   # minim 60
+  youtube:
+    api-key: ""             # Google Cloud -> YouTube Data API v3. Cota mica la search.list: pastreaza intervalul mare
+    interval-seconds: 900   # minim 600
+
+# Discord (webhook-uri pe sectiuni). Lasa gol = fara publicare Discord pentru sectiunea respectiva.
+# Webhook-ul e secret (permite oricui sa posteze in canal): nu-l pune in repo.
+# Webhook-urile obisnuite nu pot avea butoane; linkul catre stream e titlul embed-ului si campul "LINK TO STREAM".
+discord:
+  webhooks:
+    default: ""             # folosit pentru sectiunile fara webhook propriu
+    live: ""
+    news: ""
+    events: ""
+    updates: ""
+    maintenance: ""
+    emergency: ""
+    social: ""
+  icons:                    # URL https optional catre iconita platformei, afisata in embed (author.icon_url)
+    YOUTUBE: ""
+    TIKTOK: ""
+    TWITCH: ""
+    KICK: ""
+
+# Iconitele oficiale ale platformelor (YouTube/TikTok/Twitch/Kick): pune-le tu in plugins/FlowCityBridge/announce-icons/
+#   youtube.png, tiktok.png, twitch.png, kick.png   (PNG, 8..128 px, max 64 KB), conform regulilor de brand ale fiecarei platforme.
+# Fara ele, banda foloseste pictograme proprii FlowCity (play, nota, controller, bolt), nu logo-uri.
