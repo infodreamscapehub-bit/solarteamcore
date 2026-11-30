@@ -39,6 +39,11 @@ public final class PolicePerms {
 
     /** Pur: dreptul e acordat daca nodul nou sau unul vechi e prezent. */
     public static boolean has(Predicate<String> perm, String right) {
+        return granted(perm, right);
+    }
+
+    /** Aceeasi verificare, cu nume unic (fara suprascriere cu {@link #has(Player, String)}), pentru teste fara Bukkit. */
+    public static boolean granted(Predicate<String> perm, String right) {
         if (perm.test("flowcity.police." + right) || perm.test("flowcity.police.*")) return true;
         for (String l : legacy(right)) if (perm.test(l)) return true;
         return false;

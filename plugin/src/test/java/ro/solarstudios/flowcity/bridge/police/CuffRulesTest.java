@@ -11,6 +11,24 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class CuffRulesTest {
+    private static java.util.function.Predicate<String> only(final String node) {
+        return new java.util.function.Predicate<String>() {
+            @Override
+            public boolean test(String n) {
+                return n.equals(node);
+            }
+        };
+    }
+
+    private static java.util.function.Predicate<String> none() {
+        return new java.util.function.Predicate<String>() {
+            @Override
+            public boolean test(String n) {
+                return false;
+            }
+        };
+    }
+
     @Test
     void escortLimitIsOneByDefault() {
         assertTrue(CuffRules.canStartEscort(0, 1));
@@ -54,11 +72,11 @@ class CuffRulesTest {
 
     @Test
     void newPermissionNodesAliasLegacy() {
-        assertTrue(PolicePerms.has(n -> n.equals("flowcity.politie.officer"), PolicePerms.CUFFS));
-        assertTrue(PolicePerms.has(n -> n.equals("flowcity.police.handcuffs.release"), PolicePerms.RELEASE));
-        assertTrue(PolicePerms.has(n -> n.equals("flowcity.police.*"), PolicePerms.ESCORT));
-        assertTrue(PolicePerms.has(n -> n.equals("flowcity.mdt.admin"), PolicePerms.BODYCAM_MANAGE));
-        assertFalse(PolicePerms.has(n -> false, PolicePerms.CUFFS));
-        assertFalse(PolicePerms.has(n -> n.equals("flowcity.politie.officer"), PolicePerms.BODYCAM_MANAGE));
+        assertTrue(PolicePerms.granted(only("flowcity.politie.officer"), PolicePerms.CUFFS));
+        assertTrue(PolicePerms.granted(only("flowcity.police.handcuffs.release"), PolicePerms.RELEASE));
+        assertTrue(PolicePerms.granted(only("flowcity.police.*"), PolicePerms.ESCORT));
+        assertTrue(PolicePerms.granted(only("flowcity.mdt.admin"), PolicePerms.BODYCAM_MANAGE));
+        assertFalse(PolicePerms.granted(none(), PolicePerms.CUFFS));
+        assertFalse(PolicePerms.granted(only("flowcity.politie.officer"), PolicePerms.BODYCAM_MANAGE));
     }
 }
