@@ -7,7 +7,3 @@ run/
 .project
 .settings/
 bin/
-
-# Updater: cheia de semnare privata NU se comite
-flowcity-signing-private.key
-*.key
