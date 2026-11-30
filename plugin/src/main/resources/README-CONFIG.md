@@ -19,7 +19,7 @@ Datele jocului se salveaza separat in `*-data.yml` si in baza de date SQLite a p
 | `shop.yml` | E-shop-urile deschise de NPC (arme, magazine, backpackuri, permise); articolele pot cere permis (`requires: port_arma`) |
 | `shop-data.yml` | Generat: magazinele editate din joc (butonul EDITARE din magazin); suprascriu magazinul cu acelasi id din `shop.yml` |
 | `permits.yml` | Permise: port-arma, vanatoare, licenta de afaceri (pret, descriere, cine le elibereaza, comenzile LuckPerms) |
-| `lp-setup.txt` | Comenzile LuckPerms rulate de `/lpsetup` (grupuri small caps + gradient birdflop) |
+| `lp-setup.txt` | Comenzile LuckPerms rulate de `/lpsetup` (generat cu `tools/gen_lp_setup.py`; vezi LP-GRUPURI.md) |
 | `plugin.yml` | Doar in jar (nume, versiune, softdepend) |
 
 Fisiere de date generate: `shop-data.yml`, `bank-data.yml`, `houses-data.yml`, `docs-data.yml`, `politie-data.yml`, `taxi-data.yml`, `permits-data.yml`.

@@ -1,8 +1,8 @@
-# FlowCity - grupuri LuckPerms de roleplay: small caps + gradient birdflop (&#RRGGBB). Ruleaza cu /lpsetup (o singura data).
-# Dupa: /lp sync si /lp user <nume> parent add <grup>. HUD: hype.yml hud.luckperms.mode: group (nume colorat) sau prefix.
+# FlowCity - grupuri LuckPerms generate cu tools/gen_lp_setup.py (NU edita de mana: modifica scriptul si regenereaza).
+# /lpsetup = aplica. /lpsetup reset confirm = sterge grupurile vechi si noi si reface totul de la zero.
+# Dupa: /lp sync, apoi pune-ti grupul: /lp user <nume> parent set owner. Nodurile de baza (telefon, GPS, ATM, joburi, kituri) sunt implicite pentru toti.
 
 # --- Cetatean
-lp creategroup default
 lp group default setweight 1
 lp group default setdisplayname "&#8fa3bd&lᴄ&#99acc5&lᴇ&#a3b5cc&lᴛ&#adbed4&lᴀ&#b8c7db&lᴛ&#c2d0e3&lᴇ&#ccd9ea&lᴀ&#d6e2f2&lɴ"
 lp group default meta setprefix 1 "&#8fa3bd&lᴄ&#99acc5&lᴇ&#a3b5cc&lᴛ&#adbed4&lᴀ&#b8c7db&lᴛ&#c2d0e3&lᴇ&#ccd9ea&lᴀ&#d6e2f2&lɴ &r"
@@ -13,6 +13,7 @@ lp group vip setweight 20
 lp group vip setdisplayname "&#fdc830&lᴠ&#f89e32&lɪ&#f37335&lᴘ"
 lp group vip meta setprefix 20 "&#fdc830&lᴠ&#f89e32&lɪ&#f37335&lᴘ &r"
 lp group vip parent add default
+lp group vip permission set flowcity.kit.premium true
 lp group vip permission set flowcity.payday.vip true
 
 # --- VIP+
@@ -21,6 +22,7 @@ lp group vipplus setweight 22
 lp group vipplus setdisplayname "&#f7971e&lᴠ&#fab032&lɪ&#fcc945&lᴘ&#ffe259&l+"
 lp group vipplus meta setprefix 22 "&#f7971e&lᴠ&#fab032&lɪ&#fcc945&lᴘ&#ffe259&l+ &r"
 lp group vipplus parent add vip
+lp group vipplus permission set flowcity.payday.vipplus true
 
 # --- Premium
 lp creategroup premium
@@ -28,6 +30,8 @@ lp group premium setweight 24
 lp group premium setdisplayname "&#11998e&lᴘ&#18a78b&lʀ&#1eb688&lᴇ&#24c486&lᴍ&#2bd283&lɪ&#32e180&lᴜ&#38ef7d&lᴍ"
 lp group premium meta setprefix 24 "&#11998e&lᴘ&#18a78b&lʀ&#1eb688&lᴇ&#24c486&lᴍ&#2bd283&lɪ&#32e180&lᴜ&#38ef7d&lᴍ &r"
 lp group premium parent add vipplus
+lp group premium permission set flowcity.fjobs.premium true
+lp group premium permission set flowcity.payday.premium true
 
 # --- Elite
 lp creategroup elite
@@ -35,6 +39,7 @@ lp group elite setweight 26
 lp group elite setdisplayname "&#8e2de2&lᴇ&#a03de9&lʟ&#b24df0&lɪ&#c45df8&lᴛ&#d66dff&lᴇ"
 lp group elite meta setprefix 26 "&#8e2de2&lᴇ&#a03de9&lʟ&#b24df0&lɪ&#c45df8&lᴛ&#d66dff&lᴇ &r"
 lp group elite parent add premium
+lp group elite permission set flowcity.payday.elite true
 
 # --- Legend
 lp creategroup legend
@@ -42,6 +47,8 @@ lp group legend setweight 28
 lp group legend setdisplayname "&#ff512f&lʟ&#fc5f2b&lᴇ&#f96d26&lɢ&#f67c22&lᴇ&#f38a1d&lɴ&#f09819&lᴅ"
 lp group legend meta setprefix 28 "&#ff512f&lʟ&#fc5f2b&lᴇ&#f96d26&lɢ&#f67c22&lᴇ&#f38a1d&lɴ&#f09819&lᴅ &r"
 lp group legend parent add elite
+lp group legend permission set flowcity.kit.veteran true
+lp group legend permission set flowcity.payday.legend true
 
 # --- Politist
 lp creategroup politist
@@ -49,8 +56,19 @@ lp group politist setweight 40
 lp group politist setdisplayname "&#4da3ff&lᴘ&#499ef9&lᴏ&#4499f3&lʟ&#4094ed&lɪ&#3c8ee8&lᴛ&#3889e2&lɪ&#3384dc&ls&#2f7fd6&lᴛ"
 lp group politist meta setprefix 40 "&#4da3ff&lᴘ&#499ef9&lᴏ&#4499f3&lʟ&#4094ed&lɪ&#3c8ee8&lᴛ&#3889e2&lɪ&#3384dc&ls&#2f7fd6&lᴛ &r"
 lp group politist parent add default
-lp group politist permission set flowcity.payday.politist true
+lp group politist permission set flowcity.politie.officer true
+lp group politist permission set flowcity.police.* true
+lp group politist permission set flowcity.mdt.use true
 lp group politist permission set flowcity.faction.politie true
+lp group politist permission set flowcity.payday.politist true
+
+# --- Agent Rutier
+lp creategroup agentrutier
+lp group agentrutier setweight 41
+lp group agentrutier setdisplayname "&#5ab0ff&lᴀ&#56acfb&lɢ&#52a7f8&lᴇ&#4ea3f4&lɴ&#4a9ef0&lᴛ&#469aec&l &#4395e9&lʀ&#3f91e5&lᴜ&#3b8ce1&lᴛ&#3788dd&lɪ&#3383da&lᴇ&#2f7fd6&lʀ"
+lp group agentrutier meta setprefix 41 "&#5ab0ff&lᴀ&#56acfb&lɢ&#52a7f8&lᴇ&#4ea3f4&lɴ&#4a9ef0&lᴛ&#469aec&l &#4395e9&lʀ&#3f91e5&lᴜ&#3b8ce1&lᴛ&#3788dd&lɪ&#3383da&lᴇ&#2f7fd6&lʀ &r"
+lp group agentrutier parent add politist
+lp group agentrutier permission set flowcity.payday.agentrutier true
 
 # --- Detectiv
 lp creategroup detectiv
@@ -60,358 +78,391 @@ lp group detectiv meta setprefix 41 "&#7f8cff&lᴅ&#7583f4&lᴇ&#6c79ea&lᴛ&#62
 lp group detectiv parent add politist
 lp group detectiv permission set flowcity.payday.detectiv true
 
-# --- Jandarm
-lp creategroup jandarm
-lp group jandarm setweight 40
-lp group jandarm setdisplayname "&#3a7bd5&lᴊ&#308adc&lᴀ&#2798e3&lɴ&#1da6ea&lᴅ&#13b5f1&lᴀ&#0ac4f8&lʀ&#00d2ff&lᴍ"
-lp group jandarm meta setprefix 40 "&#3a7bd5&lᴊ&#308adc&lᴀ&#2798e3&lɴ&#1da6ea&lᴅ&#13b5f1&lᴀ&#0ac4f8&lʀ&#00d2ff&lᴍ &r"
-lp group jandarm parent add default
-lp group jandarm permission set flowcity.payday.jandarm true
-lp group jandarm permission set flowcity.faction.politie true
-
-# --- Medic
-lp creategroup medic
-lp group medic setweight 40
-lp group medic setdisplayname "&#62d98f&lᴍ&#54d393&lᴇ&#46cc98&lᴅ&#39c69c&lɪ&#2bc0a0&lᴄ"
-lp group medic meta setprefix 40 "&#62d98f&lᴍ&#54d393&lᴇ&#46cc98&lᴅ&#39c69c&lɪ&#2bc0a0&lᴄ &r"
-lp group medic parent add default
-lp group medic permission set flowcity.payday.medic true
-
-# --- Pompier
-lp creategroup pompier
-lp group pompier setweight 40
-lp group pompier setdisplayname "&#ff6a3d&lᴘ&#fe7c39&lᴏ&#fd8d34&lᴍ&#fc9f30&lᴘ&#fbb12c&lɪ&#fac227&lᴇ&#f9d423&lʀ"
-lp group pompier meta setprefix 40 "&#ff6a3d&lᴘ&#fe7c39&lᴏ&#fd8d34&lᴍ&#fc9f30&lᴘ&#fbb12c&lɪ&#fac227&lᴇ&#f9d423&lʀ &r"
-lp group pompier parent add default
-lp group pompier permission set flowcity.payday.pompier true
-
-# --- Mecanic
-lp creategroup mecanic
-lp group mecanic setweight 40
-lp group mecanic setdisplayname "&#ff9a3c&lᴍ&#fb9139&lᴇ&#f88736&lᴄ&#f47e34&lᴀ&#f07531&lɴ&#ed6b2e&lɪ&#e9622b&lᴄ"
-lp group mecanic meta setprefix 40 "&#ff9a3c&lᴍ&#fb9139&lᴇ&#f88736&lᴄ&#f47e34&lᴀ&#f07531&lɴ&#ed6b2e&lɪ&#e9622b&lᴄ &r"
-lp group mecanic parent add default
-lp group mecanic permission set flowcity.payday.mecanic true
-
-# --- Taximetrist
-lp creategroup taximetrist
-lp group taximetrist setweight 40
-lp group taximetrist setdisplayname "&#ffe259&lᴛ&#ffdc58&lᴀ&#ffd657&lx&#ffd057&lɪ&#ffca56&lᴍ&#ffc455&lᴇ&#ffbf54&lᴛ&#ffb953&lʀ&#ffb353&lɪ&#ffad52&ls&#ffa751&lᴛ"
-lp group taximetrist meta setprefix 40 "&#ffe259&lᴛ&#ffdc58&lᴀ&#ffd657&lx&#ffd057&lɪ&#ffca56&lᴍ&#ffc455&lᴇ&#ffbf54&lᴛ&#ffb953&lʀ&#ffb353&lɪ&#ffad52&ls&#ffa751&lᴛ &r"
-lp group taximetrist parent add default
-lp group taximetrist permission set flowcity.payday.taximetrist true
-
-# --- Avocat
-lp creategroup avocat
-lp group avocat setweight 40
-lp group avocat setdisplayname "&#bdc3c7&lᴀ&#a0a8af&lᴠ&#838e97&lᴏ&#667380&lᴄ&#495968&lᴀ&#2c3e50&lᴛ"
-lp group avocat meta setprefix 40 "&#bdc3c7&lᴀ&#a0a8af&lᴠ&#838e97&lᴏ&#667380&lᴄ&#495968&lᴀ&#2c3e50&lᴛ &r"
-lp group avocat parent add default
-lp group avocat permission set flowcity.payday.avocat true
-
-# --- Procuror
-lp creategroup procuror
-lp group procuror setweight 40
-lp group procuror setdisplayname "&#c33764&lᴘ&#ab3566&lʀ&#943268&lᴏ&#7c306a&lᴄ&#642d6b&lᴜ&#4c2b6d&lʀ&#35286f&lᴏ&#1d2671&lʀ"
-lp group procuror meta setprefix 40 "&#c33764&lᴘ&#ab3566&lʀ&#943268&lᴏ&#7c306a&lᴄ&#642d6b&lᴜ&#4c2b6d&lʀ&#35286f&lᴏ&#1d2671&lʀ &r"
-lp group procuror parent add default
-lp group procuror permission set flowcity.payday.procuror true
-
-# --- Judecator
-lp creategroup judecator
-lp group judecator setweight 42
-lp group judecator setdisplayname "&#f7b733&lᴊ&#f8a930&lᴜ&#f89c2d&lᴅ&#f98e2a&lᴇ&#fa8026&lᴄ&#fa7323&lᴀ&#fb6520&lᴛ&#fb581d&lᴏ&#fc4a1a&lʀ"
-lp group judecator meta setprefix 42 "&#f7b733&lᴊ&#f8a930&lᴜ&#f89c2d&lᴅ&#f98e2a&lᴇ&#fa8026&lᴄ&#fa7323&lᴀ&#fb6520&lᴛ&#fb581d&lᴏ&#fc4a1a&lʀ &r"
-lp group judecator parent add default
-lp group judecator permission set flowcity.payday.judecator true
-
-# --- Jurnalist
-lp creategroup jurnalist
-lp group jurnalist setweight 40
-lp group jurnalist setdisplayname "&#56ccf2&lᴊ&#51c2f1&lᴜ&#4cb9f1&lʀ&#47b0f0&lɴ&#42a6f0&lᴀ&#3e9cef&lʟ&#3993ee&lɪ&#348aee&ls&#2f80ed&lᴛ"
-lp group jurnalist meta setprefix 40 "&#56ccf2&lᴊ&#51c2f1&lᴜ&#4cb9f1&lʀ&#47b0f0&lɴ&#42a6f0&lᴀ&#3e9cef&lʟ&#3993ee&lɪ&#348aee&ls&#2f80ed&lᴛ &r"
-lp group jurnalist parent add default
-lp group jurnalist permission set flowcity.payday.jurnalist true
-lp group jurnalist permission set flowcity.hype.cnn true
-
-# --- Bodyguard
-lp creategroup bodyguard
-lp group bodyguard setweight 40
-lp group bodyguard setdisplayname "&#434343&lʙ&#4e4e4e&lᴏ&#5a5a5a&lᴅ&#656565&lʏ&#707070&lɢ&#7c7c7c&lᴜ&#878787&lᴀ&#939393&lʀ&#9e9e9e&lᴅ"
-lp group bodyguard meta setprefix 40 "&#434343&lʙ&#4e4e4e&lᴏ&#5a5a5a&lᴅ&#656565&lʏ&#707070&lɢ&#7c7c7c&lᴜ&#878787&lᴀ&#939393&lʀ&#9e9e9e&lᴅ &r"
-lp group bodyguard parent add default
-lp group bodyguard permission set flowcity.payday.bodyguard true
-
-# --- Curier
-lp creategroup curier
-lp group curier setweight 40
-lp group curier setdisplayname "&#f5af19&lᴄ&#f49417&lᴜ&#f37916&lʀ&#f35d14&lɪ&#f24213&lᴇ&#f12711&lʀ"
-lp group curier meta setprefix 40 "&#f5af19&lᴄ&#f49417&lᴜ&#f37916&lʀ&#f35d14&lɪ&#f24213&lᴇ&#f12711&lʀ &r"
-lp group curier parent add default
-lp group curier permission set flowcity.payday.curier true
-
-# --- Sofer
-lp creategroup sofer
-lp group sofer setweight 40
-lp group sofer setdisplayname "&#2193b0&ls&#34a4bf&lᴏ&#47b4ce&lғ&#5ac4de&lᴇ&#6dd5ed&lʀ"
-lp group sofer meta setprefix 40 "&#2193b0&ls&#34a4bf&lᴏ&#47b4ce&lғ&#5ac4de&lᴇ&#6dd5ed&lʀ &r"
-lp group sofer parent add default
-lp group sofer permission set flowcity.payday.sofer true
-
-# --- Fermier
-lp creategroup fermier
-lp group fermier setweight 40
-lp group fermier setdisplayname "&#56ab2f&lғ&#64b438&lᴇ&#71bd40&lʀ&#7fc649&lᴍ&#8dce52&lɪ&#9ad75a&lᴇ&#a8e063&lʀ"
-lp group fermier meta setprefix 40 "&#56ab2f&lғ&#64b438&lᴇ&#71bd40&lʀ&#7fc649&lᴍ&#8dce52&lɪ&#9ad75a&lᴇ&#a8e063&lʀ &r"
-lp group fermier parent add default
-lp group fermier permission set flowcity.payday.fermier true
-
-# --- Miner
-lp creategroup miner
-lp group miner setweight 40
-lp group miner setdisplayname "&#757f9a&lᴍ&#8e96ae&lɪ&#a6aec1&lɴ&#bec6d4&lᴇ&#d7dde8&lʀ"
-lp group miner meta setprefix 40 "&#757f9a&lᴍ&#8e96ae&lɪ&#a6aec1&lɴ&#bec6d4&lᴇ&#d7dde8&lʀ &r"
-lp group miner parent add default
-lp group miner permission set flowcity.payday.miner true
-
-# --- Pescar
-lp creategroup pescar
-lp group pescar setweight 40
-lp group pescar setdisplayname "&#1cb5e0&lᴘ&#1691c1&lᴇ&#116da2&ls&#0b4884&lᴄ&#062465&lᴀ&#000046&lʀ"
-lp group pescar meta setprefix 40 "&#1cb5e0&lᴘ&#1691c1&lᴇ&#116da2&ls&#0b4884&lᴄ&#062465&lᴀ&#000046&lʀ &r"
-lp group pescar parent add default
-lp group pescar permission set flowcity.payday.pescar true
-
-# --- Vanzator
-lp creategroup vanzator
-lp group vanzator setweight 40
-lp group vanzator setdisplayname "&#fdbb2d&lᴠ&#debc42&lᴀ&#bebd58&lɴ&#9fbe6d&lᴢ&#80be83&lᴀ&#61bf98&lᴛ&#41c0ae&lᴏ&#22c1c3&lʀ"
-lp group vanzator meta setprefix 40 "&#fdbb2d&lᴠ&#debc42&lᴀ&#bebd58&lɴ&#9fbe6d&lᴢ&#80be83&lᴀ&#61bf98&lᴛ&#41c0ae&lᴏ&#22c1c3&lʀ &r"
-lp group vanzator parent add default
-lp group vanzator permission set flowcity.payday.vanzator true
-
-# --- Barman
-lp creategroup barman
-lp group barman setweight 40
-lp group barman setdisplayname "&#da22ff&lʙ&#cd25fc&lᴀ&#bf29f8&lʀ&#b22cf5&lᴍ&#a430f1&lᴀ&#9733ee&lɴ"
-lp group barman meta setprefix 40 "&#da22ff&lʙ&#cd25fc&lᴀ&#bf29f8&lʀ&#b22cf5&lᴍ&#a430f1&lᴀ&#9733ee&lɴ &r"
-lp group barman parent add default
-lp group barman permission set flowcity.payday.barman true
-
-# --- Mafiot
-lp creategroup mafiot
-lp group mafiot setweight 38
-lp group mafiot setdisplayname "&#232526&lᴍ&#402123&lᴀ&#5d1d20&lғ&#791a1d&lɪ&#96161a&lᴏ&#b31217&lᴛ"
-lp group mafiot meta setprefix 38 "&#232526&lᴍ&#402123&lᴀ&#5d1d20&lғ&#791a1d&lɪ&#96161a&lᴏ&#b31217&lᴛ &r"
-lp group mafiot parent add default
-
-# --- Gangster
-lp creategroup gangster
-lp group gangster setweight 38
-lp group gangster setdisplayname "&#1d976c&lɢ&#2ea577&lᴀ&#3fb382&lɴ&#50c18d&lɢ&#60cf98&ls&#71dda3&lᴛ&#82ebae&lᴇ&#93f9b9&lʀ"
-lp group gangster meta setprefix 38 "&#1d976c&lɢ&#2ea577&lᴀ&#3fb382&lɴ&#50c18d&lɢ&#60cf98&ls&#71dda3&lᴛ&#82ebae&lᴇ&#93f9b9&lʀ &r"
-lp group gangster parent add default
-
-# --- Trial Helper
-lp creategroup trialhelper
-lp group trialhelper setweight 58
-lp group trialhelper setdisplayname "&#a1ffce&lᴛ&#a9ffce&lʀ&#b1ffcf&lɪ&#b9ffcf&lᴀ&#c1ffcf&lʟ &#d2ffd0&lʜ&#daffd0&lᴇ&#e2ffd0&lʟ&#eaffd0&lᴘ&#f2ffd1&lᴇ&#faffd1&lʀ"
-lp group trialhelper meta setprefix 58 "&#a1ffce&lᴛ&#a9ffce&lʀ&#b1ffcf&lɪ&#b9ffcf&lᴀ&#c1ffcf&lʟ &#d2ffd0&lʜ&#daffd0&lᴇ&#e2ffd0&lʟ&#eaffd0&lᴘ&#f2ffd1&lᴇ&#faffd1&lʀ &r"
-lp group trialhelper parent add default
-lp group trialhelper permission set flowcity.hype.cnn true
-
-# --- Helper
-lp creategroup helper
-lp group helper setweight 60
-lp group helper setdisplayname "&#43e97b&lʜ&#41ec8d&lᴇ&#3fefa0&lʟ&#3cf3b2&lᴘ&#3af6c5&lᴇ&#38f9d7&lʀ"
-lp group helper meta setprefix 60 "&#43e97b&lʜ&#41ec8d&lᴇ&#3fefa0&lʟ&#3cf3b2&lᴘ&#3af6c5&lᴇ&#38f9d7&lʀ &r"
-lp group helper parent add trialhelper
-lp group helper permission set flowcity.hype.cnn true
-
-# --- Moderator
-lp creategroup moderator
-lp group moderator setweight 70
-lp group moderator setdisplayname "&#00c6ff&lᴍ&#00bcff&lᴏ&#00b1ff&lᴅ&#00a6ff&lᴇ&#009cff&lʀ&#0092ff&lᴀ&#0087ff&lᴛ&#007cff&lᴏ&#0072ff&lʀ"
-lp group moderator meta setprefix 70 "&#00c6ff&lᴍ&#00bcff&lᴏ&#00b1ff&lᴅ&#00a6ff&lᴇ&#009cff&lʀ&#0092ff&lᴀ&#0087ff&lᴛ&#007cff&lᴏ&#0072ff&lʀ &r"
-lp group moderator parent add helper
-lp group moderator permission set flowcity.hype.cnn.delete true
-lp group moderator permission set flowcity.hype.doc true
-lp group moderator permission set flowcity.fines.admin true
-lp group moderator permission set flowcity.houses.bypass true
-
-# --- Admin
-lp creategroup admin
-lp group admin setweight 80
-lp group admin setdisplayname "&#f857a6&lᴀ&#fa5792&lᴅ&#fc587f&lᴍ&#fd586c&lɪ&#ff5858&lɴ"
-lp group admin meta setprefix 80 "&#f857a6&lᴀ&#fa5792&lᴅ&#fc587f&lᴍ&#fd586c&lɪ&#ff5858&lɴ &r"
-lp group admin parent add moderator
-lp group admin permission set flowcity.hype.admin true
-lp group admin permission set flowcity.houses.admin true
-lp group admin permission set flowcity.payday.admin true
-lp group admin permission set flowcity.hype.clearlag true
-lp group admin permission set flowcity.hype.atm.nocard true
-
-# --- Head Admin
-lp creategroup headadmin
-lp group headadmin setweight 85
-lp group headadmin setdisplayname "&#ff0844&lʜ&#ff1b4d&lᴇ&#ff2e57&lᴀ&#ff4060&lᴅ &#ff6673&lᴀ&#ff797d&lᴅ&#ff8b86&lᴍ&#ff9e90&lɪ&#ffb199&lɴ"
-lp group headadmin meta setprefix 85 "&#ff0844&lʜ&#ff1b4d&lᴇ&#ff2e57&lᴀ&#ff4060&lᴅ &#ff6673&lᴀ&#ff797d&lᴅ&#ff8b86&lᴍ&#ff9e90&lɪ&#ffb199&lɴ &r"
-lp group headadmin parent add admin
-
-# --- Manager
-lp creategroup manager
-lp group manager setweight 90
-lp group manager setdisplayname "&#f83600&lᴍ&#f85006&lᴀ&#f86b0c&lɴ&#f88512&lᴀ&#f99f17&lɢ&#f9ba1d&lᴇ&#f9d423&lʀ"
-lp group manager meta setprefix 90 "&#f83600&lᴍ&#f85006&lᴀ&#f86b0c&lɴ&#f88512&lᴀ&#f99f17&lɢ&#f9ba1d&lᴇ&#f9d423&lʀ &r"
-lp group manager parent add headadmin
-
-# --- Co-Owner
-lp creategroup coowner
-lp group coowner setweight 95
-lp group coowner setdisplayname "&#ff5f6d&lᴄ&#ff6d6e&lᴏ&#ff7c6e&l-&#ff8a6f&lᴏ&#ff986f&lᴡ&#ffa670&lɴ&#ffb570&lᴇ&#ffc371&lʀ"
-lp group coowner meta setprefix 95 "&#ff5f6d&lᴄ&#ff6d6e&lᴏ&#ff7c6e&l-&#ff8a6f&lᴏ&#ff986f&lᴡ&#ffa670&lɴ&#ffb570&lᴇ&#ffc371&lʀ &r"
-lp group coowner parent add manager
-
-# --- Owner
-lp creategroup owner
-lp group owner setweight 100
-lp group owner setdisplayname "&#ff2d2d&lᴏ&#ff4e34&lᴡ&#ff703a&lɴ&#ff9240&lᴇ&#ffb347&lʀ"
-lp group owner meta setprefix 100 "&#ff2d2d&lᴏ&#ff4e34&lᴡ&#ff703a&lɴ&#ff9240&lᴇ&#ffb347&lʀ &r"
-lp group owner parent add coowner
-lp group owner permission set * true
-
-# ===== Ranguri noi: Politie, Mafie, EMS, Primarie (fara [ ]) =====
-# Politistul primeste si acces de ofiter (MDT + sesizari)
-lp group politist permission set flowcity.politie.officer true
-lp group politist permission set flowcity.mdt.use true
-
-# ----- Politie
-
 # --- Ofiter
 lp creategroup ofiter
 lp group ofiter setweight 42
-lp group ofiter setdisplayname "&#4da3ff&lᴏ&#4392f7&lғ&#3981ef&lɪ&#2f71e6&lᴛ&#2560de&lᴇ&#1b4fd6&lʀ"
-lp group ofiter meta setprefix 42 "&#4da3ff&lᴏ&#4392f7&lғ&#3981ef&lɪ&#2f71e6&lᴛ&#2560de&lᴇ&#1b4fd6&lʀ &r"
+lp group ofiter setdisplayname "&#4da3ff&lᴏ&#4495f3&lꜰ&#3b88e7&lɪ&#317ada&lᴛ&#286dce&lᴇ&#1f5fc2&lʀ"
+lp group ofiter meta setprefix 42 "&#4da3ff&lᴏ&#4495f3&lꜰ&#3b88e7&lɪ&#317ada&lᴛ&#286dce&lᴇ&#1f5fc2&lʀ &r"
 lp group ofiter parent add politist
-lp group ofiter permission set flowcity.politie.officer true
-lp group ofiter permission set flowcity.mdt.use true
 lp group ofiter permission set flowcity.payday.ofiter true
-
-# --- Agent Rutier
-lp creategroup agentrutier
-lp group agentrutier setweight 41
-lp group agentrutier setdisplayname "&#5ec8ff&lᴀ&#5ac1ff&lɢ&#55baff&lᴇ&#51b3ff&lɴ&#4dacff&lᴛ&#49a5ff&l &#449eff&lʀ&#4097ff&lᴜ&#3c90ff&lᴛ&#3889ff&lɪ&#3382ff&lᴇ&#2f7bff&lʀ"
-lp group agentrutier meta setprefix 41 "&#5ec8ff&lᴀ&#5ac1ff&lɢ&#55baff&lᴇ&#51b3ff&lɴ&#4dacff&lᴛ&#49a5ff&l &#449eff&lʀ&#4097ff&lᴜ&#3c90ff&lᴛ&#3889ff&lɪ&#3382ff&lᴇ&#2f7bff&lʀ &r"
-lp group agentrutier parent add politist
-lp group agentrutier permission set flowcity.politie.officer true
-lp group agentrutier permission set flowcity.mdt.use true
-lp group agentrutier permission set flowcity.payday.agentrutier true
 
 # --- Comisar
 lp creategroup comisar
 lp group comisar setweight 44
-lp group comisar setdisplayname "&#3b82f6&lᴄ&#3373e4&lᴏ&#2b65d2&lᴍ&#2256c0&lɪ&#1a47ae&ls&#12399c&lᴀ&#0a2a8a&lʀ"
-lp group comisar meta setprefix 44 "&#3b82f6&lᴄ&#3373e4&lᴏ&#2b65d2&lᴍ&#2256c0&lɪ&#1a47ae&ls&#12399c&lᴀ&#0a2a8a&lʀ &r"
+lp group comisar setdisplayname "&#3d8bff&lᴄ&#367eed&lᴏ&#3071da&lᴍ&#2a64c8&lɪ&#2358b6&ls&#1c4ba3&lᴀ&#163e91&lʀ"
+lp group comisar meta setprefix 44 "&#3d8bff&lᴄ&#367eed&lᴏ&#3071da&lᴍ&#2a64c8&lɪ&#2358b6&ls&#1c4ba3&lᴀ&#163e91&lʀ &r"
 lp group comisar parent add ofiter
+lp group comisar permission set flowcity.police.bodycam.manage true
 lp group comisar permission set flowcity.payday.comisar true
 
 # --- Sef Politie
 lp creategroup sefpolitie
 lp group sefpolitie setweight 46
-lp group sefpolitie setdisplayname "&#1e40af&ls&#2b4db7&lᴇ&#395abf&lғ&#4668c7&l &#5375cf&lᴘ&#6082d7&lᴏ&#6e8fdf&lʟ&#7b9ce7&lɪ&#88aaef&lᴛ&#96b7f7&lɪ&#a3c4ff&lᴇ"
-lp group sefpolitie meta setprefix 46 "&#1e40af&ls&#2b4db7&lᴇ&#395abf&lғ&#4668c7&l &#5375cf&lᴘ&#6082d7&lᴏ&#6e8fdf&lʟ&#7b9ce7&lɪ&#88aaef&lᴛ&#96b7f7&lɪ&#a3c4ff&lᴇ &r"
+lp group sefpolitie setdisplayname "&#2b6fe0&ls&#2868d4&lᴇ&#2561c9&lꜰ&#225abd&l &#1f53b1&lᴘ&#1c4ca6&lᴏ&#19469a&lʟ&#163f8e&lɪ&#133882&lᴛ&#103177&lɪ&#0d2a6b&lᴇ"
+lp group sefpolitie meta setprefix 46 "&#2b6fe0&ls&#2868d4&lᴇ&#2561c9&lꜰ&#225abd&l &#1f53b1&lᴘ&#1c4ca6&lᴏ&#19469a&lʟ&#163f8e&lɪ&#133882&lᴛ&#103177&lɪ&#0d2a6b&lᴇ &r"
 lp group sefpolitie parent add comisar
 lp group sefpolitie permission set flowcity.politie.admin true
 lp group sefpolitie permission set flowcity.mdt.admin true
+lp group sefpolitie permission set flowcity.radio.official.* true
 lp group sefpolitie permission set flowcity.payday.sefpolitie true
 
-# ----- Mafie
+# --- Jandarm
+lp creategroup jandarm
+lp group jandarm setweight 40
+lp group jandarm setdisplayname "&#5f8f5f&lᴊ&#578757&lᴀ&#4f7f4f&lɴ&#477747&lᴅ&#3f6f3f&lᴀ&#376737&lʀ&#2f5f2f&lᴍ"
+lp group jandarm meta setprefix 40 "&#5f8f5f&lᴊ&#578757&lᴀ&#4f7f4f&lɴ&#477747&lᴅ&#3f6f3f&lᴀ&#376737&lʀ&#2f5f2f&lᴍ &r"
+lp group jandarm parent add default
+lp group jandarm permission set flowcity.politie.officer true
+lp group jandarm permission set flowcity.police.* true
+lp group jandarm permission set flowcity.mdt.use true
+lp group jandarm permission set flowcity.faction.politie true
+lp group jandarm permission set flowcity.payday.jandarm true
 
-# --- Asociat
-lp creategroup asociat
-lp group asociat setweight 36
-lp group asociat setdisplayname "&#8a8a8a&lᴀ&#7f7f7f&ls&#757575&lᴏ&#6a6a6a&lᴄ&#5f5f5f&lɪ&#555555&lᴀ&#4a4a4a&lᴛ"
-lp group asociat meta setprefix 36 "&#8a8a8a&lᴀ&#7f7f7f&ls&#757575&lᴏ&#6a6a6a&lᴄ&#5f5f5f&lɪ&#555555&lᴀ&#4a4a4a&lᴛ &r"
-lp group asociat parent add default
-
-# --- Soldat
-lp creategroup soldat
-lp group soldat setweight 37
-lp group soldat setdisplayname "&#b11226&ls&#a01022&lᴏ&#8f0f1f&lʟ&#7e0d1b&lᴅ&#6d0c18&lᴀ&#5c0a14&lᴛ"
-lp group soldat meta setprefix 37 "&#b11226&ls&#a01022&lᴏ&#8f0f1f&lʟ&#7e0d1b&lᴅ&#6d0c18&lᴀ&#5c0a14&lᴛ &r"
-lp group soldat parent add asociat
-
-# --- Capo
-lp creategroup capo
-lp group capo setweight 38
-lp group capo setdisplayname "&#d4a017&lᴄ&#b6890f&lᴀ&#987108&lᴘ&#7a5a00&lᴏ"
-lp group capo meta setprefix 38 "&#d4a017&lᴄ&#b6890f&lᴀ&#987108&lᴘ&#7a5a00&lᴏ &r"
-lp group capo parent add soldat
-
-# --- Consigliere
-lp creategroup consigliere
-lp group consigliere setweight 39
-lp group consigliere setdisplayname "&#e6c15a&lᴄ&#ddb054&lᴏ&#d4a04e&lɴ&#ca9047&ls&#c17f41&lɪ&#b86e3b&lɢ&#af5e35&lʟ&#a64e2f&lɪ&#9c3d28&lᴇ&#932c22&lʀ&#8a1c1c&lᴇ"
-lp group consigliere meta setprefix 39 "&#e6c15a&lᴄ&#ddb054&lᴏ&#d4a04e&lɴ&#ca9047&ls&#c17f41&lɪ&#b86e3b&lɢ&#af5e35&lʟ&#a64e2f&lɪ&#9c3d28&lᴇ&#932c22&lʀ&#8a1c1c&lᴇ &r"
-lp group consigliere parent add capo
-
-# --- Don
-lp creategroup don
-lp group don setweight 40
-lp group don setdisplayname "&#ffd700&lᴅ&#bc6c00&lᴏ&#7a0000&lɴ"
-lp group don meta setprefix 40 "&#ffd700&lᴅ&#bc6c00&lᴏ&#7a0000&lɴ &r"
-lp group don parent add consigliere
-
-# ----- EMS
+# --- Medic
+lp creategroup medic
+lp group medic setweight 38
+lp group medic setdisplayname "&#ff6b6b&lᴍ&#f25b5b&lᴇ&#e44a4a&lᴅ&#d63a3a&lɪ&#c92a2a&lᴄ"
+lp group medic meta setprefix 38 "&#ff6b6b&lᴍ&#f25b5b&lᴇ&#e44a4a&lᴅ&#d63a3a&lɪ&#c92a2a&lᴄ &r"
+lp group medic parent add default
+lp group medic permission set flowcity.ems.officer true
+lp group medic permission set flowcity.kit.ems true
+lp group medic permission set flowcity.payday.medic true
 
 # --- Paramedic
 lp creategroup paramedic
 lp group paramedic setweight 40
-lp group paramedic setdisplayname "&#ff6b6b&lᴘ&#f76563&lᴀ&#ef5e5b&lʀ&#e75853&lᴀ&#e0524b&lᴍ&#d84c43&lᴇ&#d0463b&lᴅ&#c83f33&lɪ&#c0392b&lᴄ"
-lp group paramedic meta setprefix 40 "&#ff6b6b&lᴘ&#f76563&lᴀ&#ef5e5b&lʀ&#e75853&lᴀ&#e0524b&lᴍ&#d84c43&lᴇ&#d0463b&lᴅ&#c83f33&lɪ&#c0392b&lᴄ &r"
+lp group paramedic setdisplayname "&#ff6b6b&lᴘ&#fb6464&lᴀ&#f75c5c&lʀ&#f35555&lᴀ&#f04e4e&lᴍ&#ec4747&lᴇ&#e84040&lᴅ&#e43838&lɪ&#e03131&lᴄ"
+lp group paramedic meta setprefix 40 "&#ff6b6b&lᴘ&#fb6464&lᴀ&#f75c5c&lʀ&#f35555&lᴀ&#f04e4e&lᴍ&#ec4747&lᴇ&#e84040&lᴅ&#e43838&lɪ&#e03131&lᴄ &r"
 lp group paramedic parent add medic
-lp group paramedic permission set flowcity.ems.officer true
 lp group paramedic permission set flowcity.payday.paramedic true
 
 # --- Doctor
 lp creategroup doctor
 lp group doctor setweight 41
-lp group doctor setdisplayname "&#ffffff&lᴅ&#ffe1e1&lᴏ&#ffc4c4&lᴄ&#ffa6a6&lᴛ&#ff8989&lᴏ&#ff6b6b&lʀ"
-lp group doctor meta setprefix 41 "&#ffffff&lᴅ&#ffe1e1&lᴏ&#ffc4c4&lᴄ&#ffa6a6&lᴛ&#ff8989&lᴏ&#ff6b6b&lʀ &r"
+lp group doctor setdisplayname "&#ff8787&lᴅ&#f47474&lᴏ&#e96262&lᴄ&#df4f4f&lᴛ&#d43d3d&lᴏ&#c92a2a&lʀ"
+lp group doctor meta setprefix 41 "&#ff8787&lᴅ&#f47474&lᴏ&#e96262&lᴄ&#df4f4f&lᴛ&#d43d3d&lᴏ&#c92a2a&lʀ &r"
 lp group doctor parent add paramedic
+lp group doctor permission set flowcity.kit.ems.advanced true
 lp group doctor permission set flowcity.payday.doctor true
 
 # --- Sef Spital
 lp creategroup sefspital
 lp group sefspital setweight 42
-lp group sefspital setdisplayname "&#ff9a9a&ls&#f28c8c&lᴇ&#e67e7e&lғ&#d97070&l &#cd6262&ls&#c05353&lᴘ&#b44545&lɪ&#a73737&lᴛ&#9b2929&lᴀ&#8e1b1b&lʟ"
-lp group sefspital meta setprefix 42 "&#ff9a9a&ls&#f28c8c&lᴇ&#e67e7e&lғ&#d97070&l &#cd6262&ls&#c05353&lᴘ&#b44545&lɪ&#a73737&lᴛ&#9b2929&lᴀ&#8e1b1b&lʟ &r"
+lp group sefspital setdisplayname "&#e03131&ls&#d52d2d&lᴇ&#c92a2a&lꜰ&#be2626&l &#b32222&ls&#a71f1f&lᴘ&#9c1b1b&lɪ&#911717&lᴛ&#851414&lᴀ&#7a1010&lʟ"
+lp group sefspital meta setprefix 42 "&#e03131&ls&#d52d2d&lᴇ&#c92a2a&lꜰ&#be2626&l &#b32222&ls&#a71f1f&lᴘ&#9c1b1b&lɪ&#911717&lᴛ&#851414&lᴀ&#7a1010&lʟ &r"
 lp group sefspital parent add doctor
-lp group sefspital permission set flowcity.ems.admin true
+lp group sefspital permission set flowcity.kit.ems.command true
 lp group sefspital permission set flowcity.payday.sefspital true
 
-# ----- Primarie
+# --- Pompier
+lp creategroup pompier
+lp group pompier setweight 39
+lp group pompier setdisplayname "&#ff922b&lᴘ&#f98626&lᴏ&#f27922&lᴍ&#ec6d1d&lᴘ&#e66118&lɪ&#df5414&lᴇ&#d9480f&lʀ"
+lp group pompier meta setprefix 39 "&#ff922b&lᴘ&#f98626&lᴏ&#f27922&lᴍ&#ec6d1d&lᴘ&#e66118&lɪ&#df5414&lᴇ&#d9480f&lʀ &r"
+lp group pompier parent add default
+lp group pompier permission set flowcity.kit.fire true
+lp group pompier permission set flowcity.kit.fire.firefighter true
+lp group pompier permission set flowcity.payday.pompier true
+
+# --- Pompier Senior
+lp creategroup pompiersenior
+lp group pompiersenior setweight 40
+lp group pompiersenior setdisplayname "&#ff922b&lᴘ&#fa8c29&lᴏ&#f68626&lᴍ&#f17f24&lᴘ&#ec7921&lɪ&#e8731f&lᴇ&#e36d1d&lʀ&#de661a&l &#d96018&ls&#d55a16&lᴇ&#d05413&lɴ&#cb4d11&lɪ&#c7470e&lᴏ&#c2410c&lʀ"
+lp group pompiersenior meta setprefix 40 "&#ff922b&lᴘ&#fa8c29&lᴏ&#f68626&lᴍ&#f17f24&lᴘ&#ec7921&lɪ&#e8731f&lᴇ&#e36d1d&lʀ&#de661a&l &#d96018&ls&#d55a16&lᴇ&#d05413&lɴ&#cb4d11&lɪ&#c7470e&lᴏ&#c2410c&lʀ &r"
+lp group pompiersenior parent add pompier
+lp group pompiersenior permission set flowcity.kit.fire.senior true
+
+# --- Sef Pompieri
+lp creategroup sefpompieri
+lp group sefpompieri setweight 41
+lp group sefpompieri setdisplayname "&#e8590c&ls&#de550d&lᴇ&#d4510d&lꜰ&#cb4d0e&l &#c1490e&lᴘ&#b7450f&lᴏ&#ad410f&lᴍ&#a33d10&lᴘ&#993910&lɪ&#903511&lᴇ&#863111&lʀ&#7c2d12&lɪ"
+lp group sefpompieri meta setprefix 41 "&#e8590c&ls&#de550d&lᴇ&#d4510d&lꜰ&#cb4d0e&l &#c1490e&lᴘ&#b7450f&lᴏ&#ad410f&lᴍ&#a33d10&lᴘ&#993910&lɪ&#903511&lᴇ&#863111&lʀ&#7c2d12&lɪ &r"
+lp group sefpompieri parent add pompiersenior
+lp group sefpompieri permission set flowcity.kit.fire.chief true
 
 # --- Functionar
 lp creategroup functionar
 lp group functionar setweight 40
-lp group functionar setdisplayname "&#6dd5ed&lғ&#65cee6&lᴜ&#5cc6df&lɴ&#54bfd9&lᴄ&#4bb8d2&lᴛ&#43b0cb&lɪ&#3aa9c4&lᴏ&#32a2be&lɴ&#299ab7&lᴀ&#2193b0&lʀ"
-lp group functionar meta setprefix 40 "&#6dd5ed&lғ&#65cee6&lᴜ&#5cc6df&lɴ&#54bfd9&lᴄ&#4bb8d2&lᴛ&#43b0cb&lɪ&#3aa9c4&lᴏ&#32a2be&lɴ&#299ab7&lᴀ&#2193b0&lʀ &r"
+lp group functionar setdisplayname "&#94d82d&lꜰ&#8ed029&lᴜ&#88c926&lɴ&#81c122&lᴄ&#7bba1f&lᴛ&#75b21b&lɪ&#6fab18&lᴏ&#68a314&lɴ&#629c11&lᴀ&#5c940d&lʀ"
+lp group functionar meta setprefix 40 "&#94d82d&lꜰ&#8ed029&lᴜ&#88c926&lɴ&#81c122&lᴄ&#7bba1f&lᴛ&#75b21b&lɪ&#6fab18&lᴏ&#68a314&lɴ&#629c11&lᴀ&#5c940d&lʀ &r"
 lp group functionar parent add default
+lp group functionar permission set flowcity.cityservices.clerk true
 lp group functionar permission set flowcity.payday.functionar true
 
 # --- Viceprimar
 lp creategroup viceprimar
 lp group viceprimar setweight 44
-lp group viceprimar setdisplayname "&#74ebd5&lᴠ&#6edfd5&lɪ&#67d2d5&lᴄ&#61c6d5&lᴇ&#5ab9d5&lᴘ&#54add5&lʀ&#4da0d5&lɪ&#4794d5&lᴍ&#4087d5&lᴀ&#3a7bd5&lʀ"
-lp group viceprimar meta setprefix 44 "&#74ebd5&lᴠ&#6edfd5&lɪ&#67d2d5&lᴄ&#61c6d5&lᴇ&#5ab9d5&lᴘ&#54add5&lʀ&#4da0d5&lɪ&#4794d5&lᴍ&#4087d5&lᴀ&#3a7bd5&lʀ &r"
+lp group viceprimar setdisplayname "&#82c91e&lᴠ&#7abd1c&lɪ&#72b11a&lᴄ&#6aa517&lᴇ&#629915&lᴘ&#5b8d13&lʀ&#538111&lɪ&#4b750e&lᴍ&#43690c&lᴀ&#3b5d0a&lʀ"
+lp group viceprimar meta setprefix 44 "&#82c91e&lᴠ&#7abd1c&lɪ&#72b11a&lᴄ&#6aa517&lᴇ&#629915&lᴘ&#5b8d13&lʀ&#538111&lɪ&#4b750e&lᴍ&#43690c&lᴀ&#3b5d0a&lʀ &r"
 lp group viceprimar parent add functionar
 lp group viceprimar permission set flowcity.payday.viceprimar true
 
 # --- Primar
 lp creategroup primar
 lp group primar setweight 46
-lp group primar setdisplayname "&#f9d423&lᴘ&#f5bc1c&lʀ&#f1a415&lɪ&#ee8c0e&lᴍ&#ea7407&lᴀ&#e65c00&lʀ"
-lp group primar meta setprefix 46 "&#f9d423&lᴘ&#f5bc1c&lʀ&#f1a415&lɪ&#ee8c0e&lᴍ&#ea7407&lᴀ&#e65c00&lʀ &r"
+lp group primar setdisplayname "&#69db7c&lᴘ&#5dcb70&lʀ&#50bb63&lɪ&#44aa57&lᴍ&#379a4a&lᴀ&#2b8a3e&lʀ"
+lp group primar meta setprefix 46 "&#69db7c&lᴘ&#5dcb70&lʀ&#50bb63&lɪ&#44aa57&lᴍ&#379a4a&lᴀ&#2b8a3e&lʀ &r"
 lp group primar parent add viceprimar
+lp group primar permission set flowcity.cityservices.admin true
 lp group primar permission set flowcity.payday.primar true
+
+# --- Avocat
+lp creategroup avocat
+lp group avocat setweight 36
+lp group avocat setdisplayname "&#ced4da&lᴀ&#c0c6cc&lᴠ&#b1b8bf&lᴏ&#a3aab1&lᴄ&#949ca4&lᴀ&#868e96&lᴛ"
+lp group avocat meta setprefix 36 "&#ced4da&lᴀ&#c0c6cc&lᴠ&#b1b8bf&lᴏ&#a3aab1&lᴄ&#949ca4&lᴀ&#868e96&lᴛ &r"
+lp group avocat parent add default
+lp group avocat permission set flowcity.payday.avocat true
+
+# --- Procuror
+lp creategroup procuror
+lp group procuror setweight 37
+lp group procuror setdisplayname "&#adb5bd&lᴘ&#9fa7ae&lʀ&#9098a0&lᴏ&#828a91&lᴄ&#747b83&lᴜ&#666d74&lʀ&#575e66&lᴏ&#495057&lʀ"
+lp group procuror meta setprefix 37 "&#adb5bd&lᴘ&#9fa7ae&lʀ&#9098a0&lᴏ&#828a91&lᴄ&#747b83&lᴜ&#666d74&lʀ&#575e66&lᴏ&#495057&lʀ &r"
+lp group procuror parent add avocat
+lp group procuror permission set flowcity.payday.procuror true
+
+# --- Judecator
+lp creategroup judecator
+lp group judecator setweight 38
+lp group judecator setdisplayname "&#868e96&lᴊ&#798188&lᴜ&#6d747b&lᴅ&#60676d&lᴇ&#545a60&lᴄ&#474c52&lᴀ&#3a3f44&lᴛ&#2e3237&lᴏ&#212529&lʀ"
+lp group judecator meta setprefix 38 "&#868e96&lᴊ&#798188&lᴜ&#6d747b&lᴅ&#60676d&lᴇ&#545a60&lᴄ&#474c52&lᴀ&#3a3f44&lᴛ&#2e3237&lᴏ&#212529&lʀ &r"
+lp group judecator parent add procuror
+lp group judecator permission set flowcity.payday.judecator true
+
+# --- Jurnalist
+lp creategroup jurnalist
+lp group jurnalist setweight 35
+lp group jurnalist setdisplayname "&#74c0fc&lᴊ&#69b6f5&lᴜ&#5dacee&lʀ&#52a2e6&lɴ&#4698df&lᴀ&#3b8fd8&lʟ&#3085d0&lɪ&#247bc9&ls&#1971c2&lᴛ"
+lp group jurnalist meta setprefix 35 "&#74c0fc&lᴊ&#69b6f5&lᴜ&#5dacee&lʀ&#52a2e6&lɴ&#4698df&lᴀ&#3b8fd8&lʟ&#3085d0&lɪ&#247bc9&ls&#1971c2&lᴛ &r"
+lp group jurnalist parent add default
+lp group jurnalist permission set flowcity.hype.cnn true
+lp group jurnalist permission set flowcity.kit.cnn true
+lp group jurnalist permission set flowcity.ads.moderate true
+lp group jurnalist permission set flowcity.payday.jurnalist true
+
+# --- Mecanic
+lp creategroup mecanic
+lp group mecanic setweight 35
+lp group mecanic setdisplayname "&#ffa94d&lᴍ&#fba140&lᴇ&#f79833&lᴄ&#f29026&lᴀ&#ee881a&lɴ&#ea7f0d&lɪ&#e67700&lᴄ"
+lp group mecanic meta setprefix 35 "&#ffa94d&lᴍ&#fba140&lᴇ&#f79833&lᴄ&#f29026&lᴀ&#ee881a&lɴ&#ea7f0d&lɪ&#e67700&lᴄ &r"
+lp group mecanic parent add default
+lp group mecanic permission set flowcity.tuning.mechanic true
+lp group mecanic permission set flowcity.kit.mechanic true
+lp group mecanic permission set flowcity.payday.mecanic true
+
+# --- Taximetrist
+lp creategroup taximetrist
+lp group taximetrist setweight 35
+lp group taximetrist setdisplayname "&#ffe066&lᴛ&#fed85c&lᴀ&#fccf52&lx&#fac747&lɪ&#f9be3d&lᴍ&#f8b633&lᴇ&#f6ae29&lᴛ&#f4a51f&lʀ&#f39d14&lɪ&#f2940a&ls&#f08c00&lᴛ"
+lp group taximetrist meta setprefix 35 "&#ffe066&lᴛ&#fed85c&lᴀ&#fccf52&lx&#fac747&lɪ&#f9be3d&lᴍ&#f8b633&lᴇ&#f6ae29&lᴛ&#f4a51f&lʀ&#f39d14&lɪ&#f2940a&ls&#f08c00&lᴛ &r"
+lp group taximetrist parent add default
+lp group taximetrist permission set flowcity.taxi.driver true
+lp group taximetrist permission set flowcity.payday.taximetrist true
+
+# --- Bodyguard
+lp creategroup bodyguard
+lp group bodyguard setweight 34
+lp group bodyguard setdisplayname "&#868e96&lʙ&#7c848b&lᴏ&#727980&lᴅ&#676e76&lʏ&#5d646b&lɢ&#535a60&lᴜ&#484f56&lᴀ&#3e444b&lʀ&#343a40&lᴅ"
+lp group bodyguard meta setprefix 34 "&#868e96&lʙ&#7c848b&lᴏ&#727980&lᴅ&#676e76&lʏ&#5d646b&lɢ&#535a60&lᴜ&#484f56&lᴀ&#3e444b&lʀ&#343a40&lᴅ &r"
+lp group bodyguard parent add default
+lp group bodyguard permission set flowcity.payday.bodyguard true
+
+# --- Curier
+lp creategroup curier
+lp group curier setweight 34
+lp group curier setdisplayname "&#ffc078&lᴄ&#faab62&lᴜ&#f6974d&lʀ&#f18237&lɪ&#ed6e22&lᴇ&#e8590c&lʀ"
+lp group curier meta setprefix 34 "&#ffc078&lᴄ&#faab62&lᴜ&#f6974d&lʀ&#f18237&lɪ&#ed6e22&lᴇ&#e8590c&lʀ &r"
+lp group curier parent add default
+lp group curier permission set flowcity.payday.curier true
+
+# --- Sofer
+lp creategroup sofer
+lp group sofer setweight 34
+lp group sofer setdisplayname "&#a5d8ff&ls&#83c2f5&lᴏ&#60abea&lꜰ&#3e94e0&lᴇ&#1c7ed6&lʀ"
+lp group sofer meta setprefix 34 "&#a5d8ff&ls&#83c2f5&lᴏ&#60abea&lꜰ&#3e94e0&lᴇ&#1c7ed6&lʀ &r"
+lp group sofer parent add default
+lp group sofer permission set flowcity.payday.sofer true
+
+# --- Fermier
+lp creategroup fermier
+lp group fermier setweight 34
+lp group fermier setdisplayname "&#b2f2bb&lꜰ&#9ce4a7&lᴇ&#86d693&lʀ&#70c880&lᴍ&#5bba6c&lɪ&#45ac58&lᴇ&#2f9e44&lʀ"
+lp group fermier meta setprefix 34 "&#b2f2bb&lꜰ&#9ce4a7&lᴇ&#86d693&lʀ&#70c880&lᴍ&#5bba6c&lɪ&#45ac58&lᴇ&#2f9e44&lʀ &r"
+lp group fermier parent add default
+lp group fermier permission set flowcity.payday.fermier true
+
+# --- Miner
+lp creategroup miner
+lp group miner setweight 34
+lp group miner setdisplayname "&#ced4da&lᴍ&#adb3b9&lɪ&#8c9298&lɴ&#6a7178&lᴇ&#495057&lʀ"
+lp group miner meta setprefix 34 "&#ced4da&lᴍ&#adb3b9&lɪ&#8c9298&lɴ&#6a7178&lᴇ&#495057&lʀ &r"
+lp group miner parent add default
+lp group miner permission set flowcity.payday.miner true
+
+# --- Pescar
+lp creategroup pescar
+lp group pescar setweight 34
+lp group pescar setdisplayname "&#99e9f2&lᴘ&#7dd5e0&lᴇ&#61c1ce&ls&#44adbd&lᴄ&#2899ab&lᴀ&#0c8599&lʀ"
+lp group pescar meta setprefix 34 "&#99e9f2&lᴘ&#7dd5e0&lᴇ&#61c1ce&ls&#44adbd&lᴄ&#2899ab&lᴀ&#0c8599&lʀ &r"
+lp group pescar parent add default
+lp group pescar permission set flowcity.payday.pescar true
+
+# --- Vanzator
+lp creategroup vanzator
+lp group vanzator setweight 34
+lp group vanzator setdisplayname "&#ffd8a8&lᴠ&#fac392&lᴀ&#f4af7c&lɴ&#ef9a66&lᴢ&#e98651&lᴀ&#e4713b&lᴛ&#de5d25&lᴏ&#d9480f&lʀ"
+lp group vanzator meta setprefix 34 "&#ffd8a8&lᴠ&#fac392&lᴀ&#f4af7c&lɴ&#ef9a66&lᴢ&#e98651&lᴀ&#e4713b&lᴛ&#de5d25&lᴏ&#d9480f&lʀ &r"
+lp group vanzator parent add default
+lp group vanzator permission set flowcity.payday.vanzator true
+
+# --- Barman
+lp creategroup barman
+lp group barman setweight 34
+lp group barman setdisplayname "&#eebefa&lʙ&#dea3ec&lᴀ&#cd88de&lʀ&#bd6cd1&lᴍ&#ac51c3&lᴀ&#9c36b5&lɴ"
+lp group barman meta setprefix 34 "&#eebefa&lʙ&#dea3ec&lᴀ&#cd88de&lʀ&#bd6cd1&lᴍ&#ac51c3&lᴀ&#9c36b5&lɴ &r"
+lp group barman parent add default
+lp group barman permission set flowcity.payday.barman true
+
+# --- Asociat
+lp creategroup asociat
+lp group asociat setweight 30
+lp group asociat setdisplayname "&#868e96&lᴀ&#7c848c&ls&#727981&lᴏ&#686f76&lᴄ&#5d656c&lɪ&#535a62&lᴀ&#495057&lᴛ"
+lp group asociat meta setprefix 30 "&#868e96&lᴀ&#7c848c&ls&#727981&lᴏ&#686f76&lᴄ&#5d656c&lɪ&#535a62&lᴀ&#495057&lᴛ &r"
+lp group asociat parent add default
+
+# --- Soldat
+lp creategroup soldat
+lp group soldat setweight 31
+lp group soldat setdisplayname "&#adb5bd&ls&#959ca4&lᴏ&#7d848b&lʟ&#646b72&lᴅ&#4c5359&lᴀ&#343a40&lᴛ"
+lp group soldat meta setprefix 31 "&#adb5bd&ls&#959ca4&lᴏ&#7d848b&lʟ&#646b72&lᴅ&#4c5359&lᴀ&#343a40&lᴛ &r"
+lp group soldat parent add asociat
+
+# --- Capo
+lp creategroup capo
+lp group capo setweight 32
+lp group capo setdisplayname "&#c92a2a&lᴄ&#a62121&lᴀ&#821919&lᴘ&#5f1010&lᴏ"
+lp group capo meta setprefix 32 "&#c92a2a&lᴄ&#a62121&lᴀ&#821919&lᴘ&#5f1010&lᴏ &r"
+lp group capo parent add soldat
+
+# --- Consigliere
+lp creategroup consigliere
+lp group consigliere setweight 33
+lp group consigliere setdisplayname "&#a61e4d&lᴄ&#9d1c49&lᴏ&#941b44&lɴ&#8a1940&ls&#81173c&lɪ&#781638&lɢ&#6f1433&lʟ&#66122f&lɪ&#5c102b&lᴇ&#530f26&lʀ&#4a0d22&lᴇ"
+lp group consigliere meta setprefix 33 "&#a61e4d&lᴄ&#9d1c49&lᴏ&#941b44&lɴ&#8a1940&ls&#81173c&lɪ&#781638&lɢ&#6f1433&lʟ&#66122f&lɪ&#5c102b&lᴇ&#530f26&lʀ&#4a0d22&lᴇ &r"
+lp group consigliere parent add capo
+
+# --- Don
+lp creategroup don
+lp group don setweight 34
+lp group don setdisplayname "&#7a1010&lᴅ&#4a0a0a&lᴏ&#1a0505&lɴ"
+lp group don meta setprefix 34 "&#7a1010&lᴅ&#4a0a0a&lᴏ&#1a0505&lɴ &r"
+lp group don parent add consigliere
+
+# --- Trial Helper
+lp creategroup trialhelper
+lp group trialhelper setweight 58
+lp group trialhelper setdisplayname "&#63e6be&lᴛ&#5de3ba&lʀ&#57e1b7&lɪ&#51deb3&lᴀ&#4bdbb0&lʟ&#45d9ac&l &#3ed6a9&lʜ&#38d4a5&lᴇ&#32d1a2&lʟ&#2cce9e&lᴘ&#26cc9b&lᴇ&#20c997&lʀ"
+lp group trialhelper meta setprefix 58 "&#63e6be&lᴛ&#5de3ba&lʀ&#57e1b7&lɪ&#51deb3&lᴀ&#4bdbb0&lʟ&#45d9ac&l &#3ed6a9&lʜ&#38d4a5&lᴇ&#32d1a2&lʟ&#2cce9e&lᴘ&#26cc9b&lᴇ&#20c997&lʀ &r"
+lp group trialhelper parent add default
+lp group trialhelper permission set flowcity.fadmin.helper true
+lp group trialhelper permission set flowcity.hype.cnn true
+
+# --- Helper
+lp creategroup helper
+lp group helper setweight 60
+lp group helper setdisplayname "&#38d9a9&lʜ&#2fcf9f&lᴇ&#26c595&lʟ&#1eba8c&lᴘ&#15b082&lᴇ&#0ca678&lʀ"
+lp group helper meta setprefix 60 "&#38d9a9&lʜ&#2fcf9f&lᴇ&#26c595&lʟ&#1eba8c&lᴘ&#15b082&lᴇ&#0ca678&lʀ &r"
+lp group helper parent add trialhelper
+lp group helper permission set flowcity.fadmin.helper true
+
+# --- Moderator
+lp creategroup moderator
+lp group moderator setweight 70
+lp group moderator setdisplayname "&#4dabf7&lᴍ&#47a5f3&lᴏ&#41a0ef&lᴅ&#3b9aeb&lᴇ&#3494e6&lʀ&#2e8fe2&lᴀ&#2889de&lᴛ&#2284da&lᴏ&#1c7ed6&lʀ"
+lp group moderator meta setprefix 70 "&#4dabf7&lᴍ&#47a5f3&lᴏ&#41a0ef&lᴅ&#3b9aeb&lᴇ&#3494e6&lʀ&#2e8fe2&lᴀ&#2889de&lᴛ&#2284da&lᴏ&#1c7ed6&lʀ &r"
+lp group moderator parent add helper
+lp group moderator permission set flowcity.fadmin.moderator true
+lp group moderator permission set flowcity.hype.cnn.delete true
+lp group moderator permission set flowcity.fines.admin true
+lp group moderator permission set flowcity.houses.bypass true
+lp group moderator permission set flowcity.ads.moderate true
+lp group moderator permission set flowcity.id.list true
+
+# --- Admin
+lp creategroup admin
+lp group admin setweight 80
+lp group admin setdisplayname "&#ff6b6b&lᴀ&#f25b5b&lᴅ&#e44a4a&lᴍ&#d63a3a&lɪ&#c92a2a&lɴ"
+lp group admin meta setprefix 80 "&#ff6b6b&lᴀ&#f25b5b&lᴅ&#e44a4a&lᴍ&#d63a3a&lɪ&#c92a2a&lɴ &r"
+lp group admin parent add moderator
+lp group admin permission set flowcity.fadmin.administrator true
+lp group admin permission set flowcity.houses.admin true
+lp group admin permission set flowcity.payday.admin true
+lp group admin permission set flowcity.hype.admin true
+lp group admin permission set flowcity.fjobs.admin true
+lp group admin permission set flowcity.kit.admin true
+lp group admin permission set flowcity.items.admin true
+lp group admin permission set flowcity.announcements.view true
+lp group admin permission set flowcity.announcements.create true
+
+# --- Head Admin
+lp creategroup headadmin
+lp group headadmin setweight 85
+lp group headadmin setdisplayname "&#ff8787&lʜ&#f57b81&lᴇ&#eb707a&lᴀ&#e16474&lᴅ&#d7586d&l &#ce4d67&lᴀ&#c44160&lᴅ&#ba355a&lᴍ&#b02a53&lɪ&#a61e4d&lɴ"
+lp group headadmin meta setprefix 85 "&#ff8787&lʜ&#f57b81&lᴇ&#eb707a&lᴀ&#e16474&lᴅ&#d7586d&l &#ce4d67&lᴀ&#c44160&lᴅ&#ba355a&lᴍ&#b02a53&lɪ&#a61e4d&lɴ &r"
+lp group headadmin parent add admin
+lp group headadmin permission set flowcity.announcements.broadcast true
+lp group headadmin permission set flowcity.announcements.manage true
+lp group headadmin permission set flowcity.garaje.admin true
+lp group headadmin permission set flowcity.stores.admin true
+lp group headadmin permission set flowcity.bank.admin true
+lp group headadmin permission set flowcity.fpay.admin true
+lp group headadmin permission set flowcity.shop.admin true
+lp group headadmin permission set flowcity.id.admin true
+
+# --- Manager
+lp creategroup manager
+lp group manager setweight 90
+lp group manager setdisplayname "&#da77f2&lᴍ&#d06ce8&lᴀ&#c561de&lɴ&#bb56d4&lᴀ&#b14cc9&lɢ&#a641bf&lᴇ&#9c36b5&lʀ"
+lp group manager meta setprefix 90 "&#da77f2&lᴍ&#d06ce8&lᴀ&#c561de&lɴ&#bb56d4&lᴀ&#b14cc9&lɢ&#a641bf&lᴇ&#9c36b5&lʀ &r"
+lp group manager parent add headadmin
+lp group manager permission set flowcity.fadmin.manager true
+lp group manager permission set flowcity.fadmin.permissions true
+lp group manager permission set flowcity.auto.admin true
+lp group manager permission set flowcity.dealer.admin true
+lp group manager permission set flowcity.tuning.admin true
+lp group manager permission set flowcity.gates.admin true
+lp group manager permission set flowcity.permits.admin true
+lp group manager permission set flowcity.cityservices.admin true
+lp group manager permission set flowcity.mdt.admin true
+lp group manager permission set flowcity.radio.admin true
+lp group manager permission set flowcity.help.admin true
+lp group manager permission set flowcity.battlepass.admin true
+lp group manager permission set flowcity.notify.admin true
+lp group manager permission set flowcity.beginner.admin true
+lp group manager permission set flowcity.charger.admin true
+lp group manager permission set flowcity.mecanic.admin true
+lp group manager permission set flowcity.ads.admin true
+lp group manager permission set flowcity.gps.admin true
+
+# --- Co-Owner
+lp creategroup coowner
+lp group coowner setweight 95
+lp group coowner setdisplayname "&#ffd43b&lᴄ&#fdca33&lᴏ&#fbbf2a&l-&#f9b522&lᴏ&#f6ab19&lᴡ&#f4a111&lɴ&#f29608&lᴇ&#f08c00&lʀ"
+lp group coowner meta setprefix 95 "&#ffd43b&lᴄ&#fdca33&lᴏ&#fbbf2a&l-&#f9b522&lᴏ&#f6ab19&lᴡ&#f4a111&lɴ&#f29608&lᴇ&#f08c00&lʀ &r"
+lp group coowner parent add manager
+lp group coowner permission set flowcity.fadmin.developer true
+lp group coowner permission set flowcity.notify.founder true
+lp group coowner permission set flowcity.announce.founder true
+lp group coowner permission set flowcity.announcements.broadcast true
+lp group coowner permission set flowcity.update true
+lp group coowner permission set flowcity.lpsetup true
+
+# --- Owner
+lp creategroup owner
+lp group owner setweight 100
+lp group owner setdisplayname "&#ffd43b&lᴏ&#ffb338&lᴡ&#ff9235&lɴ&#ff7232&lᴇ&#ff512f&lʀ"
+lp group owner meta setprefix 100 "&#ffd43b&lᴏ&#ffb338&lᴡ&#ff9235&lɴ&#ff7232&lᴇ&#ff512f&lʀ &r"
+lp group owner parent add coowner
+lp group owner permission set flowcity.fadmin.owner true
+lp group owner permission set * true
