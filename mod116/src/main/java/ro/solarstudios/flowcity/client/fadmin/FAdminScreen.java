@@ -24,7 +24,6 @@ import ro.solarstudios.flowcity.module.JsonClientModule;
  * Design: FTheme/FUi (paleta violet/albastru), desenat integral din cod.
  */
 public final class FAdminScreen extends FlowScreen {
-    private static final int NAVW = 112;
     private static final int S_DASH = 0;
     private static final int S_PLAYERS = 1;
     private static final int S_MOD = 2;
@@ -51,9 +50,9 @@ public final class FAdminScreen extends FlowScreen {
     private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP", "Live Announcements", "Battle Pass", "Notificări", "PayDay", "FLOWCITY BANK", "Permise", "Magazine", "Dealership", "Kituri"};
     private static final String[] ICON = {"grid", "eye", "flag", "star-line", "bell", "route", "star", "layers", "gear", "clock", "compass", "pencil", "search", "pin", "bell", "star", "bell", "card", "card", "flag", "layers", "route", "star"};
     private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash", "live_view", "bp_view", "notify_view", "payday_view", "bank_view", "city_view", "store_view", "auto_view", "kit_view"};
-    /** Grupurile din bara laterala, in ordinea din spec; fiecare grup afiseaza doar modulele permise. */
-    private static final String[] GROUP = {"GENERAL", "PLAYER MANAGEMENT", "MODERATION", "STAFF", "ECONOMY", "ROLEPLAY SYSTEMS", "SERVER", "REPORTS"};
-    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS, S_VEH}, {S_MOD}, {S_STAFF, S_PERM}, {S_ECON, S_PAY, S_BANK}, {S_JOBS, S_RP, S_LIVE, S_BP, S_NOTIF, S_CITY, S_STORE, S_AUTO, S_KIT}, {S_SYS, S_LOGS, S_EDIT}, {S_REP}};
+    /** Cele 9 categorii din bara laterala (spec); fiecare afiseaza doar modulele permise nivelului de staff. */
+    private static final String[] GROUP = {"OVERVIEW", "PLAYER MANAGEMENT", "MODERATION", "STAFF", "ECONOMY", "ROLEPLAY SYSTEMS", "VEHICLE MANAGEMENT", "COMMUNITY", "SYSTEM"};
+    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS}, {S_MOD, S_REP}, {S_STAFF, S_PERM}, {S_ECON, S_PAY, S_BANK, S_JOBS}, {S_RP, S_CITY, S_STORE}, {S_VEH, S_AUTO}, {S_LIVE, S_BP, S_NOTIF, S_KIT}, {S_SYS, S_LOGS, S_EDIT}};
     /** Accentul FAdmin: portocaliu cu galben (spec). Se aplica si pe componentele comune prin FTheme.accent. */
     private static final int ORANGE = 0xFFFF8A1F;
     private static final int ORANGE_DIM = 0xFFC66A12;
@@ -75,6 +74,14 @@ public final class FAdminScreen extends FlowScreen {
     private String tip;
 
     private int sec = S_DASH;
+    // cadru nou: bara laterala restransa, panou notificari, tranzitii
+    private boolean navCollapsed;
+    private float navAnim;
+    private boolean notifOpen;
+    private long notifReadTs;
+    private float fade = 0f;
+    private float openFade = 0f;
+    private long lastDashPoll;
     private long lastPoll;
     private long refreshAt;
     private boolean asked;
@@ -130,7 +137,7 @@ public final class FAdminScreen extends FlowScreen {
     private int bh;
 
     public FAdminScreen() {
-        super("FAdmin", 590, 420);
+        super("FAdmin", 720, 450);
     }
 
     @Override
@@ -147,7 +154,7 @@ public final class FAdminScreen extends FlowScreen {
     @Override
     protected List<TextFieldWidget> fields() {
         List<TextFieldWidget> f = new ArrayList<>();
-        if (confirmRun != null) return f;
+        if (confirmRun != null || notifOpen) return f;
         switch (sec) {
             case S_SEARCH:
                 f.add(search);
@@ -379,6 +386,8 @@ public final class FAdminScreen extends FlowScreen {
             return;
         }
         sec = target;
+        fade = 0f;
+        notifOpen = false;
         search.setValue("");
         reason.setValue("");
         amount.setValue("");
@@ -519,24 +528,32 @@ public final class FAdminScreen extends FlowScreen {
             FAdminClient.ask("rp");
         }
         tip = null;
+        if (sec != S_DASH && now - lastDashPoll > 20000 && allowed()) {
+            lastDashPoll = now;
+            FAdminClient.ask("dash");
+        }
+        if (sec == S_DASH) lastDashPoll = now;
+        fade = FTheme.to(fade, 1f, 0.016f, 9f);
+        openFade = FTheme.to(openFade, 1f, 0.016f, 6f);
+        navAnim = FTheme.to(navAnim, navCollapsed ? 1f : 0f, 0.016f, 10f);
+        int navW = FAdminLayout.navWidth(navAnim);
         Gfx.rrect(ms, 0, 0, width, height, 0, FTheme.SCRIM);
         FTheme.shadow(ms, px, py, pw, ph, 14f);
         FTheme.panel(ms, px, py, pw, ph, 14f, FTheme.BG, FTheme.LINE);
-        sidebar(ms, mx, my);
-        x0 = px + NAVW + 14;
-        y0 = py + 14;
-        cw = pw - NAVW - 28;
-        bh = ph - 62;
+        header(ms, mx, my);
+        sidebar(ms, mx, my, navW);
+        int[] cr = FAdminLayout.content(px, py, pw, ph, navW);
+        x0 = cr[0];
+        y0 = cr[1];
+        cw = cr[2];
+        bh = ph - FAdminLayout.HEADER_H - 10 - 32 - FAdminLayout.STATUS_H - 8;
+        statusBar(ms);
         if (!allowed()) {
             FUi.empty(ms, "close", asked ? "Fără acces" : "Se încarcă...", asked ? "Nu ai un nivel de staff FAdmin." : "", x0 + cw / 2f, py + ph / 2f, 260f);
             return;
         }
-        String sub = "Nivel: " + s(me(), "label");
-        if (sec == S_DASH && FAdminClient.dash != null && !s(FAdminClient.dash, "version").isEmpty()) {
-            sub = "v" + s(FAdminClient.dash, "version") + " · uptime " + uptime((long) n(FAdminClient.dash, "uptime")) + " · " + sub;
-        }
         tx(ms, NAME[sec], x0, y0 + 14, 13f, FTheme.TEXT);
-        tr(ms, sub, x0 + cw, y0 + 12, 7.4f, FTheme.MUTED);
+        tr(ms, "Nivel: " + s(me(), "label"), x0 + cw, y0 + 12, 7.4f, FTheme.MUTED);
         FTheme.divider(ms, x0, y0 + 22, cw);
         int by = y0 + 32;
         switch (sec) {
@@ -555,6 +572,9 @@ public final class FAdminScreen extends FlowScreen {
             case S_RP: drawRp(ms, by, mx, my); break;
             default: drawPerm(ms, by, mx, my); break;
         }
+        float cover = Math.max(1f - fade, 1f - openFade);
+        if (cover > 0.02f) Gfx.rrect(ms, x0 - 6, y0 + 24, cw + 12, bh + 14, 6f, FTheme.alpha(FTheme.BG, (int) (230 * cover)));
+        if (notifOpen) drawNotif(ms, mx, my);
         drawTip(ms, mx, my);
         if (confirmRun != null) drawConfirm(ms, mx, my);
     }
@@ -619,57 +639,156 @@ public final class FAdminScreen extends FlowScreen {
         return super.keyPressed(key, scan, mods);
     }
 
-    private void sidebar(GuiGraphics ms, int mx, int my) {
-        Gfx.rrect(ms, px + 1, py + 1, NAVW, ph - 2, 13f, FTheme.BG2);
-        Gfx.rrect(ms, px + NAVW, py + 8, 1, ph - 16, 0, FTheme.LINE);
-        FTheme.caption(ms, "FLOWCITY", px + 16, py + 24, FTheme.MUTED);
-        tx(ms, "FAdmin", px + 16, py + 42, 15f, FTheme.TEXT);
+    private long[] noticeTs() {
+        List<JsonObject> l = arr(FAdminClient.dash, "notices");
+        long[] r = new long[l.size()];
+        for (int i = 0; i < r.length; i++) r[i] = (long) n(l.get(i), "ts");
+        return r;
+    }
+
+    private void header(GuiGraphics ms, int mx, int my) {
+        float hy = py + 1;
+        Gfx.rrect(ms, px + 1, hy, pw - 2, FAdminLayout.HEADER_H, 13f, FTheme.BG2);
+        Gfx.rrect(ms, px + 8, hy + FAdminLayout.HEADER_H - 1, pw - 16, 1, 0, FTheme.LINE);
+        Gfx.rrect(ms, px + 12, hy + 7, 16, 16, 5f, ORANGE);
+        tx(ms, "F", px + 16.5f, hy + 19, 11f, 0xFF101216);
+        tx(ms, "FADMIN CONTROL CENTER", px + 36, hy + 14, 9f, FTheme.TEXT);
+        Gfx.text(ms, "FLOWCITY", px + 36, hy + 24, 5.8f, FTheme.MUTED, 0, true, 1f);
+        float rx = px + pw - 10;
+        // inchide
+        FUi.iconButton(ms, "fa-x", "close", rx - 18, hy + 6, 18, false, mx, my);
+        hit((int) rx - 18, (int) hy + 6, 18, 18, this::onClose);
+        rx -= 24;
+        if (!allowed()) return;
+        // avatar + nume + rang
+        String nm = s(me(), "name");
+        String lab = s(me(), "label");
+        float tw = Math.max(Gfx.width(clip(nm, 90, 7.2f, true), 7.2f, true), Gfx.width(lab, 6.2f, true));
+        rx -= tw;
+        tx(ms, clip(nm, 90, 7.2f, true), rx, hy + 13, 7.2f, FTheme.TEXT);
+        Gfx.text(ms, lab, rx, hy + 22, 6.2f, ORANGE, 0, true, 0f);
+        rx -= 8 + 18;
+        Gfx.disc(ms, rx + 9, hy + 15, 9f, FTheme.PANEL_HI);
+        Gfx.text(ms, nm.isEmpty() ? "?" : nm.substring(0, 1).toUpperCase(Locale.ROOT), rx + 9, hy + 18.4f, 8f, FTheme.TEXT, 1, true, 0f);
+        rx -= 10;
+        // notificari
+        int unread = FAdminLayout.unread(noticeTs(), notifReadTs);
+        FUi.iconButton(ms, "fa-bell", "bell", rx - 18, hy + 6, 18, notifOpen, mx, my);
+        hit((int) rx - 18, (int) hy + 6, 18, 18, () -> notifOpen = !notifOpen);
+        if (unread > 0) {
+            Gfx.disc(ms, rx - 2, hy + 8, 4.6f, FTheme.DANGER);
+            Gfx.text(ms, FAdminLayout.badge(unread), rx - 2, hy + 10.2f, 5.6f, FTheme.TEXT, 1, true, 0f);
+        }
+        rx -= 24;
+        // cautare globala
+        FUi.iconButton(ms, "fa-gs-h", "search", rx - 18, hy + 6, 18, sec == S_SEARCH, mx, my);
+        if (has("dash")) hit((int) rx - 18, (int) hy + 6, 18, 18, () -> go(S_SEARCH));
+        rx -= 28;
+        // status server (doar date reale)
+        JsonObject d = FAdminClient.dash;
+        if (d != null) {
+            double tps = n(d, "tps");
+            String st = (int) n(d, "online") + "/" + (int) n(d, "max") + (tps >= 0 ? " · " + String.format(Locale.US, "%.1f TPS", tps) : "");
+            float w = Gfx.width(st, 6.8f, true) + 22;
+            Gfx.rrect(ms, rx - w, hy + 8, w, 14, 7f, FTheme.alpha(FTheme.OK, 40));
+            Gfx.disc(ms, rx - w + 9, hy + 15, 2.6f, tps >= 0 && tps < 15 ? FTheme.WARN : FTheme.OK);
+            Gfx.text(ms, st, rx - w + 16, hy + 17.6f, 6.8f, FTheme.TEXT, 0, true, 0f);
+        }
+    }
+
+    private void statusBar(GuiGraphics ms) {
+        float y = py + ph - FAdminLayout.STATUS_H - 1;
+        Gfx.rrect(ms, px + 8, y, pw - 16, 1, 0, FTheme.LINE);
+        JsonObject d = FAdminClient.dash;
+        String l = d == null ? "se încarcă..." : (s(d, "version").isEmpty() ? "" : "v" + s(d, "version") + " · ") + "uptime " + uptime((long) n(d, "uptime"));
+        Gfx.text(ms, l, px + 14, y + 10, 6.4f, FTheme.FAINT, 0, true, 0f);
+        if (d != null) Gfx.text(ms, (int) n(d, "ramUsed") + " / " + (int) n(d, "ramMax") + " MB RAM · refresh automat", px + pw - 14, y + 10, 6.4f, FTheme.FAINT, 2, true, 0f);
+    }
+
+    private void drawNotif(GuiGraphics ms, int mx, int my) {
+        float w = 230f;
+        float x = px + pw - w - 40;
+        float y = py + FAdminLayout.HEADER_H + 4;
+        List<JsonObject> l = arr(FAdminClient.dash, "notices");
+        int rows = Math.min(7, l.size());
+        float h = 40 + Math.max(1, rows) * 17;
+        hit(0, 0, width, height, () -> notifOpen = false);
+        FTheme.shadow(ms, x, y, w, h, 10f);
+        FTheme.panel(ms, x, y, w, h, 10f, FTheme.GLASS_HI, FTheme.LINE);
+        hit((int) x, (int) y, (int) w, (int) h, () -> {
+        });
+        FTheme.caption(ms, "NOTIFICĂRI", x + 10, y + 15, FTheme.MUTED);
+        long maxTs = 0;
+        for (JsonObject r : l) maxTs = Math.max(maxTs, (long) n(r, "ts"));
+        final long mark = maxTs;
+        btn(ms, "fa-nread", "Citite", null, x + w - 54, y + 5, 46, 14, FUi.GHOST, !l.isEmpty(), mx, my, () -> notifReadTs = mark);
+        if (l.isEmpty()) t(ms, "Nicio alertă în ultimele 24 de ore.", x + 10, y + 36, 7.2f, FTheme.FAINT);
+        for (int i = 0; i < rows; i++) {
+            JsonObject r = l.get(i);
+            float ry = y + 28 + i * 17;
+            boolean fresh = (long) n(r, "ts") > notifReadTs;
+            int c = "HIGH".equals(s(r, "sev")) || "CRITICAL".equals(s(r, "sev")) ? FTheme.DANGER : FTheme.WARN;
+            Gfx.disc(ms, x + 14, ry + 6, 2.6f, fresh ? c : FTheme.FAINT);
+            t(ms, clip(s(r, "text"), w - 70, 7f, false), x + 24, mid(ry, 12, 7f), 7f, fresh ? FTheme.TEXT : FTheme.MUTED);
+            tr(ms, ago((long) n(r, "ts")), x + w - 10, mid(ry, 12, 6.4f), 6.4f, FTheme.FAINT);
+        }
+    }
+
+    private void sidebar(GuiGraphics ms, int mx, int my, int navW) {
+        float top = py + FAdminLayout.HEADER_H + 1;
+        float bot = py + ph - FAdminLayout.STATUS_H - 2;
+        boolean wide = navW > 90;
+        Gfx.rrect(ms, px + navW, top + 6, 1, bot - top - 12, 0, FTheme.LINE);
         int cnt = 0;
         int groups = 0;
         for (int[] g : GROUP_SEC) {
-            boolean any = false;
-            for (int i : g) if (has(NEED[i])) {
-                cnt++;
-                any = true;
-            }
-            if (any) groups++;
+            int v = FAdminLayout.visibleCount(g, this::has2);
+            cnt += v;
+            if (v > 0) groups++;
         }
-        int avail = ph - 52 - 66;
-        int cap = groups * 11;
-        int step = Math.max(15, Math.min(24, (avail - cap) / Math.max(1, cnt)));
+        float avail = bot - top - 30;
+        int step = (int) Math.max(14, Math.min(22, (avail - groups * (wide ? 11 : 5)) / Math.max(1, cnt)));
         int ih = step - 2;
-        int y = py + 52;
+        float y = top + 6;
         for (int g = 0; g < GROUP_SEC.length; g++) {
-            boolean any = false;
-            for (int i : GROUP_SEC[g]) if (has(NEED[i])) any = true;
-            if (!any) continue;
-            Gfx.text(ms, GROUP[g], px + 14, y + 7, 5.6f, FTheme.FAINT, 0, true, 0.4f);
-            y += 11;
+            if (FAdminLayout.visibleCount(GROUP_SEC[g], this::has2) == 0) continue;
+            if (wide) {
+                Gfx.text(ms, GROUP[g], px + 14, y + 7, 5.6f, FTheme.FAINT, 0, true, 0.4f);
+                y += 11;
+            } else {
+                Gfx.rrect(ms, px + 8, y + 2, navW - 16, 1, 0, FTheme.LINE);
+                y += 5;
+            }
             for (int i : GROUP_SEC[g]) {
                 if (!has(NEED[i])) continue;
                 boolean sel = sec == i;
-                boolean hot = in(mx, my, px + 8, y, NAVW - 16, ih);
+                boolean hot = in(mx, my, px + 6, y, navW - 12, ih);
                 float h = FUi.hot("fa-nav" + i, hot);
                 if (sel) {
-                    Gfx.rrect(ms, px + 8, y, NAVW - 16, ih, 4f, FTheme.alpha(ORANGE, 46));
-                    Gfx.rrect(ms, px + 8, y + (ih - 10) / 2, 2, 10, 1f, ORANGE);
+                    Gfx.rrect(ms, px + 6, y, navW - 12, ih, 4f, FTheme.alpha(ORANGE, 46));
+                    Gfx.rrect(ms, px + 6, y + (ih - 10) / 2f, 2, 10, 1f, ORANGE);
                 } else if (h > 0.01f) {
-                    Gfx.rrect(ms, px + 8, y, NAVW - 16, ih, 4f, FTheme.alpha(0xFFFFFFFF, (int) (14 * h)));
+                    Gfx.rrect(ms, px + 6, y, navW - 12, ih, 4f, FTheme.alpha(0xFFFFFFFF, (int) (14 * h)));
                 }
-                FUi.icon(ms, ICON[i], px + 22, y + ih / 2, 11, sel ? ORANGE : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h));
-                Gfx.text(ms, NAME[i], px + 34, mid(y, ih, 7.2f), 7.2f, sel ? FTheme.TEXT : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h), 0, true, 0f);
+                FUi.icon(ms, ICON[i], px + (wide ? 20 : navW / 2f), y + ih / 2f, 11, sel ? ORANGE : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h));
+                if (wide) Gfx.text(ms, NAME[i], px + 32, mid(y, ih, 7.2f), 7.2f, sel ? FTheme.TEXT : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h), 0, true, 0f);
+                if (!wide && hot) tip = NAME[i];
                 final int target = i;
-                hit(px + 8, y, NAVW - 16, ih, () -> go(target));
+                hit(px + 6, (int) y, navW - 12, ih, () -> go(target));
                 y += step;
             }
         }
-        // jos: nivel + inchide
-        if (allowed()) {
-            Gfx.rrect(ms, px + 10, py + ph - 62, NAVW - 20, 24, 8f, FTheme.PANEL);
-            tx(ms, clip(s(me(), "name"), NAVW - 36, 7.2f, true), px + 18, py + ph - 54, 7.2f, FTheme.TEXT);
-            Gfx.text(ms, s(me(), "label"), px + 18, py + ph - 45, 6.4f, ORANGE, 0, true, 0f);
-        }
-        btn(ms, "fa-close", "Închide", "close", px + 10, py + ph - 32, NAVW - 20, 22, FUi.GHOST, true, mx, my, this::onClose);
+        // jos: restrange / extinde
+        float by = bot - 20;
+        boolean hv = in(mx, my, px + 6, by, navW - 12, 18);
+        Gfx.rrect(ms, px + 6, by, navW - 12, 18, 5f, FTheme.alpha(0xFFFFFFFF, hv ? 22 : 10));
+        FUi.icon(ms, navCollapsed ? "chev-right" : "chev-left", px + (wide ? 20 : navW / 2f), by + 9, 10, FTheme.MUTED);
+        if (wide) Gfx.text(ms, "Restrânge", px + 32, mid(by, 18, 6.8f), 6.8f, FTheme.MUTED, 0, true, 0f);
+        hit(px + 6, (int) by, navW - 12, 18, () -> navCollapsed = !navCollapsed);
+    }
+
+    private boolean has2(int i) {
+        return has(NEED[i]);
     }
 
     // ------------------------------------------------------------------ dashboard
