@@ -51,6 +51,50 @@ dependencies {
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
 }
 
+// ---- Jar-in-Jar: varianta "-JIJ" a modului, cu Vehicle + Framework incluse in META-INF/jarjar (se instaleaza un singur fisier).
+// Jar-ul normal ramane neschimbat. Versiunile sunt cele din dependintele de mai sus.
+configurations {
+    jij {
+        transitive = false
+        canBeConsumed = false
+    }
+}
+dependencies {
+    jij 'curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233'
+    jij 'curse.maven:framework-549225:6531428'
+}
+
+def jijMetaDir = layout.buildDirectory.dir('jij-meta')
+tasks.register('jijMeta') {
+    outputs.dir(jijMetaDir)
+    doLast {
+        def jars = []
+        configurations.jij.resolvedConfiguration.resolvedArtifacts.each { a ->
+            def id = a.moduleVersion.id
+            jars << [identifier : [group: id.group, artifact: id.name],
+                     version    : [range: "[${id.version},)".toString(), artifactVersion: id.version],
+                     path       : "META-INF/jarjar/${a.file.name}".toString(),
+                     isObfuscated: false]
+        }
+        def dir = jijMetaDir.get().dir('META-INF/jarjar').asFile
+        dir.mkdirs()
+        new File(dir, 'metadata.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: jars]))
+    }
+}
+
+tasks.register('jarJij', Jar) {
+    group = 'build'
+    description = 'FlowCityCore + Vehicle/Framework incluse (Jar-in-Jar)'
+    dependsOn 'reobfJar', 'jijMeta'
+    archiveBaseName = 'FlowCityCore-1.20.1'
+    archiveClassifier = 'JIJ'
+    from({ zipTree(tasks.named('jar', Jar).get().archiveFile) })
+    from(configurations.jij) { into 'META-INF/jarjar' }
+    from(jijMetaDir)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.named('build').configure { dependsOn 'jarJij' }
+
 tasks.named('jar', Jar).configure {
     manifest {
         attributes([
