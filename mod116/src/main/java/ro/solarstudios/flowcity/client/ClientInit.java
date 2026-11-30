@@ -39,6 +39,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.city.CityClient.register();
         ro.solarstudios.flowcity.store.StoreClient.register();
         ro.solarstudios.flowcity.auto.AutoClient.register();
+        ro.solarstudios.flowcity.kits.KitClient.register();
         ro.solarstudios.flowcity.auto.TuneClient.register();
         ro.solarstudios.flowcity.mdt.MdtClient.register();
         ro.solarstudios.flowcity.hype.HypeClient.register();

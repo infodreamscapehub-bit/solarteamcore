@@ -252,6 +252,7 @@ public final class FAdminModule extends JsonModule {
         if (cityMod != null && cityMod.canSeeAdmin(p)) caps.add("city_view");
         if (p.isOp() || p.hasPermission("flowcity.stores.admin")) caps.add("store_view");
         if (p.isOp() || p.hasPermission("flowcity.auto.admin")) caps.add("auto_view");
+        if (p.isOp() || p.hasPermission("flowcity.kit.admin")) caps.add("kit_view");
         o.add("caps", caps);
         JsonArray lvls = new JsonArray();
         for (FAdminLevel l : FAdminLevel.values()) {

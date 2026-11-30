@@ -159,6 +159,12 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         return pr != null && pr.inShift() ? pr.job : "";
     }
 
+    /** Id-ul jobului curent al jucatorului ("" daca nu are job); folosit de kituri. */
+    public String currentJobId(Player p) {
+        FJobsData.Profile pr = store == null ? null : store.peek(p.getUniqueId());
+        return pr == null || pr.job == null ? "" : pr.job;
+    }
+
     /** Nivelul profesional la jobul curent (0 daca nu are job). */
     public int currentJobLevel(Player p) {
         FJobsData.Profile pr = store == null ? null : store.peek(p.getUniqueId());

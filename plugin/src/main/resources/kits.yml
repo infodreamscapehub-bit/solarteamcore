@@ -1,0 +1,13 @@
+# FlowCity Kituri — setari globale. Kiturile in sine (continut, cooldown, acces) se editeaza din FAdmin > Kituri (kits-defs.json).
+enabled: true
+# Ce se intampla cand inventarul e plin la revendicare: "store" = kitul merge in depozitul de revendicare (il ridici din meniu),
+# "deny" = revendicarea e refuzata si cooldown-ul NU se consuma. Fiecare kit poate suprascrie valoarea.
+full-inventory: store
+# Cate livrari pot astepta in depozit pe jucator.
+max-stored: 20
+# Pauza minima intre doua revendicari ale aceluiasi jucator (anti spam-click), in milisecunde.
+min-gap-ms: 700
+# Fusul orar pentru resetarile zilnice/saptamanale (gol = fusul serverului), ex. Europe/Bucharest.
+timezone: ""
+# Notificare FlowCity la primirea unui kit.
+notify: true

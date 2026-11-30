@@ -503,6 +503,12 @@ public final class MdtModule extends JsonModule implements Listener {
         return admin(p) ? MAX_RANK : 1;
     }
 
+    /** Gradul MDT al jucatorului pentru kituri: 0 = nu e ofiter inregistrat (adminii nu primesc grad automat). */
+    public int kitRank(UUID u) {
+        Officer o = officers.get(u);
+        return o == null ? 0 : o.rank;
+    }
+
     private int rankOf(UUID u) {
         Officer o = officers.get(u);
         return o == null ? 1 : o.rank;

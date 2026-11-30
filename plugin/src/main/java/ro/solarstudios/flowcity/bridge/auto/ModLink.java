@@ -34,9 +34,18 @@ public final class ModLink {
     }
 
     public static JsonObject call(String sub, String args) {
+        return callRoot("auto", sub, args);
+    }
+
+    /** Ca {@link #call(String, String)}, dar pe alta ramura a comenzii fccars (ex. "kit"); raspunsul vine tot prin "fcauto rep". */
+    public static JsonObject callRoot(String root, String sub, JsonObject spec) {
+        return callRoot(root, sub, spec == null ? "" : b64(spec.toString()));
+    }
+
+    public static JsonObject callRoot(String root, String sub, String args) {
         int id = ++tx;
         RESULTS.remove(id);
-        String cmd = "fccars auto " + sub + " " + id + (args == null || args.isEmpty() ? "" : " " + args);
+        String cmd = "fccars " + root + " " + sub + " " + id + (args == null || args.isEmpty() ? "" : " " + args);
         try {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
         } catch (RuntimeException ex) {

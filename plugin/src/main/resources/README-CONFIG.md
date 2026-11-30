@@ -8,6 +8,7 @@ Datele jocului se salveaza separat in `*-data.yml` si in baza de date SQLite a p
 | `config.yml` | Setari generale: numele serverului, TAB, canal mod, actualizari |
 | `hype.yml` | HUD (stiluri, rank LuckPerms, prefix/sufix), ATM, joburi, roata, livrari, documente, amenzi (`mdt:`) |
 | `help.yml` | `/help`: categorii, comenzi, permisiuni, culori gradient, **small caps** (`smallcaps: true/false`) |
+| `kits.yml` | Kituri: inventar plin (depozit/refuz), pauză anti-spam, fus orar, notificări (kiturile se editează din FAdmin) |
 | `payday.yml` | PayDay: interval, AFK, salariu de baza, taxa, salarii pe grup (`flowcity.payday.<grup>`) |
 | `bank.yml` | Banca: credite, dobanzi, economii |
 | `mecanic.yml` | Mecanic NPC: preturi reparatie, ITP, RCA |

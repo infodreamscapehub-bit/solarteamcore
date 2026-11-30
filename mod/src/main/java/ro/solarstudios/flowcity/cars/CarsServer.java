@@ -1609,6 +1609,7 @@ public final class CarsServer {
                                         return 1;
                                     })))))))))
             .then(AutoServer.command())
+            .then(KitServer.command())
             .then(Commands.literal("tune").then(Commands.argument("player", EntityArgument.player())
                 .then(Commands.argument("car", IntegerArgumentType.integer(1))
                     .then(Commands.argument("mode", StringArgumentType.word())
