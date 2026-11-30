@@ -13,6 +13,7 @@ import org.bukkit.entity.Villager;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import ro.solarstudios.flowcity.bridge.auto.ModLink;
 import ro.solarstudios.flowcity.bridge.fjobs.FJobDef;
 
 /**
@@ -93,18 +94,72 @@ public final class TaxiActivity extends BaseActivity<TaxiActivity.St> implements
     @Override
     protected void onStart(Player p, FJobDef jd, St s) {
         s.nextOffer = System.currentTimeMillis() + 3000;
+        if (jobCarOn(jd)) spawnJobCar(p, jd);
     }
 
     @Override
     protected void onEnd(Player p, FJobDef jd, St s) {
         removePassenger(s);
         unmarkVehicle(s);
+        endJobCar(p.getUniqueId());
     }
 
     @Override
     protected void onQuit(Player p, St s) {
         removePassenger(s);
         unmarkVehicle(s);
+        if (p != null) endJobCar(p.getUniqueId());
+    }
+
+    // ------------------------------------------------------------------ offroader de taxi (job-car)
+
+    /** player -> entitatea masinii de serviciu (cunoscuta dupa ce modul a asezat soferul in ea). */
+    private static final java.util.Map<java.util.UUID, java.util.UUID> JOBCAR = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<java.util.UUID> JOBCAR_PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private boolean jobCarOn(FJobDef jd) {
+        return jd.cb("job-car", true) && vehMode(jd);
+    }
+
+    private void spawnJobCar(Player p, FJobDef jd) {
+        endJobCar(p.getUniqueId());
+        if (p.isInsideVehicle()) p.leaveVehicle();
+        Location l = p.getLocation();
+        JsonObject spec = new JsonObject();
+        spec.addProperty("player", p.getUniqueId().toString());
+        spec.addProperty("type", jd.cs("job-car-entity", "vehicle:off_roader"));
+        spec.addProperty("until", System.currentTimeMillis() + jd.cd("job-car-max-hours", 8) * 3600_000L);
+        spec.addProperty("noreturn", true);
+        JsonObject at = new JsonObject();
+        at.addProperty("x", l.getX());
+        at.addProperty("y", l.getY());
+        at.addProperty("z", l.getZ());
+        at.addProperty("yaw", l.getYaw());
+        spec.add("at", at);
+        spec.add("back", at);
+        JsonObject cfg = new JsonObject();
+        cfg.addProperty("color", (int) jd.cd("job-car-color", 0xF4C20D));
+        spec.add("config", cfg);
+        JsonObject r = ModLink.call("td.spawn", spec);
+        if (!ModLink.ok(r)) {
+            String why = r != null && r.has("msg") ? r.get("msg").getAsString() : "modul nu raspunde";
+            api.toast(p, jd.name, "Nu am putut scoate masina de serviciu: " + why + ". Urca-te intr-un vehicul si continua.");
+            return;
+        }
+        JOBCAR_PENDING.add(p.getUniqueId());
+        org.bukkit.Bukkit.getScheduler().runTaskLater(org.bukkit.Bukkit.getPluginManager().getPlugin("FlowCityBridge"), () -> {
+            JOBCAR_PENDING.remove(p.getUniqueId());
+            Entity v = VehicleLink.drivenBy(p);
+            if (v != null) JOBCAR.put(p.getUniqueId(), v.getUniqueId());
+        }, 10L);
+        api.toast(p, jd.name, "Ai primit un offroader de taxi. Foloseste-l pentru comenzi.");
+    }
+
+    private static void endJobCar(java.util.UUID u) {
+        if (JOBCAR.remove(u) == null && !JOBCAR_PENDING.remove(u)) return;
+        JsonObject spec = new JsonObject();
+        spec.addProperty("player", u.toString());
+        ModLink.call("td.end", spec);
     }
 
     private void removePassenger(St s) {
@@ -126,7 +181,12 @@ public final class TaxiActivity extends BaseActivity<TaxiActivity.St> implements
     }
 
     private boolean vehicleOk(Player p, FJobDef jd) {
-        if (vehMode(jd)) return VehicleLink.drivenBy(p) != null;
+        if (vehMode(jd)) {
+            Entity d = VehicleLink.drivenBy(p);
+            if (d == null) return false;
+            java.util.UUID jc = JOBCAR.get(p.getUniqueId());
+            return jc == null || jc.equals(d.getUniqueId());
+        }
         return !jd.cb("require-vehicle", false) || p.isInsideVehicle();
     }
 
@@ -137,6 +197,7 @@ public final class TaxiActivity extends BaseActivity<TaxiActivity.St> implements
     @Override
     public String canStart(Player p, FJobDef jd) {
         cfgVehicle(jd);
+        if (jobCarOn(jd)) return null; // masina de serviciu apare la start
         if (vehMode(jd) && VehicleLink.drivenBy(p) == null) {
             return VehicleLink.modVehicle(p) != null
                 ? "Trebuie sa fii SOFERUL vehiculului (locul din fata), nu pasager, ca sa incepi tura de taxi."

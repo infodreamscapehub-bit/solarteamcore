@@ -53,6 +53,7 @@ import ro.solarstudios.flowcity.bridge.fjobs.act.JobActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.LumberjackActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.MechanicActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.MinerActivity;
+import ro.solarstudios.flowcity.bridge.fjobs.act.DairyActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.PostmanActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.TaxiActivity;
 import ro.solarstudios.flowcity.bridge.fjobs.act.WindowsActivity;
@@ -186,7 +187,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         challenges = new Challenges(this);
         for (JobActivity a : new JobActivity[] {new ElectricianActivity(this), new WindowsActivity(this), new GarbageActivity(this), new CourierActivity(this),
             new TaxiActivity(this), new BusActivity(this), new MechanicActivity(this), new FisherActivity(this), new FarmerActivity(this), new MinerActivity(this),
-            new LumberjackActivity(this), new BuilderActivity(this), new PostmanActivity(this)}) {
+            new LumberjackActivity(this), new BuilderActivity(this), new PostmanActivity(this), new DairyActivity(this)}) {
             acts.put(a.kind(), a);
         }
         loadAll();

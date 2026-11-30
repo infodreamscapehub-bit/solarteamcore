@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SimpleSound;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvents;
 import ro.solarstudios.flowcity.client.ui.FlowScreen;
 import ro.solarstudios.flowcity.client.ui.Gfx;
@@ -31,7 +32,10 @@ public abstract class ElecScreen extends FlowScreen {
     public static final int GOOD = 0xFF3DDC84;
     public static final int BAD = 0xFFFF4D3D;
     public static final int BLUE = 0xFF39B6FF;
-    public static final int[] WIRE = {0xFFEF4444, 0xFF3B82F6, 0xFF22C55E, 0xFFFACC15, 0xFFA855F7, 0xFFF97316};
+    /** Culorile cablurilor din texturile jocului (cabluri.png): rosu, albastru, verde, galben; apoi mov si portocaliu. */
+    public static final int[] WIRE = {0xFFD41A2C, 0xFF1F7BE0, 0xFF1FB854, 0xFFF4C20D, 0xFFA855F7, 0xFFF97316};
+    private static final ResourceLocation TEX_PANEL = new ResourceLocation("flowcitycore", "textures/gui/elec/panel.png");
+    private static final ResourceLocation TEX_CABLES = new ResourceLocation("flowcitycore", "textures/gui/elec/cabluri.png");
 
     protected float scale = 1f;
     protected float offX;
@@ -225,13 +229,34 @@ public abstract class ElecScreen extends FlowScreen {
         Gfx.line(ms, x + 1, y + 1, x + 1, y + 1 + c, 1.6f, YEL);
         Gfx.line(ms, x + w - 1, y + h - 1, x + w - 1 - c, y + h - 1, 1.6f, YEL);
         Gfx.line(ms, x + w - 1, y + h - 1, x + w - 1, y + h - 1 - c, 1.6f, YEL);
+        frame(ms, x, y, w, h);
         if (title != null && !title.isEmpty()) Gfx.text(ms, title, x + 10, y + 13, 6.4f, YEL, 0, true, 0.8f);
+    }
+
+    /** Rama din textura panel.png (intunecata), 9-slice doar pe margini: colturi 4px, laturi intinse. */
+    protected void frame(GuiGraphics ms, float fx, float fy, float fw, float fh) {
+        int x = Math.round(fx);
+        int y = Math.round(fy);
+        int w = Math.round(fw);
+        int h = Math.round(fh);
+        if (w < 10 || h < 10) return;
+        int c = 4;
+        int sw = 176;
+        int sh = 166;
+        ms.blit(TEX_PANEL, x, y, c, c, 0, 0, c, c, 256, 256);
+        ms.blit(TEX_PANEL, x + w - c, y, c, c, sw - c, 0, c, c, 256, 256);
+        ms.blit(TEX_PANEL, x, y + h - c, c, c, 0, sh - c, c, c, 256, 256);
+        ms.blit(TEX_PANEL, x + w - c, y + h - c, c, c, sw - c, sh - c, c, c, 256, 256);
+        ms.blit(TEX_PANEL, x + c, y, w - 2 * c, c, c, 0, sw - 2 * c, c, 256, 256);
+        ms.blit(TEX_PANEL, x + c, y + h - c, w - 2 * c, c, c, sh - c, sw - 2 * c, c, 256, 256);
+        ms.blit(TEX_PANEL, x, y + c, c, h - 2 * c, 0, c, c, sh - 2 * c, 256, 256);
+        ms.blit(TEX_PANEL, x + w - c, y + c, c, h - 2 * c, sw - c, c, c, sh - 2 * c, 256, 256);
     }
 
     protected void head(GuiGraphics ms, String title, String sub, boolean closeBtn) {
         Gfx.rrect(ms, 0, 5, W, 30, 0, 0xFF11151B, 0xFF0C0F14);
         Gfx.line(ms, 0, 35, W, 35, 1f, LINE);
-        bolt(ms, 24, 20, 9, YEL);
+        ms.blit(TEX_CABLES, 10, 8, 24, 24, 0, 0, 32, 32, 32, 32);
         Gfx.text(ms, title, 40, 19, 11, TXT, 0, true, 1.2f);
         Gfx.text(ms, sub, 40, 30, 5.8f, MUT, 0);
         if (closeBtn) {

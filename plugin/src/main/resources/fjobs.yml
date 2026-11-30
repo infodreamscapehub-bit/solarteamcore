@@ -1299,6 +1299,10 @@ jobs:
       usor:  {name: "Usor",  min-level: 0, pay: 1.0, xp: 1.0, size: 2, seconds: 75, attempts: 3}
       mediu: {name: "Mediu", min-level: 3, pay: 1.5, xp: 1.4, size: 3, seconds: 55, attempts: 3}
       greu:  {name: "Greu",  min-level: 7, pay: 2.2, xp: 2.0, size: 5, seconds: 40, attempts: 2}
+    job-car: true                 # la start tura primesti un offroader MrCrayfish de taxi (dispare la sfarsit); tura se face doar in el
+    job-car-entity: "vehicle:off_roader"
+    job-car-color: 16073229       # galben taxi (0xF4C20D)
+    job-car-max-hours: 8
     vehicle-mod: true             # tura si cursele cer sa fii SOFERUL unui vehicul MrCrayfish Vehicle Mod (verificat pe server). false = ca inainte
     require-vehicle: false        # folosit doar cu vehicle-mod: false (orice vehicul Bukkit)
     vehicle-classes: ["com.mrcrayfish.vehicle."]   # pachetul claselor entitatilor de vehicul (detectie prin CraftEntity#getHandle)
@@ -1334,6 +1338,31 @@ jobs:
     # stations:
     #   stand:       [{name: "Statie Gara", world: world, x: 0, y: 64, z: 0}]            # EXEMPLU dezactivat
     #   destination: [{name: "Aeroport", world: world, x: 500, y: 64, z: 200}]           # minim 2
+  dairy:
+    name: "Vacar"
+    icon: farm
+    group: "Agricultura"
+    desc: "Mulgi vacile (click dreapta pe vaca, interfata de muls) si vinzi laptele cumparatorului din ferma."
+    difficulty: "Usor"
+    est-pay: 700
+    est-minutes: 30
+    limit-per-minute: 300
+    tasks: ["Incepe tura (primesti galeti goale)", "Click dreapta pe o vaca si mulge-o in interfata", "Du galeata cu lapte la cumparator", "Vinde laptele (click dreapta pe cumparator)"]
+    activity: custom
+    kind: dairy
+    starter-buckets: 3
+    pulls: 8                      # apasari reusite necesare pentru o galeata plina
+    milk-seconds: 22              # timp pe mulsura
+    pull-window-ms: 1700          # cat timp ramane aprinsa o tetina
+    min-ms-per-pull: 260          # anti-cheat: timp minim server-side per apasare
+    min-quality: 0.4              # sub 40% galeata ramane goala
+    cow-cooldown-seconds: 120     # aceeasi vaca nu se mulge din nou imediat
+    pasture-radius: 40            # daca ai setat puncte 'pasture', vacile se mulg doar in raza
+    milk-price: 45                # pe galeata, la calitate 100%
+    xp: 6
+    levels:
+      usor:  {name: "Usor",  min-level: 0, pay: 1.0, xp: 1.0, size: 2, seconds: 75, attempts: 3}
+      mediu: {name: "Mediu", min-level: 3, pay: 1.5, xp: 1.4, size: 3, seconds: 55, attempts: 3}
   mechanic:
     name: "Mecanic"
     gear:   # echipament real (iteme cu eticheta PDC). Chei: name desc material price pack max starter uses required consumable consume(pay|mission) soulbound remove-on-end bonus-pay bonus-xp min-level refund enabled glow enchants

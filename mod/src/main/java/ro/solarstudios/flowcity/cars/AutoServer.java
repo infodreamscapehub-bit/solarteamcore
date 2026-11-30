@@ -54,6 +54,7 @@ public final class AutoServer {
         double by;
         double bz;
         float byaw;
+        boolean noReturn;
     }
 
     // ------------------------------------------------------------------ comanda
@@ -321,6 +322,7 @@ public final class AutoServer {
         td.by = back.get("y").getAsDouble();
         td.bz = back.get("z").getAsDouble();
         td.byaw = back.has("yaw") ? back.get("yaw").getAsFloat() : 0f;
+        td.noReturn = in.has("noreturn") && in.get("noreturn").getAsBoolean();
         TESTS.put(p.getUUID(), td);
         CarSpawn.Result r = CarSpawn.place(level, e, x, y, z, yaw, true);
         if (!r.ok()) {
@@ -361,7 +363,7 @@ public final class AutoServer {
             }
             if (p != null) {
                 p.stopRiding();
-                p.teleportTo(p.serverLevel(), td.bx, td.by, td.bz, td.byaw, 0f);
+                if (!td.noReturn) p.teleportTo(p.serverLevel(), td.bx, td.by, td.bz, td.byaw, 0f);
             }
         }
     }
