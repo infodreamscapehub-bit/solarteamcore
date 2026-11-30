@@ -20,6 +20,8 @@ public final class CuffRegistry {
         public final long since;
         /** Ofiterul care il escorteaza acum (null = nu e escortat). */
         public UUID escort;
+        /** Serialul cheii emise la incatusare ("" = fara cheie). */
+        public String key = "";
 
         Cuff(UUID target, UUID by, long since, UUID escort) {
             this.target = target;
@@ -67,6 +69,14 @@ public final class CuffRegistry {
         return true;
     }
 
+    public synchronized boolean setKey(UUID target, String serial) {
+        Cuff c = map.get(target);
+        if (c == null) return false;
+        c.key = serial == null ? "" : serial;
+        save();
+        return true;
+    }
+
     /** Persoanele escortate de un ofiter. */
     public synchronized List<Cuff> escortedBy(UUID officer) {
         List<Cuff> out = new ArrayList<Cuff>();
@@ -94,7 +104,9 @@ public final class CuffRegistry {
                 if (p.length < 3) continue;
                 UUID t = UUID.fromString(p[0]);
                 // escortarea nu se pastreaza peste restart (ofiterul trebuie sa o reia)
-                map.put(t, new Cuff(t, UUID.fromString(p[1]), Long.parseLong(p[2]), null));
+                Cuff cf = new Cuff(t, UUID.fromString(p[1]), Long.parseLong(p[2]), null);
+                if (p.length >= 4) cf.key = p[3];
+                map.put(t, cf);
             }
         } catch (IOException | RuntimeException ignored) {
             // fisier corupt
@@ -107,7 +119,7 @@ public final class CuffRegistry {
             File parent = file.getAbsoluteFile().getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             List<String> lines = new ArrayList<String>();
-            for (Cuff c : map.values()) lines.add(c.target + "\t" + c.by + "\t" + c.since);
+            for (Cuff c : map.values()) lines.add(c.target + "\t" + c.by + "\t" + c.since + "\t" + c.key);
             File tmp = new File(file.getPath() + ".tmp");
             Files.write(tmp.toPath(), lines, StandardCharsets.UTF_8);
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);

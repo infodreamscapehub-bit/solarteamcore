@@ -57,10 +57,30 @@ public final class PoliceFxClient extends JsonClientModule {
 
     private static ThreadPoolExecutor encoder;
 
+    // dovezi (pagina MDT): ultima lista primita de la server
+    public static volatile JsonArray evItems = new JsonArray();
+    public static volatile JsonObject evDetail;
+    public static volatile boolean evAll;
+    public static volatile boolean evLoaded;
+    /** Ultimul raspuns FAdmin (bodycam, cuffs, hist, usage, limitMb). */
+    public static volatile JsonObject admData;
+
+    /** Cere serverului lista de dovezi / detalii / atasare (serverul decide ce are voie sa vada fiecare). */
+    public static void evRequest(String action, JsonObject data) {
+        if (instance != null) instance.send(action, data == null ? new JsonObject() : data);
+    }
+
     private PoliceFxClient() {
         on("rec.start", d -> begin(d));
         on("rec.stop", d -> end(lng(d, "session", 0), str(d, "reason", "stop")));
         on("hud", d -> hudBattery = str(d, "battery", ""));
+        on("ev.list", d -> {
+            evItems = d.has("items") && d.get("items").isJsonArray() ? d.getAsJsonArray("items") : new JsonArray();
+            evAll = d.has("all") && d.get("all").getAsBoolean();
+            evLoaded = true;
+        });
+        on("ev.detail", d -> evDetail = d);
+        on("adm.data", d -> admData = d);
         on("purge", d -> {
             JsonElement e = d.get("sessions");
             if (e != null && e.isJsonArray()) for (JsonElement x : (JsonArray) e) purge(x.getAsLong());

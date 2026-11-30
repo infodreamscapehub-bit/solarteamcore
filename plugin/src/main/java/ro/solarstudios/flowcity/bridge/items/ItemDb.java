@@ -36,6 +36,11 @@ public final class ItemDb {
                     st.execute("CREATE TABLE IF NOT EXISTS fc_mark (id INTEGER PRIMARY KEY AUTOINCREMENT, session INTEGER NOT NULL, ts INTEGER NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, text TEXT NOT NULL)");
                     st.execute("CREATE TABLE IF NOT EXISTS fc_photo (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT NOT NULL, ts INTEGER NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, caption TEXT NOT NULL DEFAULT '', people TEXT NOT NULL DEFAULT '', case_id INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 0)");
                     st.execute("CREATE TABLE IF NOT EXISTS fc_order (id INTEGER PRIMARY KEY, player TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL, due INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 0, plate TEXT NOT NULL DEFAULT '')");
+                    st.execute("CREATE TABLE IF NOT EXISTS fc_cuff_hist (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, event TEXT NOT NULL, target TEXT NOT NULL, target_name TEXT NOT NULL, officer TEXT NOT NULL DEFAULT '', officer_name TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '')");
+                    st.execute("CREATE INDEX IF NOT EXISTS idx_fc_cuff_hist_target ON fc_cuff_hist(target)");
+                    st.execute("CREATE TABLE IF NOT EXISTS fc_escort (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, target_name TEXT NOT NULL, officer TEXT NOT NULL, officer_name TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL DEFAULT 0, how TEXT NOT NULL DEFAULT '')");
+                    st.execute("CREATE TABLE IF NOT EXISTS fc_evid_access (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, viewer TEXT NOT NULL, viewer_name TEXT NOT NULL, session INTEGER NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '')");
+                    st.execute("CREATE INDEX IF NOT EXISTS idx_fc_evid_access_session ON fc_evid_access(session)");
                     // sesiunile ramase deschise dupa un restart se inchid
                     st.execute("UPDATE fc_bodycam SET status='ENDED', end=start WHERE status='REC' AND end=0");
                 }

@@ -35,6 +35,8 @@ public final class ItemsModule extends JsonModule {
         instance = this;
         actions = new FlowCityItemActions(plugin, this);
         actions.register(new CuffsHandler());
+        actions.register(new CuffKeys(false));
+        actions.register(new CuffKeys(true));
         actions.register(new FingerprintHandler());
         actions.register(new BodycamHandler());
         actions.register(new RadioHandler());

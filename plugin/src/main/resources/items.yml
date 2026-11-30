@@ -33,6 +33,33 @@ items:
     auto-release-minutes: 30
     # comenzile permise unui jucator incatusat
     allowed-commands: [msg, r, tell, w, radio, rd]
+    # cheie emisa la fiecare incatusare (deschide doar acele catuse)
+    give-key: true
+    # cati suspecti poate escorta un politist in acelasi timp
+    max-escort: 1
+    # eliberare de catre admin (flowcity.items.admin) cu itemul de catuse, fara drept de politie
+    staff-override: false
+    # transport in vehicule: lista goala = orice vehicul real; altfel fragmente din id-ul de registru
+    vehicle-types: []
+    vehicle-range: 4.0
+
+  cheie_catuse:
+    name: "&9Cheia catuselor"
+    lore: ["&7Deschide catusele pentru care a fost emisa.", "&7Click dreapta pe suspect."]
+    uses: -1
+    range: 3.0
+    release-seconds: 2
+    move-tolerance: 0.7
+
+  catuse_rezerva:
+    name: "&9Cheie de rezerva"
+    lore: ["&7Deschide orice catuse (uz politie)."]
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+    uses: -1
+    range: 3.0
+    release-seconds: 2
+    move-tolerance: 0.7
 
   scanner_amprente:
     name: "&bScanner de amprente"

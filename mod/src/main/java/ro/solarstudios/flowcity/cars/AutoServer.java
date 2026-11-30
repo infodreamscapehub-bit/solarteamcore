@@ -130,6 +130,10 @@ public final class AutoServer {
                 return tdEnd(server, s(in, "player"));
             case "pound":
                 return pound(server, in);
+            case "cuff.seat":
+                return CuffSeat.seat(server, in);
+            case "cuff.unseat":
+                return CuffSeat.unseat(server, in);
             default:
                 return TuneServer.handle(server, sub, in);
         }

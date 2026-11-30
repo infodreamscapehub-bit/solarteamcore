@@ -43,9 +43,9 @@ public final class MdtScreen extends FlowScreen {
     private static final int TOP = HD + TB;
     private static final int LIST = 152;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
-    private static final String[] TABS = {"Cetateni", "Urmariti", "Vehicule", "Dispecerat", "Info politie", "BK & Coduri", "Administrator"};
+    private static final String[] TABS = {"Cetateni", "Urmariti", "Vehicule", "Dispecerat", "Info politie", "BK & Coduri", "Administrator", "Dovezi"};
     /** Ordinea in bara laterala (indicii din TABS). */
-    private static final int[] SIDE_ORDER = {0, 3, 1, 5, 4, 2, 6};
+    private static final int[] SIDE_ORDER = {0, 3, 1, 5, 7, 4, 2, 6};
     private static final String[] SUBS = {"Cazier", "Amenzi", "Vehicule", "Locuinte"};
     private static final String[] SUB_KEYS = {"records", "fines", "vehicles", "props"};
     private static final String[] UNIT_TYPES = {"PATRULA", "RUTIERA", "RAZIE"};
@@ -67,6 +67,8 @@ public final class MdtScreen extends FlowScreen {
     private String unitType = "PATRULA";
 
     private int modal;
+    private long evSel;
+    private int evScroll;
     private int newRank = 1;
     private EditBox pendingFocus;
     private boolean searchDirty;
@@ -245,6 +247,9 @@ public final class MdtScreen extends FlowScreen {
             case 6:
                 l.add(mOff);
                 break;
+            case 7:
+                l.add(mRec);
+                break;
             default:
                 break;
         }
@@ -314,6 +319,10 @@ public final class MdtScreen extends FlowScreen {
     private void setTab(int t) {
         if (t == 6 && !b(me(), "admin")) return;
         unfocusAll();
+        if (t == 7) {
+            ro.solarstudios.flowcity.police.PoliceFxClient.evLoaded = false;
+            ro.solarstudios.flowcity.police.PoliceFxClient.evRequest("ev.list", null);
+        }
         tab = t;
         modal = 0;
         rankConfig = false;
@@ -393,6 +402,18 @@ public final class MdtScreen extends FlowScreen {
                 }
                 MdtClient.act("officer_add", "name", mOff.getValue().trim(), "rank", newRank);
                 break;
+            case 7: {
+                if (mRec.getValue().trim().isEmpty() || evSel <= 0) {
+                    toast("Alege o dovada si scrie cazul.", true);
+                    return;
+                }
+                JsonObject d = new JsonObject();
+                d.addProperty("session", evSel);
+                d.addProperty("ref", mRec.getValue().trim());
+                ro.solarstudios.flowcity.police.PoliceFxClient.evRequest("ev.attach", d);
+                ro.solarstudios.flowcity.police.PoliceFxClient.evRequest("ev.list", null);
+                break;
+            }
             default:
                 break;
         }
@@ -453,6 +474,9 @@ public final class MdtScreen extends FlowScreen {
                 break;
             case 6:
                 drawAdmin(ms, mx, my, cx, cy, cw, ch);
+                break;
+            case 7:
+                drawEvidence(ms, mx, my, cx, cy, cw, ch);
                 break;
             default:
                 drawTeam(ms, mx, my, cx, cy, cw, ch);
@@ -847,6 +871,74 @@ public final class MdtScreen extends FlowScreen {
         }
     }
 
+    // ------------------------------------------------------------------ tab 7: dovezi bodycam
+
+    private static String evTime(long ms) {
+        long sec = ms / 1000;
+        return String.format(java.util.Locale.ROOT, "%d:%02d", sec / 60, sec % 60);
+    }
+
+    private void drawEvidence(GuiGraphics ms, int mx, int my, int cx, int cy, int cw, int ch) {
+        JsonArray items = ro.solarstudios.flowcity.police.PoliceFxClient.evItems;
+        JsonObject det = ro.solarstudios.flowcity.police.PoliceFxClient.evDetail;
+        int x = cx + 12;
+        int w = cw - 24;
+        title(ms, "Dovezi bodycam", x, cy + 10);
+        Ui.textRight(ms, items.size() + (ro.solarstudios.flowcity.police.PoliceFxClient.evAll ? " (toate)" : " (ale tale)"), cx + cw - 12, cy + 10, DIM);
+        int hy = cy + 28;
+        Ui.rect(ms, x, hy + 12, w, 1, RULE);
+        Ui.smallCaps(ms, "Nr", x + 4, hy, FAINT);
+        Ui.smallCaps(ms, "Ofiter", x + 40, hy, FAINT);
+        Ui.smallCaps(ms, "Durata", x + 130, hy, FAINT);
+        Ui.smallCaps(ms, "Stare", x + 180, hy, FAINT);
+        Ui.smallCaps(ms, "Caz", x + 250, hy, FAINT);
+        int detailH = 70;
+        int top = hy + 16;
+        int rowH = 20;
+        int visible = Math.max(1, (cy + ch - detailH - top - 6) / rowH);
+        evScroll = clampScroll(evScroll, items.size(), visible);
+        if (!ro.solarstudios.flowcity.police.PoliceFxClient.evLoaded) Ui.text(ms, "Se incarca...", x + 4, top + 6, FAINT);
+        else if (items.size() == 0) Ui.text(ms, "Nicio inregistrare. Videoclipul real ramane pe calculatorul ofiterului; aici apar doar metadatele si hash-ul.", x + 4, top + 6, FAINT);
+        for (int k = evScroll; k < Math.min(items.size(), evScroll + visible); k++) {
+            final JsonObject r = items.get(k).getAsJsonObject();
+            int y = top + (k - evScroll) * rowH;
+            final long sid = r.get("session").getAsLong();
+            if (sid == evSel) Ui.rect(ms, x, y, w, rowH, Sk.ROW_HOT);
+            else if (Ui.in(mx, my, x, y, w, rowH)) Ui.rect(ms, x, y, w, rowH, CARD);
+            String st = s(r, "status");
+            boolean locked = b(r, "locked");
+            boolean gone = b(r, "deleted");
+            int col = gone ? 0xFF3A4455 : "COMPLETE".equals(st) ? GREEN : RED;
+            Ui.rect(ms, x + 2, y + 7, 4, 4, col);
+            Ui.text(ms, "#" + sid, x + 10, y + 6, INK);
+            Ui.text(ms, Ui.clip(s(r, "officer"), 84), x + 40, y + 6, DIM);
+            Ui.text(ms, evTime(r.get("ms").getAsLong()), x + 130, y + 6, DIM);
+            Ui.text(ms, gone ? "STERS" : locked ? "BLOCAT" : st, x + 180, y + 6, locked ? AMBER : DIM);
+            Ui.text(ms, Ui.clip(s(r, "ref"), w - 256), x + 250, y + 6, DIM);
+            Ui.rect(ms, x, y + rowH - 1, w, 1, 0xFF1B2330);
+            hit(x, y, w, rowH, () -> {
+                evSel = sid;
+                JsonObject d = new JsonObject();
+                d.addProperty("session", sid);
+                ro.solarstudios.flowcity.police.PoliceFxClient.evRequest("ev.view", d);
+            });
+        }
+        int dy = cy + ch - detailH;
+        Ui.rect(ms, x, dy - 2, w, 1, RULE);
+        if (det != null && det.has("session") && det.get("session").getAsLong() == evSel) {
+            String sha = s(det, "sha");
+            Ui.text(ms, "Fisier: " + s(det, "file") + "   Cadre: " + det.get("frames").getAsLong() + "   " + (det.get("bytes").getAsLong() / 1024) + " KB", x + 4, dy + 4, INK);
+            Ui.text(ms, "SHA-256: " + Ui.clip(sha, w - 90), x + 4, dy + 18, DIM);
+            Ui.text(ms, b(det, "locked") ? "Atasata la: " + s(det, "ref") : "Neatasata la niciun caz (poate expira dupa retentie).", x + 4, dy + 32, b(det, "locked") ? AMBER : FAINT);
+            final String shaFinal = sha;
+            button(ms, "Copiaza SHA", x + w - 200, dy + 46, 92, 16, mx, my, !sha.isEmpty(), 0xFF1F3A5F, () -> net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(shaFinal));
+            button(ms, "Ataseaza la caz", x + w - 104, dy + 46, 100, 16, mx, my, !b(det, "locked") && !b(det, "deleted"), 0xFF1F4D38, () -> openModal(7));
+        } else {
+            Ui.text(ms, "Alege o inregistrare ca sa vezi detaliile (accesul se noteaza in jurnal).", x + 4, dy + 8, FAINT);
+        }
+        button(ms, "Reimprospateaza", x, dy + 46, 100, 16, mx, my, true, 0xFF1F3A5F, () -> ro.solarstudios.flowcity.police.PoliceFxClient.evRequest("ev.list", null));
+    }
+
     // ------------------------------------------------------------------ tab 2: numere de inmatriculare
 
     private void drawPlates(GuiGraphics ms, int mx, int my, int cx, int cy, int cw, int ch) {
@@ -1239,9 +1331,9 @@ public final class MdtScreen extends FlowScreen {
     private void drawModal(GuiGraphics ms, int mx, int my) {
         hit(0, 0, width, height, () -> { });
         Ui.rect(ms, px, py, pw, ph, 0xA0050709);
-        String[] titles = {"", "Fapta in cazier", "Emite amenda", "Emite mandat", "Inmatriculeaza vehicul", "Adauga locuinta", "Angajeaza ofiter"};
+        String[] titles = {"", "Fapta in cazier", "Emite amenda", "Emite mandat", "Inmatriculeaza vehicul", "Adauga locuinta", "Angajeaza ofiter", "Ataseaza dovada la caz"};
         List<EditBox> fs = fields();
-        String[][] labels = {{}, {"Descriere"}, {"Suma (lei)", "Motiv"}, {"Motiv urmarire"}, {"Model", "Numar de inmatriculare"}, {"Adresa"}, {"Nume jucator (trebuie sa fie online)"}};
+        String[][] labels = {{}, {"Descriere"}, {"Suma (lei)", "Motiv"}, {"Motiv urmarire"}, {"Model", "Numar de inmatriculare"}, {"Adresa"}, {"Nume jucator (trebuie sa fie online)"}, {"Numar sau nume caz"}};
         int w = 250;
         int h = 56 + fs.size() * 32 + (modal == 6 ? 34 : 0);
         int x = px + (pw - w) / 2;
@@ -1287,6 +1379,9 @@ public final class MdtScreen extends FlowScreen {
                 break;
             case 1:
                 wantedScroll += d;
+                break;
+            case 7:
+                evScroll += d;
                 break;
             case 3:
                 if (mx < cx + (pw - RAIL) * 11 / 20) unitScroll += d;
