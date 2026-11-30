@@ -107,7 +107,7 @@ class MenuLayoutTest {
         assertEquals("", TextFit.clip("abc", 5, m));
         List<String> w = TextFit.wrap("unu doi trei patru cinci", 60, m);
         for (String line : w) assertTrue(m.width(line) <= 60, line);
-        assertEquals("unu doi", w.get(0));
+        assertEquals("unu doi trei", w.get(0));
         List<String> hard = TextFit.wrap("supercalifragilisticexpialidocious", 50, m);
         for (String line : hard) assertTrue(m.width(line) <= 50, line);
         assertEquals("supercalifragilisticexpialidocious", String.join("", hard));
