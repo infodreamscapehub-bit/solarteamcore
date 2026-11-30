@@ -130,7 +130,7 @@ class FcGrantTest {
         assertTrue(FcGrant.grant(w, u, rows("radio")).ok);
         FcGrant.Outcome o2 = FcGrant.grant(w, u, rows("radio", "catuse"));
         assertTrue(o2.ok);
-        assertEquals(List.of("radio"), o2.skipped);
+        assertEquals(java.util.Collections.singletonList("radio"), o2.skipped);
         assertEquals(1, o2.placed.size());
         assertEquals(3 - 1, w.inv.size());
         assertEquals(2, s.size(), "o singura statie emisa");
