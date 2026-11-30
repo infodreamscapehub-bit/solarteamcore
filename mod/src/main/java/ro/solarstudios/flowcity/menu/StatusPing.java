@@ -2,8 +2,6 @@ package ro.solarstudios.flowcity.menu;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
 
@@ -11,7 +9,6 @@ import net.minecraft.client.multiplayer.ServerStatusPinger;
 public final class StatusPing {
     private StatusPing() {}
 
-    private static final Pattern COUNT = Pattern.compile("(\\d+)\\s*/\\s*(\\d+)");
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "FlowCity-StatusPing");
         t.setDaemon(true);
@@ -30,6 +27,12 @@ public final class StatusPing {
     public static int players = -1;
     public static int max = -1;
     public static long ping = -1;
+    /** Raportate de server la ultimul raspuns (goale / 0 pana raspunde). */
+    public static volatile String motd = "";
+    public static volatile String version = "";
+    public static volatile int protocol;
+    /** Cand a raspuns ultima oara serverul (ms epoca, 0 = niciodata). */
+    public static volatile long lastAnswer;
 
     /** Apelat la fiecare tick de meniu. */
     public static void tick(String ip) {
@@ -76,15 +79,21 @@ public final class StatusPing {
             return;
         }
         if (sd.status != null) {
-            Matcher m = COUNT.matcher(sd.status.getString().replaceAll("§.", ""));
-            if (m.find()) {
-                players = Integer.parseInt(m.group(1));
-                max = Integer.parseInt(m.group(2));
+            int[] pm = StatusParse.players(sd.status.getString());
+            if (pm != null) {
+                players = pm[0];
+                max = pm[1];
                 online = true;
                 known = true;
             }
         }
+        if (sd.status != null) {
+            if (sd.motd != null) motd = sd.motd.getString();
+            if (sd.version != null) version = sd.version.getString();
+            protocol = sd.protocol;
+        }
         if (sd.ping >= 0) {
+            lastAnswer = now;
             ping = sd.ping;
             online = true;
             known = true;

@@ -36,7 +36,53 @@ public final class Rules {
         "Prin intrarea pe server confirmi ca ai citit regulamentul si accepti termenii si conditiile FlowCity.",
     };
 
+    private static final String EXAMPLE_JSON = "{\n"
+        + "  \"version\": \"1.0\",\n"
+        + "  \"updated\": \"2026-01-01\",\n"
+        + "  \"categories\": [\n"
+        + "    {\n"
+        + "      \"id\": \"1\",\n"
+        + "      \"title\": \"Respect si comportament\",\n"
+        + "      \"articles\": [\n"
+        + "        {\"id\": \"1.1\", \"title\": \"Respect\", \"text\": \"Respecta toti jucatorii si staff-ul.\"}\n"
+        + "      ]\n"
+        + "    }\n"
+        + "  ]\n"
+        + "}\n";
+
+    private static Rulebook cachedBook;
+    private static long cachedAt;
+
+    /**
+     * Regulamentul ca structura (categorii/articole). Ordinea surselor: config/flowcity-regulament.json (daca e valid),
+     * apoi config/flowcity-rules.txt, apoi textul implicit. La prima pornire se scrie flowcity-regulament.example.json
+     * (nefolosit, doar model). Se reciteste la cel mult 2 secunde, ca sa nu citim fisierul la fiecare cadru.
+     */
+    public static Rulebook book() {
+        long now = System.currentTimeMillis();
+        if (cachedBook != null && now - cachedAt < 2000) return cachedBook;
+        Rulebook rb = null;
+        try {
+            Path dir = FMLPaths.CONFIGDIR.get();
+            Path ex = dir.resolve("flowcity-regulament.example.json");
+            if (!Files.exists(ex)) Files.write(ex, EXAMPLE_JSON.getBytes(StandardCharsets.UTF_8));
+            Path js = dir.resolve("flowcity-regulament.json");
+            if (Files.exists(js)) rb = Rulebook.parse(new String(Files.readAllBytes(js), StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException ignored) {
+            // cadem pe formatul text
+        }
+        if (rb == null) rb = Rulebook.fromLines(textLines(), "", "");
+        cachedBook = rb;
+        cachedAt = now;
+        return rb;
+    }
+
+    /** Liniile care intra in hash-ul de acceptare: aceleasi pentru JSON si text, ca acceptarea sa ramana valabila. */
     public static List<String> lines() {
+        return book().toLines();
+    }
+
+    private static List<String> textLines() {
         Path file = FMLPaths.CONFIGDIR.get().resolve("flowcity-rules.txt");
         try {
             if (Files.exists(file)) {
@@ -62,6 +108,8 @@ public final class Rules {
     public static int hash() {
         int h = 17;
         for (String s : lines()) h = h * 31 + s.hashCode();
+        String ver = book().version;
+        if (ver != null && !ver.isEmpty()) h = h * 31 + ver.hashCode();
         return h == 0 ? 1 : h;
     }
 

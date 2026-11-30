@@ -71,6 +71,7 @@ TYPES = {
         "net.minecraft.client.renderer.entity.EntityRenderDispatcher",
     "net.minecraft.client.renderer.model.ItemCameraTransforms": "net.minecraft.world.item.ItemDisplayContext",
     "net.minecraft.client.audio.ISound": "net.minecraft.client.resources.sounds.SoundInstance",
+    "net.minecraft.util.SharedConstants": "net.minecraft.SharedConstants",
     "net.minecraft.client.audio.SimpleSound": "net.minecraft.client.resources.sounds.SimpleSoundInstance",
     "net.minecraft.client.settings.KeyBinding": "net.minecraft.client.KeyMapping",
     "net.minecraft.client.util.ITooltipFlag": "net.minecraft.world.item.TooltipFlag",

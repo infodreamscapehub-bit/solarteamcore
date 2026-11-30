@@ -20,6 +20,10 @@ public final class MenuConfig {
     public static final String DEFAULT_DISCORD = "https://dsc.gg/solarteam12";
     public String discord = DEFAULT_DISCORD; // gol = foloseste link-ul implicit
     public String tagline = "Roleplay  |  SolarStudios";
+    /** "auto" = scene din config/flowcity/menu/ sau imaginea inclusa; "gradient" = doar fundal desenat din cod. */
+    public String background = "auto";
+    /** true = fara update instalat nu se poate intra pe server (JOACA trimite la Update Center). Implicit doar oferta. */
+    public boolean forceUpdate = false;
     /** Hash-ul regulamentului acceptat (0 = neacceptat). Se reseteaza singur cand se schimba regulamentul. */
     public int rulesAccepted = 0;
 
