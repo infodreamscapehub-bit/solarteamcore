@@ -107,7 +107,8 @@ class KitRulesTest {
             assertNull(d.problem(), d.id);
             assertTrue(ids.add(d.id), "duplicat " + d.id);
             for (KitItem k : d.items) {
-                assertTrue(k.id.startsWith("@") || k.id.matches("[a-z0-9_.-]+:[a-z0-9_/.-]+"), k.id);
+                if (KitItem.FCITEM.equals(k.type)) assertTrue(k.id.matches("[a-z0-9_]+"), k.id);
+                else assertTrue(k.id.startsWith("@") || k.id.matches("[a-z0-9_.-]+:[a-z0-9_/.-]+"), k.id);
             }
         }
         for (String need : new String[] {"starter", "daily", "weekly", "community", "discord", "special_event", "premium", "police_recruit", "police_officer",
@@ -116,6 +117,24 @@ class KitRulesTest {
             assertTrue(ids.contains(need), need);
         }
         for (KitDef d : all) if ("founder".equals(d.id)) assertFalse(d.enabled);
+    }
+
+    @Test
+    void policeAndDepartmentKitsCarryFlowCityEquipment() {
+        java.util.Map<String, java.util.List<String>> fc = new java.util.HashMap<>();
+        for (KitDef d : KitDefaults.all()) {
+            java.util.List<String> l = new ArrayList<>();
+            for (KitItem k : d.items) if (KitItem.FCITEM.equals(k.type)) l.add(k.id);
+            fc.put(d.id, l);
+        }
+        assertEquals(java.util.Arrays.asList("radio", "bodycam"), fc.get("police_recruit"));
+        for (String id : new String[] {"police_officer", "police_supervisor", "police_command"}) {
+            assertEquals(java.util.Arrays.asList("radio", "catuse", "bodycam"), fc.get(id), id);
+        }
+        for (String id : new String[] {"ems_basic", "ems_advanced", "ems_command", "fire_recruit", "firefighter", "fire_senior", "fire_chief", "mechanic", "taxi", "cnn"}) {
+            assertEquals(java.util.Collections.singletonList("radio"), fc.get(id), id);
+        }
+        assertTrue(fc.get("starter").isEmpty());
     }
 
     @Test

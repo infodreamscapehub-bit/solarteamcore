@@ -166,9 +166,10 @@ class FcGrantTest {
         Serials s = serials();
         World w = new World(s, 10);
         FcGrant.Outcome o = FcGrant.grant(w, u, rows("catuse"));
+        String serial = o.placed.get(0).serial;
         Serials reloaded = serials();
-        assertEquals(Serials.Check.OK, reloaded.validate(o.placed.get(0).serial, "catuse"));
+        assertEquals(Serials.Check.OK, reloaded.validate(serial, "catuse"));
         FcGrant.rollback(w, u, o);
-        assertEquals(Serials.Check.UNKNOWN, serials().validate(o.placed.get(0).serial, "catuse"));
+        assertEquals(Serials.Check.UNKNOWN, serials().validate(serial, "catuse"));
     }
 }
