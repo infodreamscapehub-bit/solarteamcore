@@ -64,6 +64,8 @@ items:
     uses: -1
     nearby-radius: 12
     max-minutes: 120
+    battery-minutes: 180   # durata bateriei la 100% in inregistrare
+    charge-minutes: 120    # timp de la 0 la 100% cand e oprita
 
   radio:
     name: "&aStație portabilă"

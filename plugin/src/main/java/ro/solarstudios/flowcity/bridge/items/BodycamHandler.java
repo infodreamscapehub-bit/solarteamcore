@@ -14,6 +14,8 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import ro.solarstudios.flowcity.bridge.police.PoliceModule;
+import ro.solarstudios.flowcity.bridge.police.PoliceRules;
 
 /**
  * Bodycam: cat timp e pornita (si ramane la jucator), serverul tine o sesiune persistenta cu ora de start/sfarsit, colegii aflati in
@@ -30,6 +32,10 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
         String serial;
         int marks;
         long lastMark;
+        double battery = 100;
+        long lastBat;
+        boolean video;
+        int warned;
         final Set<String> nearby = new LinkedHashSet<String>();
     }
 
@@ -88,6 +94,23 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
                 stop(s, "drept pierdut");
                 continue;
             }
+            double drain = fx.cfg.getDouble("items.bodycam.battery-minutes", 180);
+            s.battery = PoliceRules.battery(s.battery, now - s.lastBat, true, drain, 0);
+            s.lastBat = now;
+            PoliceModule pm = PoliceModule.INSTANCE;
+            if (pm != null && s.video) pm.hud(p, Math.round(s.battery) + "%");
+            if (s.battery <= 0.0) {
+                stop(s, "baterie descarcata");
+                p.sendMessage("§cBodycam oprita: bateria s-a descarcat.");
+                continue;
+            }
+            if (s.battery <= 5 && s.warned < 2) {
+                s.warned = 2;
+                p.sendMessage("§cBodycam: baterie critica (" + Math.round(s.battery) + "%).");
+            } else if (s.battery <= 15 && s.warned < 1) {
+                s.warned = 1;
+                p.sendMessage("§eBodycam: baterie scazuta (" + Math.round(s.battery) + "%).");
+            }
             if (now - s.start > max) {
                 stop(s, "durata maxima");
                 p.sendMessage("§eBodycam oprita: durata maxima atinsa.");
@@ -116,28 +139,61 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
             at.getLocation().getBlockY(), at.getLocation().getBlockZ(), text.length() > 120 ? text.substring(0, 120) : text);
     }
 
-    private void start(FlowCityItemActions.Ctx c) {
-        Player p = c.player;
-        long id = fx.idb.next("fc_bodycam");
-        Session s = new Session();
-        s.id = id;
-        s.officer = p.getUniqueId();
-        s.name = p.getName();
-        s.start = System.currentTimeMillis();
-        s.serial = c.serial;
-        active.put(s.officer, s);
-        fx.idb.exec("INSERT INTO fc_bodycam(id,officer,officer_name,start,end,status,note,verified_by,nearby,marks) VALUES (?,?,?,?,0,'REC','','','',0)", id, s.officer.toString(), s.name, s.start);
-        mark(s, p, "Bodycam pornita");
-        c.log("START", null, "sesiune #" + id);
-        c.ok("Bodycam pornita (sesiune #" + id + ").");
-        FlowCityItemActions.snd(p, "minecraft:block.note_block.pling", 0.7f, 1.6f);
+    private void start(final FlowCityItemActions.Ctx c) {
+        final Player p = c.player;
+        fx.idb.query(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT battery,ts FROM fc_bodycam_dev WHERE serial=?")) {
+                ps.setString(1, c.serial);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? new double[] {rs.getDouble(1), rs.getLong(2)} : new double[] {100, 0};
+                }
+            }
+        }, row -> {
+            if (!p.isOnline() || active.containsKey(p.getUniqueId())) return;
+            long now = System.currentTimeMillis();
+            double chargeMin = fx.cfg.getDouble("items.bodycam.charge-minutes", 120);
+            double level = row[1] <= 0 ? 100 : PoliceRules.battery(row[0], now - (long) row[1], false, 180, chargeMin);
+            if (level < 5) {
+                c.err("Bodycam are bateria descarcata (" + Math.round(level) + "%). Lasa-o la incarcat.");
+                return;
+            }
+            long id = fx.idb.next("fc_bodycam");
+            Session s = new Session();
+            s.id = id;
+            s.officer = p.getUniqueId();
+            s.name = p.getName();
+            s.start = now;
+            s.lastBat = now;
+            s.battery = level;
+            s.serial = c.serial;
+            active.put(s.officer, s);
+            fx.idb.exec("INSERT INTO fc_bodycam(id,officer,officer_name,start,end,status,note,verified_by,nearby,marks) VALUES (?,?,?,?,0,'REC','','','',0)", id, s.officer.toString(), s.name, s.start);
+            mark(s, p, "Bodycam pornita");
+            PoliceModule pm = PoliceModule.INSTANCE;
+            if (pm != null && pm.canRecord(p)) {
+                s.video = true;
+                pm.startRec(p, id, (int) Math.round(fx.cfg.getDouble("items.bodycam.max-minutes", 120) * 60));
+                pm.hud(p, Math.round(level) + "%");
+            }
+            c.log("START", null, "sesiune #" + id + (s.video ? " video" : " jurnal"));
+            c.ok("Bodycam pornita (sesiune #" + id + ", baterie " + Math.round(level) + "%" + (s.video ? ", video" : ", fara client mod: doar jurnal") + ").");
+            FlowCityItemActions.snd(p, "minecraft:block.note_block.pling", 0.7f, 1.6f);
+        });
     }
 
     private void stop(Session s, String reason) {
         if (active.remove(s.officer) == null) return;
         long end = System.currentTimeMillis();
         fx.idb.exec("UPDATE fc_bodycam SET end=?, status='ENDED', nearby=?, marks=?, note=? WHERE id=?", end, String.join(",", s.nearby), s.marks, reason, s.id);
+        double drain = fx.cfg.getDouble("items.bodycam.battery-minutes", 180);
+        double level = PoliceRules.battery(s.battery, end - s.lastBat, true, drain, 0);
+        fx.idb.exec("INSERT OR REPLACE INTO fc_bodycam_dev(serial,battery,ts) VALUES (?,?,?)", s.serial, level, end);
         Player p = Bukkit.getPlayer(s.officer);
+        PoliceModule pm = PoliceModule.INSTANCE;
+        if (pm != null && s.video && p != null) {
+            pm.stopRec(p, s.id, reason);
+            pm.hud(p, "");
+        }
         fx.log(p, "bodycam", "STOP", null, null, "sesiune #" + s.id + " (" + reason + ")");
     }
 
@@ -159,6 +215,8 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
             pn.row("Pornita", HM.format(new Date(s.start)), Panel.OK);
             pn.row("Durata", ((System.currentTimeMillis() - s.start) / 60000) + " min");
             pn.row("Marcaje", Integer.toString(s.marks));
+            pn.row("Baterie", Math.round(s.battery) + "% (~" + PoliceRules.minutesLeft(s.battery, fx.cfg.getDouble("items.bodycam.battery-minutes", 180)) + " min)", s.battery < 15 ? Panel.BAD : Panel.OK);
+            pn.row("Video", s.video ? "se inregistreaza pe client" : "indisponibil (doar jurnal)", s.video ? Panel.OK : Panel.WARN);
             pn.row("In apropiere", s.nearby.isEmpty() ? "-" : String.join(", ", s.nearby));
             pn.button("stop", "Opreste inregistrarea", Panel.BAD);
         } else {
@@ -229,13 +287,22 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
                 }
             }
             if (head == null) return null;
+            String file = "";
+            try (PreparedStatement ps = conn.prepareStatement("SELECT status,bytes,ms,sha,deleted FROM fc_bodycam_file WHERE session=?")) {
+                ps.setLong(1, sid);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) file = rs.getInt(5) == 1 ? "stearsa (retentie)" : rs.getString(1) + ", " + (rs.getLong(2) / 1024) + " KB, " + (rs.getLong(3) / 1000) + " s, SHA-256 " + (rs.getString(4).length() >= 12 ? rs.getString(4).substring(0, 12) : "-");
+                }
+            } catch (java.sql.SQLException ignored) {
+                // tabela video poate lipsi pe servere fara modul
+            }
             try (PreparedStatement ps = conn.prepareStatement("SELECT ts,x,y,z,text FROM fc_mark WHERE session=? ORDER BY id DESC LIMIT 6")) {
                 ps.setLong(1, sid);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) marks.add(new String[] {HM.format(new Date(rs.getLong(1))), rs.getInt(2) + "," + rs.getInt(3) + "," + rs.getInt(4), rs.getString(5)});
                 }
             }
-            return new Object[] {head, marks};
+            return new Object[] {head, marks, file};
         }, res -> {
             Player p = Bukkit.getPlayer(u);
             if (p == null || res == null) return;
@@ -246,6 +313,8 @@ public final class BodycamHandler implements FlowCityItemActions.Handler {
             pn.row("Start", DATE.format(new Date((Long) h[0])));
             pn.row("Sfarsit", (Long) h[1] > 0 ? DATE.format(new Date((Long) h[1])) : "in curs");
             pn.row("Colegi in apropiere", String.valueOf(h[3]).isEmpty() ? "-" : String.valueOf(h[3]));
+            String vf = String.valueOf(res[2]);
+            pn.row("Video", vf.isEmpty() ? "fara fisier video" : vf, vf.isEmpty() ? Panel.WARN : Panel.OK);
             pn.row("Verificata de coleg", String.valueOf(h[4]).isEmpty() ? "nu" : String.valueOf(h[4]), String.valueOf(h[4]).isEmpty() ? Panel.WARN : Panel.OK);
             for (String[] m : marks) pn.row(m[0] + " (" + m[1] + ")", m[2]);
             pn.button("a" + sid, "Ataseaza la dosarul activ", Panel.OK);
