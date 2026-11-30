@@ -91,6 +91,7 @@ public final class FAdminModule extends JsonModule {
             return true;
         }, null, "fa");
 
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> series.add(System.currentTimeMillis(), Bukkit.getOnlinePlayers().size(), tps()), 20L * 5, 20L * 60);
         on("me", (p, j) -> me(p));
         on("dash", (p, j) -> dash(p));
         on("search", this::globalSearch);
@@ -270,6 +271,9 @@ public final class FAdminModule extends JsonModule {
         send(p, "me", o);
     }
 
+    /** Esantion pe minut, ultimele 2 ore; resetat la repornire (nu se persista, nu se inventeaza istoric). */
+    private final DashSeries series = new DashSeries(120);
+
     private static double tps() {
         try {
             Object r = Bukkit.getServer().getClass().getMethod("getTPS").invoke(Bukkit.getServer());
@@ -389,6 +393,44 @@ public final class FAdminModule extends JsonModule {
             if (ramMax > 0 && o.get("ramUsed").getAsLong() * 100 / ramMax >= 90) alerts.add(alert("HIGH", "Memorie aproape plină: " + o.get("ramUsed").getAsLong() + " / " + ramMax + " MB", now));
             if (o.has("reports") && o.get("reports").getAsInt() > 0) alerts.add(alert("MEDIUM", o.get("reports").getAsInt() + " rapoarte active așteaptă staff", now));
             for (JsonElement ne : notes) alerts.add(ne);
+            JsonArray sanc = new JsonArray();
+            try (PreparedStatement ps = c.prepareStatement(
+                "SELECT s.id, s.type, s.admin_name, COALESCE(p.name, '?'), s.reason, s.timestamp, s.player_uuid FROM eadmin_sanctions s "
+                    + "LEFT JOIN eadmin_players p ON p.uuid = s.player_uuid WHERE s.deleted=0 ORDER BY s.id DESC LIMIT 8");
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    JsonObject r = new JsonObject();
+                    r.addProperty("id", rs.getLong(1));
+                    r.addProperty("type", rs.getString(2));
+                    r.addProperty("by", rs.getString(3));
+                    r.addProperty("target", rs.getString(4));
+                    r.addProperty("reason", clip(rs.getString(5), 60));
+                    r.addProperty("ts", rs.getLong(6));
+                    r.addProperty("uuid", rs.getString(7));
+                    sanc.add(r);
+                }
+            }
+            if (FAdminLevel.canSee(p, Cap.ECON_VIEW)) {
+                JsonArray txs = new JsonArray();
+                try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT t.id, t.type, t.amount, t.target_name, COALESCE(p.name, '?'), t.timestamp FROM eadmin_transactions t "
+                        + "LEFT JOIN eadmin_players p ON p.uuid = t.player_uuid ORDER BY t.id DESC LIMIT 8");
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        JsonObject r = new JsonObject();
+                        r.addProperty("id", rs.getLong(1));
+                        r.addProperty("type", rs.getString(2));
+                        r.addProperty("amount", rs.getDouble(3));
+                        r.addProperty("target", rs.getString(4));
+                        r.addProperty("player", rs.getString(5));
+                        r.addProperty("ts", rs.getLong(6));
+                        txs.add(r);
+                    }
+                }
+                o.add("txs", txs);
+            }
+            o.add("sanc", sanc);
+            o.add("series", series.toJson());
             o.add("recent", recent);
             o.add("actions", acts);
             o.add("notices", alerts);

@@ -49,8 +49,17 @@ public final class FAdminClient extends JsonClientModule {
         on("me", d -> me = d);
         on("dash", d -> {
             dash = d;
-            hist.add(new float[] {(float) num(d, "online", 0), (float) num(d, "tps", 0)});
-            while (hist.size() > 30) hist.remove(0);
+            if (d.has("series") && d.get("series").isJsonArray()) {
+                // istoric real esantionat pe server (1/min); inlocuieste sondajele locale
+                hist.clear();
+                for (com.google.gson.JsonElement e : d.getAsJsonArray("series")) {
+                    com.google.gson.JsonArray r = e.getAsJsonArray();
+                    if (r.size() >= 3) hist.add(new float[] {r.get(1).getAsFloat(), r.get(2).getAsFloat()});
+                }
+            } else {
+                hist.add(new float[] {(float) num(d, "online", 0), (float) num(d, "tps", 0)});
+                while (hist.size() > 30) hist.remove(0);
+            }
         });
         on("search", d -> searchRes = d);
         on("rp", d -> rpData = d);

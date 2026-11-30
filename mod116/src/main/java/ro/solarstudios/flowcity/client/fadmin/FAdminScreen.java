@@ -849,8 +849,8 @@ public final class FAdminScreen extends FlowScreen {
         }
         float span = Math.max(1f, hi - lo);
         for (int i = 1; i < hs.size(); i++) {
-            float x1 = x + (i - 1) * w / 29f;
-            float x2 = x + i * w / 29f;
+            float x1 = x + (i - 1) * w / (hs.size() - 1);
+            float x2 = x + i * w / (hs.size() - 1);
             float y1 = y + h - (hs.get(i - 1)[idx] - lo) / span * h;
             float y2 = y + h - (hs.get(i)[idx] - lo) / span * h;
             Gfx.line(ms, x1, y1, x2, y2, 1f, color);
@@ -915,19 +915,48 @@ public final class FAdminScreen extends FlowScreen {
         int ny = (int) (ly + lh + 8);
         float nh = y + bh - ny;
         if (nh >= 40) {
-            card(ms, x0, ny, cw, nh);
-            FTheme.caption(ms, "NOTIFICĂRI ADMINISTRATIVE (24H)", x0 + 10, ny + 14, FTheme.MUTED);
+            boolean hasTx = d.has("txs");
+            float tw = hasTx ? (cw - gap) / 3f : (cw - gap) / 2f;
+            float nx1 = x0 + tw + gap;
+            float nx2 = nx1 + tw + gap;
+            card(ms, x0, ny, tw, nh);
+            card(ms, nx1, ny, tw, nh);
+            FTheme.caption(ms, "NOTIFICĂRI (24H)", x0 + 10, ny + 14, FTheme.MUTED);
+            FTheme.caption(ms, "SANCȚIUNI RECENTE", nx1 + 10, ny + 14, FTheme.MUTED);
             i = 0;
             for (JsonObject r : arr(d, "notices")) {
                 float ry = ny + 22 + i * 14;
                 if (ry + 12 > ny + nh) break;
                 int c = "HIGH".equals(s(r, "sev")) || "CRITICAL".equals(s(r, "sev")) ? FTheme.DANGER : FTheme.WARN;
                 Gfx.disc(ms, x0 + 14, ry + 6, 2.6f, c);
-                t(ms, clip(s(r, "text"), cw - 90, 7.4f, false), x0 + 24, mid(ry, 12, 7.4f), 7.4f, FTheme.TEXT);
-                tr(ms, ago((long) n(r, "ts")), x0 + cw - 10, mid(ry, 12, 7f), 7f, FTheme.FAINT);
+                t(ms, clip(s(r, "text"), tw - 70, 7.2f, false), x0 + 24, mid(ry, 12, 7.2f), 7.2f, FTheme.TEXT);
+                tr(ms, ago((long) n(r, "ts")), x0 + tw - 8, mid(ry, 12, 6.8f), 6.8f, FTheme.FAINT);
                 i++;
             }
-            if (i == 0) t(ms, "Nicio alertă în ultimele 24 de ore.", x0 + 14, ny + 36, 7.4f, FTheme.FAINT);
+            if (i == 0) t(ms, "Nicio alertă în ultimele 24 de ore.", x0 + 14, ny + 36, 7.2f, FTheme.FAINT);
+            i = 0;
+            for (JsonObject r : arr(d, "sanc")) {
+                float ry = ny + 22 + i * 14;
+                if (ry + 12 > ny + nh) break;
+                Gfx.disc(ms, nx1 + 14, ry + 6, 2.6f, FTheme.DANGER);
+                t(ms, clip(s(r, "type") + " · " + s(r, "target") + " — " + s(r, "reason"), tw - 70, 7.2f, false), nx1 + 24, mid(ry, 12, 7.2f), 7.2f, FTheme.TEXT);
+                tr(ms, ago((long) n(r, "ts")), nx1 + tw - 8, mid(ry, 12, 6.8f), 6.8f, FTheme.FAINT);
+                i++;
+            }
+            if (i == 0) t(ms, "Nicio sancțiune încă.", nx1 + 14, ny + 36, 7.2f, FTheme.FAINT);
+            if (hasTx) {
+                card(ms, nx2, ny, tw, nh);
+                FTheme.caption(ms, "TRANZACȚII RECENTE", nx2 + 10, ny + 14, FTheme.MUTED);
+                i = 0;
+                for (JsonObject r : arr(d, "txs")) {
+                    float ry = ny + 22 + i * 14;
+                    if (ry + 12 > ny + nh) break;
+                    t(ms, clip("#" + (long) n(r, "id") + " " + s(r, "type") + " · " + s(r, "player"), tw - 90, 7.2f, false), nx2 + 10, mid(ry, 12, 7.2f), 7.2f, FTheme.TEXT);
+                    tr(ms, fm(n(r, "amount")), nx2 + tw - 8, mid(ry, 12, 6.8f), 6.8f, YELLOW);
+                    i++;
+                }
+                if (i == 0) t(ms, "Nicio tranzacție încă.", nx2 + 14, ny + 36, 7.2f, FTheme.FAINT);
+            }
         }
     }
 
