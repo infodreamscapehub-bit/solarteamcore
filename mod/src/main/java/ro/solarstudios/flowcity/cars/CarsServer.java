@@ -400,12 +400,13 @@ public final class CarsServer {
                 heal(level, c);
                 e.load(c.nbt.copy());
                 e.getPersistentData().putInt(TAG, c.id);
+                // inregistrat INAINTE de addFreshEntity: onJoin anuleaza masinile care nu sunt (inca) marcate ca scoase
+                c.out = true;
+                c.entity = e.getUUID();
                 CarSpawn.Result r = CarSpawn.place(level, e, s[0], s[1], s[2], (float) s[3], false);
-                if (r.ok()) {
-                    c.out = true;
-                    c.entity = e.getUUID();
-                    return e;
-                }
+                if (r.ok()) return e;
+                c.out = false;
+                c.entity = null;
                 e.discard();
                 why = r.reason;
             }
@@ -415,12 +416,13 @@ public final class CarsServer {
             if (e != null) {
                 e.load(c.nbt.copy());
                 e.getPersistentData().putInt(TAG, c.id);
+                // inregistrat INAINTE de addFreshEntity: onJoin anuleaza masinile care nu sunt (inca) marcate ca scoase
+                c.out = true;
+                c.entity = e.getUUID();
                 CarSpawn.Result r = CarSpawn.place(level, e, s0[0], s0[1], s0[2], (float) s0[3], true);
-                if (r.ok()) {
-                    c.out = true;
-                    c.entity = e.getUUID();
-                    return e;
-                }
+                if (r.ok()) return e;
+                c.out = false;
+                c.entity = null;
                 e.discard();
                 why = r.reason;
             }

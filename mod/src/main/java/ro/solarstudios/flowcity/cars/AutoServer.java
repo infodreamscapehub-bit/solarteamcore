@@ -293,15 +293,7 @@ public final class AutoServer {
         e.getPersistentData().putBoolean(TD_TAG, true);
         e.getPersistentData().putLong(TD_UNTIL, until);
         e.getPersistentData().putUUID("fcTdOwner", p.getUUID());
-        CarSpawn.Result r = CarSpawn.place(level, e, x, y, z, yaw, true);
-        if (!r.ok()) {
-            e.discard();
-            LOG.warn("Test drive {}: {}", s(in, "type"), r.reason);
-            return fail("Nu am putut scoate vehiculul de test: " + r.reason);
-        }
-        x = e.getX();
-        y = e.getY();
-        z = e.getZ();
+        // inregistrat INAINTE de addFreshEntity: onJoin anuleaza vehiculele de test care nu sunt urmarite
         Td td = new Td();
         td.entity = e.getUUID();
         td.until = until;
@@ -310,6 +302,16 @@ public final class AutoServer {
         td.bz = back.get("z").getAsDouble();
         td.byaw = back.has("yaw") ? back.get("yaw").getAsFloat() : 0f;
         TESTS.put(p.getUUID(), td);
+        CarSpawn.Result r = CarSpawn.place(level, e, x, y, z, yaw, true);
+        if (!r.ok()) {
+            TESTS.remove(p.getUUID());
+            e.discard();
+            LOG.warn("Test drive {}: {}", s(in, "type"), r.reason);
+            return fail("Nu am putut scoate vehiculul de test: " + r.reason);
+        }
+        x = e.getX();
+        y = e.getY();
+        z = e.getZ();
         p.teleportTo(level, x, y + 0.5, z, yaw, 0f);
         p.startRiding(e, true);
         return ok();
