@@ -1,0 +1,15 @@
+# Statia de incarcare EV (blocul "incarcator_ev"). Tariful si puterea se pot schimba din terminalul statiei (admin, in joc).
+# Preturi in lei per kWh; 1 kWh afisat = 1000 de unitati de energie ale modului de vehicule.
+price-per-kwh: 2.5
+price-min: 0.1
+price-max: 50
+power-kw: 22
+power-min: 3.7
+power-max: 150
+# cate secunde de incarcare reprezinta o secunda reala (altfel 22 kW ar dura ore in joc)
+time-scale: 60
+# maximum cumparat intr-o sesiune
+max-kwh: 100
+methods: [cash, card]
+# permisiunea pentru panoul de admin din terminal (op-ul o are oricum)
+admin-permission: flowcity.charger.admin

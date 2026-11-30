@@ -45,6 +45,8 @@ public final class ModContent {
     public static final RegistryObject<Item> POARTA_BLOC_ITEM = ITEMS.register("poarta_bloc", () -> new BlockItem(POARTA_BLOC.get(), new Item.Properties()));
     public static final RegistryObject<Block> POARTA_PANOU = BLOCKS.register("poarta_panou", ro.solarstudios.flowcity.gates.PoartaPanouBlock::new);
     public static final RegistryObject<Item> POARTA_PANOU_ITEM = ITEMS.register("poarta_panou", () -> new BlockItem(POARTA_PANOU.get(), new Item.Properties()));
+    public static final RegistryObject<Block> CHARGER = BLOCKS.register("incarcator_ev", ro.solarstudios.flowcity.cars.ChargerBlock::new);
+    public static final RegistryObject<Item> CHARGER_ITEM = ITEMS.register("incarcator_ev", () -> new BlockItem(CHARGER.get(), new Item.Properties()));
     public static final RegistryObject<Item> PHONE = ITEMS.register("phone", PhoneItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("flowcity", () -> CreativeModeTab.builder()

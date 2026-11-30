@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "flowcitycore:block/incarcator_ev" },
+    "facing=east":  { "model": "flowcitycore:block/incarcator_ev", "y": 90 },
+    "facing=south": { "model": "flowcitycore:block/incarcator_ev", "y": 180 },
+    "facing=west":  { "model": "flowcitycore:block/incarcator_ev", "y": 270 }
+  }
+}

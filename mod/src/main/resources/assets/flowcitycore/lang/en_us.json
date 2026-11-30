@@ -119,5 +119,6 @@
   "block.flowcitycore.poarta_bloc": "Gate block",
   "item.flowcitycore.poarta_bloc": "Gate block",
   "block.flowcitycore.poarta_panou": "Gate control panel",
-  "item.flowcitycore.poarta_panou": "Gate control panel"
+  "item.flowcitycore.poarta_panou": "Gate control panel",
+  "block.flowcitycore.incarcator_ev": "Incarcator EV"
 }
