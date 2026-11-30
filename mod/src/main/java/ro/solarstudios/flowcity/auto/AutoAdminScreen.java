@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class AutoAdminScreen extends FScreen {
     private static final int W = 700;
     private static final int H = 420;
-    private static final String[] TABS = {"CATALOG", "SHOWROOM-URI", "CONTRACTE", "ACHIZIȚII", "TEST DRIVE", "AUDIT"};
+    private static final String[] TABS = {"CATALOG", "SHOWROOM-URI", "CONTRACTE", "ACHIZIȚII", "TEST DRIVE", "TUNING", "AUDIT"};
     private static final SimpleDateFormat DATE = new SimpleDateFormat("dd.MM HH:mm");
 
     private int tab;
@@ -58,6 +58,7 @@ public final class AutoAdminScreen extends FScreen {
             case 2: contracts(g, a, mx, my); break;
             case 3: log(g, AutoClient.arr(a, "purchases"), new String[] {"buyerName", "vehicle", "plate", "total", "method"}, mx, my); break;
             case 4: log(g, AutoClient.arr(a, "tests"), new String[] {"player", "vehicle", "seconds", "showroom"}, mx, my); break;
+            case 5: tuning(g, a, mx, my); break;
             default: log(g, AutoClient.arr(a, "audit"), new String[] {"actor", "action", "target", "details"}, mx, my); break;
         }
         if (!AutoClient.msg.isEmpty() && System.currentTimeMillis() - AutoClient.msgAt < 8000) t(g, clip(AutoClient.msg, W - 40, 7.4f, true), 18, H - 6, 7.4f, FTheme.OK);
@@ -168,6 +169,52 @@ public final class AutoAdminScreen extends FScreen {
             b.addProperty("stock", (int) parse(text("sstock")));
             op("showroom.set", b);
         });
+    }
+
+    private void tuning(GuiGraphics g, JsonObject a, int mx, int my) {
+        JsonObject pr = AutoClient.obj(a, "prices");
+        t(g, "PREȚURI OPȚIUNI (lei)", 18, 100, 6f, FTheme.FAINT);
+        String[] keys = {"paint", "rim", "cosmetic", "engine.iron", "engine.gold", "engine.diamond", "engine.netherite", "wheels.standard", "wheels.sports", "wheels.off_road"};
+        String[] lab = {"Vopsea", "Culoare jante", "Accesoriu", "Motor IRON", "Motor GOLD", "Motor DIAMOND", "Motor NETHERITE", "Roți standard", "Roți sport", "Roți off-road"};
+        for (int i = 0; i < keys.length; i++) {
+            final String k = keys[i];
+            float y = 108 + i * 24;
+            boolean on = k.equals(selKey);
+            Gfx.rrect(g, 18, y, 300, 22, 7f, on ? FTheme.alpha(FTheme.accent, 52) : FTheme.BG2);
+            t(g, lab[i], 26, y + 14, 7.2f, FTheme.TEXT);
+            tr(g, lei(AutoClient.d(pr, k)), 310, y + 14, 7f, FTheme.GOLD);
+            hit(18, (int) y, 300, 22, () -> {
+                selKey = k;
+                setText("tprice", String.valueOf((long) AutoClient.d(AutoClient.obj(AutoClient.admin, "prices"), k)));
+            });
+        }
+        if (!selKey.isEmpty() && selKey.matches("paint|rim|cosmetic|engine\\..*|wheels\\..*")) {
+            input(g, "tprice", "Preț nou", 336, 108, 120, 18, 9, mx, my);
+            btn(g, "ad-tp", "SALVEAZĂ PREȚ", null, 336, 132, 120, 20, FUi.PRIMARY, true, mx, my, () -> {
+                JsonObject b = new JsonObject();
+                b.addProperty("key", selKey);
+                b.addProperty("value", parse(text("tprice")));
+                op("price.set", b);
+            });
+        }
+        t(g, "COMENZI MECANIC", 480, 100, 6f, FTheme.FAINT);
+        JsonArray ords = AutoClient.arr(a, "orders");
+        float y = 108;
+        for (int i = ords.size() - 1; i >= 0 && y < 380; i--) {
+            final JsonObject o = ords.get(i).getAsJsonObject();
+            String st = AutoClient.s(o, "status");
+            Gfx.rrect(g, 480, y, 202, 28, 6f, FTheme.BG2);
+            t(g, AutoClient.s(o, "id") + " " + clip(AutoClient.s(o, "customerName"), 70, 6.6f, true), 486, y + 11, 6.6f, FTheme.TEXT);
+            t(g, st + "  " + lei(AutoClient.d(o, "total")), 486, y + 22, 6f, FTheme.MUTED);
+            if ("PENDING".equals(st) || "TAKEN".equals(st) || "INVOICED".equals(st)) {
+                btn(g, "ad-oc" + i, "ANULEAZĂ", null, 620, y + 6, 56, 16, FUi.DANGER, true, mx, my, () -> {
+                    JsonObject b = new JsonObject();
+                    b.addProperty("id", AutoClient.s(o, "id"));
+                    op("order.cancel", b);
+                });
+            }
+            y += 32;
+        }
     }
 
     private void pos(String kind) {

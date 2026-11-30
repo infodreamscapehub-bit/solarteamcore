@@ -422,27 +422,40 @@ public final class AutoModule extends JsonModule {
 
     // ------------------------------------------------------------------ preturi
 
+    /** Pretul unei optiuni: suprascrierea din FAdmin (auto-data.json > prices) are prioritate fata de auto.yml. */
+    double priceOf(String key, double def) {
+        JsonObject ov = store.obj("prices");
+        if (ov.has(key) && ov.get(key).isJsonPrimitive()) {
+            try {
+                return Math.max(0, ov.get(key).getAsDouble());
+            } catch (NumberFormatException ignored) {
+                // suprascriere invalida: se ia valoarea din config
+            }
+        }
+        return Math.max(0, cfg.getDouble("options." + key, def));
+    }
+
     UpgradeRules.Prices prices() {
         final YamlConfiguration c = cfg;
         return new UpgradeRules.Prices() {
             public double paint() {
-                return Math.max(0, c.getDouble("options.paint", 1500));
+                return priceOf("paint", 1500);
             }
 
             public double rim() {
-                return Math.max(0, c.getDouble("options.rim", 700));
+                return priceOf("rim", 700);
             }
 
             public double engine(String tier) {
-                return Math.max(0, c.getDouble("options.engine." + tier, 0));
+                return priceOf("engine." + tier, 0);
             }
 
             public double wheels(String type) {
-                return Math.max(0, c.getDouble("options.wheels." + type, 0));
+                return priceOf("wheels." + type, 0);
             }
 
             public double cosmetic(String slot, String model) {
-                return Math.max(0, c.getDouble("options.cosmetic", 800));
+                return priceOf("cosmetic", 800);
             }
 
             public double plate() {

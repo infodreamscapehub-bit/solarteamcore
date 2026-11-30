@@ -184,6 +184,10 @@ public final class AutoStore {
         return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : "";
     }
 
+    public static boolean b(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonPrimitive() && o.get(k).getAsBoolean();
+    }
+
     public static double d(JsonObject o, String k) {
         try {
             return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : 0;

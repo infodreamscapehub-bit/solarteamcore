@@ -67,6 +67,16 @@ final class AutoAdmin {
         o.add("contracts", tail(m.store.arr("contracts"), 60));
         o.add("tests", tail(m.store.arr("tests"), 40));
         o.add("audit", tail(m.store.arr("audit"), 80));
+        o.add("orders", tail(m.store.arr("orders"), 60));
+        o.add("tuning", tail(m.store.arr("tuning"), 80));
+        UpgradeRules.Prices pr = m.prices();
+        JsonObject prices = new JsonObject();
+        prices.addProperty("paint", pr.paint());
+        prices.addProperty("rim", pr.rim());
+        prices.addProperty("cosmetic", pr.cosmetic("", ""));
+        for (String t : UpgradeRules.ENGINE_ORDER) prices.addProperty("engine." + t, pr.engine(t));
+        for (String w : new String[] {"standard", "sports", "off_road"}) prices.addProperty("wheels." + w, pr.wheels(w));
+        o.add("prices", prices);
         JsonArray cats = new JsonArray();
         for (String c : AutoRules.CATEGORIES) cats.add(c);
         o.add("cats", cats);
@@ -180,6 +190,31 @@ final class AutoAdmin {
                     c.addProperty("status", Financing.PAID);
                     m.store.audit(p.getName(), "CONTRACT_FORGIVE", id, "");
                     msg = "Contract " + id + " marcat achitat.";
+                }
+                break;
+            }
+            case "price.set": {
+                String key = s(j, "key");
+                if (!key.matches("paint|rim|cosmetic|engine\\.(iron|gold|diamond|netherite)|wheels\\.(standard|sports|off_road)")) {
+                    msg = "Optiune necunoscuta.";
+                    break;
+                }
+                double v = Math.max(0, Math.min(10_000_000, d(j, "value", 0)));
+                m.store.obj("prices").addProperty(key, v);
+                m.store.audit(p.getName(), "PRICE_SET", key, "value=" + v);
+                msg = "Pret " + key + " = " + v;
+                break;
+            }
+            case "order.cancel": {
+                String id = s(j, "id");
+                msg = "Comanda negasita.";
+                JsonArray a = m.store.arr("orders");
+                for (int i = 0; i < a.size(); i++) {
+                    JsonObject c = a.get(i).getAsJsonObject();
+                    if (!id.equals(s(c, "id"))) continue;
+                    c.addProperty("status", "CANCELLED");
+                    m.store.audit(p.getName(), "ORDER_CANCEL", id, "");
+                    msg = "Comanda " + id + " anulata.";
                 }
                 break;
             }
