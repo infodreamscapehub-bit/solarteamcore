@@ -200,6 +200,22 @@ public final class AutoServer {
         return null;
     }
 
+    /** Vehiculul trebuie sa aiba motor si roti ca sa mearga: daca configuratia nu le specifica, pune cele mai bune implicite existente in mod. */
+    private static void ensureParts(Entity e, JsonObject caps, JsonObject cfg) {
+        if (cfg == null || !cfg.has("engine") || cfg.get("engine").getAsString().isEmpty()) {
+            for (String tier : new String[] {"iron", "gold", "diamond", "stone", "wood"}) {
+                JsonObject d = new JsonObject();
+                d.addProperty("engine", tier);
+                if (VehicleApi.apply(e, d, caps).isEmpty()) break;
+            }
+        }
+        if (cfg == null || !cfg.has("wheels") || cfg.get("wheels").getAsString().isEmpty()) {
+            JsonObject d = new JsonObject();
+            d.addProperty("wheels", "standard");
+            VehicleApi.apply(e, d, caps);
+        }
+    }
+
     private static JsonObject deliver(MinecraftServer server, JsonObject in) {
         UUID owner;
         try {
@@ -222,6 +238,7 @@ public final class AutoServer {
             e.discard();
             return fail("Nu am putut aplica: " + bad.get(0));
         }
+        ensureParts(e, caps, cfg);
         float cap = caps.has("energy") ? caps.get("energy").getAsFloat() : 0;
         if (cap > 0) VehicleApi.setEnergy(e, cap * 0.5f);
         CompoundTag nbt = CarsServer.strip(e.saveWithoutId(new CompoundTag()));
@@ -287,6 +304,9 @@ public final class AutoServer {
         double z = at.get("z").getAsDouble();
         float yaw = at.has("yaw") ? at.get("yaw").getAsFloat() : 0f;
         JsonObject caps = VehicleApi.caps(e, new ResourceLocation(s(in, "type")));
+        JsonObject tcfg = in.has("config") && in.get("config").isJsonObject() ? in.getAsJsonObject("config") : new JsonObject();
+        VehicleApi.apply(e, tcfg, caps);
+        ensureParts(e, caps, tcfg);
         float cap = caps.has("energy") ? caps.get("energy").getAsFloat() : 0;
         if (cap > 0) VehicleApi.setEnergy(e, cap);
         long until = in.get("until").getAsLong();
