@@ -61,7 +61,7 @@ public final class AutoServer {
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         if (!registered) {
             registered = true;
-            MinecraftForge.EVENT_BUS.register(new Events());
+            MinecraftForge.EVENT_BUS.register(new AutoEvents());
         }
         return Commands.literal("auto").then(Commands.argument("sub", StringArgumentType.word())
             .then(Commands.argument("tx", IntegerArgumentType.integer(0))
@@ -338,7 +338,7 @@ public final class AutoServer {
     }
 
     /** Evenimente: expirare, deconectare si curatenie dupa repornire. */
-    public static final class Events {
+    public static final class AutoEvents {
         private int tick;
 
         @SubscribeEvent
