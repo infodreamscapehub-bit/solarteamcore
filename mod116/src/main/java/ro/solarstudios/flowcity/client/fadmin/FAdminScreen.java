@@ -1003,6 +1003,14 @@ public final class FAdminScreen extends FlowScreen {
         }
     }
 
+    private static JsonObject vehRes(JsonObject v) {
+        JsonObject r = new JsonObject();
+        r.addProperty("kind", "vehicle");
+        r.addProperty("id", (long) n(v, "id"));
+        r.addProperty("plate", s(v, "plate"));
+        return r;
+    }
+
     private void openResult(JsonObject r) {
         if ("player".equals(s(r, "kind"))) {
             String u = s(r, "uuid");
@@ -1013,8 +1021,17 @@ public final class FAdminScreen extends FlowScreen {
             FAdminClient.ask("player", "uuid", u);
         } else if ("case".equals(s(r, "kind"))) {
             go(S_MOD);
+            modTab = 4;
+            modSel = null;
+            FAdminClient.mod = null;
+            FAdminClient.ask("mod", "tab", MOD_ID[4], "page", 0);
         } else if ("report".equals(s(r, "kind"))) {
+            long rid = (long) n(r, "id");
             go(S_REP);
+            repTab = 0;
+            repSel = rid;
+            FAdminClient.reports = null;
+            FAdminClient.ask("reports", "status", REP_ID[0], "page", 0, "q", "");
         } else if ("vehicle".equals(s(r, "kind"))) {
             long id = (long) n(r, "id");
             String plate = s(r, "plate");
@@ -1195,6 +1212,16 @@ public final class FAdminScreen extends FlowScreen {
         cx += chipW("Acțiuni", 18);
         chip(ms, "fa-ptab1", "Istoric", cx, top, 18, pTab == 1, mx, my, () -> pTab = 1);
         cx += chipW("Istoric", 18);
+        chip(ms, "fa-ptab3", "Vehicule", cx, top, 18, pTab == 3, mx, my, () -> pTab = 3);
+        cx += chipW("Vehicule", 18);
+        if (p.has("txs")) {
+            chip(ms, "fa-ptab4", "Economie", cx, top, 18, pTab == 4, mx, my, () -> pTab = 4);
+            cx += chipW("Economie", 18);
+        }
+        chip(ms, "fa-ptab5", "Activitate", cx, top, 18, pTab == 5, mx, my, () -> pTab = 5);
+        cx += chipW("Activitate", 18);
+        chip(ms, "fa-ptab6", "Dosar poliție", cx, top, 18, pTab == 6, mx, my, () -> pTab = 6);
+        cx += chipW("Dosar poliție", 18);
         if (has("rank") || has("rpid")) {
             chip(ms, "fa-ptab2", "Grup și ID", cx, top, 18, pTab == 2, mx, my, () -> {
                 pTab = 2;
@@ -1208,6 +1235,40 @@ public final class FAdminScreen extends FlowScreen {
         }
         if (pTab == 2) {
             drawProfileRank(ms, p, rx, top + 26, rw, y + bh - top - 26, mx, my);
+            return;
+        }
+        if (pTab == 3 || pTab == 4 || pTab == 5 || pTab == 6) {
+            int hy = top + 26;
+            int i = 0;
+            if (pTab == 6) {
+                t(ms, "Indisponibil: dosarul MDT nu este expus încă către FAdmin (doar vehiculele și sancțiunile).", rx + 4, hy + 12, 7.4f, FTheme.FAINT);
+                return;
+            }
+            if (pTab == 3) {
+                for (JsonObject v : arr(p, "cars")) {
+                    float ry = hy + i * 17;
+                    if (ry + 16 > y + bh) break;
+                    final JsonObject fv = v;
+                    boolean hov = in(mx, my, rx, (int) ry, rw, 15);
+                    Gfx.rrect(ms, rx, ry, rw, 15, 4f, FTheme.mix(FTheme.BG2, FTheme.PANEL_HI, FUi.hot("fa-pv" + i, hov)));
+                    t(ms, clip(s(v, "model") + " · " + s(v, "plate") + " · #" + (long) n(v, "id"), rw - 100, 7.2f, false), rx + 8, mid(ry, 15, 7.2f), 7.2f, FTheme.TEXT);
+                    tr(ms, statusLabel(s(v, "status")), rx + rw - 8, mid(ry, 15, 6.8f), 6.8f, statusColor(s(v, "status")));
+                    hit(rx, (int) ry, rw, 15, () -> openResult(vehRes(fv)));
+                    i++;
+                }
+                if (i == 0) t(ms, "Niciun vehicul.", rx + 4, hy + 12, 7.4f, FTheme.FAINT);
+                return;
+            }
+            for (JsonObject h : arr(p, pTab == 4 ? "txs" : "conn")) {
+                float ry = hy + i * 17;
+                if (ry + 16 > y + bh) break;
+                String line = pTab == 4 ? "#" + (long) n(h, "id") + " " + s(h, "type") + " → " + s(h, "target") : s(h, "text");
+                t(ms, clip(line, rw - 130, 7.2f, false), rx + 8, mid(ry, 14, 7.2f), 7.2f, FTheme.TEXT);
+                if (pTab == 4) tr(ms, fm(n(h, "amount")), rx + rw - 90, mid(ry, 14, 7f), 7f, YELLOW);
+                tr(ms, when((long) n(h, "ts")), rx + rw, mid(ry, 14, 6.8f), 6.8f, FTheme.FAINT);
+                i++;
+            }
+            if (i == 0) t(ms, "Nicio înregistrare.", rx + 4, hy + 12, 7.4f, FTheme.FAINT);
             return;
         }
         if (pTab == 1) {

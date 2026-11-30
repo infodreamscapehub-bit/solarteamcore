@@ -568,6 +568,7 @@ public final class FAdminModule extends JsonModule {
             for (String[] t : cases) {
                 JsonObject e = new JsonObject();
                 e.addProperty("kind", "case");
+                e.addProperty("id", Long.parseLong(t[0]));
                 e.addProperty("title", "Caz #" + t[0] + " · " + t[1]);
                 e.addProperty("sub", t[3] + " · " + clip(t[2], 60));
                 rows.add(e);
@@ -575,6 +576,7 @@ public final class FAdminModule extends JsonModule {
             for (String[] t : reps) {
                 JsonObject e = new JsonObject();
                 e.addProperty("kind", "report");
+                e.addProperty("id", Long.parseLong(t[0]));
                 e.addProperty("title", "Raport #" + t[0] + " · " + t[1]);
                 e.addProperty("sub", t[2] + " · " + clip(t[3], 60));
                 rows.add(e);
@@ -811,6 +813,40 @@ public final class FAdminModule extends JsonModule {
                 }
             }
             o.add("history", hist);
+            if (FAdminLevel.canSee(p, Cap.ECON_VIEW)) {
+                JsonArray txs = new JsonArray();
+                try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT id, type, amount, target_name, timestamp FROM eadmin_transactions WHERE player_uuid=? ORDER BY id DESC LIMIT 12")) {
+                    ps.setString(1, u.toString());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            JsonObject h = new JsonObject();
+                            h.addProperty("id", rs.getLong(1));
+                            h.addProperty("type", rs.getString(2));
+                            h.addProperty("amount", rs.getDouble(3));
+                            h.addProperty("target", rs.getString(4));
+                            h.addProperty("ts", rs.getLong(5));
+                            txs.add(h);
+                        }
+                    }
+                }
+                o.add("txs", txs);
+            }
+            JsonArray conn = new JsonArray();
+            try (PreparedStatement ps = c.prepareStatement(
+                "SELECT event_type, dimension, coords, timestamp FROM eadmin_connection_logs WHERE player_uuid=? ORDER BY id DESC LIMIT 12")) {
+                ps.setString(1, u.toString());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        JsonObject h = new JsonObject();
+                        h.addProperty("kind", rs.getString(1));
+                        h.addProperty("text", rs.getString(1) + " · " + rs.getString(2) + " · " + rs.getString(3));
+                        h.addProperty("ts", rs.getLong(4));
+                        conn.add(h);
+                    }
+                }
+            }
+            o.add("conn", conn);
             o.addProperty("reports", ext.reportsAgainst(c, u));
             return o;
         }).whenComplete((o, err) -> Bukkit.getScheduler().runTask(plugin, () -> {

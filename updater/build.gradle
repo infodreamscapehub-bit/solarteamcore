@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+group = 'ro.solarstudios'
+version = '1.0.0'
+
+// Java 17: Ed25519 (semnaturi) vine din JDK; Minecraft 1.20.1 ruleaza oricum pe Java 17
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    filesMatching('updater.properties') {
+        expand(version: project.version)
+    }
+}
+
+jar {
+    archiveFileName = "FlowCityUpdater-${project.version}.jar"
+    manifest {
+        attributes 'Main-Class': 'ro.solarstudios.updater.Main'
+    }
+}
