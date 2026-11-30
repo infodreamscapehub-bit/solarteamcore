@@ -435,6 +435,8 @@ public final class PhoneScreen extends FlowScreen {
         Gfx.text(ms, t, x + 14, y + 11.5f, 7.8f, tc, 0, true, 0.2f);
         boolean ok = PhoneState.simActive();
         int bars = ok ? Math.max(1, Math.min(4, PhoneState.signal)) : 0;
+        String opn = ok && PhoneState.operator != null && !PhoneState.operator.isEmpty() ? PhoneState.operator : (ok ? "" : "Fara retea");
+        if (!opn.isEmpty()) Gfx.text(ms, clipG(opn, 5.8f, false, 26f), x + w - 42f, y + 9.2f, 5.8f, Gfx.fade(tc, 0.7f), 2, false, 0.1f);
         // semnal: patru bare cu colturi rotunde, ca in iOS
         for (int i = 0; i < 4; i++) {
             float bh = 2f + i * 1.6f;
@@ -715,8 +717,17 @@ public final class PhoneScreen extends FlowScreen {
         Gfx.text(ms, t, cx + 10, cy + 28, 22f, homeText(), 0, true, 0.6f);
         Gfx.text(ms, days[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1] + ", " + cal.get(java.util.Calendar.DAY_OF_MONTH) + " " + months[cal.get(java.util.Calendar.MONTH)],
             cx + 11, cy + 42, 6.6f, homeMuted(), 0, false, 0.3f);
-        String line = PhoneState.simInstalled == null ? "Fara SIM" : PhoneState.myNumber;
-        Gfx.text(ms, line, cx + 11, cy + 53, 6.2f, PhoneState.simInstalled == null ? Sk.BAD : (PhoneState.light ? 0xFF1E4C80 : Sk.ACC), 0, false, 0.3f);
+        // chip-uri utile: sold, mesaje necitite, notificari (valori reale din starea clientului)
+        float chx = cx + 11;
+        int chy = cy + 46;
+        if (PhoneState.simInstalled == null) {
+            Gfx.text(ms, "Fara SIM", chx, chy + 7f, 6.2f, Sk.BAD, 0, false, 0.3f);
+        } else {
+            chx = chip(ms, chx, chy, PhoneState.storeLoaded ? Ui.money(PhoneState.balance) : PhoneState.myNumber, PhoneState.light ? 0xFF1E4C80 : Sk.ACC);
+            if (PhoneState.unread > 0) chx = chip(ms, chx, chy, PhoneState.unread + " msg", 0xFF34C759);
+            int nt = ro.solarstudios.flowcity.notify.NotifyState.unread;
+            if (nt > 0) chip(ms, chx, chy, nt + " notif", 0xFFFF9F0A);
+        }
         // vremea din lume, in dreapta
         Minecraft mc = Minecraft.getInstance();
         int cond = weatherCond(mc);
@@ -724,6 +735,16 @@ public final class PhoneScreen extends FlowScreen {
         Gfx.text(ms, WEATHER_NAMES[cond], cx + cw - 26, cy + 46, 6.2f, homeMuted(), 1, false, 0.2f);
         String gt = gameTime(mc);
         Gfx.text(ms, gt, cx + cw - 26, cy + 55, 6f, homeMuted(), 1, false, 0.2f);
+    }
+
+    /** Pastila mica cu text (widgetul de pe ecranul principal); intoarce x-ul urmator. */
+    private float chip(GuiGraphics ms, float x, int y, String text, int color) {
+        float tw = Gfx.width(text, 5.8f, true) + 9f;
+        if (x + tw > homeX + homeW - 66f) return x;
+        Gfx.rrect(ms, x, y, tw, 11f, 5.5f, Gfx.fade(color, PhoneState.light ? 0.20f : 0.26f));
+        Gfx.disc(ms, x + 4.2f, y + 5.5f, 1.4f, color);
+        Gfx.text(ms, text, x + 7.2f, y + 8f, 5.8f, PhoneState.light ? 0xFF10243C : Sk.WHITE, 0, true, 0.1f);
+        return x + tw + 3f;
     }
 
     private int badge(String id) {

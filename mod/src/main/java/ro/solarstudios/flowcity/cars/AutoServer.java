@@ -100,8 +100,8 @@ public final class AutoServer {
             JsonObject in = new JsonObject();
             if (!args.isEmpty()) in = JsonParser.parseString(new String(Base64.getUrlDecoder().decode(args.trim()), StandardCharsets.UTF_8)).getAsJsonObject();
             out = handle(server, sub, in);
-        } catch (RuntimeException ex) {
-            LOG.warn("auto {}: {}", sub, ex.toString());
+        } catch (Throwable ex) {
+            LOG.warn("auto " + sub + " a esuat", ex);
             out = fail("Eroare in mod: " + ex);
         }
         reply(server, tx, out);
@@ -285,16 +285,19 @@ public final class AutoServer {
         JsonObject caps = VehicleApi.caps(e, new ResourceLocation(s(in, "type")));
         float cap = caps.has("energy") ? caps.get("energy").getAsFloat() : 0;
         if (cap > 0) VehicleApi.setEnergy(e, cap);
-        e.moveTo(x, y, z, yaw, 0f);
-        if (!level.noCollision(e, e.getBoundingBox())) {
-            e.discard();
-            return fail("Locul de test drive e blocat.");
-        }
         long until = in.get("until").getAsLong();
         e.getPersistentData().putBoolean(TD_TAG, true);
         e.getPersistentData().putLong(TD_UNTIL, until);
         e.getPersistentData().putUUID("fcTdOwner", p.getUUID());
-        level.addFreshEntity(e);
+        CarSpawn.Result r = CarSpawn.place(level, e, x, y, z, yaw, true);
+        if (!r.ok()) {
+            e.discard();
+            LOG.warn("Test drive {}: {}", s(in, "type"), r.reason);
+            return fail("Nu am putut scoate vehiculul de test: " + r.reason);
+        }
+        x = e.getX();
+        y = e.getY();
+        z = e.getZ();
         Td td = new Td();
         td.entity = e.getUUID();
         td.until = until;

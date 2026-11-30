@@ -290,6 +290,7 @@ public final class CarsServer {
             } else {
                 e = spawn(p.serverLevel(), g, c);
                 msg = e != null ? c.name + " (" + c.plate + ") te asteapta in " + (boat ? "port." : "parcare.")
+                    : lastSpawnError != null ? "Nu s-a putut scoate masina: " + lastSpawnError
                     : boat ? "Toate punctele de spawn pentru barci sunt ocupate." : "Toate locurile de parcare sunt ocupate.";
             }
             ok = e != null;
@@ -364,32 +365,70 @@ public final class CarsServer {
             || t.contains("kayak") || t.contains("canoe") || t.contains("speedboat");
     }
 
+    /** Motivul ultimului spawn esuat (pentru mesaj catre jucator); null daca nu e cunoscut. */
+    static String lastSpawnError;
+
     private static Entity spawn(ServerLevel level, GarageData.Garage g, GarageData.Car c) {
-        EntityType<?> type = EntityType.byString(c.type).orElse(null);
-        if (type == null) return null;
-        boolean boat = isBoat(c);
-        if (!boat) {
-            Entity probe = type.create(level);
-            boat = probe instanceof net.minecraft.world.entity.vehicle.Boat;
-        }
-        List<double[]> spots = new ArrayList<>(boat ? g.boatSlots : g.slots);
-        if (boat) {
-            if (spots.isEmpty()) return null;
-        } else if (spots.isEmpty()) {
-            for (int d = 3; d <= 7; d += 2) spots.add(new double[] {g.mx + d, g.my, g.mz, 0});
-        }
-        for (double[] s : spots) {
+        lastSpawnError = null;
+        try {
+            EntityType<?> type = EntityType.byString(c.type).orElse(null);
+            if (type == null) {
+                lastSpawnError = "tip de vehicul necunoscut: " + c.type + " (modul de vehicule lipseste?)";
+                LOG.warn("Spawn masina {}: {}", c.id, lastSpawnError);
+                return null;
+            }
+            boolean boat = isBoat(c);
+            if (!boat) {
+                Entity probe = type.create(level);
+                boat = probe instanceof net.minecraft.world.entity.vehicle.Boat;
+                if (probe != null) probe.discard();
+            }
+            List<double[]> spots = new ArrayList<>(boat ? g.boatSlots : g.slots);
+            if (boat) {
+                if (spots.isEmpty()) return null;
+            } else if (spots.isEmpty()) {
+                for (int d = 3; d <= 7; d += 2) spots.add(new double[] {g.mx + d, g.my, g.mz, 0});
+            }
+            String why = null;
+            for (double[] s : spots) {
+                Entity e = type.create(level);
+                if (e == null) {
+                    lastSpawnError = "type.create a returnat null pentru " + c.type;
+                    LOG.warn("Spawn masina {}: {}", c.id, lastSpawnError);
+                    return null;
+                }
+                heal(level, c);
+                e.load(c.nbt.copy());
+                e.getPersistentData().putInt(TAG, c.id);
+                CarSpawn.Result r = CarSpawn.place(level, e, s[0], s[1], s[2], (float) s[3], false);
+                if (r.ok()) {
+                    c.out = true;
+                    c.entity = e.getUUID();
+                    return e;
+                }
+                e.discard();
+                why = r.reason;
+            }
+            // niciun loc marcat nu merge: cauta liber langa primul loc
+            double[] s0 = spots.get(0);
             Entity e = type.create(level);
-            if (e == null) return null;
-            heal(level, c);
-            e.load(c.nbt.copy());
-            e.moveTo(s[0], s[1], s[2], (float) s[3], 0f);
-            if (!level.noCollision(e, e.getBoundingBox())) continue;
-            e.getPersistentData().putInt(TAG, c.id);
-            c.out = true;
-            c.entity = e.getUUID();
-            level.addFreshEntity(e);
-            return e;
+            if (e != null) {
+                e.load(c.nbt.copy());
+                e.getPersistentData().putInt(TAG, c.id);
+                CarSpawn.Result r = CarSpawn.place(level, e, s0[0], s0[1], s0[2], (float) s0[3], true);
+                if (r.ok()) {
+                    c.out = true;
+                    c.entity = e.getUUID();
+                    return e;
+                }
+                e.discard();
+                why = r.reason;
+            }
+            lastSpawnError = why;
+            LOG.warn("Spawn masina {} ({}) a esuat: {}", c.id, c.type, why);
+        } catch (Throwable t) {
+            lastSpawnError = "eroare: " + t;
+            LOG.warn("Spawn masina {} ({}) a esuat cu exceptie", c.id, c.type, t);
         }
         return null;
     }
