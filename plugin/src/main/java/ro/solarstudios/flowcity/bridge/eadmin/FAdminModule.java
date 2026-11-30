@@ -452,6 +452,8 @@ public final class FAdminModule extends JsonModule {
         final List<UUID> pl = new ArrayList<>();
         final List<String> plNames = new ArrayList<>();
         final List<String[]> txs = new ArrayList<>();
+        final List<String[]> cases = new ArrayList<>();
+        final List<String[]> reps = new ArrayList<>();
         final UUID byId = canP && numeric ? plugin.ids().uuidOf((int) Math.min(Integer.MAX_VALUE, Long.parseLong(q))) : null;
         plugin.db().async(c -> {
             if (canP) {
@@ -483,6 +485,22 @@ public final class FAdminModule extends JsonModule {
                     }
                 }
             }
+            if (canP && numeric) {
+                try (PreparedStatement ps = c.prepareStatement("SELECT s.id, s.type, s.reason, COALESCE(p.name,'?') FROM eadmin_sanctions s LEFT JOIN eadmin_players p ON p.uuid=s.player_uuid WHERE s.id=? AND s.deleted=0")) {
+                    ps.setLong(1, Long.parseLong(q));
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) cases.add(new String[] {String.valueOf(rs.getLong(1)), rs.getString(2), rs.getString(3), rs.getString(4)});
+                    }
+                }
+                try (PreparedStatement ps = c.prepareStatement("SELECT id, status, target_name, reason FROM fadm_reports WHERE id=?")) {
+                    ps.setLong(1, Long.parseLong(q));
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) reps.add(new String[] {String.valueOf(rs.getLong(1)), rs.getString(2), rs.getString(3), rs.getString(4)});
+                    }
+                } catch (java.sql.SQLException ignored) {
+                    // tabela rapoartelor nu exista inca
+                }
+            }
             return null;
         }).whenComplete((v, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null) {
@@ -503,6 +521,20 @@ public final class FAdminModule extends JsonModule {
                 e.addProperty("title", "Tranzacție #" + t[0] + " · " + t[2] + " lei");
                 e.addProperty("sub", t[5] + " · " + t[1] + " → " + t[3]);
                 e.addProperty("ts", Long.parseLong(t[4]));
+                rows.add(e);
+            }
+            for (String[] t : cases) {
+                JsonObject e = new JsonObject();
+                e.addProperty("kind", "case");
+                e.addProperty("title", "Caz #" + t[0] + " · " + t[1]);
+                e.addProperty("sub", t[3] + " · " + clip(t[2], 60));
+                rows.add(e);
+            }
+            for (String[] t : reps) {
+                JsonObject e = new JsonObject();
+                e.addProperty("kind", "report");
+                e.addProperty("title", "Raport #" + t[0] + " · " + t[1]);
+                e.addProperty("sub", t[2] + " · " + clip(t[3], 60));
                 rows.add(e);
             }
             send(p, "search", o);
@@ -583,6 +615,8 @@ public final class FAdminModule extends JsonModule {
         if (level(p, Cap.PLAYERS) == null) return;
         final String q = clip(str(j, "q", ""), 24);
         final int page = Math.max(0, (int) num(j, "page", 0));
+        final String sortKey = str(j, "sort", "last");
+        final String order = sortKey.equals("name") ? "name COLLATE NOCASE ASC" : sortKey.equals("play") ? "play_seconds DESC" : "last_seen DESC";
         plugin.db().async(c -> {
             List<UUID> ids = new ArrayList<>();
             int[] total = {0};
@@ -598,7 +632,7 @@ public final class FAdminModule extends JsonModule {
                     if (rs.next()) total[0] = rs.getInt(1);
                 }
             }
-            try (PreparedStatement ps = c.prepareStatement("SELECT uuid FROM eadmin_players" + where + " ORDER BY last_seen DESC LIMIT ? OFFSET ?")) {
+            try (PreparedStatement ps = c.prepareStatement("SELECT uuid FROM eadmin_players" + where + " ORDER BY " + order + " LIMIT ? OFFSET ?")) {
                 int i = 1;
                 if (!q.isEmpty()) ps.setString(i++, like);
                 if (!q.isEmpty() && byId != null) ps.setString(i++, byId.toString());
@@ -623,15 +657,19 @@ public final class FAdminModule extends JsonModule {
                 }
             }
             Map<UUID, Long> play = new HashMap<>();
+            Map<UUID, Long> lastSeen = new HashMap<>();
             for (UUID u : ids) {
-                try (PreparedStatement ps = c.prepareStatement("SELECT play_seconds FROM eadmin_players WHERE uuid=?")) {
+                try (PreparedStatement ps = c.prepareStatement("SELECT play_seconds, last_seen FROM eadmin_players WHERE uuid=?")) {
                     ps.setString(1, u.toString());
                     try (ResultSet rs = ps.executeQuery()) {
-                        if (rs.next()) play.put(u, rs.getLong(1));
+                        if (rs.next()) {
+                            play.put(u, rs.getLong(1));
+                            lastSeen.put(u, rs.getLong(2));
+                        }
                     }
                 }
             }
-            Object[] r = {ids, total[0], banned, muted, play};
+            Object[] r = {ids, total[0], banned, muted, play, lastSeen};
             return r;
         }).whenComplete((r, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null || r == null) {
@@ -642,11 +680,13 @@ public final class FAdminModule extends JsonModule {
             @SuppressWarnings("unchecked") Set<String> banned = (Set<String>) r[2];
             @SuppressWarnings("unchecked") Set<String> muted = (Set<String>) r[3];
             @SuppressWarnings("unchecked") Map<UUID, Long> play = (Map<UUID, Long>) r[4];
+            @SuppressWarnings("unchecked") Map<UUID, Long> lastSeen = (Map<UUID, Long>) r[5];
             final int totalRows = (Integer) r[1];
             ext.ranks(ids).whenComplete((ranks, rerr) -> Bukkit.getScheduler().runTask(plugin, () -> {
                 JsonObject o = new JsonObject();
                 o.addProperty("q", q);
                 o.addProperty("page", page);
+                o.addProperty("sort", sortKey);
                 o.addProperty("total", totalRows);
                 JsonArray rows = new JsonArray();
                 Map<UUID, Integer> carCount = new HashMap<>();
@@ -658,6 +698,7 @@ public final class FAdminModule extends JsonModule {
                     Player on = Bukkit.getPlayer(u);
                     long sec = on != null ? on.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 20L : play.getOrDefault(u, 0L);
                     row.addProperty("play", sec);
+                    row.addProperty("last", lastSeen.getOrDefault(u, 0L));
                     row.addProperty("jailed", ext.isJailed(u));
                     rows.add(row);
                 }

@@ -523,7 +523,7 @@ final class FAdminExt implements Listener {
                 String type = tab.equals("bans") ? "BAN" : tab.equals("mutes") ? "MUTE" : "WARN";
                 boolean act = !type.equals("WARN");
                 String w = " WHERE s.type='" + type + "' AND s.deleted=0" + (act ? " AND s.active=1 AND s.expires_at>" + now : "");
-                sql = "SELECT s.ts, s.type, s.admin_name, s.player_uuid, s.reason, s.duration_minutes, COALESCE(p.name,'?'), s.expires_at FROM eadmin_sanctions s "
+                sql = "SELECT s.ts, s.type, s.admin_name, s.player_uuid, s.reason, s.duration_minutes, COALESCE(p.name,'?'), s.expires_at, s.id FROM eadmin_sanctions s "
                     + "LEFT JOIN eadmin_players p ON p.uuid=s.player_uuid" + w + " ORDER BY s.id DESC LIMIT ? OFFSET ?";
                 cnt = "SELECT COUNT(*) FROM eadmin_sanctions s" + w;
             }
@@ -544,7 +544,10 @@ final class FAdminExt implements Listener {
                         r.addProperty("reason", rs.getString(5));
                         r.addProperty("minutes", rs.getInt(6));
                         r.addProperty("name", rs.getString(7));
-                        if (!hist) r.addProperty("until", rs.getLong(8));
+                        if (!hist) {
+                            r.addProperty("until", rs.getLong(8));
+                            r.addProperty("case", rs.getLong(9));
+                        }
                         rows.add(r);
                     }
                 }

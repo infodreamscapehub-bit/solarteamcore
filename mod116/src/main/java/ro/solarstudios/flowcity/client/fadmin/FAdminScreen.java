@@ -78,7 +78,32 @@ public final class FAdminScreen extends FlowScreen {
     private boolean navCollapsed;
     private float navAnim;
     private boolean notifOpen;
-    private long notifReadTs;
+    private long notifReadTs = loadRead();
+    private boolean notifImportant;
+
+    private static java.io.File readFile() {
+        return new java.io.File(net.minecraft.client.Minecraft.getInstance().gameDirectory, "config/flowcity-fadmin-notif.txt");
+    }
+
+    private static long loadRead() {
+        try {
+            java.io.File f = readFile();
+            if (f.isFile()) return Long.parseLong(new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim());
+        } catch (Exception ignored) {
+            // lipsa sau corupt: tot ce e recent apare necitit
+        }
+        return 0L;
+    }
+
+    private static void saveRead(long ts) {
+        try {
+            java.io.File f = readFile();
+            f.getParentFile().mkdirs();
+            java.nio.file.Files.write(f.toPath(), String.valueOf(ts).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            // nu blocam UI-ul pentru un fisier de preferinte
+        }
+    }
     private float fade = 0f;
     private float openFade = 0f;
     private long lastDashPoll;
@@ -709,7 +734,11 @@ public final class FAdminScreen extends FlowScreen {
         float w = 230f;
         float x = px + pw - w - 40;
         float y = py + FAdminLayout.HEADER_H + 4;
-        List<JsonObject> l = arr(FAdminClient.dash, "notices");
+        List<JsonObject> l = new ArrayList<>();
+        for (JsonObject r0 : arr(FAdminClient.dash, "notices")) {
+            boolean hi = "HIGH".equals(s(r0, "sev")) || "CRITICAL".equals(s(r0, "sev"));
+            if (!notifImportant || hi) l.add(r0);
+        }
         int rows = Math.min(7, l.size());
         float h = 40 + Math.max(1, rows) * 17;
         hit(0, 0, width, height, () -> notifOpen = false);
@@ -721,8 +750,12 @@ public final class FAdminScreen extends FlowScreen {
         long maxTs = 0;
         for (JsonObject r : l) maxTs = Math.max(maxTs, (long) n(r, "ts"));
         final long mark = maxTs;
-        btn(ms, "fa-nread", "Citite", null, x + w - 54, y + 5, 46, 14, FUi.GHOST, !l.isEmpty(), mx, my, () -> notifReadTs = mark);
-        if (l.isEmpty()) t(ms, "Nicio alertă în ultimele 24 de ore.", x + 10, y + 36, 7.2f, FTheme.FAINT);
+        btn(ms, "fa-nread", "Citite", null, x + w - 54, y + 5, 46, 14, FUi.GHOST, !l.isEmpty(), mx, my, () -> {
+            notifReadTs = mark;
+            saveRead(mark);
+        });
+        btn(ms, "fa-nimp", notifImportant ? "Importante" : "Toate", null, x + w - 112, y + 5, 54, 14, FUi.GHOST, true, mx, my, () -> notifImportant = !notifImportant);
+        if (l.isEmpty()) t(ms, notifImportant ? "Nicio alertă importantă în ultimele 24 de ore." : "Nicio alertă în ultimele 24 de ore.", x + 10, y + 36, 7.2f, FTheme.FAINT);
         for (int i = 0; i < rows; i++) {
             JsonObject r = l.get(i);
             float ry = y + 28 + i * 17;
@@ -929,7 +962,7 @@ public final class FAdminScreen extends FlowScreen {
             float h = FUi.hot("fa-sr" + ry, hov);
             Gfx.rrect(ms, x0, ry, cw, 22, 5f, FTheme.mix(FTheme.BG2, FTheme.PANEL_HI, h));
             int c = kind.equals("player") ? FTheme.SKY : kind.equals("vehicle") ? ORANGE : YELLOW;
-            String lab = kind.equals("player") ? "JUCĂTOR" : kind.equals("vehicle") ? "VEHICUL" : "TRANZACȚIE";
+            String lab = kind.equals("player") ? "JUCĂTOR" : kind.equals("vehicle") ? "VEHICUL" : kind.equals("case") ? "CAZ" : kind.equals("report") ? "RAPORT" : "TRANZACȚIE";
             int pw2 = pill(ms, lab, x0 + 8, ry + 5, c);
             t(ms, clip(s(r, "title"), cw * 0.4f, 7.8f, true), x0 + 16 + pw2, mid(ry, 22, 7.8f), 7.8f, FTheme.TEXT);
             tr(ms, clip(s(r, "sub"), cw * 0.45f, 7f, false), x0 + cw - 10, mid(ry, 22, 7f), 7f, FTheme.MUTED);
@@ -949,6 +982,10 @@ public final class FAdminScreen extends FlowScreen {
             pTab = 0;
             FAdminClient.player = null;
             FAdminClient.ask("player", "uuid", u);
+        } else if ("case".equals(s(r, "kind"))) {
+            go(S_MOD);
+        } else if ("report".equals(s(r, "kind"))) {
+            go(S_REP);
         } else if ("vehicle".equals(s(r, "kind"))) {
             long id = (long) n(r, "id");
             String plate = s(r, "plate");
@@ -998,9 +1035,20 @@ public final class FAdminScreen extends FlowScreen {
 
     private void drawPlayerRows(GuiGraphics ms, int y, int mx, int my, java.util.function.Consumer<JsonObject> pick) {
         JsonObject d = FAdminClient.players;
-        float[] col = {0, 0.2f, 0.28f, 0.41f, 0.54f, 0.67f, 0.8f, 0.9f};
-        String[] head = {"NUME", "ID RP", "RANG", "JOB", "CASH", "BANCĂ", "JUCAT", "STARE"};
-        for (int i = 0; i < head.length; i++) FTheme.caption(ms, head[i], x0 + 10 + col[i] * (cw - 20), y + 8, FTheme.FAINT);
+        float[] col = {0, 0.19f, 0.26f, 0.37f, 0.48f, 0.59f, 0.7f, 0.78f, 0.9f};
+        String[] head = {"NUME", "ID RP", "RANG", "JOB", "CASH", "BANCĂ", "JUCAT", "VĂZUT", "STARE"};
+        String[] sk = {"name", null, null, null, null, null, "play", "last", null};
+        for (int i = 0; i < head.length; i++) {
+            boolean act = sk[i] != null && sk[i].equals(plSort);
+            FTheme.caption(ms, head[i] + (act ? " ▾" : ""), x0 + 10 + col[i] * (cw - 20), y + 8, act ? ORANGE : FTheme.FAINT);
+            if (sk[i] != null) {
+                final String key = sk[i];
+                hit((int) (x0 + 10 + col[i] * (cw - 20)), y + 4, 40, 12, () -> {
+                    plSort = key;
+                    FAdminClient.ask("players", "q", s(FAdminClient.players, "q"), "page", 0, "sort", plSort);
+                });
+            }
+        }
         if (d == null) {
             FUi.loading(ms, x0 + cw / 2f, y + 90, System.currentTimeMillis() / 1000f, ORANGE);
             return;
@@ -1026,18 +1074,22 @@ public final class FAdminScreen extends FlowScreen {
             t(ms, clip(fm(n(r, "cash")), (col[5] - col[4]) * w - 3, 6.8f, false), rx + col[4] * w, mid(ry, 18, 6.8f), 6.8f, FTheme.TEXT);
             t(ms, clip(fm(n(r, "bank")), (col[6] - col[5]) * w - 3, 6.8f, false), rx + col[5] * w, mid(ry, 18, 6.8f), 6.8f, FTheme.TEXT);
             t(ms, (int) (n(r, "play") / 3600) + " h", rx + col[6] * w, mid(ry, 18, 7f), 7f, FTheme.MUTED);
-            if (b(r, "banned")) pill(ms, "BAN", rx + col[7] * w - 2, ry + 3, FTheme.DANGER);
-            else if (b(r, "jailed")) pill(ms, "ÎNCHIS", rx + col[7] * w - 2, ry + 3, FTheme.WARN);
-            else if (b(r, "muted")) pill(ms, "MUTE", rx + col[7] * w - 2, ry + 3, FTheme.WARN);
-            else if (on) pill(ms, "ONLINE", rx + col[7] * w - 2, ry + 3, FTheme.OK);
-            else pill(ms, "OFFLINE", rx + col[7] * w - 2, ry + 3, FTheme.FAINT);
+            t(ms, clip(on ? "acum" : ago((long) n(r, "last")), (col[8] - col[7]) * w - 4, 6.8f, false), rx + col[7] * w, mid(ry, 18, 6.8f), 6.8f, FTheme.MUTED);
+            if (b(r, "banned")) pill(ms, "BAN", rx + col[8] * w - 2, ry + 3, FTheme.DANGER);
+            else if (b(r, "jailed")) pill(ms, "ÎNCHIS", rx + col[8] * w - 2, ry + 3, FTheme.WARN);
+            else if (b(r, "muted")) pill(ms, "MUTE", rx + col[8] * w - 2, ry + 3, FTheme.WARN);
+            else if (on) pill(ms, "ONLINE", rx + col[8] * w - 2, ry + 3, FTheme.OK);
+            else pill(ms, "OFF", rx + col[8] * w - 2, ry + 3, FTheme.FAINT);
             final JsonObject fr = r;
             hit(x0, ry, cw, 18, () -> pick.accept(fr));
             ry += 20;
         }
         pager(ms, x0 + cw, y + bh - 20, (int) n(d, "page"), (int) n(d, "total"), 10, mx, my,
-            pg -> FAdminClient.ask("players", "q", s(FAdminClient.players, "q"), "page", pg));
+            pg -> FAdminClient.ask("players", "q", s(FAdminClient.players, "q"), "page", pg, "sort", plSort));
     }
+
+    private String plSort = "last";
+
 
     private void drawSearch(GuiGraphics ms, int y, int w, int mx, int my) {
         FUi.icon(ms, "search", x0 + 12, y + 10, 12, FTheme.MUTED);
@@ -2177,7 +2229,8 @@ public final class FAdminScreen extends FlowScreen {
                 t(ms, clip(s(r, "admin"), (col[4] - col[3]) * w - 4, 7f, false), rx + col[3] * w, mid(ry, 17, 7f), 7f, FTheme.MUTED);
                 t(ms, clip(s(r, "reason"), (1 - col[4]) * w - 2, 6.8f, false), rx + col[4] * w, mid(ry, 17, 6.8f), 6.8f, FTheme.MUTED);
             } else {
-                t(ms, clip(s(r, "name"), col[1] * w - 8, 7.6f, false), rx, mid(ry, 17, 7.6f), 7.6f, FTheme.TEXT);
+                String caseTag = r.has("case") ? "#" + (long) n(r, "case") + " " : "";
+                t(ms, clip(caseTag + s(r, "name"), col[1] * w - 8, 7.6f, false), rx, mid(ry, 17, 7.6f), 7.6f, FTheme.TEXT);
                 t(ms, clip(s(r, "reason"), (col[2] - col[1]) * w - 6, 7f, false), rx + col[1] * w, mid(ry, 17, 7f), 7f, FTheme.MUTED);
                 t(ms, clip(s(r, "admin"), (col[3] - col[2]) * w - 4, 7f, false), rx + col[2] * w, mid(ry, 17, 7f), 7f, FTheme.MUTED);
                 if (jail) {
