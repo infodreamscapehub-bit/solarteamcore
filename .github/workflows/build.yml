@@ -138,19 +138,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la dist
+          # zip pentru fiecare jar (aplicatii care nu pot descarca .jar direct)
+          for f in dist/*.jar; do zip -qj "dist/$(basename "$f" .jar).zip" "$f"; done
           N="${{ github.run_number }}"
           SHORT="$(echo "$GITHUB_SHA" | cut -c1-7)"
           SUBJECT="$(git log -n 1 --pretty='%s' | sed 's/Co-Authored-By.*//' | cut -c1-80)"
           { echo "Build #$N  ·  commit $SHORT"; echo; git log -n 8 --no-merges --pretty='- %s' | sed 's/Co-Authored-By.*//' ; } > notes.txt
           # 1) release permanent per build (istoric): build-N
           gh release delete "build-$N" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create "build-$N" dist/*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "build-$N" dist/*.jar dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Build #$N - $SUBJECT" --notes-file notes.txt --latest=false
           # 2) "latest" = mereu ultimul build (cum era pana acum)
           gh release delete latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create latest dist/*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create latest dist/*.jar dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "FlowCity - ultimul build (#$N)" --notes-file notes.txt --latest
           # 3) pastreaza doar ultimele 30 de build-uri
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt \
             -q '[.[]|select(.tagName|startswith("build-"))]|sort_by(.createdAt)|reverse|.[30:]|.[].tagName' \
             | while read -r t; do gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true; done
+      - name: Anunt Discord (update)
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK_URL nesetat - sar peste"; exit 0; fi
+          N="${{ github.run_number }}"
+          SHORT="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/latest"
+          CHANGES="$(git log -n 8 --no-merges --pretty='• %s' | sed 's/Co-Authored-By.*//' | cut -c1-120 | head -c 900)"
+          LINKS=""
+          for f in dist/*.zip; do b="$(basename "$f")"; LINKS="$LINKS• [$b]($BASE/$b)"$'\n'; done
+          jq -n --arg t "Update FlowCity - build #$N" --arg c "$CHANGES" --arg l "$LINKS" --arg s "$SHORT" \
+            '{username:"FlowCity Updates",embeds:[{title:$t,color:16742144,description:"Versiune noua disponibila. Inlocuieste fisierele vechi din mods/ (client si server) sau plugins/ (server) si reporneste.",fields:[{name:"Ce s-a schimbat",value:$c},{name:"Descarca (zip)",value:$l}],footer:{text:("commit "+$s)}}]}' > payload.json
+          curl -sS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK" || true
