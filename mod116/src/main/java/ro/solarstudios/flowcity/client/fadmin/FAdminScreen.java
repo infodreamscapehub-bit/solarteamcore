@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import ro.solarstudios.flowcity.client.ui.FTheme;
 import ro.solarstudios.flowcity.client.ui.FUi;
+import ro.solarstudios.flowcity.client.ui.Ui;
 import ro.solarstudios.flowcity.client.ui.FlowScreen;
 import ro.solarstudios.flowcity.client.ui.Gfx;
 import ro.solarstudios.flowcity.compat.GuiGraphics;
@@ -48,7 +49,7 @@ public final class FAdminScreen extends FlowScreen {
     private static final int S_AUTO = 21;
     private static final int S_KIT = 22;
     private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP", "Live Announcements", "Battle Pass", "Notificări", "PayDay", "FLOWCITY BANK", "Permise", "Magazine", "Dealership", "Kituri"};
-    private static final String[] ICON = {"grid", "eye", "flag", "star-line", "bell", "route", "star", "layers", "gear", "clock", "compass", "pencil", "search", "pin", "bell", "star", "bell", "card", "card", "flag", "layers", "route", "star"};
+    private static final String[] ICON = {"grid", "eye", "shield", "star-line", "flag", "route", "card", "compass", "lock", "list", "gear", "pencil", "search", "target", "send", "star", "bell", "clock", "home", "unlock", "map", "pin", "layers"};
     private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash", "live_view", "bp_view", "notify_view", "payday_view", "bank_view", "city_view", "store_view", "auto_view", "kit_view"};
     /** Cele 9 categorii din bara laterala (spec); fiecare afiseaza doar modulele permise nivelului de staff. */
     private static final String[] GROUP = {"OVERVIEW", "PLAYER MANAGEMENT", "MODERATION", "STAFF", "ECONOMY", "ROLEPLAY SYSTEMS", "VEHICLE MANAGEMENT", "COMMUNITY", "SYSTEM"};
@@ -76,6 +77,8 @@ public final class FAdminScreen extends FlowScreen {
     private int sec = S_DASH;
     // cadru nou: bara laterala restransa, panou notificari, tranzitii
     private boolean navCollapsed;
+    private float navScroll;
+    private float navMax;
     private float navAnim;
     private boolean notifOpen;
     private long notifReadTs = loadRead();
@@ -287,6 +290,15 @@ public final class FAdminScreen extends FlowScreen {
         return String.format(Locale.US, "%,.0f", v) + " lei";
     }
 
+    /** Suma scurta pentru carduri (ex. 9,99 T lei); valoarea completa ramane in tooltip. */
+    private static String fmShort(double v) {
+        double a = Math.abs(v);
+        if (a >= 1e12) return String.format(Locale.US, "%.2f T lei", v / 1e12);
+        if (a >= 1e9) return String.format(Locale.US, "%.2f mld lei", v / 1e9);
+        if (a >= 1e7) return String.format(Locale.US, "%.2f mil lei", v / 1e6);
+        return fm(v);
+    }
+
     private static String ago(long ts) {
         if (ts <= 0) return "—";
         long d = Math.max(0, System.currentTimeMillis() - ts) / 1000;
@@ -310,15 +322,42 @@ public final class FAdminScreen extends FlowScreen {
 
     /** Text cu linia de baza in y. */
     private static void t(GuiGraphics ms, String str, float x, float base, float size, int color) {
-        Gfx.text(ms, str, x, base, size, color, 0, false, 0f);
+        words(ms, str, x, base, size, color, 0, false);
     }
 
     private static void tr(GuiGraphics ms, String str, float x, float base, float size, int color) {
-        Gfx.text(ms, str, x, base, size, color, 2, false, 0f);
+        words(ms, str, x, base, size, color, 2, false);
     }
 
     private static void tx(GuiGraphics ms, String str, float x, float base, float size, int color) {
-        Gfx.text(ms, str, x, base, size, color, 0, true, 0f);
+        words(ms, str, x, base, size, color, 0, true);
+    }
+
+    /** Latimea textului cu spatii fixe intre cuvinte (fontul scalat mic putea "inghiti" spatiul inaintea unor litere). */
+    private static float wordsW(String str, float size, boolean xl) {
+        if (str == null || str.isEmpty()) return 0f;
+        float sp = size * 0.30f;
+        float w = 0f;
+        String[] ws = str.split(" ", -1);
+        for (int i = 0; i < ws.length; i++) {
+            w += Gfx.width(ws[i], size, xl);
+            if (i < ws.length - 1) w += sp;
+        }
+        return w;
+    }
+
+    private static void words(GuiGraphics ms, String str, float x, float base, float size, int color, int align, boolean xl) {
+        if (str == null || str.isEmpty()) return;
+        if (str.indexOf(' ') < 0) {
+            Gfx.text(ms, str, x, base, size, color, align, xl, 0f);
+            return;
+        }
+        float sp = size * 0.30f;
+        float cx = align == 2 ? x - wordsW(str, size, xl) : x;
+        for (String w : str.split(" ", -1)) {
+            if (!w.isEmpty()) Gfx.text(ms, w, cx, base, size, color, 0, xl, 0f);
+            cx += Gfx.width(w, size, xl) + sp;
+        }
     }
 
     /** Text centrat vertical intr-un rand de inaltime h care incepe la y. */
@@ -779,10 +818,15 @@ public final class FAdminScreen extends FlowScreen {
             cnt += v;
             if (v > 0) groups++;
         }
-        float avail = bot - top - 30;
-        int step = (int) Math.max(14, Math.min(22, (avail - groups * (wide ? 11 : 5)) / Math.max(1, cnt)));
+        float listBot = bot - 26;
+        int step = 18;
         int ih = step - 2;
-        float y = top + 6;
+        float contentH = 6 + groups * (wide ? 11 : 5) + cnt * step;
+        navMax = Math.max(0f, contentH - (listBot - top));
+        navScroll = Math.max(0f, Math.min(navMax, navScroll));
+        boolean clipNav = navMax > 0f;
+        if (clipNav) Ui.scissor(px + 1, (int) top, navW, (int) (listBot - top));
+        float y = top + 6 - navScroll;
         for (int g = 0; g < GROUP_SEC.length; g++) {
             if (FAdminLayout.visibleCount(GROUP_SEC[g], this::has2) == 0) continue;
             if (wide) {
@@ -794,8 +838,13 @@ public final class FAdminScreen extends FlowScreen {
             }
             for (int i : GROUP_SEC[g]) {
                 if (!has(NEED[i])) continue;
+                boolean vis = y >= top - 2 && y + ih <= listBot + 2;
+                if (!vis) {
+                    y += step;
+                    continue;
+                }
                 boolean sel = sec == i;
-                boolean hot = in(mx, my, px + 6, y, navW - 12, ih);
+                boolean hot = in(mx, my, px + 6, y, navW - 12, ih) && my < listBot;
                 float h = FUi.hot("fa-nav" + i, hot);
                 if (sel) {
                     Gfx.rrect(ms, px + 6, y, navW - 12, ih, 4f, FTheme.alpha(ORANGE, 46));
@@ -804,19 +853,28 @@ public final class FAdminScreen extends FlowScreen {
                     Gfx.rrect(ms, px + 6, y, navW - 12, ih, 4f, FTheme.alpha(0xFFFFFFFF, (int) (14 * h)));
                 }
                 FUi.icon(ms, ICON[i], px + (wide ? 20 : navW / 2f), y + ih / 2f, 11, sel ? ORANGE : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h));
-                if (wide) Gfx.text(ms, NAME[i], px + 32, mid(y, ih, 7.2f), 7.2f, sel ? FTheme.TEXT : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h), 0, true, 0f);
+                if (wide) t(ms, NAME[i], px + 32, mid(y, ih, 7.2f), 7.2f, sel ? FTheme.TEXT : FTheme.mix(FTheme.MUTED, FTheme.TEXT, h));
                 if (!wide && hot) tip = NAME[i];
                 final int target = i;
                 hit(px + 6, (int) y, navW - 12, ih, () -> go(target));
                 y += step;
             }
         }
+        if (clipNav) {
+            Ui.endScissor();
+            if (navScroll > 0.5f) Gfx.rrect(ms, px + 6, top, navW - 12, 8, 0, FTheme.alpha(FTheme.BG, 200));
+            if (navScroll < navMax - 0.5f) Gfx.rrect(ms, px + 6, listBot - 8, navW - 12, 8, 0, FTheme.alpha(FTheme.BG, 200));
+            float th = Math.max(14f, (listBot - top) * (listBot - top) / contentH);
+            float ty = top + (listBot - top - th) * (navScroll / navMax);
+            Gfx.rrect(ms, px + navW - 3, ty, 2, th, 1f, FTheme.alpha(0xFFFFFFFF, 40));
+        }
         // jos: restrange / extinde
         float by = bot - 20;
+        Gfx.rrect(ms, px + 6, by - 4, navW - 12, 1, 0, FTheme.LINE);
         boolean hv = in(mx, my, px + 6, by, navW - 12, 18);
         Gfx.rrect(ms, px + 6, by, navW - 12, 18, 5f, FTheme.alpha(0xFFFFFFFF, hv ? 22 : 10));
         FUi.icon(ms, navCollapsed ? "chev-right" : "chev-left", px + (wide ? 20 : navW / 2f), by + 9, 10, FTheme.MUTED);
-        if (wide) Gfx.text(ms, "Restrânge", px + 32, mid(by, 18, 6.8f), 6.8f, FTheme.MUTED, 0, true, 0f);
+        if (wide) t(ms, "Restrânge", px + 32, mid(by, 18, 6.8f), 6.8f, FTheme.MUTED);
         hit(px + 6, (int) by, navW - 12, 18, () -> navCollapsed = !navCollapsed);
     }
 
@@ -882,8 +940,8 @@ public final class FAdminScreen extends FlowScreen {
         boolean econ = d.has("cashTotal");
         statCard(ms, x0, r3, w, "VEHICULE", String.valueOf((int) n(d, "vehicles")), "în evidența MDT", ORANGE);
         statCard(ms, x0 + (w + gap), r3, w, "SANCȚIUNI ACTIVE", (int) n(d, "bans") + " / " + (int) n(d, "mutes"), "ban-uri / mute-uri", FTheme.DANGER);
-        statCard(ms, x0 + (w + gap) * 2, r3, w, "CASH ÎN CIRCULAȚIE", econ ? fm(n(d, "cashTotal")) : "—", econ ? (int) n(d, "econAccounts") + " conturi active" : "fără acces la economie", YELLOW);
-        statCard(ms, x0 + (w + gap) * 3, r3, w, "BANI ÎN BANCĂ", econ ? fm(n(d, "bankTotal")) : "—", econ ? "conturi active recent" : "fără acces la economie", YELLOW);
+        statCard(ms, x0 + (w + gap) * 2, r3, w, "CASH ÎN CIRCULAȚIE", econ ? fmShort(n(d, "cashTotal")) : "—", econ ? (int) n(d, "econAccounts") + " conturi active" : "fără acces la economie", YELLOW);
+        statCard(ms, x0 + (w + gap) * 3, r3, w, "BANI ÎN BANCĂ", econ ? fmShort(n(d, "bankTotal")) : "—", econ ? "conturi active recent" : "fără acces la economie", YELLOW);
         int ly = y + 180;
         float half = (cw - gap) / 2f;
         float lh = Math.max(80f, Math.min(118f, y + bh - ly - 4));
@@ -906,7 +964,7 @@ public final class FAdminScreen extends FlowScreen {
         for (JsonObject r : arr(d, "actions")) {
             if (i >= rowsMax) break;
             float ry = ly + 22 + i * 15;
-            String line = s(r, "admin") + " · " + s(r, "action") + (s(r, "target").isEmpty() ? "" : " → " + s(r, "target"));
+            String line = s(r, "admin") + " · " + s(r, "action") + (s(r, "target").isEmpty() ? "" : " » " + s(r, "target"));
             t(ms, clip(line, half - 84, 7.4f, false), x0 + half + gap + 10, mid(ry, 12, 7.4f), 7.4f, FTheme.TEXT);
             tr(ms, ago((long) n(r, "ts")), x0 + cw - 10, mid(ry, 12, 7f), 7f, FTheme.FAINT);
             i++;
@@ -1262,7 +1320,7 @@ public final class FAdminScreen extends FlowScreen {
             for (JsonObject h : arr(p, pTab == 4 ? "txs" : "conn")) {
                 float ry = hy + i * 17;
                 if (ry + 16 > y + bh) break;
-                String line = pTab == 4 ? "#" + (long) n(h, "id") + " " + s(h, "type") + " → " + s(h, "target") : s(h, "text");
+                String line = pTab == 4 ? "#" + (long) n(h, "id") + " " + s(h, "type") + " » " + s(h, "target") : s(h, "text");
                 t(ms, clip(line, rw - 130, 7.2f, false), rx + 8, mid(ry, 14, 7.2f), 7.2f, FTheme.TEXT);
                 if (pTab == 4) tr(ms, fm(n(h, "amount")), rx + rw - 90, mid(ry, 14, 7f), 7f, YELLOW);
                 tr(ms, when((long) n(h, "ts")), rx + rw, mid(ry, 14, 6.8f), 6.8f, FTheme.FAINT);
@@ -1558,7 +1616,7 @@ public final class FAdminScreen extends FlowScreen {
                         float hry = hy2 + 20 + k * 12;
                         if (hry + 11 > hy2 + hh) break;
                         String line = when((long) n(r, "ts")) + " · " + s(r, "admin") + " · " + s(r, "action").replace("veh_", "") + " "
-                            + (s(r, "old").isEmpty() ? "" : s(r, "old") + " → " + s(r, "new")) + (s(r, "reason").isEmpty() ? "" : " (" + s(r, "reason") + ")");
+                            + (s(r, "old").isEmpty() ? "" : s(r, "old") + " » " + s(r, "new")) + (s(r, "reason").isEmpty() ? "" : " (" + s(r, "reason") + ")");
                         t(ms, clip(line, cw - 20, 6.8f, false), x0 + 10, mid(hry, 11, 6.8f), 6.8f, FTheme.MUTED);
                         k++;
                     }
@@ -1868,7 +1926,7 @@ public final class FAdminScreen extends FlowScreen {
             t(ms, clip(s(r, "admin"), (col[2] - col[1]) * w - 4, 7f, false), rx + col[1] * w, mid(ry, 16, 7f), 7f, FTheme.TEXT);
             t(ms, clip(s(r, "action"), (col[3] - col[2]) * w - 4, 7f, false), rx + col[2] * w, mid(ry, 16, 7f), 7f, ORANGE);
             t(ms, clip(s(r, "target"), (col[4] - col[3]) * w - 4, 7f, false), rx + col[3] * w, mid(ry, 16, 7f), 7f, FTheme.MUTED);
-            String ch = s(r, "old").isEmpty() && s(r, "new").isEmpty() ? "" : s(r, "old") + " → " + s(r, "new");
+            String ch = s(r, "old").isEmpty() && s(r, "new").isEmpty() ? "" : s(r, "old") + " » " + s(r, "new");
             t(ms, clip(ch, (col[5] - col[4]) * w - 4, 6.8f, false), rx + col[4] * w, mid(ry, 16, 6.8f), 6.8f, FTheme.SKY);
             t(ms, clip(s(r, "reason"), (1 - col[5]) * w - 2, 6.8f, false), rx + col[5] * w, mid(ry, 16, 6.8f), 6.8f, FTheme.MUTED);
             ry += 17;
@@ -2289,7 +2347,7 @@ public final class FAdminScreen extends FlowScreen {
             if (has("jail_set")) btn(ms, "fa-jset", "Setează celula aici", "pin", x0 + cw - 150, hy - 2, 150, 20, FUi.SOFT, true, mx, my,
                 () -> FAdminClient.ask("jail_set"));
             hy += 22;
-            t(ms, "Băgarea în închisoare se face din profilul jucătorului (Jucători → Închisoare).", x0, hy + 6, 6.8f, FTheme.FAINT);
+            t(ms, "Băgarea în închisoare se face din profilul jucătorului (Jucători » Închisoare).", x0, hy + 6, 6.8f, FTheme.FAINT);
             hy += 12;
         }
         float[] col = hist ? new float[] {0, 0.14f, 0.3f, 0.5f, 0.72f} : new float[] {0, 0.2f, 0.52f, 0.68f, 0.84f};
@@ -2435,8 +2493,8 @@ public final class FAdminScreen extends FlowScreen {
         for (JsonObject r : arr(sh, "rows")) {
             float yy = hy2 + 22 + k * 12;
             if (yy + 11 > hy2 + hh - 3) break;
-            String ch = s(r, "old").isEmpty() && s(r, "new").isEmpty() ? "" : " [" + s(r, "old") + " → " + s(r, "new") + "]";
-            String line = when((long) n(r, "ts")) + " · " + s(r, "action") + (s(r, "target").isEmpty() ? "" : " → " + s(r, "target")) + ch
+            String ch = s(r, "old").isEmpty() && s(r, "new").isEmpty() ? "" : " [" + s(r, "old") + " » " + s(r, "new") + "]";
+            String line = when((long) n(r, "ts")) + " · " + s(r, "action") + (s(r, "target").isEmpty() ? "" : " » " + s(r, "target")) + ch
                 + (s(r, "reason").isEmpty() ? "" : " (" + s(r, "reason") + ")");
             t(ms, clip(line, cw - 20, 6.8f, false), x0 + 10, mid(yy, 11, 6.8f), 6.8f, FTheme.MUTED);
             k++;
@@ -2556,6 +2614,10 @@ public final class FAdminScreen extends FlowScreen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         int d = delta > 0 ? -1 : 1;
+        if (mx < px + FAdminLayout.navWidth(navAnim) && navMax > 0f) {
+            navScroll = Math.max(0f, Math.min(navMax, navScroll + d * 18f));
+            return true;
+        }
         if (sec == S_EDIT) cfgScroll += d;
         else if (sec == S_JOBS) jobScroll += d;
         else if (sec == S_PERM && permTab == 1) lpScroll += d;

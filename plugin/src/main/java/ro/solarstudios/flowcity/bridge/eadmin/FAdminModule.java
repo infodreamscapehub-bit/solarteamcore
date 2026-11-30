@@ -91,6 +91,7 @@ public final class FAdminModule extends JsonModule {
             return true;
         }, null, "fa");
 
+        Bukkit.getScheduler().runTaskTimer(plugin, FAdminModule::tpsTick, 1L, 1L);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> series.add(System.currentTimeMillis(), Bukkit.getOnlinePlayers().size(), tps()), 20L * 5, 20L * 60);
         on("me", (p, j) -> me(p));
         on("dash", (p, j) -> dash(p));
@@ -274,6 +275,27 @@ public final class FAdminModule extends JsonModule {
     /** Esantion pe minut, ultimele 2 ore; resetat la repornire (nu se persista, nu se inventeaza istoric). */
     private final DashSeries series = new DashSeries(120);
 
+    /** TPS masurat propriu (Arclight nu are getTPS): ticuri scheduler pe fereastra de ~30 s. */
+    private static volatile double measuredTps = -1;
+    private static long sampleT0 = 0;
+    private static long sampleN = 0;
+
+    private static void tpsTick() {
+        long now = System.nanoTime();
+        if (sampleT0 == 0) {
+            sampleT0 = now;
+            sampleN = 0;
+            return;
+        }
+        sampleN++;
+        if (sampleN >= 20 * 10) {
+            double secs = (now - sampleT0) / 1e9;
+            if (secs > 0) measuredTps = Math.min(20.0, sampleN / secs);
+            sampleT0 = now;
+            sampleN = 0;
+        }
+    }
+
     private static double tps() {
         try {
             Object r = Bukkit.getServer().getClass().getMethod("getTPS").invoke(Bukkit.getServer());
@@ -281,7 +303,7 @@ public final class FAdminModule extends JsonModule {
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             // implementare fara getTPS
         }
-        return -1;
+        return measuredTps;
     }
 
     private void dash(Player p) {
