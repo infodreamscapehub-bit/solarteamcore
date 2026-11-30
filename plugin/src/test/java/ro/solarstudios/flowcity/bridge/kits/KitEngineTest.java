@@ -24,6 +24,12 @@ class KitEngineTest {
         int giveCalls;
         boolean modUp = true;
         final List<String> registry = new ArrayList<>();
+        final List<String> fcKnown = new ArrayList<>();
+
+        @Override
+        public String fcMissing(String id) {
+            return fcKnown.contains(id) ? null : "Item FlowCity necunoscut: " + id;
+        }
 
         @Override
         public Map<String, String> scan(List<KitItem> rows) {
@@ -255,5 +261,59 @@ class KitEngineTest {
         assertTrue(claim("op-00000001").ok);
         assertTrue(Files.exists(dir.resolve("kits-data.json")));
         assertFalse(Files.exists(dir.resolve("kits-data.json.tmp")));
+    }
+
+    private KitDef fcKit() {
+        KitDef d = new KitDef();
+        d.id = "police_fc";
+        d.name = "Politie FC";
+        d.cd = KitDef.Cd.HOURS;
+        d.hours = 24;
+        d.items.add(new KitItem(KitItem.ITEM, "minecraft:bread", 2));
+        d.items.add(new KitItem(KitItem.FCITEM, "Radio", 1));
+        d.items.add(new KitItem(KitItem.FCITEM, "catuse", 1));
+        d.sanitize();
+        store.putKit(d);
+        return d;
+    }
+
+    @Test
+    void fcItemRowsAreNormalizedAndDelivered() {
+        world.fcKnown.add("radio");
+        world.fcKnown.add("catuse");
+        fcKit();
+        assertEquals("radio", store.kit("police_fc").items.get(1).id, "id-ul FlowCity e cu litere mici");
+        KitEngine.Result r = engine.claim(subj, "police_fc", "op-fc000001", "Test");
+        assertTrue(r.ok, r.msg);
+        assertEquals(1, (int) world.given.get("radio"));
+        assertEquals(1, (int) world.given.get("catuse"));
+    }
+
+    @Test
+    void unknownFcItemMakesKitUnavailableAndGrantsNothing() {
+        world.fcKnown.add("radio");
+        fcKit();
+        KitEngine.Result r = engine.claim(subj, "police_fc", "op-fc000002", "Test");
+        assertEquals("UNAVAILABLE", r.code);
+        assertEquals(0, world.giveCalls);
+        assertNull(store.claim(u, "police_fc"), "cooldown-ul nu se consuma");
+    }
+
+    @Test
+    void fullInventoryKeepsFcRowsInStorageWithoutSerials() {
+        world.fcKnown.add("radio");
+        world.fcKnown.add("catuse");
+        fcKit();
+        world.freeSlots = 0;
+        KitEngine.Result r = engine.claim(subj, "police_fc", "op-fc000003", "Test");
+        assertEquals("STORED", r.code);
+        KitStore.Pending p = store.pending(u).get(0);
+        int fcRows = 0;
+        for (KitItem k : p.bundle.items) if (KitItem.FCITEM.equals(k.type)) fcRows++;
+        assertEquals(2, fcRows, "in depozit raman doar randurile; seriale se emit abia la livrare");
+        world.freeSlots = 10;
+        KitEngine.Result c = engine.collect(u, "Test", p.id);
+        assertTrue(c.ok, c.msg);
+        assertEquals(1, (int) world.given.get("radio"));
     }
 }

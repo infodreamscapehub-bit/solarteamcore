@@ -69,6 +69,7 @@ public final class KitModule extends JsonModule implements KitEngine.Delivery {
         } catch (RuntimeException e) {
             zone = ZoneId.systemDefault();
         }
+        migrateFcItems();
         engine = new KitEngine(store, this, zone, System::currentTimeMillis);
         engine.configure(cfg.getString("full-inventory", "store"), cfg.getLong("min-gap-ms", 700), cfg.getInt("max-stored", 20));
         for (String[] u : store.uncertain()) {
@@ -104,6 +105,36 @@ public final class KitModule extends JsonModule implements KitEngine.Delivery {
         }, null);
     }
 
+    /**
+     * Instalarile facute inainte de itemele FlowCity cu serial au kiturile implicite fara statie/catuse/bodycam. O SINGURA data (marcaj pe disc)
+     * se ADAUGA randurile FCITEM implicite la kiturile implicite care nu au inca niciunul; nimic din ce au editat adminii nu se sterge.
+     */
+    private void migrateFcItems() {
+        java.nio.file.Path mark = plugin.getDataFolder().toPath().resolve("kits").resolve(".fc-items-migrated");
+        if (java.nio.file.Files.exists(mark)) return;
+        try {
+            boolean changed = false;
+            for (KitDef def : KitDefaults.all()) {
+                KitDef cur = store.kit(def.id);
+                if (cur == null) continue;
+                boolean has = false;
+                for (KitItem k : cur.items) if (!k.isModStack()) has = true;
+                if (has) continue;
+                for (KitItem k : def.items) {
+                    if (!k.isModStack()) {
+                        cur.items.add(new KitItem(k.type, k.id, k.count));
+                        changed = true;
+                    }
+                }
+            }
+            if (changed) save();
+            java.nio.file.Files.createDirectories(mark.getParent());
+            java.nio.file.Files.write(mark, "1".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException e) {
+            plugin.getLogger().warning("Kituri: nu am putut adauga itemele FlowCity la kiturile existente (" + e + "). Le poti adauga din FAdmin > Kituri.");
+        }
+    }
+
     // ------------------------------------------------------------------ Delivery (spre mod)
 
     @Override
@@ -123,18 +154,119 @@ public final class KitModule extends JsonModule implements KitEngine.Delivery {
     public KitEngine.GiveResult give(UUID u, KitDef.Bundle b) {
         Player p = Bukkit.getPlayer(u);
         if (p == null || !p.isOnline()) return KitEngine.GiveResult.fail("OFFLINE", "Jucătorul nu e conectat.");
-        JsonObject spec = new JsonObject();
-        spec.addProperty("player", u.toString());
-        spec.add("bundle", b.toJson());
-        JsonObject r = ModLink.callRoot("kit", "give", spec);
-        if (r == null) return KitEngine.GiveResult.fail("ERR", "Serverul de moduri nu răspunde.");
-        if (ModLink.ok(r)) {
-            List<String> lines = new ArrayList<>();
-            if (r.has("lines")) for (JsonElement e : r.getAsJsonArray("lines")) lines.add(e.getAsString());
-            return KitEngine.GiveResult.ok(lines);
+        List<KitItem> fc = new ArrayList<>();
+        List<KitItem> rest = new ArrayList<>();
+        for (KitItem k : b.items) (k.isModStack() ? rest : fc).add(k);
+        List<String> lines = new ArrayList<>();
+        // 1) itemele FlowCity cu serial (atomic; la esec se anuleaza tot, serialele se sterg). Primele, ca modul sa vada locul ramas.
+        FcGrant.Outcome granted = null;
+        FcPort port = new FcPort(p);
+        if (!fc.isEmpty()) {
+            granted = FcGrant.grant(port, u, fc);
+            if (!granted.ok) return KitEngine.GiveResult.fail(granted.code, granted.msg);
+            for (FcGrant.Minted m : granted.placed) lines.add("1x " + m.name);
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions f0 = fx();
+            for (String id : granted.skipped) lines.add("deja ai: " + (f0 == null ? id : fcName(f0, id)));
         }
-        return KitEngine.GiveResult.fail(r.has("code") ? r.get("code").getAsString() : "ERR", r.has("msg") ? r.get("msg").getAsString() : "");
+        // 2) restul (iteme/arme/munitie/rucsac) prin mod, tot atomic
+        if (!rest.isEmpty()) {
+            KitDef.Bundle mb = new KitDef.Bundle();
+            mb.kit = b.kit;
+            mb.name = b.name;
+            mb.money = 0;
+            mb.items.addAll(rest);
+            JsonObject spec = new JsonObject();
+            spec.addProperty("player", u.toString());
+            spec.add("bundle", mb.toJson());
+            JsonObject r = ModLink.callRoot("kit", "give", spec);
+            if (r == null || !ModLink.ok(r)) {
+                if (granted != null) FcGrant.rollback(port, u, granted);
+                if (r == null) return KitEngine.GiveResult.fail("ERR", "Serverul de moduri nu răspunde.");
+                return KitEngine.GiveResult.fail(r.has("code") ? r.get("code").getAsString() : "ERR", r.has("msg") ? r.get("msg").getAsString() : "");
+            }
+            if (r.has("lines")) for (JsonElement e : r.getAsJsonArray("lines")) lines.add(e.getAsString());
+        }
+        if (granted != null) {
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx = fx();
+            if (fx != null) for (FcGrant.Minted m : granted.placed) fx.log(p, m.itemId, "ISSUE", u, p.getName(), "kit " + b.kit + ", serial " + m.serial);
+        }
+        return KitEngine.GiveResult.ok(lines);
     }
+
+    // ------------------------------------------------------------------ iteme FlowCity (cu serial)
+
+    /** Itemele care se emit prin alte fluxuri (probe, fotografii) sau interne: nu au sens intr-un kit. */
+    private static final java.util.Set<String> FC_EXCLUDED = new java.util.HashSet<>(java.util.Arrays.asList("proba_amprenta", "fotografie"));
+
+    private static ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx() {
+        ro.solarstudios.flowcity.bridge.items.ItemsModule im = ro.solarstudios.flowcity.bridge.items.ItemsModule.instance;
+        return im == null ? null : im.actions();
+    }
+
+    static String fcName(ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx, String id) {
+        return fx.name(id).replaceAll("[&§][0-9a-fk-or]", "");
+    }
+
+    @Override
+    public String fcMissing(String id) {
+        return fcProblem(fx(), id);
+    }
+
+    static String fcProblem(ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx, String id) {
+        if (fx == null) return "Modulul de iteme FlowCity nu e activ pe server.";
+        if (id == null || id.startsWith("_") || FC_EXCLUDED.contains(id) || fx.handler(id) == null) return "Item FlowCity necunoscut: " + id;
+        return null;
+    }
+
+    /** Puntea FcGrant spre framework-ul de iteme (emitere cu serial) si inventarul Bukkit. */
+    private static final class FcPort implements FcGrant.Port {
+        private final Player p;
+
+        FcPort(Player p) {
+            this.p = p;
+        }
+
+        @Override
+        public FcGrant.Minted mint(UUID owner, String itemId) {
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx = fx();
+            if (fcProblem(fx, itemId) != null) return null;
+            org.bukkit.inventory.ItemStack it = fx.create(itemId, owner);
+            if (it == null) return null;
+            return new FcGrant.Minted(itemId, ro.solarstudios.flowcity.bridge.items.ItemKit.serialOf(it), it, fcName(fx, itemId));
+        }
+
+        @Override
+        public boolean place(UUID owner, FcGrant.Minted m) {
+            return p.getInventory().addItem((org.bukkit.inventory.ItemStack) m.stack).isEmpty();
+        }
+
+        @Override
+        public void remove(UUID owner, FcGrant.Minted m) {
+            org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+            for (int i = 0; i < inv.getSize(); i++) {
+                org.bukkit.inventory.ItemStack it = inv.getItem(i);
+                if (it != null && m.serial.equals(ro.solarstudios.flowcity.bridge.items.ItemKit.serialOf(it))) inv.setItem(i, null);
+            }
+        }
+
+        @Override
+        public void forget(String serial) {
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx = fx();
+            if (fx != null) fx.serials.forget(serial);
+        }
+
+        @Override
+        public boolean has(UUID owner, String itemId) {
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx = fx();
+            if (fx == null) return false;
+            for (org.bukkit.inventory.ItemStack it : p.getInventory().getContents()) {
+                if (it == null || !itemId.equals(ro.solarstudios.flowcity.bridge.items.ItemKit.idOf(it))) continue;
+                if (fx.serials.validate(ro.solarstudios.flowcity.bridge.items.ItemKit.serialOf(it), itemId) == ro.solarstudios.flowcity.bridge.items.Serials.Check.OK) return true;
+            }
+            return false;
+        }
+    }
+
 
     @Override
     public boolean credit(UUID u, int money, String why) {
@@ -290,6 +422,10 @@ public final class KitModule extends JsonModule implements KitEngine.Delivery {
             }
             for (KitItem k : d.items) {
                 if (k.isToken() && !k.id.startsWith("@backpack.")) throw new IllegalArgumentException("Token necunoscut: " + k.id);
+                if (!k.isModStack()) {
+                    String why = fcMissing(k.id);
+                    if (why != null) throw new IllegalArgumentException(why);
+                }
             }
             boolean isNew = store.kit(d.id) == null;
             boolean create = bool(j, "create", false);
@@ -381,6 +517,27 @@ public final class KitModule extends JsonModule implements KitEngine.Delivery {
 
     private void adminSearch(Player p, JsonObject j) {
         if (!admin(p)) return;
+        if ("FCITEM".equalsIgnoreCase(str(j, "type", "ITEM"))) {
+            JsonObject o = new JsonObject();
+            o.addProperty("type", "FCITEM");
+            JsonArray rows = new JsonArray();
+            ro.solarstudios.flowcity.bridge.items.FlowCityItemActions fx = fx();
+            String q = str(j, "q", "").toLowerCase(Locale.ROOT).trim();
+            if (fx != null) {
+                for (String id : fx.ids()) {
+                    if (fcMissing(id) != null) continue;
+                    String name = fcName(fx, id);
+                    if (!q.isEmpty() && !id.contains(q) && !name.toLowerCase(Locale.ROOT).contains(q)) continue;
+                    JsonObject r = new JsonObject();
+                    r.addProperty("id", id);
+                    r.addProperty("name", name);
+                    rows.add(r);
+                }
+            }
+            o.add("rows", rows);
+            send(p, "adm.search", o);
+            return;
+        }
         JsonObject spec = new JsonObject();
         spec.addProperty("q", str(j, "q", ""));
         spec.addProperty("type", str(j, "type", "ITEM"));

@@ -37,43 +37,43 @@ public final class KitDefaults {
 
         // ---------------------------------------------------------------- DEPARTAMENT: Poliție (grade MDT)
         l.add(k("police_recruit", "Poliție · Recrut", "Echipament de bază pentru agenți (grad MDT 1).", KitDef.DEPARTMENT, "flowcity:vesta_reflect",
-            KitDef.Cd.HOURS, 24, "", item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1), item("minecraft:bread", 6)).rank(1, 1).money(150));
+            KitDef.Cd.HOURS, 24, "", item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1), item("minecraft:bread", 6), fc("radio"), fc("bodycam")).rank(1, 1).money(150));
         l.add(k("police_officer", "Poliție · Ofițer", "Pistol de serviciu TaCZ cu muniție (grade MDT 2-3).", KitDef.DEPARTMENT, "tacz:modern_kinetic_gun",
-            KitDef.Cd.HOURS, 24, "", gun("tacz:glock_17"), ammo("tacz:9mm", 60), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1)).rank(2, 3).money(300));
+            KitDef.Cd.HOURS, 24, "", gun("tacz:glock_17"), ammo("tacz:9mm", 60), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1), fc("radio"), fc("catuse"), fc("bodycam")).rank(2, 3).money(300));
         l.add(k("police_supervisor", "Poliție · Supervizor", "Armă de serviciu, atașament și muniție (grade MDT 4-5).", KitDef.DEPARTMENT, "tacz:modern_kinetic_gun",
-            KitDef.Cd.HOURS, 24, "", gun("tacz:hk_mp5a5"), ammo("tacz:9mm", 120), attach("tacz:laser_peq15", 1), item("flowcity:vesta_reflect", 1)).rank(4, 5).rarity("rare").money(500));
+            KitDef.Cd.HOURS, 24, "", gun("tacz:hk_mp5a5"), ammo("tacz:9mm", 120), attach("tacz:laser_peq15", 1), item("flowcity:vesta_reflect", 1), fc("radio"), fc("catuse"), fc("bodycam")).rank(4, 5).rarity("rare").money(500));
         l.add(k("police_command", "Poliție · Comandă", "Pachet pentru comanda departamentului (grad MDT 6).", KitDef.DEPARTMENT, "tacz:modern_kinetic_gun",
-            KitDef.Cd.HOURS, 24, "", gun("tacz:m4a1"), ammo("tacz:556x45", 120), gun("tacz:glock_17"), ammo("tacz:9mm", 60), item("flowcity:vesta_reflect", 1)).rank(6, 6).rarity("epic").money(900));
+            KitDef.Cd.HOURS, 24, "", gun("tacz:m4a1"), ammo("tacz:556x45", 120), gun("tacz:glock_17"), ammo("tacz:9mm", 60), item("flowcity:vesta_reflect", 1), fc("radio"), fc("catuse"), fc("bodycam")).rank(6, 6).rarity("epic").money(900));
 
         // ---------------------------------------------------------------- DEPARTAMENT: EMS (permisiuni LuckPerms)
         l.add(k("ems_basic", "EMS · Paramedic", "Provizii pentru intervenții de bază.", KitDef.DEPARTMENT, "minecraft:golden_apple",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.ems", item("minecraft:golden_apple", 2), item("minecraft:honey_bottle", 6), item("flowcity:lanterna", 1), item("flowcity:vesta_reflect", 1)).money(150));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.ems", item("minecraft:golden_apple", 2), item("minecraft:honey_bottle", 6), item("flowcity:lanterna", 1), item("flowcity:vesta_reflect", 1), fc("radio")).money(150));
         l.add(k("ems_advanced", "EMS · Avansat", "Provizii extinse pentru echipajele de urgență.", KitDef.DEPARTMENT, "minecraft:enchanted_golden_apple",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.ems.advanced", item("minecraft:golden_apple", 4), item("minecraft:honey_bottle", 12), item("minecraft:milk_bucket", 1), item("flowcity:vesta_reflect", 1)).rarity("rare").money(300));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.ems.advanced", item("minecraft:golden_apple", 4), item("minecraft:honey_bottle", 12), item("minecraft:milk_bucket", 1), item("flowcity:vesta_reflect", 1), fc("radio")).rarity("rare").money(300));
         l.add(k("ems_command", "EMS · Comandă", "Pachet pentru comanda EMS.", KitDef.DEPARTMENT, "minecraft:enchanted_golden_apple",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.ems.command", item("minecraft:enchanted_golden_apple", 1), item("minecraft:golden_apple", 6), item("minecraft:honey_bottle", 16)).rarity("epic").money(600));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.ems.command", item("minecraft:enchanted_golden_apple", 1), item("minecraft:golden_apple", 6), item("minecraft:honey_bottle", 16), fc("radio")).rarity("epic").money(600));
 
         // ---------------------------------------------------------------- DEPARTAMENT: Pompieri
         l.add(k("fire_recruit", "Pompieri · Recrut", "Echipament de pornire pentru pompieri.", KitDef.DEPARTMENT, "minecraft:water_bucket",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.fire", item("minecraft:water_bucket", 1), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1)).money(100));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.fire", item("minecraft:water_bucket", 1), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1), fc("radio")).money(100));
         l.add(k("firefighter", "Pompieri · Pompier", "Echipament pentru pompierii în serviciu.", KitDef.DEPARTMENT, "minecraft:water_bucket",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.firefighter", item("minecraft:water_bucket", 2), item("minecraft:golden_apple", 1), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1)).money(200));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.firefighter", item("minecraft:water_bucket", 2), item("minecraft:golden_apple", 1), item("flowcity:vesta_reflect", 1), item("flowcity:lanterna", 1), fc("radio")).money(200));
         l.add(k("fire_senior", "Pompieri · Senior", "Pachet pentru pompierii seniori.", KitDef.DEPARTMENT, "minecraft:water_bucket",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.senior", item("minecraft:water_bucket", 3), item("minecraft:golden_apple", 2), item("minecraft:iron_axe", 1)).rarity("rare").money(350));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.senior", item("minecraft:water_bucket", 3), item("minecraft:golden_apple", 2), item("minecraft:iron_axe", 1), fc("radio")).rarity("rare").money(350));
         l.add(k("fire_chief", "Pompieri · Șef", "Pachet pentru șeful de tură.", KitDef.DEPARTMENT, "minecraft:water_bucket",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.chief", item("minecraft:water_bucket", 4), item("minecraft:golden_apple", 4), item("minecraft:diamond_axe", 1)).rarity("epic").money(600));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.fire.chief", item("minecraft:water_bucket", 4), item("minecraft:golden_apple", 4), item("minecraft:diamond_axe", 1), fc("radio")).rarity("epic").money(600));
 
         // ---------------------------------------------------------------- DEPARTAMENT: meserii
         l.add(k("mechanic", "Mecanic", "Unelte de atelier FlowCity.", KitDef.DEPARTMENT, "flowcity:me_trusa",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.mechanic", item("flowcity:me_trusa", 1), item("flowcity:me_cheie", 1), item("flowcity:me_ciocan", 1), item("flowcity:me_cric", 1), item("flowcity:me_piese", 8)).money(200));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.mechanic", item("flowcity:me_trusa", 1), item("flowcity:me_cheie", 1), item("flowcity:me_ciocan", 1), item("flowcity:me_cric", 1), item("flowcity:me_piese", 8), fc("radio")).money(200));
         l.add(k("electrician", "Electrician", "Trusa și uneltele electricianului.", KitDef.DEPARTMENT, "flowcity:el_trusa",
             KitDef.Cd.HOURS, 24, "", item("flowcity:el_trusa", 1), item("flowcity:el_surubelnita", 1), item("flowcity:el_cleste", 1), item("flowcity:el_multimetru", 1), item("flowcity:el_manusi", 1), item("flowcity:el_cablu", 8)).job("electrician").money(200));
         l.add(k("farmer", "Fermier", "Unelte și semințe pentru fermă.", KitDef.DEPARTMENT, "flowcity:fe_secera",
             KitDef.Cd.HOURS, 24, "", item("flowcity:fe_secera", 1), item("flowcity:fe_lada", 1), item("flowcity:fe_ingrasamant", 8), item("minecraft:wheat_seeds", 32)).job("farmer").money(150));
         l.add(k("taxi", "Taxi", "Aparatul și permisul de taxi.", KitDef.DEPARTMENT, "flowcity:tx_aparat",
-            KitDef.Cd.HOURS, 24, "", item("flowcity:tx_aparat", 1), item("flowcity:tx_permis", 1), item("flowcity:vesta_reflect", 1)).job("taxi").money(100));
+            KitDef.Cd.HOURS, 24, "", item("flowcity:tx_aparat", 1), item("flowcity:tx_permis", 1), item("flowcity:vesta_reflect", 1), fc("radio")).job("taxi").money(100));
         l.add(k("cnn", "CNN · Presă", "Echipament de reporter.", KitDef.DEPARTMENT, "flowcity:lanterna",
-            KitDef.Cd.HOURS, 24, "flowcity.kit.cnn", item("flowcity:lanterna", 1), item("minecraft:writable_book", 1), item("minecraft:clock", 1)).money(150));
+            KitDef.Cd.HOURS, 24, "flowcity.kit.cnn", item("flowcity:lanterna", 1), item("minecraft:writable_book", 1), item("minecraft:clock", 1), fc("radio")).money(150));
 
         // ---------------------------------------------------------------- SPECIAL
         l.add(k("new_citizen", "Cetățean Nou", "Bun venit în FlowCity! O singură dată, după ce ai primit ID-ul.", KitDef.SPECIAL, "minecraft:emerald",
@@ -96,6 +96,11 @@ public final class KitDefaults {
 
     private static KitItem item(String id, int n) {
         return new KitItem(KitItem.ITEM, id, n);
+    }
+
+    /** Item FlowCity cu serial (radio, catuse, bodycam...), emis la claim prin framework-ul de iteme. */
+    private static KitItem fc(String id) {
+        return new KitItem(KitItem.FCITEM, id, 1);
     }
 
     private static KitItem gun(String id) {

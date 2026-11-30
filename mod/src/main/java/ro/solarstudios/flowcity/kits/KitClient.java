@@ -152,6 +152,10 @@ public final class KitClient extends JsonClientModule {
         if (id.startsWith("@backpack.")) {
             Item it = backpack(id);
             if (it != null) st = new ItemStack(it);
+        } else if ("FCITEM".equals(type)) {
+            // item FlowCity cu serial: iconita e itemul modului cu acelasi id (radio, catuse, bodycam...)
+            Item it = item(ro.solarstudios.flowcity.FlowCity.MODID + ":" + id);
+            if (it != null) st = new ItemStack(it);
         } else if ("GUN".equals(type) || "AMMO".equals(type) || "ATTACH".equals(type)) {
             Item it = item("GUN".equals(type) ? "tacz:modern_kinetic_gun" : "AMMO".equals(type) ? "tacz:ammo" : "tacz:attachment");
             if (it != null) {

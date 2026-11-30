@@ -29,8 +29,8 @@ public final class KitAdminScreen extends FScreen {
     private static final String[] CD_L = {"O DATĂ", "ORE", "ZILNIC", "SĂPT."};
     private static final String[] FULL = {"", "store", "deny"};
     private static final String[] FULL_L = {"IMPLICIT", "DEPOZIT", "REFUZ"};
-    private static final String[] TYPES = {"ITEM", "GUN", "AMMO", "ATTACH"};
-    private static final String[] TYPE_L = {"ITEM", "ARMĂ", "MUNIȚIE", "ATAȘAMENT"};
+    private static final String[] TYPES = {"ITEM", "GUN", "AMMO", "ATTACH", "FCITEM"};
+    private static final String[] TYPE_L = {"ITEM", "ARMĂ", "MUNIȚIE", "ATAȘAMENT", "FLOWCITY"};
 
     private int scroll;
     private JsonObject edit;

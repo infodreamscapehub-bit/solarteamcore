@@ -105,6 +105,13 @@ public final class Serials {
         }
     }
 
+    /** Sterge cu totul un serial emis dar niciodata livrat (rollback la un kit esuat): nu ramane nici ca revocat. */
+    public synchronized boolean forget(String serial) {
+        if (map.remove(serial) == null) return false;
+        save();
+        return true;
+    }
+
     public synchronized int size() {
         return map.size();
     }

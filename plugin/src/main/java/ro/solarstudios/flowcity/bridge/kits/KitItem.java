@@ -31,6 +31,7 @@ public final class KitItem {
     public KitItem(String type, String id, int count) {
         this.type = normType(type);
         this.id = id == null ? "" : id.trim();
+        if (FCITEM.equals(this.type)) this.id = this.id.toLowerCase(Locale.ROOT);
         this.count = count;
     }
 
@@ -73,6 +74,7 @@ public final class KitItem {
         KitItem k = new KitItem();
         k.type = normType(o.has("type") ? o.get("type").getAsString() : ITEM);
         k.id = o.has("id") ? o.get("id").getAsString().trim() : "";
+        if (FCITEM.equals(k.type)) k.id = k.id.toLowerCase(Locale.ROOT);
         k.count = o.has("count") ? o.get("count").getAsInt() : 1;
         k.ammo = o.has("ammo") ? o.get("ammo").getAsInt() : -1;
         return k;

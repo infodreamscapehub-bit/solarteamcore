@@ -28,6 +28,11 @@ public final class KitEngine {
         GiveResult give(UUID u, KitDef.Bundle b);
 
         boolean credit(UUID u, int money, String why);
+
+        /** Item FlowCity cu serial (FCITEM): null = poate fi emis, altfel motivul. Implicit: orice id e acceptat. */
+        default String fcMissing(String id) {
+            return null;
+        }
     }
 
     public static final class GiveResult {
@@ -134,8 +139,14 @@ public final class KitEngine {
     /** null = toate randurile exista in registrul real; altfel motivul (ex. "Rucsac: modul Useful Backpacks nu e instalat"). */
     public String unavailable(KitDef d) {
         List<KitItem> rows = new ArrayList<>();
-        for (KitItem k : d.items) if (k.isModStack()) rows.add(k);
-        if (!d.items.isEmpty() && rows.size() != d.items.size()) return "Tip de item nesuportat.";
+        for (KitItem k : d.items) {
+            if (k.isModStack()) {
+                rows.add(k);
+            } else {
+                String why = delivery.fcMissing(k.id);
+                if (why != null) return why;
+            }
+        }
         if (rows.isEmpty()) return null;
         long now = clock.getAsLong();
         StringBuilder sig = new StringBuilder();
