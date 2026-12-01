@@ -692,6 +692,22 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         return m;
     }
 
+    /** Primul punct de lucru configurat al jobului (livrare, ruta sau statie), pentru "Locatia jobului" in interfata. */
+    private FJobDef.Point firstPoint(FJobDef j) {
+        if (j.delivery != null && !j.delivery.pickups.isEmpty()) return j.delivery.pickups.get(0);
+        if (j.route != null && !j.route.points.isEmpty()) return j.route.points.get(0);
+        if (j.custom()) {
+            JobActivity ka = acts.get(j.kind);
+            if (ka != null) {
+                for (String[] k : ka.stationKinds()) {
+                    List<FJobDef.Point> l = j.stationList(k[0]);
+                    if (!l.isEmpty()) return l.get(0);
+                }
+            }
+        }
+        return null;
+    }
+
     private String rankFor(int level) {
         Map.Entry<Integer, String> e = ranks().floorEntry(Math.max(1, level));
         return e == null ? "" : e.getValue();
@@ -1277,6 +1293,16 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             JsonArray ts = new JsonArray();
             for (String t : j.tasks) ts.add(t);
             e.add("tasks", ts);
+            FJobDef.Point lp = firstPoint(j);
+            if (lp != null) {
+                JsonObject lo = new JsonObject();
+                lo.addProperty("name", lp.name);
+                lo.addProperty("world", lp.world);
+                lo.addProperty("x", lp.x);
+                lo.addProperty("y", lp.y);
+                lo.addProperty("z", lp.z);
+                e.add("loc", lo);
+            }
             arr.add(e);
             if (why.isEmpty() && !j.id.equals(pr.job)) hireable.add(j);
         }
@@ -1314,6 +1340,30 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             rk.add(ro);
         }
         o.add("ranks", rk);
+        JsonArray lr = new JsonArray();
+        ConfigurationSection lrs = cfg.getConfigurationSection("settings.level-rewards");
+        if (lrs != null) {
+            List<Integer> lv = new ArrayList<>();
+            for (String k : lrs.getKeys(false)) {
+                try {
+                    lv.add(Integer.parseInt(k));
+                } catch (NumberFormatException ignored) {
+                    // cheie invalida in config
+                }
+            }
+            Collections.sort(lv);
+            for (int k : lv) {
+                JsonObject ro = new JsonObject();
+                ro.addProperty("level", k);
+                ro.addProperty("money", lrs.getDouble(String.valueOf(k)));
+                lr.add(ro);
+            }
+        }
+        o.add("levelRewards", lr);
+        JsonObject sl = new JsonObject();
+        sl.addProperty("used", pr.job.isEmpty() ? 0 : 1);
+        sl.addProperty("max", 1);
+        o.add("slots", sl);
         send(p, "data", o);
     }
 

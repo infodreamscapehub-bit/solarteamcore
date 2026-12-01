@@ -31,6 +31,9 @@ public final class FJobsScreen extends FlowScreen {
     private static final int CARD_H = 128;
     private static final int TOP = 62;                 // sub antet
     private static final int VIEW_H = H - TOP - 10;
+    private String search = "";
+    private boolean searchFocus;
+    private String cat = "";
 
     private static final String[] NAV = {"Acasă", "Joburi disponibile", "Joburile mele", "Joburi speciale", "Profil profesional", "Echipamente", "Istoric activitate", "Clasament angajați"};
     private static final int P_HOME = 0;
@@ -39,11 +42,11 @@ public final class FJobsScreen extends FlowScreen {
     private static final int P_HISTORY = 6;
     private static final int P_TOP = 7;
     private static final int BLUE = 0xFF3B82F6;
-    private static final int VIOLET = 0xFF22D3EE;   // accent cyan (numele ramane din versiunea veche)
-    private static final int VIOLET_D = 0xFF0E7490;
-    private static final int BG_SIDE = 0xF0070C16;
-    private static final int CARD = 0xFF101A2A;
-    private static final int CARD_HOT = 0xFF16243A;
+    private static final int VIOLET = 0xFFD6AE65;   // accent auriu FlowCity (numele ramane din versiunea veche)
+    private static final int VIOLET_D = 0xFF9C7A3A;
+    private static final int BG_SIDE = 0xF00B0C10;
+    private static final int CARD = 0xFF181A21;
+    private static final int CARD_HOT = 0xFF20232C;
 
     private int page;
     private String detail = "";
@@ -105,13 +108,24 @@ public final class FJobsScreen extends FlowScreen {
         return JsonClientModule.bool(o, k, false);
     }
 
+    private boolean matches(JsonObject j) {
+        if (!cat.isEmpty()) {
+            boolean sp = "special".equals(s(j, "category"));
+            if ("Speciale".equals(cat) ? !sp : !cat.equals(s(j, "group"))) return false;
+        }
+        if (search.isEmpty()) return true;
+        String q = search.toLowerCase(java.util.Locale.ROOT);
+        return s(j, "name").toLowerCase(java.util.Locale.ROOT).contains(q) || s(j, "group").toLowerCase(java.util.Locale.ROOT).contains(q)
+            || s(j, "desc").toLowerCase(java.util.Locale.ROOT).contains(q);
+    }
+
     private List<JsonObject> pageJobs() {
         List<JsonObject> out = new ArrayList<>();
         String cur = s(me(), "job");
         for (JsonObject j : jobs()) {
             switch (page) {
                 case 1:
-                    if (!"special".equals(s(j, "category"))) out.add(j);
+                    if ((cat.equals("Speciale") || !"special".equals(s(j, "category"))) && matches(j)) out.add(j);
                     break;
                 case 2:
                     if (s(j, "id").equals(cur) || n(j, "xp") > 0 || n(j, "level") > 0 || n(j, "shifts") > 0 || n(j, "earned") > 0) out.add(j);
@@ -131,7 +145,7 @@ public final class FJobsScreen extends FlowScreen {
         switch (group) {
             case "Resurse": return 0xFF34D399;
             case "Transport": return 0xFF4DA3FF;
-            case "Servicii": return 0xFF67E8F9;
+            case "Servicii": return 0xFFE8CC8F;
             case "Urgente": return 0xFFF87171;
             case "Constructii": return 0xFFFBBF24;
             case "Educatie": return 0xFF2DD4BF;
@@ -195,11 +209,11 @@ public final class FJobsScreen extends FlowScreen {
     }
 
     private void background(GuiGraphics ms, float l, float t, float r, float b) {
-        Gfx.rrect(ms, l, t, r - l, b - t, 0, 0xFF0B1220, 0xFF050A12);
-        Gfx.scrim(ms, SIDE + 200, 0, 380, 190, 0x3322D3EE);
-        Gfx.scrim(ms, W - 40, H, 300, 140, 0x224DA3FF);
+        Gfx.rrect(ms, l, t, r - l, b - t, 0, 0xFF101116, 0xFF0A0B0E);
+        Gfx.scrim(ms, SIDE + 200, 0, 380, 190, 0x22D6AE65);
+        Gfx.scrim(ms, W - 40, H, 300, 140, 0x12D6AE65);
         float tt = System.currentTimeMillis() / 1000f;
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < 14; i++) {
             float x = l + ((i * 0.618f + 0.1f * (float) Math.sin(tt * 0.4f + i)) % 1f) * (r - l);
             float y = t + ((i * 0.37f + tt * (6f + (i % 5) * 3f) / (b - t)) % 1f) * (b - t);
             Gfx.disc(ms, x, y, 0.8f + (i % 3) * 0.5f, 0x22FFFFFF);
@@ -208,18 +222,18 @@ public final class FJobsScreen extends FlowScreen {
 
     private void sidebar(GuiGraphics ms, float lmx, float lmy, float t, float bt) {
         Gfx.rrect(ms, -offX / scale, t, SIDE + offX / scale, bt - t, 0, BG_SIDE);
-        Gfx.rrect(ms, SIDE, t, 1, bt - t, 0, 0xFF16243A);
+        Gfx.rrect(ms, SIDE, t, 1, bt - t, 0, 0xFF262932);
         Gfx.text(ms, "FLOWCITY", 16, 30, 6.4f, Sk.MUTED, 0, false, 1.6f);
         Gfx.text(ms, "Job Center", 16, 48, 15, Sk.WHITE, 0, true, 0f);
         for (int i = 0; i < NAV.length; i++) {
-            float y = 66 + i * 30;
+            float y = 62 + i * 27;
             boolean sel = page == i;
             boolean hot = Sk.in(lmx, lmy, 8, y, SIDE - 16, 26);
             if (sel) {
-                Gfx.rrect(ms, 8, y, SIDE - 16, 26, 7, 0xFF0B2A3D, 0xFF082033);
+                Gfx.rrect(ms, 8, y, SIDE - 16, 26, 7, 0xFF2A2417, 0xFF211C12);
                 Gfx.rrect(ms, 8, y + 5, 3, 16, 1.5f, VIOLET);
             } else if (hot) {
-                Gfx.rrect(ms, 8, y, SIDE - 16, 26, 7, 0xFF0F1A2B);
+                Gfx.rrect(ms, 8, y, SIDE - 16, 26, 7, 0xFF1A1C23);
             }
             navIcon(ms, i, 24, y + 13, sel ? VIOLET : (hot ? Sk.WHITE : Sk.MUTED));
             Gfx.text(ms, NAV[i], 38, y + 16.5f, 7.2f, sel ? Sk.WHITE : (hot ? Sk.WHITE : Sk.MUTED), 0);
@@ -233,8 +247,20 @@ public final class FJobsScreen extends FlowScreen {
                 detail = "";
             });
         }
+        JsonObject um = data() == null ? null : me();
+        if (um != null) {
+            String nm = s(um, "name");
+            String cj0 = s(um, "job");
+            JsonObject cjo = cj0.isEmpty() ? null : jobById(cj0);
+            Gfx.rrect(ms, 8, H - 74, SIDE - 16, 32, 8, 0xFF15161C);
+            Gfx.disc(ms, 23, H - 58, 8, 0xFF2A2417);
+            Gfx.ring(ms, 23, H - 58, 7, 8, VIOLET, VIOLET);
+            Gfx.text(ms, nm.isEmpty() ? "?" : nm.substring(0, 1).toUpperCase(), 23, H - 55, 8, 0xFFE8CC8F, 1, true, 0f);
+            Gfx.text(ms, clip(nm, SIDE - 52, 7, true), 36, H - 60, 7, Sk.WHITE, 0, true, 0f);
+            Gfx.text(ms, clip(cjo == null ? "fără job" : s(cjo, "name") + " · niv " + (int) n(um, "jobLevel"), SIDE - 52, 5.8f, false), 36, H - 50, 5.8f, Sk.MUTED, 0);
+        }
         boolean hc = Sk.in(lmx, lmy, 12, H - 34, SIDE - 24, 22);
-        Gfx.rrect(ms, 12, H - 34, SIDE - 24, 22, 7, hc ? 0xFF0E3550 : 0xFF111C2E);
+        Gfx.rrect(ms, 12, H - 34, SIDE - 24, 22, 7, hc ? 0xFF2C2719 : 0xFF1B1D25);
         Gfx.text(ms, "ÎNCHIDE", SIDE / 2f, H - 19, 7.2f, hc ? Sk.WHITE : Sk.MUTED, 1, true, 0.8f);
         hitL(12, H - 34, SIDE - 24, 22, this::onClose);
     }
@@ -282,19 +308,26 @@ public final class FJobsScreen extends FlowScreen {
 
     private void content(GuiGraphics ms, float lmx, float lmy) {
         JsonObject m = me();
-        Gfx.text(ms, NAV[page], CX, 36, 17, Sk.WHITE, 0, true, 0f);
+        Gfx.text(ms, page == 1 ? "Alege-ți drumul" : NAV[page], CX, 36, page == 1 ? 19 : 17, Sk.WHITE, 0, true, 0f);
         Gfx.text(ms, "FLOWCITY  ›  " + NAV[page].toUpperCase(), CX, 20, 6.2f, Sk.FAINT, 0, false, 1.3f);
         // solduri
         float bx = W - 12;
         String cash = "$" + Ui.money(n(m, "cash"));
         float cw = Gfx.width(cash, 8.5f, true) + 28;
-        Gfx.rrect(ms, bx - cw, 14, cw, 24, 8, 0xFF111C2E);
+        Gfx.rrect(ms, bx - cw, 14, cw, 24, 8, 0xFF1B1D25);
         Gfx.disc(ms, bx - cw + 12, 26, 4.5f, 0xFF34D399);
         Gfx.text(ms, cash, bx - cw + 22, 29.5f, 8.5f, Sk.WHITE, 0, true, 0f);
         String lv = "NIVEL " + (int) n(m, "level");
         float lw = Gfx.width(lv, 7.5f, true) + 20;
-        Gfx.rrect(ms, bx - cw - 8 - lw, 14, lw, 24, 8, 0xFF0B2A3D);
-        Gfx.text(ms, lv, bx - cw - 8 - lw / 2f, 29, 7.5f, 0xFF7DE3F4, 1, true, 0.5f);
+        Gfx.rrect(ms, bx - cw - 8 - lw, 14, lw, 24, 8, 0xFF2A2417);
+        Gfx.text(ms, lv, bx - cw - 8 - lw / 2f, 29, 7.5f, 0xFFE8CC8F, 1, true, 0.5f);
+        JsonObject sl = data().has("slots") && data().get("slots").isJsonObject() ? data().getAsJsonObject("slots") : null;
+        if (sl != null) {
+            String st = "SLOT " + (int) n(sl, "used") + "/" + (int) n(sl, "max");
+            float sw2 = Gfx.width(st, 7.5f, true) + 20;
+            Gfx.rrect(ms, bx - cw - 8 - lw - 8 - sw2, 14, sw2, 24, 8, 0xFF1B1D25);
+            Gfx.text(ms, st, bx - cw - 8 - lw - 8 - sw2 / 2f, 29, 7.5f, n(sl, "used") >= n(sl, "max") ? Sk.WARN : Sk.MUTED, 1, true, 0.5f);
+        }
         switch (page) {
             case P_HOME:
                 home(ms, lmx, lmy);
@@ -343,7 +376,7 @@ public final class FJobsScreen extends FlowScreen {
             Gfx.text(ms, s(cj, "name"), CX + 56, 162, 9.5f, Sk.WHITE, 0, true, 0f);
             double need = n(m, "jobXpNeed");
             Gfx.text(ms, s(m, "jobRank") + "  ·  Nivel " + (int) n(m, "jobLevel") + (need > 0 ? "  ·  " + (long) n(m, "jobXp") + " / " + (long) need + " XP" : "  ·  MAX"), CX + 56, 175, 6.8f, Sk.MUTED, 0);
-            Gfx.bar(ms, CX + 56, 181, 170, 5, need > 0 ? (float) (n(m, "jobXp") / need) : 1f, 0xFF16243A, VIOLET);
+            Gfx.bar(ms, CX + 56, 181, 170, 5, need > 0 ? (float) (n(m, "jobXp") / need) : 1f, 0xFF262932, VIOLET);
             boolean shift = b(m, "inShift");
             boolean paused = b(m, "paused");
             if (shift) {
@@ -402,27 +435,49 @@ public final class FJobsScreen extends FlowScreen {
 
     // ---- Grila de carduri
 
+    /** Pagina "Joburi disponibile": titlu editorial + cautare + filtre in zona fixa, apoi recomandarea si grila in zona derulabila. */
+    private int gTop() {
+        return page == 1 ? 82 : TOP;
+    }
+
+    private int gH() {
+        return H - gTop() - 10;
+    }
+
+    private JsonObject featured() {
+        if (page != 1 || !search.isEmpty() || !cat.isEmpty() || data() == null) return null;
+        List<JsonObject> r = byIds("recommended");
+        return r.isEmpty() ? null : r.get(0);
+    }
+
     private float maxScroll(int count) {
         int rows = (count + COLS - 1) / COLS;
-        return Math.max(0, rows * (CARD_H + GAP) - VIEW_H);
+        float f = featured() != null ? 58 : 0;
+        return Math.max(0, f + rows * (CARD_H + GAP) - gH());
     }
 
     private void grid(GuiGraphics ms, float lmx, float lmy) {
         List<JsonObject> list = pageJobs();
+        int gt = gTop();
+        int gh = gH();
+        if (page == 1) heading(ms, lmx, lmy);
         if (page == 3) Gfx.text(ms, "Joburi speciale: necesita permisiune / factiune (politie, medic, instructori...).", CX, 54, 6.6f, Sk.MUTED, 0);
+        JsonObject feat = featured();
+        float fOff = feat != null ? 58 : 0;
         if (list.isEmpty()) {
-            Gfx.rrect(ms, CX, TOP, CW, 80, 12, CARD);
-            String msg = page == 2 ? "Nu ai încă niciun job. Alege unul din Toate joburile." : page == 3 ? "Nu există joburi speciale configurate." : "Nu există joburi în această categorie.";
-            Gfx.text(ms, msg, CX + CW / 2f, TOP + 44, 7.5f, Sk.MUTED, 1);
+            Gfx.rrect(ms, CX, gt, CW, 80, 12, CARD);
+            String msg = page == 2 ? "Nu ai încă niciun job. Alege unul din Joburi disponibile." : page == 3 ? "Nu există joburi speciale configurate." : !search.isEmpty() || !cat.isEmpty() ? "Niciun job nu se potrivește căutării." : "Nu există joburi configurate.";
+            Gfx.text(ms, msg, CX + CW / 2f, gt + 44, 7.5f, Sk.MUTED, 1);
             return;
         }
         scrollTarget = Math.max(0, Math.min(maxScroll(list.size()), scrollTarget));
-        Ui.scissor(Math.round(offX + CX * scale - 2), Math.round(offY + TOP * scale), Math.round((CW + 4) * scale), Math.round(VIEW_H * scale));
+        Ui.scissor(Math.round(offX + CX * scale - 2), Math.round(offY + gt * scale), Math.round((CW + 4) * scale), Math.round(gh * scale));
         try {
+            if (feat != null) featuredBanner(ms, feat, CX, gt - scroll, lmx, lmy, gt, gh);
             for (int i = 0; i < list.size(); i++) {
                 float x = CX + (i % COLS) * (CARD_W + GAP);
-                float y = TOP + (i / COLS) * (CARD_H + GAP) - scroll;
-                if (y + CARD_H < TOP || y > TOP + VIEW_H) continue;
+                float y = gt + fOff + (i / COLS) * (CARD_H + GAP) - scroll;
+                if (y + CARD_H < gt || y > gt + gh) continue;
                 card(ms, list.get(i), x, y, lmx, lmy);
             }
         } finally {
@@ -430,15 +485,77 @@ public final class FJobsScreen extends FlowScreen {
         }
         float ms2 = maxScroll(list.size());
         if (ms2 > 0) {
-            float th = Math.max(24, VIEW_H * VIEW_H / (VIEW_H + ms2));
-            float ty = TOP + (VIEW_H - th) * (scroll / ms2);
-            Gfx.rrect(ms, W - 8, TOP, 2.5f, VIEW_H, 1.2f, 0xFF111C2E);
+            float th = Math.max(24, gh * gh / (gh + ms2));
+            float ty = gt + (gh - th) * (scroll / ms2);
+            Gfx.rrect(ms, W - 8, gt, 2.5f, gh, 1.2f, 0xFF1B1D25);
             Gfx.rrect(ms, W - 8, ty, 2.5f, th, 1.2f, VIOLET);
         }
     }
 
+    /** Titlu editorial, cautare si filtre pe categorii (zona fixa a paginii Joburi disponibile). */
+    private void heading(GuiGraphics ms, float lmx, float lmy) {
+        Gfx.text(ms, "Construiește-ți o carieră în FlowCity: alege un job, începe tura și crește în nivel.", CX, 54, 6.8f, Sk.MUTED, 0);
+        float sw = 150;
+        boolean hot = Sk.in(lmx, lmy, CX, 60, sw, 16);
+        Gfx.rrect(ms, CX, 60, sw, 16, 8, searchFocus ? 0xFF262932 : hot ? 0xFF20232C : 0xFF1B1D25);
+        if (searchFocus) Gfx.rrect(ms, CX, 75, sw, 1, 0, VIOLET);
+        Gfx.ring(ms, CX + 9, 67.5f, 2.2f, 3.4f, Sk.MUTED, Sk.MUTED);
+        Gfx.line(ms, CX + 11.4f, 70, CX + 13.5f, 72.4f, 1.2f, Sk.MUTED);
+        String shown = search.isEmpty() ? (searchFocus ? "" : "Caută o profesie...") : search;
+        boolean blink = searchFocus && (System.currentTimeMillis() / 500) % 2 == 0;
+        Gfx.text(ms, clip(shown, sw - 30, 6.8f, false) + (blink ? "|" : ""), CX + 19, 71, 6.8f, search.isEmpty() ? Sk.FAINT : Sk.WHITE, 0);
+        hitL(CX, 60, sw, 16, () -> searchFocus = true);
+        // filtre
+        java.util.LinkedHashSet<String> cats = new java.util.LinkedHashSet<>();
+        boolean sp = false;
+        for (JsonObject j : jobs()) {
+            if ("special".equals(s(j, "category"))) sp = true;
+            else if (!s(j, "group").isEmpty()) cats.add(s(j, "group"));
+        }
+        if (sp) cats.add("Speciale");
+        float x = CX + sw + 10;
+        List<String> all = new ArrayList<>();
+        all.add("");
+        all.addAll(cats);
+        for (String c : all) {
+            String label = c.isEmpty() ? "Toate" : c;
+            float w = Gfx.width(label, 6.4f, true) + 14;
+            if (x + w > CX + CW) break;
+            boolean on = cat.equals(c);
+            boolean h = Sk.in(lmx, lmy, x, 60, w, 16);
+            Gfx.rrect(ms, x, 60, w, 16, 8, on ? 0xFF2A2417 : h ? 0xFF20232C : 0xFF1B1D25);
+            if (on) Gfx.rrect(ms, x + 5, 75, w - 10, 1, 0, VIOLET);
+            Gfx.text(ms, label, x + w / 2f, 71, 6.4f, on ? 0xFFE8CC8F : Sk.MUTED, 1, true, 0.2f);
+            final String cc = c;
+            hitL(x, 60, w, 16, () -> {
+                cat = cc;
+                searchFocus = false;
+                scroll = 0;
+                scrollTarget = 0;
+            });
+            x += w + 5;
+        }
+    }
+
+    /** Jobul recomandat (cel mai bine platit pe care il poti lua acum) ca banner mai mare, cu aceeasi identitate a cardurilor. */
+    private void featuredBanner(GuiGraphics ms, JsonObject j, float x, float y, float lmx, float lmy, int gt, int gh) {
+        boolean inView = lmy >= gt && lmy <= gt + gh;
+        boolean hot = inView && Sk.in(lmx, lmy, x, y, CW, 50);
+        int col = groupColor(s(j, "group"), s(j, "category"));
+        Gfx.rrect(ms, x, y, CW, 50, 11, hot ? 0xFF22252F : 0xFF1A1C24);
+        Gfx.rrect(ms, x, y + 10, 3, 30, 1.5f, VIOLET);
+        art(ms, j, x + 10, y + 5, 60, 40, col);
+        Gfx.text(ms, "RECOMANDAT PENTRU TINE", x + 82, y + 15, 5.8f, VIOLET, 0, true, 1f);
+        Gfx.text(ms, clip(s(j, "name"), 190, 10.5f, true), x + 82, y + 29, 10.5f, Sk.WHITE, 0, true, 0f);
+        Gfx.text(ms, clip(s(j, "desc"), CW - 250, 6.4f, false), x + 82, y + 41, 6.4f, Sk.MUTED, 0);
+        Gfx.text(ms, "≈ $" + (long) n(j, "estPay") + "/oră", x + CW - 122, y + 22, 8.2f, VIOLET, 2, true, 0f);
+        Gfx.text(ms, "Nivel " + (int) n(j, "minLevel") + "+  ·  " + s(j, "difficulty"), x + CW - 122, y + 34, 6.2f, Sk.MUTED, 2);
+        final String id = s(j, "id");
+        smallButton(ms, "VEZI DETALII", x + CW - 112, y + 16, 100, 18, lmx, lmy, inView, true, () -> detail = id);
+    }
+
     private void card(GuiGraphics ms, JsonObject j, float x, float y, float lmx, float lmy) {
-        boolean inView = lmy >= TOP && lmy <= TOP + VIEW_H;
+        boolean inView = lmy >= gTop() && lmy <= gTop() + gH();
         boolean hot = inView && Sk.in(lmx, lmy, x, y, CARD_W, CARD_H);
         int col = groupColor(s(j, "group"), s(j, "category"));
         String cur = s(me(), "job");
@@ -449,7 +566,7 @@ public final class FJobsScreen extends FlowScreen {
         // status pe ilustratie
         String st = statusLabel(j);
         float sw = Gfx.width(st, 5.2f, true) + 10;
-        Gfx.rrect(ms, x + CARD_W - 6 - sw - 4, y + 10, sw, 11, 5.5f, 0xCC0A0D1C);
+        Gfx.rrect(ms, x + CARD_W - 6 - sw - 4, y + 10, sw, 11, 5.5f, 0xCC0A0B0E);
         Gfx.disc(ms, x + CARD_W - 6 - sw + 1, y + 15.5f, 2, statusColor(j));
         Gfx.text(ms, st, x + CARD_W - 6 - sw / 2f - 1, y + 18.5f, 5.2f, Sk.WHITE, 1, true, 0.3f);
         if (b(j, "premium")) Gfx.text(ms, "PREMIUM", x + 12, y + 18.5f, 5.4f, 0xFFFBBF24, 0, true, 0.5f);
@@ -537,6 +654,7 @@ public final class FJobsScreen extends FlowScreen {
 
     private void stats(GuiGraphics ms) {
         JsonObject m = me();
+        timeline(ms, TOP + 186);
         // carte de vizita: nume, job, rang
         String cur = s(m, "job");
         JsonObject cj = cur.isEmpty() ? null : jobById(cur);
@@ -553,7 +671,7 @@ public final class FJobsScreen extends FlowScreen {
         Gfx.text(ms, "NIVEL PROFESIONAL " + (int) n(m, "level") + "  ·  " + s(m, "rank").toUpperCase() + "  ·  " + (long) n(m, "totalXp") + " XP TOTAL", CX + 12, TOP + 70, 7.5f, Sk.WHITE, 0, true, 0.4f);
         double need = n(m, "xpNeed");
         Gfx.text(ms, need > 0 ? (long) n(m, "xp") + " / " + (long) need + " XP" : "NIVEL MAXIM", CX + CW - 12, TOP + 70, 7, Sk.MUTED, 2);
-        Gfx.bar(ms, CX + 12, TOP + 78, CW - 24, 7, need > 0 ? (float) (n(m, "xp") / need) : 1f, 0xFF16243A, VIOLET);
+        Gfx.bar(ms, CX + 12, TOP + 78, CW - 24, 7, need > 0 ? (float) (n(m, "xp") / need) : 1f, 0xFF262932, VIOLET);
         Gfx.text(ms, "CÂȘTIGURI PE JOB", CX, TOP + 114, 6.4f, Sk.MUTED, 0, false, 1.4f);
         List<JsonObject> js = new ArrayList<>();
         double top = 1;
@@ -568,12 +686,43 @@ public final class FJobsScreen extends FlowScreen {
             return;
         }
         js.sort((a, c) -> Double.compare(n(c, "earned"), n(a, "earned")));
-        for (int i = 0; i < js.size() && i < 6; i++) {
+        for (int i = 0; i < js.size() && i < 3; i++) {
             JsonObject j = js.get(i);
             float y = TOP + 120 + i * 20;
             Gfx.text(ms, clip(s(j, "name"), 110, 7, false), CX, y + 9, 7, Sk.WHITE, 0);
-            Gfx.bar(ms, CX + 120, y + 2, CW - 240, 7, (float) (n(j, "earned") / top), 0xFF16243A, groupColor(s(j, "group"), s(j, "category")));
+            Gfx.bar(ms, CX + 120, y + 2, CW - 240, 7, (float) (n(j, "earned") / top), 0xFF262932, groupColor(s(j, "group"), s(j, "category")));
             Gfx.text(ms, "$" + Ui.money(n(j, "earned")) + "  ·  niv " + (int) n(j, "level"), CX + CW, y + 9, 6.8f, Sk.MUTED, 2);
+        }
+    }
+
+    /** Cronologia carierei: nivelurile cu rang si recompensele de nivel ale jobului curent (valori din config, serverul le plateste). */
+    private void timeline(GuiGraphics ms, float y0) {
+        JsonObject d = data();
+        JsonObject m = me();
+        int cur = m.has("jobLevel") ? (int) n(m, "jobLevel") : 0;
+        java.util.TreeMap<Integer, String> ranks = new java.util.TreeMap<>();
+        java.util.TreeMap<Integer, Double> rew = new java.util.TreeMap<>();
+        for (com.google.gson.JsonElement e : arr(d, "ranks")) if (e.isJsonObject()) ranks.put((int) n(e.getAsJsonObject(), "level"), s(e.getAsJsonObject(), "name"));
+        for (com.google.gson.JsonElement e : arr(d, "levelRewards")) if (e.isJsonObject()) rew.put((int) n(e.getAsJsonObject(), "level"), n(e.getAsJsonObject(), "money"));
+        java.util.TreeSet<Integer> lv = new java.util.TreeSet<>();
+        lv.addAll(ranks.keySet());
+        lv.addAll(rew.keySet());
+        if (lv.isEmpty()) return;
+        int max = Math.max(50, lv.last());
+        Gfx.text(ms, "CRONOLOGIA CARIEREI" + (m.has("jobLevel") ? "  ·  NIVEL JOB " + cur : "  ·  alege un job ca să o urmărești"), CX, y0, 6.4f, Sk.MUTED, 0, false, 1.4f);
+        float lx = CX + 14;
+        float lw = CW - 28;
+        float ly = y0 + 24;
+        Gfx.rrect(ms, lx, ly - 1, lw, 2, 1, 0xFF262932);
+        Gfx.rrect(ms, lx, ly - 1, Math.min(lw, lw * Math.min(cur, max) / max), 2, 1, VIOLET);
+        for (int l : lv) {
+            float x = lx + lw * Math.min(l, max) / max;
+            boolean done = m.has("jobLevel") && cur >= l;
+            Gfx.disc(ms, x, ly, 4.5f, done ? VIOLET : 0xFF262932);
+            if (!done) Gfx.ring(ms, x, ly, 3.5f, 4.5f, 0xFF3A3D48, 0xFF3A3D48);
+            Gfx.text(ms, "NIV " + l, x, ly + 14, 5.6f, done ? Sk.WHITE : Sk.FAINT, 1, true, 0.3f);
+            if (ranks.containsKey(l)) Gfx.text(ms, clip(ranks.get(l), 44, 5.8f, false), x, ly - 9, 5.8f, done ? 0xFFE8CC8F : Sk.MUTED, 1);
+            if (rew.containsKey(l)) Gfx.text(ms, "+$" + (long) (double) rew.get(l), x, ly + 23, 5.8f, done ? Sk.GOOD : Sk.FAINT, 1, true, 0f);
         }
     }
 
@@ -638,7 +787,7 @@ public final class FJobsScreen extends FlowScreen {
             float y = TOP + 2 + i * 17;
             boolean sel = s(j, "id").equals(shopJob);
             boolean hot = Sk.in(lmx, lmy, CX, y, lw, 15);
-            Gfx.rrect(ms, CX, y, lw, 15, 5, sel ? 0xFF0B2A3D : (hot ? 0xFF0F1A2B : CARD));
+            Gfx.rrect(ms, CX, y, lw, 15, 5, sel ? 0xFF2A2417 : (hot ? 0xFF1A1C23 : CARD));
             if (sel) Gfx.rrect(ms, CX, y + 3, 2, 9, 1, VIOLET);
             Gfx.text(ms, clip(s(j, "name"), lw - 24, 6.6f, sel), CX + 7, y + 10, 6.6f, sel ? Sk.WHITE : Sk.MUTED, 0, sel, 0f);
             if (b(j, "mine")) Gfx.disc(ms, CX + lw - 8, y + 7.5f, 2.2f, Sk.GOOD);
@@ -681,7 +830,7 @@ public final class FJobsScreen extends FlowScreen {
             int left = (int) n(it, "usesLeft");
             if (uses > 0 && owned > 0 && left >= 0) {
                 float frac = Math.max(0, Math.min(1, left / (float) uses));
-                Gfx.bar(ms, sx, ry + 16, 60, 4, frac, 0xFF16243A, frac < 0.25f ? Sk.BAD : frac < 0.5f ? Sk.WARN : Sk.GOOD);
+                Gfx.bar(ms, sx, ry + 16, 60, 4, frac, 0xFF262932, frac < 0.25f ? Sk.BAD : frac < 0.5f ? Sk.WARN : Sk.GOOD);
                 Gfx.text(ms, left + "/" + uses, sx + 64, ry + 20, 5.6f, Sk.MUTED, 0);
             } else if (uses > 0) {
                 Gfx.text(ms, "Durabilitate: " + uses + " utilizari", sx, ry + 21, 5.6f, Sk.FAINT, 0);
@@ -777,7 +926,7 @@ public final class FJobsScreen extends FlowScreen {
             JsonObject e = items.get(i).getAsJsonObject();
             float y = TOP + 12 + i * 21;
             boolean me = b(e, "me");
-            Gfx.rrect(ms, CX, y, CW, 18, 6, me ? 0xFF0E3550 : CARD);
+            Gfx.rrect(ms, CX, y, CW, 18, 6, me ? 0xFF2C2719 : CARD);
             int pos = (int) n(e, "pos");
             int pc = pos == 1 ? 0xFFFBBF24 : pos == 2 ? 0xFFCBD5E1 : pos == 3 ? 0xFFD97706 : Sk.MUTED;
             Gfx.text(ms, String.valueOf(pos), CX + 12, y + 12, 8, pc, 1, true, 0f);
@@ -802,13 +951,13 @@ public final class FJobsScreen extends FlowScreen {
             detail = "";
             return;
         }
-        Gfx.rrect(ms, l, t, r - l, bt - t, 0, 0xB0030810);
+        Gfx.rrect(ms, l, t, r - l, bt - t, 0, 0xB0050506);
         hitL(l, t, r - l, bt - t, () -> {}); // blocheaza click-urile din spate
         float mw = 420;
         float mh = adminOpen && admin ? 300 : 262;
         float mx0 = (W - mw) / 2f;
         float my0 = (H - mh) / 2f;
-        Gfx.rrect(ms, mx0, my0, mw, mh, 14, 0xFF101A2A, 0xFF0B1422);
+        Gfx.rrect(ms, mx0, my0, mw, mh, 14, 0xFF181A21, 0xFF121318);
         int col = groupColor(s(j, "group"), s(j, "category"));
         art(ms, j, mx0 + 12, my0 + 12, 96, 70, col);
         Gfx.text(ms, s(j, "name"), mx0 + 120, my0 + 30, 14, Sk.WHITE, 0, true, 0f);
@@ -816,6 +965,17 @@ public final class FJobsScreen extends FlowScreen {
         String st = statusLabel(j);
         Gfx.disc(ms, mx0 + 123, my0 + 53, 2.5f, statusColor(j));
         Gfx.text(ms, st, mx0 + 130, my0 + 56, 6.6f, statusColor(j), 0, true, 0.4f);
+        if (j.has("loc") && j.get("loc").isJsonObject()) {
+            JsonObject lo = j.getAsJsonObject("loc");
+            String where = "LOCAȚIE  " + (int) n(lo, "x") + ", " + (int) n(lo, "y") + ", " + (int) n(lo, "z");
+            net.minecraft.client.player.LocalPlayer pl = Minecraft.getInstance().player;
+            if (pl != null) {
+                double dx = pl.getX() - n(lo, "x");
+                double dz = pl.getZ() - n(lo, "z");
+                where += "  ·  " + (int) Math.sqrt(dx * dx + dz * dz) + " m";
+            }
+            Gfx.text(ms, clip(where, 170, 6.4f, true), mx0 + mw - 40, my0 + 56, 6.4f, VIOLET, 2, true, 0.3f);
+        }
         wrap(ms, s(j, "desc"), mx0 + 120, my0 + 69, mw - 132, 6.8f, Sk.MUTED, 2);
         boolean close = Sk.close(ms, mx0 + mw - 30, my0 + 8, lmx, lmy);
         hitL(mx0 + mw - 30, my0 + 8, 20, 20, () -> {
@@ -862,7 +1022,7 @@ public final class FJobsScreen extends FlowScreen {
         float py2 = ty + 58;
         double need = n(j, "xpNeed");
         Gfx.text(ms, s(j, "rank").toUpperCase() + "  ·  NIVELUL TĂU: " + (int) n(j, "level") + (need > 0 ? "   " + (long) n(j, "xp") + " / " + (long) need + " XP" : "   MAX"), mx0 + 12, py2, 6.6f, Sk.MUTED, 0, true, 0.3f);
-        Gfx.bar(ms, mx0 + 12, py2 + 5, mw - 24, 5, need > 0 ? (float) (n(j, "xp") / need) : 1f, 0xFF16243A, VIOLET);
+        Gfx.bar(ms, mx0 + 12, py2 + 5, mw - 24, 5, need > 0 ? (float) (n(j, "xp") / need) : 1f, 0xFF262932, VIOLET);
         String why = s(j, "why");
         if (!why.isEmpty() && !s(j, "id").equals(s(me(), "job"))) Gfx.text(ms, clip(why, mw - 24, 6.6f, false), mx0 + 12, py2 + 21, 6.6f, Sk.WARN, 0);
         else if (!s(j, "note").isEmpty()) Gfx.text(ms, clip(s(j, "note"), mw - 24, 6.6f, false), mx0 + 12, py2 + 21, 6.6f, Sk.MUTED, 0);
@@ -1010,8 +1170,8 @@ public final class FJobsScreen extends FlowScreen {
 
     private void smallButton(GuiGraphics ms, String label, float x, float y, float w, float h, float lmx, float lmy, boolean enabled, boolean filled, Runnable action) {
         boolean hot = enabled && Sk.in(lmx, lmy, x, y, w, h);
-        int bg = !enabled ? 0xFF101826 : filled ? (hot ? 0xFF67E8F9 : VIOLET) : (hot ? 0xFF1C3350 : 0xFF142338);
-        int fg = !enabled ? Sk.FAINT : filled ? 0xFF04141C : (hot ? Sk.WHITE : 0xFFC9CBE0);
+        int bg = !enabled ? 0xFF15161C : filled ? (hot ? 0xFFE8CC8F : VIOLET) : (hot ? 0xFF2A2D38 : 0xFF20232C);
+        int fg = !enabled ? Sk.FAINT : filled ? 0xFF17130A : (hot ? Sk.WHITE : 0xFFC9CBE0);
         Gfx.rrect(ms, x, y, w, h, Math.min(7, h / 2.5f), bg);
         Gfx.text(ms, label, x + w / 2f, y + h / 2f + 2.6f, Math.min(6.4f, h * 0.36f + 1.2f), fg, 1, true, 0.3f);
         if (enabled) hitL(x, y, w, h, action);
@@ -1202,7 +1362,28 @@ public final class FJobsScreen extends FlowScreen {
     }
 
     @Override
+    public boolean charTyped(char c, int mods) {
+        if (searchFocus && page == 1 && detail.isEmpty() && c >= 32 && c != 127 && search.length() < 24) {
+            search += c;
+            scroll = 0;
+            scrollTarget = 0;
+            return true;
+        }
+        return super.charTyped(c, mods);
+    }
+
+    @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (searchFocus && detail.isEmpty()) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE) {
+                if (!search.isEmpty()) search = search.substring(0, search.length() - 1);
+                return true;
+            }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE || key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER) {
+                searchFocus = false;
+                return true;
+            }
+        }
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && !detail.isEmpty()) {
             detail = "";
             adminOpen = false;
