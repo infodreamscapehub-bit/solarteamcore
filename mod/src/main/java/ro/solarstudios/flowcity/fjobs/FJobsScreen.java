@@ -968,10 +968,9 @@ public final class FJobsScreen extends FlowScreen {
         if (j.has("loc") && j.get("loc").isJsonObject()) {
             JsonObject lo = j.getAsJsonObject("loc");
             String where = "LOCAȚIE  " + (int) n(lo, "x") + ", " + (int) n(lo, "y") + ", " + (int) n(lo, "z");
-            net.minecraft.client.player.LocalPlayer pl = Minecraft.getInstance().player;
-            if (pl != null) {
-                double dx = pl.getX() - n(lo, "x");
-                double dz = pl.getZ() - n(lo, "z");
+            if (Minecraft.getInstance().player != null) {
+                double dx = Minecraft.getInstance().player.getX() - n(lo, "x");
+                double dz = Minecraft.getInstance().player.getZ() - n(lo, "z");
                 where += "  ·  " + (int) Math.sqrt(dx * dx + dz * dz) + " m";
             }
             Gfx.text(ms, clip(where, 170, 6.4f, true), mx0 + mw - 40, my0 + 56, 6.4f, VIOLET, 2, true, 0.3f);
