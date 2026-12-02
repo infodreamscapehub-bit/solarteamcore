@@ -67,6 +67,9 @@ public final class FJobsClient extends JsonClientModule {
         });
         on("dairy_open", MilkScreen::open);
         on("courier_payout", CourierPayoutScreen::open);
+        on("courier_open", CourierDispatchScreen::open);
+        on("courier_van", CourierVanScreen::open);
+
         on("mg_result", d -> {
             FJobsMiniGameScreen cur = FJobsMiniGameScreen.current;
             if (cur != null) cur.result(d);

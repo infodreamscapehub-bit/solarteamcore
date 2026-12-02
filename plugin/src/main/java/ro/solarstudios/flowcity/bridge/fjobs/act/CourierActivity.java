@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import ro.solarstudios.flowcity.bridge.auto.ModLink;
 import ro.solarstudios.flowcity.bridge.fjobs.FJobDef;
 
 /**
@@ -24,6 +25,7 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         String recipient;
         double dist;
         long deadline;   // 0 = fara cronometru
+        boolean inVan;   // coletul e in compartimentul dubei (nu in inventar)
     }
 
     static final class St {
@@ -34,6 +36,10 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         int deliveredShift;
         final java.util.Map<String, Long> refused = new java.util.HashMap<>();
         boolean mg;
+        double baseSum;
+        double fastSum;
+        double qualSum;
+        long xpShift;
     }
 
     private static final String[] DEFAULT_NAMES = {"Ion Popescu", "Maria Ionescu", "Andrei Dumitru", "Elena Stan", "Vlad Marin", "Ana Radu", "Mihai Georgescu",
@@ -71,13 +77,17 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
     @Override
     protected void onEnd(Player p, FJobDef jd, St s) {
         Items.removeTagged(api.plugin(), p, "fj_parcel");
+        despawnVan(p.getUniqueId());
         double auto = api.claimHeld(p, jd, true);   // la sfarsitul turei nimic nu ramane nedecontat
         if (auto > 0) api.toast(p, jd.name, "Decontare automata in cont: +" + money(auto));
     }
 
     @Override
     protected void onQuit(Player p, St s) {
-        if (p != null) Items.removeTagged(api.plugin(), p, "fj_parcel");
+        if (p != null) {
+            Items.removeTagged(api.plugin(), p, "fj_parcel");
+            despawnVan(p.getUniqueId());
+        }
     }
 
     @Override
@@ -95,6 +105,89 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         return n;
     }
 
+    private void giveParcel(Player p, Parcel c) {
+        Items.give(p, Items.make(api.plugin(), Material.PAPER, "§6Colet #" + c.id,
+            Items.lore("§7Adresa: §f" + c.to.name, "§7Destinatar: §f" + c.recipient, "§8Verifica destinatarul la livrare"), "fj_parcel", p.getUniqueId() + ":" + c.id));
+    }
+
+    // ---- duba de serviciu (vehicul spawnat de modul) + compartiment de marfa
+    private static final java.util.Map<java.util.UUID, java.util.UUID> VAN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<java.util.UUID> VAN_PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private boolean hasVan(Player p) {
+        return VAN.containsKey(p.getUniqueId()) || VAN_PENDING.contains(p.getUniqueId());
+    }
+
+    private void spawnVan(Player p, FJobDef jd) {
+        despawnVan(p.getUniqueId());
+        if (p.isInsideVehicle()) p.leaveVehicle();
+        org.bukkit.Location l = p.getLocation();
+        com.google.gson.JsonObject spec = new com.google.gson.JsonObject();
+        spec.addProperty("player", p.getUniqueId().toString());
+        spec.addProperty("type", jd.cs("van-entity", "vehicle:off_roader"));
+        spec.addProperty("until", System.currentTimeMillis() + jd.cd("van-max-hours", 8) * 3600_000L);
+        spec.addProperty("noreturn", true);
+        com.google.gson.JsonObject at = new com.google.gson.JsonObject();
+        at.addProperty("x", l.getX());
+        at.addProperty("y", l.getY());
+        at.addProperty("z", l.getZ());
+        at.addProperty("yaw", l.getYaw());
+        spec.add("at", at);
+        spec.add("back", at);
+        com.google.gson.JsonObject cfg = new com.google.gson.JsonObject();
+        cfg.addProperty("color", (int) jd.cd("van-color", 0xFFFFFF));
+        spec.add("config", cfg);
+        com.google.gson.JsonObject r = ModLink.call("td.spawn", spec);
+        if (!ModLink.ok(r)) {
+            String why = r != null && r.has("msg") ? r.get("msg").getAsString() : "modul nu raspunde";
+            api.toast(p, jd.name, "Nu am putut scoate duba: " + why);
+            return;
+        }
+        VAN_PENDING.add(p.getUniqueId());
+        org.bukkit.Bukkit.getScheduler().runTaskLater(api.plugin(), () -> {
+            VAN_PENDING.remove(p.getUniqueId());
+            org.bukkit.entity.Entity v = VehicleLink.drivenBy(p);
+            if (v != null) VAN.put(p.getUniqueId(), v.getUniqueId());
+        }, 10L);
+        api.toast(p, jd.name, "Duba a fost scoasa din garaj.");
+    }
+
+    private void despawnVan(java.util.UUID u) {
+        if (VAN.remove(u) == null && !VAN_PENDING.remove(u)) return;
+        com.google.gson.JsonObject spec = new com.google.gson.JsonObject();
+        spec.addProperty("player", u.toString());
+        ModLink.call("td.end", spec);
+    }
+
+    private int inVan(St s) {
+        int n = 0;
+        for (Parcel c : s.parcels) if (c.inVan) n++;
+        return n;
+    }
+
+    private void openVan(Player p, FJobDef jd, St s) {
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("inVan", inVan(s));
+        o.addProperty("inInv", s.parcels.size() - inVan(s));
+        o.addProperty("atDepot", nearest(p, pts(jd, "depot"), jd.cd("depot-radius", 5)) != null);
+        o.addProperty("cap", (int) jd.cd("van-capacity", 20));
+        api.send(p, "courier_van", o);
+    }
+
+    private void openDispatch(Player p, FJobDef jd, St s) {
+        com.google.gson.JsonObject info = api.jobInfo(p);
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("onDuty", true);
+        o.addProperty("hasVan", hasVan(p));
+        o.addProperty("level", info.has("jobLevel") ? info.get("jobLevel").getAsInt() : 0);
+        o.addProperty("xp", info.has("jobXp") ? info.get("jobXp").getAsLong() : 0);
+        o.addProperty("xpNeed", info.has("jobXpNeed") ? info.get("jobXpNeed").getAsLong() : 100);
+        o.addProperty("earned", api.held(p, jd));
+        o.addProperty("delivered", api.counter(p, "courier.delivered"));
+        o.addProperty("parcels", s.parcels.size());
+        api.send(p, "courier_open", o);
+    }
+
     private double payQHeld(Player p, FJobDef jd, double base, long xp, Diff d, double quality) {
         double q = Math.max(0, Math.min(1.2, quality));
         return api.payHeld(p, jd, base * d.pay * q, Math.round(xp * d.xp * (0.5 + 0.5 * Math.min(1.0, q))), true);
@@ -103,7 +196,13 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
     /** Ecranul de decontare: banii livrarilor din tura, de ridicat in cont sau cash. */
     private void openPayout(Player p, FJobDef jd, St s) {
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();
-        o.addProperty("money", api.held(p, jd));
+        double held = api.held(p, jd);
+        o.addProperty("money", held);
+        o.addProperty("basePay", s.baseSum);
+        o.addProperty("fastBonus", s.fastSum);
+        o.addProperty("qualBonus", s.qualSum);
+        o.addProperty("boost", Math.max(0, held - s.baseSum - s.fastSum - s.qualSum));
+        o.addProperty("xp", s.xpShift);
         o.addProperty("delivered", s.deliveredShift);
         o.addProperty("total", api.counter(p, "courier.delivered"));
         o.addProperty("refused", api.counter(p, "courier.refused"));
@@ -141,8 +240,8 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
             c.dist = depot.dist(c.to);
             if (timer) c.deadline = now + (long) ((jd.cd("deadline-base-seconds", 45) + c.dist / 100.0 * jd.cd("deadline-seconds-per-100m", 14)) * 1000);
             s.parcels.add(c);
-            Items.give(p, Items.make(api.plugin(), Material.PAPER, "§6Colet #" + c.id,
-                Items.lore("§7Adresa: §f" + c.to.name, "§7Destinatar: §f" + c.recipient, "§8Verifica destinatarul la livrare"), "fj_parcel", p.getUniqueId() + ":" + c.id));
+            if (hasVan(p)) c.inVan = true;
+            else giveParcel(p, c);
         }
         api.gps(p, s.parcels.get(0).to);
         Fx.sound(p, "ENTITY_ITEM_PICKUP", 0.8f, 1f);
@@ -160,7 +259,7 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
             e.setCancelled(true);
             if (cooling(p, "load", 2000)) return;
             if (p.isSneaking()) {
-                openPayout(p, jd, s);
+                openDispatch(p, jd, s);
                 return;
             }
             load(p, jd, s, depot);
@@ -174,6 +273,10 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
             Long until = s.refused.get(c.id);
             if (until != null && until > now) {
                 Fx.bar(p, "§cClientul a refuzat coletul. Reincearca peste " + ((until - now) / 1000 + 1) + " s.");
+                return;
+            }
+            if (c.inVan) {
+                Fx.bar(p, "§eColetul #" + c.id + " e in duba. Descarca-l din Compartiment Marfa.");
                 return;
             }
             if (!Items.has(api.plugin(), p, "fj_parcel", p.getUniqueId() + ":" + c.id)) {
@@ -231,7 +334,14 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
                 note = " (peste termen)";
             }
         }
-        double pay = payQHeld(p, jd, base * fast, Math.round(jd.cd("xp", 6)), d, Math.max(0.5, q));
+        double qq = Math.max(0.5, q);
+        double pay = payQHeld(p, jd, base * fast, Math.round(jd.cd("xp", 6)), d, qq);
+        if (pay >= 0) {
+            s.baseSum += base;
+            s.fastSum += base * (fast - 1.0);
+            s.qualSum += Math.max(0, base * fast * (d.pay * Math.min(1.2, qq) - 1.0));
+            s.xpShift += Math.round(Math.round(jd.cd("xp", 6)) * d.xp * (0.5 + 0.5 * Math.min(1.0, qq)));
+        }
         s.deliveredShift++;
         api.addCounter(p, "courier.delivered", 1);
         Fx.sound(p, "ENTITY_PLAYER_LEVELUP", 0.6f, 1.5f);
@@ -295,6 +405,7 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         pn.stat("Refuzate", String.valueOf(api.counter(p, "courier.refused")));
         pn.stat("Cronometru", t ? "pornit" : "oprit");
         pn.stat("Adrese setate", String.valueOf(pts(jd, "address").size()));
+        pn.btn("dispatch", "Dispecerat", true);
         pn.btn("payout", "Decontare (ridica banii)", true);
         pn.btn("gps", "Navigheaza la urmatoarea adresa", !s.parcels.isEmpty());
         pn.btn("timer", t ? "Opreste cronometrul" : "Porneste cronometrul (bonus rapid)", s.parcels.isEmpty());
@@ -307,12 +418,70 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
     @Override
     public boolean action(Player p, FJobDef jd, String act, com.google.gson.JsonObject j) {
         St s = state(p);
+        if ("dispatch".equals(act)) {
+            openDispatch(p, jd, s);
+            return true;
+        }
+        if ("van_open".equals(act)) {
+            openVan(p, jd, s);
+            return true;
+        }
+        if ("van_spawn".equals(act)) {
+            spawnVan(p, jd);
+            org.bukkit.Bukkit.getScheduler().runTaskLater(api.plugin(), () -> openDispatch(p, jd, s), 14L);
+            return true;
+        }
+        if ("van_despawn".equals(act)) {
+            despawnVan(p.getUniqueId());
+            for (Parcel c : s.parcels) {
+                if (c.inVan) {
+                    c.inVan = false;
+                    giveParcel(p, c);
+                }
+            }
+            openDispatch(p, jd, s);
+            return true;
+        }
+        if ("LOAD_PACKAGE".equals(act) || "UNLOAD_PACKAGE".equals(act) || "REPORT_LOST".equals(act)) {
+            if (cooling(p, "van", 700)) return true;
+            boolean load = "LOAD_PACKAGE".equals(act);
+            if ("REPORT_LOST".equals(act)) {
+                if (s.parcels.isEmpty()) return true;
+                Parcel c = s.parcels.remove(s.parcels.size() - 1);
+                if (!c.inVan) Items.removeOne(api.plugin(), p, "fj_parcel", p.getUniqueId() + ":" + c.id);
+                long held = api.counter(p, jd.id + ".held");
+                long pen = Math.round(held * jd.cd("lost-penalty", 0.1));
+                if (pen > 0) api.addCounter(p, jd.id + ".held", -pen);
+                api.addCounter(p, "courier.refused", 1);
+                api.toast(p, jd.name, "Colet pierdut: penalizare " + money(pen / 100.0));
+            } else {
+                for (Parcel c : s.parcels) {
+                    if (load && !c.inVan && Items.removeOne(api.plugin(), p, "fj_parcel", p.getUniqueId() + ":" + c.id)) {
+                        c.inVan = true;
+                        break;
+                    }
+                    if (!load && c.inVan) {
+                        c.inVan = false;
+                        giveParcel(p, c);
+                        break;
+                    }
+                }
+            }
+            openVan(p, jd, s);
+            api.refreshPanel(p);
+            return true;
+        }
         if ("payout".equals(act)) {
             openPayout(p, jd, s);
             return true;
         }
         if ("claim_bank".equals(act) || "claim_cash".equals(act)) {
             double got = api.claimHeld(p, jd, "claim_bank".equals(act));
+            if (got > 0) {
+                s.baseSum = 0;
+                s.fastSum = 0;
+                s.qualSum = 0;
+            }
             api.toast(p, jd.name, got > 0 ? "Decontare: +" + money(got) + ("claim_bank".equals(act) ? " in cont" : " cash") : "Nu ai nimic de ridicat.");
             openPayout(p, jd, s);
             return true;
