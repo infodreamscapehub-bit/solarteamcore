@@ -171,7 +171,7 @@ public final class CourierPayoutScreen extends FlowScreen {
         }
     }
 
-    private void button(GuiGraphics ms, String label, float x, float y, float w, float h, boolean on, int c1, int c2, int edge, int mx, int my, Runnable r) {
+    private void button(GuiGraphics ms, float x, float y, float w, float h, String label, boolean on, int c1, int c2, int edge, int mx, int my, Runnable r) {
         boolean hot = on && Ui.in(mx, my, (int) x, (int) y, (int) w, (int) h);
         if (on) {
             Gfx.rrect(ms, x, y, w, h, 5, hot ? c1 : (c1 & 0x00FFFFFF) | 0xCC000000, hot ? c2 : (c2 & 0x00FFFFFF) | 0xCC000000);
