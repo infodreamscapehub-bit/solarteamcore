@@ -17,29 +17,29 @@ public final class FTheme {
 
     // ------------------------------------------------------------------ culori
 
-    public static final int BG = 0xFF101216;
-    public static final int BG2 = 0xFF191D24;
-    public static final int PANEL = 0xFF202630;
-    public static final int PANEL_HI = 0xFF262D39;
+    public static final int BG = 0xFF070C18;
+    public static final int BG2 = 0xFF0F172A;
+    public static final int PANEL = 0xFF161F33;
+    public static final int PANEL_HI = 0xFF1E2942;
     public static final int ACCENT = 0xFF8B5CF6;
     public static final int ACCENT_DIM = 0xFF6D45C8;
     public static final int SKY = 0xFF38BDF8;
     public static final int TEXT = 0xFFFFFFFF;
-    public static final int MUTED = 0xFF9CA3AF;
-    public static final int FAINT = 0xFF646B78;
+    public static final int MUTED = 0xFF94A3B8;
+    public static final int FAINT = 0xFF64748B;
     public static final int DANGER = 0xFFEF4444;
     public static final int OK = 0xFF22C55E;
     public static final int WARN = 0xFFF59E0B;
     public static final int GOLD = 0xFFF5B942;
 
     /** Contur de 1px pe panouri (foarte discret, nu o bordura groasa). */
-    public static final int LINE = 0xFF2B313C;
+    public static final int LINE = 0xFF222C42;
     public static final int LINE_SOFT = 0x14FFFFFF;
     /** Panou peste continut: lasa fundalul sa se simta dedesubt. */
-    public static final int GLASS = 0xF0141820;
-    public static final int GLASS_HI = 0xF01C222C;
+    public static final int GLASS = 0xF00D1424;
+    public static final int GLASS_HI = 0xF0131D33;
     /** Voal peste continut cand o pagina sau un modal acopera zona. */
-    public static final int SCRIM = 0xD60B0D11;
+    public static final int SCRIM = 0xD6050A14;
 
     // ------------------------------------------------------------------ stare per ecran
 
