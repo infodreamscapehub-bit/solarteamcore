@@ -71,6 +71,8 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
     @Override
     protected void onEnd(Player p, FJobDef jd, St s) {
         Items.removeTagged(api.plugin(), p, "fj_parcel");
+        double auto = api.claimHeld(p, jd, true);   // la sfarsitul turei nimic nu ramane nedecontat
+        if (auto > 0) api.toast(p, jd.name, "Decontare automata in cont: +" + money(auto));
     }
 
     @Override
@@ -91,6 +93,23 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         List<String> n = jd.conf == null ? new ArrayList<String>() : jd.conf.getStringList("recipients");
         if (n.size() < 4) n = new ArrayList<>(java.util.Arrays.asList(DEFAULT_NAMES));
         return n;
+    }
+
+    private double payQHeld(Player p, FJobDef jd, double base, long xp, Diff d, double quality) {
+        double q = Math.max(0, Math.min(1.2, quality));
+        return api.payHeld(p, jd, base * d.pay * q, Math.round(xp * d.xp * (0.5 + 0.5 * Math.min(1.0, q))), true);
+    }
+
+    /** Ecranul de decontare: banii livrarilor din tura, de ridicat in cont sau cash. */
+    private void openPayout(Player p, FJobDef jd, St s) {
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("money", api.held(p, jd));
+        o.addProperty("delivered", s.deliveredShift);
+        o.addProperty("total", api.counter(p, "courier.delivered"));
+        o.addProperty("refused", api.counter(p, "courier.refused"));
+        o.addProperty("base", jd.cd("base-pay", 12));
+        o.addProperty("per100", jd.cd("per-100m", 5));
+        api.send(p, "courier_payout", o);
     }
 
     private void load(Player p, FJobDef jd, St s, FJobDef.Point depot) {
@@ -140,6 +159,10 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         if (depot != null) {
             e.setCancelled(true);
             if (cooling(p, "load", 2000)) return;
+            if (p.isSneaking()) {
+                openPayout(p, jd, s);
+                return;
+            }
             load(p, jd, s, depot);
             return;
         }
@@ -208,7 +231,7 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
                 note = " (peste termen)";
             }
         }
-        double pay = payQ(p, jd, base * fast, Math.round(jd.cd("xp", 6)), d, Math.max(0.5, q), true);
+        double pay = payQHeld(p, jd, base * fast, Math.round(jd.cd("xp", 6)), d, Math.max(0.5, q));
         s.deliveredShift++;
         api.addCounter(p, "courier.delivered", 1);
         Fx.sound(p, "ENTITY_PLAYER_LEVELUP", 0.6f, 1.5f);
@@ -267,10 +290,12 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         } else {
             for (Parcel c : s.parcels) pn.obj("#" + c.id + " -> " + c.to.name + " (" + c.recipient + ", " + Math.round(c.dist) + " m)");
         }
+        pn.stat("De decontat", money(api.held(p, jd)));
         pn.stat("Colete livrate", String.valueOf(api.counter(p, "courier.delivered")));
         pn.stat("Refuzate", String.valueOf(api.counter(p, "courier.refused")));
         pn.stat("Cronometru", t ? "pornit" : "oprit");
         pn.stat("Adrese setate", String.valueOf(pts(jd, "address").size()));
+        pn.btn("payout", "Decontare (ridica banii)", true);
         pn.btn("gps", "Navigheaza la urmatoarea adresa", !s.parcels.isEmpty());
         pn.btn("timer", t ? "Opreste cronometrul" : "Porneste cronometrul (bonus rapid)", s.parcels.isEmpty());
         pn.reward("Baza " + money(jd.cd("base-pay", 12)) + " + " + money(jd.cd("per-100m", 5)) + " / 100 m");
@@ -282,6 +307,16 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
     @Override
     public boolean action(Player p, FJobDef jd, String act, com.google.gson.JsonObject j) {
         St s = state(p);
+        if ("payout".equals(act)) {
+            openPayout(p, jd, s);
+            return true;
+        }
+        if ("claim_bank".equals(act) || "claim_cash".equals(act)) {
+            double got = api.claimHeld(p, jd, "claim_bank".equals(act));
+            api.toast(p, jd.name, got > 0 ? "Decontare: +" + money(got) + ("claim_bank".equals(act) ? " in cont" : " cash") : "Nu ai nimic de ridicat.");
+            openPayout(p, jd, s);
+            return true;
+        }
         if ("gps".equals(act) && !s.parcels.isEmpty()) {
             api.gps(p, s.parcels.get(0).to);
             return true;

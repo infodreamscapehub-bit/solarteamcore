@@ -23,6 +23,15 @@ public interface FJobsApi {
     /** Plateste (cu bonus de nivel + multiplicator) si acorda XP. Intoarce banii primiti, sau -1 daca limita pe minut a blocat plata. */
     double pay(Player p, FJobDef jd, double rawPay, long rawXp, boolean mission);
 
+    /** Ca pay(), dar banii nu intra in cont: se strang la "decontare" si se ridica cu claimHeld (XP-ul se acorda direct). */
+    double payHeld(Player p, FJobDef jd, double rawPay, long rawXp, boolean mission);
+
+    /** Banii strans la decontare (in bani intregi, nu bani mici). */
+    double held(Player p, FJobDef jd);
+
+    /** Ridica banii de la decontare: bank=true in cont, altfel cash (bancnote). Intoarce suma platita. */
+    double claimHeld(Player p, FJobDef jd, boolean bank);
+
     List<FJobDef.Point> stations(FJobDef jd, String kind);
 
     void toast(Player p, String title, String text);

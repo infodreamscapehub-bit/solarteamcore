@@ -824,7 +824,10 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         FJobsGear.Fx gfx = gear.apply(p, jd, mission, rawPay, rawXp);
         rawXp = Math.round(rawXp * gfx.xp);
         double pay = HypeMath.round2(HypeMath.payWithBonus(rawPay, lvlBefore, bonusPerLevel()) * jd.payMultiplier * gfx.pay);
-        if (pay > 0) plugin.money().deposit(p.getUniqueId(), pay);
+        if (pay > 0) {
+            if (holdDeposit) addCounter(p, jd.id + ".held", Math.round(pay * 100));
+            else plugin.money().deposit(p.getUniqueId(), pay);
+        }
         long after = before + Math.max(0, rawXp);
         pr.xp.put(jd.id, after);
         pr.earned.merge(jd.id, pay, (a, b) -> HypeMath.round2(a + b));
@@ -1838,6 +1841,34 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             }
         }
         return payOut(p, pr, jd, Math.max(0, rawPay), Math.max(0, rawXp), mission);
+    }
+
+    private boolean holdDeposit;
+
+    @Override
+    public double payHeld(Player p, FJobDef jd, double rawPay, long rawXp, boolean mission) {
+        holdDeposit = true;
+        try {
+            return pay(p, jd, rawPay, rawXp, mission);
+        } finally {
+            holdDeposit = false;
+        }
+    }
+
+    @Override
+    public double held(Player p, FJobDef jd) {
+        return counter(p, jd.id + ".held") / 100.0;
+    }
+
+    @Override
+    public double claimHeld(Player p, FJobDef jd, boolean bank) {
+        long c = counter(p, jd.id + ".held");
+        if (c <= 0) return 0;
+        addCounter(p, jd.id + ".held", -c);
+        double amt = c / 100.0;
+        if (bank) plugin.money().deposit(p.getUniqueId(), amt);
+        else plugin.money().depositBills(p, amt);
+        return amt;
     }
 
     @Override
