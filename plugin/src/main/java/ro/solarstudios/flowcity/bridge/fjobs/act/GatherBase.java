@@ -35,6 +35,9 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
         int sold;
         double soldMoney;
         long lastWarn;
+        double bonusSum;
+        long xpShift;
+        int contracts;
     }
 
     protected GatherBase(FJobsApi api) {
@@ -145,15 +148,18 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
             Fx.bar(p, "§eNu ai nimic de predat (doar resursele obtinute in zonele de lucru se accepta).");
             return 0;
         }
-        double got = api.pay(p, jd, money * d.pay, Math.round(xp * d.xp), true);
+        double got = api.payHeld(p, jd, money * d.pay, Math.round(xp * d.xp), true);
+        g.xpShift += Math.round(xp * d.xp);
         g.sold += total;
         g.soldMoney += Math.max(0, got);
         api.addCounter(p, prefix() + ".sold", total);
         Fx.sound(p, "ENTITY_EXPERIENCE_ORB_PICKUP", 0.8f, 1.0f);
-        api.toast(p, "Predat: " + String.join(", ", parts), "+" + money(Math.max(0, got)));
+        api.toast(p, "Predat: " + String.join(", ", parts), "+" + money(Math.max(0, got)) + " (la decontare)");
         if (g.c != null && g.c.have >= g.c.need) {
             double bonus = payBonus(p, jd, g, d);
-            api.toast(p, "Contract indeplinit!", "Bonus " + money(Math.max(0, bonus)));
+            g.bonusSum += Math.max(0, bonus);
+            g.contracts++;
+            api.toast(p, "Contract indeplinit!", "Bonus " + money(Math.max(0, bonus)) + " (la decontare)");
             g.c = null;
             g.nextContract = System.currentTimeMillis() + 4000;
         }
@@ -165,7 +171,7 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
         long el = System.currentTimeMillis() - g.c.created;
         long total = g.c.deadline - g.c.created;
         double speed = 1.0 + 0.3 * Math.max(0, 1.0 - (double) el / Math.max(1, total));
-        return payQ(p, jd, jd.cd("contract-bonus", 40) * (g.c.need / 24.0 + 0.5), Math.round(jd.cd("contract-xp", 14)), d, speed, true);
+        return payQHeld(p, jd, jd.cd("contract-bonus", 40) * (g.c.need / 24.0 + 0.5), Math.round(jd.cd("contract-xp", 14)), d, speed);
     }
 
     private static void removeItems(Player p, Material m, int n) {
@@ -191,7 +197,36 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
     protected void interactDepot(Player p, FJobDef jd, PlayerInteractEvent e, FJobDef.Point at) {
         e.setCancelled(true);
         if (cooling(p, "handin", 1200)) return;
+        if (p.isSneaking()) {
+            openTerminal(p, jd, state(p));
+            return;
+        }
         handIn(p, jd, state(p), at);
+    }
+
+    @Override
+    protected void onEnd(Player p, FJobDef jd, G g) {
+        double auto = api.claimHeld(p, jd, true);   // la sfarsitul turei nimic nu ramane nedecontat
+        if (auto > 0) api.toast(p, jd.name, "Decontare automata in cont: +" + money(auto));
+    }
+
+    protected void openPayout(Player p, FJobDef jd, G g) {
+        com.google.gson.JsonArray rows = new com.google.gson.JsonArray();
+        rows.add(Term.row("Resurse predate", String.valueOf(g.sold), null));
+        rows.add(Term.row("Contracte indeplinite", String.valueOf(g.contracts), null));
+        rows.add(Term.row("Bonus contracte", g.bonusSum > 0 ? "+" + money(g.bonusSum) : money(0), g.bonusSum > 0 ? "good" : null));
+        Term.payout(api, p, jd, "Decontare " + jd.name, api.held(p, jd), g.xpShift, "Resurse predate in tura", g.sold, rows);
+    }
+
+    protected void openTerminal(Player p, FJobDef jd, G g) {
+        com.google.gson.JsonArray infos = new com.google.gson.JsonArray();
+        infos.add(Term.info("Colectare:", "Lucreaza doar in zonele marcate, cu unealta potrivita."));
+        infos.add(Term.info("Predare:", "Click dreapta la " + depotLabel() + " (resursele se plătesc la decontare)."));
+        infos.add(Term.info("Contracte:", "Preda cantitatea ceruta repede pentru bonus."));
+        com.google.gson.JsonArray btns = new com.google.gson.JsonArray();
+        btns.add(Term.button("gps", "NAVIGHEAZA LA DEPOZIT", !pts(jd, depotKind()).isEmpty()));
+        btns.add(Term.button("sell", "PREDA RESURSELE", true));
+        Term.terminal(api, p, jd, jd.name, api.held(p, jd), "RESURSE", String.valueOf(g.sold), infos, btns);
     }
 
     @Override
@@ -209,6 +244,9 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
     protected void fillCommon(Player p, FJobDef jd, G g, Panel pn) {
         pn.status(g.c == null ? "Fara contract" : "Contract: " + nice(g.c.m) + " " + g.c.have + "/" + g.c.need);
         if (g.c != null) pn.obj("Contract: preda " + (g.c.need - g.c.have) + " x " + nice(g.c.m) + " la " + depotLabel() + " (bonus la final).");
+        pn.stat("De decontat", money(api.held(p, jd)));
+        pn.btn("terminal", "Terminal", true);
+        pn.btn("payout", "Decontare (ridica banii)", true);
         pn.btn("gps", "Navigheaza la " + depotLabel(), !pts(jd, depotKind()).isEmpty());
         pn.btn("sell", "Preda resursele", true);
         pn.btn("newc", "Alt contract", g.c != null && g.c.have == 0);
@@ -221,6 +259,20 @@ public abstract class GatherBase extends BaseActivity<GatherBase.G> {
     @Override
     public boolean action(Player p, FJobDef jd, String act, JsonObject j) {
         G g = state(p);
+        if ("terminal".equals(act)) {
+            openTerminal(p, jd, g);
+            return true;
+        }
+        if ("payout".equals(act)) {
+            openPayout(p, jd, g);
+            return true;
+        }
+        if ("claim_bank".equals(act) || "claim_cash".equals(act)) {
+            double got = api.claimHeld(p, jd, "claim_bank".equals(act));
+            api.toast(p, jd.name, got > 0 ? "Decontare: +" + money(got) + ("claim_bank".equals(act) ? " in cont" : " cash") : "Nu ai nimic de ridicat.");
+            openPayout(p, jd, g);
+            return true;
+        }
         if ("gps".equals(act)) {
             FJobDef.Point best = null;
             double bd = Double.MAX_VALUE;

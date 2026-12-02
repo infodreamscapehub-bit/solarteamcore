@@ -188,11 +188,6 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         api.send(p, "courier_open", o);
     }
 
-    private double payQHeld(Player p, FJobDef jd, double base, long xp, Diff d, double quality) {
-        double q = Math.max(0, Math.min(1.2, quality));
-        return api.payHeld(p, jd, base * d.pay * q, Math.round(xp * d.xp * (0.5 + 0.5 * Math.min(1.0, q))), true);
-    }
-
     /** Ecranul de decontare: banii livrarilor din tura, de ridicat in cont sau cash. */
     private void openPayout(Player p, FJobDef jd, St s) {
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();

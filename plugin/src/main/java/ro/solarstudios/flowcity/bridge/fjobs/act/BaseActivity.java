@@ -392,6 +392,12 @@ public abstract class BaseActivity<S> implements JobActivity {
         return api.pay(p, jd, base * d.pay * q, Math.round(xp * d.xp * (0.5 + 0.5 * Math.min(1.0, q))), mission);
     }
 
+    /** Ca payQ, dar banii se strang la decontare (se ridica din ecranul de decontare, sau automat la sfarsitul turei). */
+    protected double payQHeld(Player p, FJobDef jd, double base, long xp, Diff d, double quality) {
+        double q = Math.max(0, Math.min(1.2, quality));
+        return api.payHeld(p, jd, base * d.pay * q, Math.round(xp * d.xp * (0.5 + 0.5 * Math.min(1.0, q))), true);
+    }
+
     protected boolean cooling(Player p, String key, long ms) {
         long now = System.currentTimeMillis();
         String k = p.getUniqueId() + "|" + key;
