@@ -114,10 +114,21 @@ public final class FJobsScreen extends FlowScreen {
         return JsonClientModule.bool(o, k, false);
     }
 
+    /** Categoria din filtrele Job Center: Transport, Tehnic, Construcții, Servicii, Alte ocupații. */
+    private static String filterOf(JsonObject j) {
+        String id = s(j, "id");
+        if (id.equals("electrician") || id.equals("mechanic")) return "Tehnic";
+        switch (s(j, "group")) {
+            case "Transport": return "Transport";
+            case "Constructii": return "Construcții";
+            case "Servicii": return "Servicii";
+            default: return "Alte ocupații";
+        }
+    }
+
     private boolean matches(JsonObject j) {
         if (!cat.isEmpty()) {
-            boolean sp = "special".equals(s(j, "category"));
-            if ("Speciale".equals(cat) ? !sp : !cat.equals(s(j, "group"))) return false;
+            if (!cat.equals(filterOf(j))) return false;
         }
         if (search.isEmpty()) return true;
         String q = search.toLowerCase(java.util.Locale.ROOT);
@@ -512,13 +523,7 @@ public final class FJobsScreen extends FlowScreen {
         Gfx.text(ms, clip(shown, sw - 30, 6.8f, false) + (blink ? "|" : ""), CX + 19, 71, 6.8f, search.isEmpty() ? Sk.FAINT : Sk.WHITE, 0);
         hitL(CX, 60, sw, 16, () -> searchFocus = true);
         // filtre
-        java.util.LinkedHashSet<String> cats = new java.util.LinkedHashSet<>();
-        boolean sp = false;
-        for (JsonObject j : jobs()) {
-            if ("special".equals(s(j, "category"))) sp = true;
-            else if (!s(j, "group").isEmpty()) cats.add(s(j, "group"));
-        }
-        if (sp) cats.add("Speciale");
+        java.util.LinkedHashSet<String> cats = new java.util.LinkedHashSet<>(java.util.Arrays.asList("Transport", "Tehnic", "Construcții", "Servicii", "Alte ocupații"));
         float x = CX + sw + 10;
         List<String> all = new ArrayList<>();
         all.add("");
