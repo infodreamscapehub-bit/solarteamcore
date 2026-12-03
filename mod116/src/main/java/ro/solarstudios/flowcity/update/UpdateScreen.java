@@ -106,10 +106,10 @@ public final class UpdateScreen extends FlowScreen {
             java.io.File m = UpdateChecker.modsDir();
             if (m.isDirectory()) Util.getPlatform().openFile(m);
         });
-        ro.solarstudios.flowcity.menu.MenuConfig mc = ro.solarstudios.flowcity.menu.MenuConfig.get();
-        button(ms, mc.autoUpdate ? "AUTO: DA" : "AUTO: NU", x + 2 * (bw + 6), by, bw, 18, mx, my, true, mc.autoUpdate ? Theme.OK : Theme.PANEL_3, () -> {
-            mc.autoUpdate = !mc.autoUpdate;
-            mc.save();
+        ro.solarstudios.flowcity.menu.MenuConfig mcfg = ro.solarstudios.flowcity.menu.MenuConfig.get();
+        button(ms, mcfg.autoUpdate ? "AUTO: DA" : "AUTO: NU", x + 2 * (bw + 6), by, bw, 18, mx, my, true, mcfg.autoUpdate ? Theme.OK : Theme.PANEL_3, () -> {
+            mcfg.autoUpdate = !mcfg.autoUpdate;
+            mcfg.save();
         });
         button(ms, "INCHIDE", x + 3 * (bw + 6), by, bw, 18, mx, my, true, Theme.PANEL_3, this::onClose);
         Ui.text(ms, "Descarcarea vine din GitHub-ul FlowCity (verificata cu suma de control).", x, py + ph - 16, Theme.FAINT);
