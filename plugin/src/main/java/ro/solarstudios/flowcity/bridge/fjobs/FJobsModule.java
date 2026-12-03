@@ -1240,6 +1240,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         JsonArray arr = new JsonArray();
         List<FJobDef> hireable = new ArrayList<>();
         for (FJobDef j : jobs.values()) {
+            if ("external".equals(j.activity)) continue; // facțiuni (Poliție, SMURD/EMS): nu apar în Job Center
             JsonObject e = new JsonObject();
             int lvl = jobLevel(pr, j.id);
             long total = pr.xp.getOrDefault(j.id, 0L);
