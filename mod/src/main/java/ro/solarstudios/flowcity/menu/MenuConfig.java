@@ -16,7 +16,22 @@ public final class MenuConfig {
     public static final String DEFAULT_IP = "node1.capitalrp.ro:25571";
     /** Adrese vechi: cine le are salvate in config primeste automat adresa noua. */
     private static final String[] OLD_IPS = {"91.200.220.147:25579", "node1.capitalrp.ro:25579", "node1.capitalrp.ro:25572"};
-    public String serverIp = DEFAULT_IP;  // gol = foloseste adresa implicita FlowCity
+    public String serverIp = DEFAULT_IP;  // gol = foloseste adresa implicita FlowCity (oglinda serverului activ)
+    /** Lista de servere editabila din meniu (SERVERE). Serverul activ e cel la care se conecteaza JOACA. */
+    public java.util.List<Entry> servers = new java.util.ArrayList<>();
+    public int active = 0;
+
+    public static final class Entry {
+        public String name = "";
+        public String ip = "";
+
+        public Entry() {}
+
+        public Entry(String name, String ip) {
+            this.name = name;
+            this.ip = ip;
+        }
+    }
     public static final String DEFAULT_DISCORD = "https://dsc.gg/solarteam12";
     public String discord = DEFAULT_DISCORD; // gol = foloseste link-ul implicit
     public String tagline = "Roleplay  |  SolarStudios";
@@ -34,7 +49,36 @@ public final class MenuConfig {
         return cached;
     }
 
+    /** Garanteaza o lista valida (migreaza din serverName/serverIp la prima rulare). */
+    public void normalize() {
+        if (servers == null) servers = new java.util.ArrayList<>();
+        servers.removeIf(e -> e == null || e.ip == null || e.ip.trim().isEmpty());
+        for (Entry e : servers) {
+            e.ip = e.ip.trim();
+            if (e.name == null || e.name.trim().isEmpty()) e.name = e.ip;
+            for (String old : OLD_IPS) if (old.equals(e.ip)) e.ip = DEFAULT_IP;
+        }
+        if (servers.isEmpty()) {
+            String ip = serverIp == null || serverIp.trim().isEmpty() ? DEFAULT_IP : serverIp.trim();
+            servers.add(new Entry(serverName == null || serverName.isEmpty() ? "FlowCity" : serverName, ip));
+        }
+        if (active < 0 || active >= servers.size()) active = 0;
+        serverIp = servers.get(active).ip;
+        serverName = servers.get(active).name;
+    }
+
+    public String activeIp() {
+        normalize();
+        return servers.get(active).ip;
+    }
+
+    public String activeName() {
+        normalize();
+        return servers.get(active).name;
+    }
+
     public void save() {
+        normalize();
         try {
             Path file = FMLPaths.CONFIGDIR.get().resolve("flowcity-menu.json");
             try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
@@ -60,11 +104,13 @@ public final class MenuConfig {
                                 c.save();
                             }
                         }
+                        c.normalize();
                         return c;
                     }
                 }
             }
             MenuConfig c = new MenuConfig();
+            c.normalize();
             try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 gson.toJson(c, w);
             }

@@ -42,6 +42,19 @@ public final class StatusPing {
             // conexiune inchisa
         }
         long now = System.currentTimeMillis();
+        if (!address.isEmpty() && !address.equals(ip)) { // serverul activ s-a schimbat: reia statusul de la zero
+            known = false;
+            online = false;
+            players = -1;
+            max = -1;
+            ping = -1L;
+            motd = "";
+            version = "";
+            running = false;
+            lastStart = 0;
+            data = null;
+            address = "";
+        }
         if (data != null) read(now);
         if (!running && now - lastStart > 15000) start(ip, now);
         if (running && now - lastStart > 8000) {

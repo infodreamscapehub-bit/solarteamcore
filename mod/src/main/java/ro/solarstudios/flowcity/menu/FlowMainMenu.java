@@ -89,7 +89,7 @@ public final class FlowMainMenu extends Screen {
     }
 
     private String ip() {
-        return cfg.serverIp == null || cfg.serverIp.trim().isEmpty() ? MenuConfig.DEFAULT_IP : cfg.serverIp.trim();
+        return cfg.activeIp();
     }
 
     @Override
@@ -175,7 +175,7 @@ public final class FlowMainMenu extends Screen {
     }
 
     private void connect() {
-        ServerData sd = new ServerData(cfg.serverName, ip(), false);
+        ServerData sd = new ServerData(cfg.activeName(), ip(), false);
         ConnectScreen.startConnecting(this, minecraft, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(sd.ip), sd, false);
     }
 
@@ -399,6 +399,17 @@ public final class FlowMainMenu extends Screen {
         Gfx.text(g, clock, r.right() - 12f, r.y + r.h / 2f + 3.5f, 8f, MenuUi.MUTED, 2, true, 0.6f);
     }
 
+    private MenuLayout.Rect serversRect() {
+        MenuLayout.Rect d = discordRect();
+        float w = Gfx.width("SERVERE", 6.2f, true) + 7f + 14f;
+        return new MenuLayout.Rect(Math.round(d.x - 12f - w), lay.bar.y, Math.round(w), lay.bar.h);
+    }
+
+    private void openServers() {
+        click();
+        minecraft.setScreen(new ServersScreen(this));
+    }
+
     private MenuLayout.Rect discordRect() {
         float w = Gfx.width("DISCORD", 6.2f, true) + 7f + 14f;
         return new MenuLayout.Rect(Math.round(lay.bar.right() - lay.margin - w), lay.bar.y, Math.round(w), lay.bar.h);
@@ -411,13 +422,18 @@ public final class FlowMainMenu extends Screen {
         float base = b.y + b.h / 2f + 2.2f;
         MenuLayout.Rect d = discordRect();
         boolean over = d.contains(mx, my);
-        float room = d.x - lay.margin - 12f;
+        MenuLayout.Rect sv = serversRect();
+        float room = sv.x - lay.margin - 12f;
         String info = "MINECRAFT " + GameInfo.mcVersion() + "  ·  " + GameInfo.loader().toUpperCase(Locale.ROOT) + "  ·  PACK "
             + GameInfo.packVersion() + "  ·  " + GameInfo.componentCount() + " COMPONENTE";
         Gfx.text(g, MenuUi.clip(info, 6f, true, room), lay.margin, base, 6f, MenuUi.FAINT, 0, true, 1f);
         int dc = over ? 0xFFFFFFFF : MenuUi.CYAN;
         Gfx.disc(g, d.x + 3f, b.y + b.h / 2f, 2.2f, dc);
         Gfx.text(g, "DISCORD", d.x + 10f, base, 6.2f, dc, 0, true, 1f);
+        boolean sOver = sv.contains(mx, my);
+        int sc = sOver ? 0xFFFFFFFF : MenuUi.ORANGE;
+        Gfx.disc(g, sv.x + 3f, b.y + b.h / 2f, 2.2f, sc);
+        Gfx.text(g, "SERVERE", sv.x + 10f, base, 6.2f, sc, 0, true, 1f);
     }
 
     private void drawDialog(GuiGraphics g, int mx, int my) {
@@ -512,6 +528,10 @@ public final class FlowMainMenu extends Screen {
         }
         if (discordRect().contains(mx, my)) {
             openDiscord();
+            return true;
+        }
+        if (serversRect().contains(mx, my)) {
+            openServers();
             return true;
         }
         return super.mouseClicked(mx, my, button);
