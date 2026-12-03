@@ -131,7 +131,7 @@ public final class FJobsScreen extends FlowScreen {
         for (JsonObject j : jobs()) {
             switch (page) {
                 case 1:
-                    if ((cat.equals("Speciale") || !"special".equals(s(j, "category"))) && matches(j)) out.add(j);
+                    if (matches(j)) out.add(j);
                     break;
                 case 2:
                     if (s(j, "id").equals(cur) || n(j, "xp") > 0 || n(j, "level") > 0 || n(j, "shifts") > 0 || n(j, "earned") > 0) out.add(j);
