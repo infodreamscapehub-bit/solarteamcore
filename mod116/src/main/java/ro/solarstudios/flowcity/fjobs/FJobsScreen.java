@@ -253,7 +253,7 @@ public final class FJobsScreen extends FlowScreen {
                 Gfx.rrect(ms, 8, y, SIDE - 16, 26, 7, 0xFF18223A);
             }
             navIcon(ms, i, 24, y + 13, sel ? VIOLET : (hot ? Sk.WHITE : Sk.MUTED));
-            Gfx.text(ms, NAV[i], 38, y + 16.5f, 7.2f, sel ? Sk.WHITE : (hot ? Sk.WHITE : Sk.MUTED), 0);
+            Gfx.smallCaps(ms, NAV[i], 38, y + 16.5f, 7.6f, sel ? Sk.WHITE : (hot ? Sk.WHITE : Sk.MUTED), 0, false, 0.5f);
             final int pg = i;
             hitL(8, y, SIDE - 16, 26, () -> {
                 if (pg == P_TOP) requestTop(topBy);
@@ -325,7 +325,7 @@ public final class FJobsScreen extends FlowScreen {
 
     private void content(GuiGraphics ms, float lmx, float lmy) {
         JsonObject m = me();
-        Gfx.text(ms, page == 1 ? "Alege-ți drumul" : NAV[page], CX, 36, page == 1 ? 19 : 17, Sk.WHITE, 0, true, 0f);
+        Gfx.smallCaps(ms, page == 1 ? "Alege-ți drumul" : NAV[page], CX, 36, page == 1 ? 19 : 17, Sk.WHITE, 0, true, 0.6f);
         Gfx.text(ms, "FLOWCITY  ›  " + NAV[page].toUpperCase(), CX, 20, 6.2f, Sk.FAINT, 0, false, 1.3f);
         // solduri
         float bx = W - 12;
@@ -373,7 +373,7 @@ public final class FJobsScreen extends FlowScreen {
         JsonObject m = me();
         String cur = s(m, "job");
         JsonObject cj = cur.isEmpty() ? null : jobById(cur);
-        Gfx.text(ms, "Bun venit, " + s(m, "name") + "!", CX, 62, 9.5f, Sk.WHITE, 0, true, 0f);
+        Gfx.smallCaps(ms, "Bun venit, " + s(m, "name") + "!", CX, 62, 9.5f, Sk.WHITE, 0, true, 0.5f);
         Gfx.text(ms, "Alege un job, începe tura și crește în nivel. Totul se validează pe server.", CX, 75, 6.8f, Sk.MUTED, 0);
         int avail = 0;
         for (JsonObject j : jobs()) if (b(j, "canHire")) avail++;
@@ -581,7 +581,7 @@ public final class FJobsScreen extends FlowScreen {
         Gfx.disc(ms, x + CARD_W - 6 - sw + 1, y + 15.5f, 2, statusColor(j));
         Gfx.text(ms, st, x + CARD_W - 6 - sw / 2f - 1, y + 18.5f, 5.2f, Sk.WHITE, 1, true, 0.3f);
         if (b(j, "premium")) Gfx.text(ms, "PREMIUM", x + 12, y + 18.5f, 5.4f, 0xFFFBBF24, 0, true, 0.5f);
-        Gfx.text(ms, clip(s(j, "name"), CARD_W - 16, 9, true), x + 8, y + 65, 9, Sk.WHITE, 0, true, 0f);
+        Gfx.smallCaps(ms, clip(s(j, "name"), CARD_W - 16, 9, true), x + 8, y + 65, 9, Sk.WHITE, 0, true, 0.4f);
         Gfx.text(ms, s(j, "group") + "  ·  " + s(j, "difficulty"), x + 8, y + 76, 6.2f, Sk.MUTED, 0);
         Gfx.text(ms, "≈ $" + (long) n(j, "estPay") + "/oră  ·  " + (int) n(j, "estMinutes") + " min", x + 8, y + 87, 6.4f, Sk.GOOD, 0);
         int max = (int) n(j, "max");

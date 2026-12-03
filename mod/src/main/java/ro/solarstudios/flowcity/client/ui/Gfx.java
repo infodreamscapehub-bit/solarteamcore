@@ -270,6 +270,36 @@ public final class Gfx {
         text(g, s, x, y, size, color, align, false, 0f);
     }
 
+    /** Latimea textului in small caps (vezi smallCaps). */
+    public static float smallCapsWidth(String s, float size, boolean xl, float spacing) {
+        float w = 0;
+        boolean start = true;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean cap = start || Character.isUpperCase(c) || !Character.isLetter(c);
+            w += width(String.valueOf(cap ? c : Character.toUpperCase(c)), cap ? size : size * 0.78f, xl) + spacing;
+            start = c == ' ';
+        }
+        return Math.max(0, w - spacing);
+    }
+
+    /** Small caps: prima litera a fiecarui cuvant si majusculele raman mari, restul devin majuscule mai mici (78%). */
+    public static void smallCaps(GuiGraphics g, String s, float x, float y, float size, int color, int align, boolean xl, float spacing) {
+        if (s == null || s.isEmpty()) return;
+        float w = smallCapsWidth(s, size, xl, spacing);
+        float cx = align == 1 ? x - w / 2f : (align == 2 ? x - w : x);
+        boolean start = true;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean cap = start || Character.isUpperCase(c) || !Character.isLetter(c);
+            String ch = String.valueOf(cap ? c : Character.toUpperCase(c));
+            float sz = cap ? size : size * 0.78f;
+            text(g, ch, cx, y, sz, color, 0, xl, 0f);
+            cx += width(ch, sz, xl) + spacing;
+            start = c == ' ';
+        }
+    }
+
     /** Text cu umbra moale dedesubt (pentru elemente fara panou, peste lume). */
     public static void textS(GuiGraphics g, String s, float x, float y, float size, int color, int align, boolean xl, float spacing) {
         float a = ((color >>> 24) & 255) / 255f;
