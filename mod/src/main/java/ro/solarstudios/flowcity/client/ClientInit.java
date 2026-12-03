@@ -47,6 +47,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.items.ItemFxClient.register();
         ro.solarstudios.flowcity.radio.RadioClient.register();
         ro.solarstudios.flowcity.fjobs.FJobsClient.register();
+        ro.solarstudios.flowcity.rp.RpClient.register();
         ro.solarstudios.flowcity.pay.PayClient.register();
         ro.solarstudios.flowcity.shop.ShopClient.register();
         ro.solarstudios.flowcity.fines.FinesClient.register();

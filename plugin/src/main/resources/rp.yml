@@ -1,81 +1,119 @@
-# FlowCity RP: /me /do /try /ame /ooc /dice /coin  (+ /rp pentru lista, /rp reload, /rp spy)
-# Culorile sunt hex (#RRGGBB). "colors" = [aproape, mediu, departe]: textul se estompeaza cu distanta.
-# In "format": {c} = culoarea in functie de distanta, {icon}, {name}, {text}, {result}. Coduri &l (bold), &o (italic), &r (reset).
+# FlowCity RP: text plutitor 3D deasupra capului + chat.  Comenzi: /me /do /try /ame /ado /ooc /dice /coin  (+ /rp)
+# Textul 3D il deseneaza modul FlowCityCore pe client (nu exista entitati pe server). Pentru clientii fara mod se
+# foloseste (optional) un armor stand temporar.  Culorile sunt hex (#RRGGBB).
+# In "format": {c} = culoarea in functie de distanta, {icon}, {name}, {text}, {result}, {sides}; coduri &l &o &r.
 
-cooldown-ms: 1500        # pauza intre comenzi (flowcity.rp.bypass o sare)
+cooldown-ms: 1500        # pauza implicita intre comenzi (flowcity.rp.bypass o sare)
 max-length: 200          # lungimea maxima a textului scris de jucator
-name-mode: display       # display = numele afisat (display name), username = numele de cont
+name-mode: display       # display = numele afisat, username = numele de cont
 
-# Balonul de deasupra capului (doar pentru /me, /do, /try, /ame)
 bubble:
   enabled: true
-  max-chars: 60          # textul din balon se taie la atata (in chat apare complet)
+  scale: 1.0             # marimea textului (0.6 - 2.0)
+  height: 0.75           # cat de sus peste cap (blocuri); creste daca atinge numele
+  line-width: 28         # caractere pe rand inainte de rand nou
+  max-lines: 4           # randuri maxime / mesaj (restul se taie cu ...)
+  max-stack: 3           # cate mesaje se vad simultan deasupra aceluiasi jucator
+  fade-in-ms: 220
+  fade-out-ms: 450
+  background-alpha: 96   # 0-255; fundal discret in spatele textului (0 = fara)
   seconds-min: 3
   seconds-max: 10
   seconds-per-char: 0.08
-  height: 2.25           # inaltimea deasupra picioarelor; daca se suprapune cu numele, mareste (ex. 2.45)
-
-# /try: sansa de reusita (%)
-try-chance: 50
+  fallback-armorstand: true   # clientii fara mod vad un armor stand temporar (doar daca sunt in raza)
 
 styles:
   me:
+    enabled: true
     radius: 25
+    cooldown-ms: 1500
     bubble: true
     icon: "✦"
+    bubble-color: "#C4B5FD"
+    italic: true
     colors: ["#C4B5FD", "#8E80C9", "#625A86"]
     format: "{c}&o{icon} {name} {text}"
-    bubble-format: "&d&o{text}"
   do:
+    enabled: true
     radius: 25
+    cooldown-ms: 1500
     bubble: true
     icon: "❖"
+    bubble-color: "#6EE7B7"
+    italic: false
     colors: ["#6EE7B7", "#4BAA86", "#37705C"]
     format: "{c}{icon} {text} &8({name})"
-    bubble-format: "&a{text}"
   try:
+    enabled: true
     radius: 25
+    cooldown-ms: 2500
     bubble: true
     icon: "⚄"
+    bubble-color: "#FCD34D"
+    italic: false
     colors: ["#FCD34D", "#BC9A3C", "#7C6A2E"]
     format: "{c}{icon} {name} încearcă: {text} &8» {result}"
-    bubble-format: "&e{text}"
-    success: "&a&lREUȘIT"
-    fail: "&c&lEȘUAT"
+    success: "REUȘIT"
+    fail: "EȘUAT"
   ame:
+    enabled: true
     radius: 25
+    cooldown-ms: 1500
     bubble: true
-    chat: false          # doar balon, fara mesaj in chat
+    chat: false          # doar text 3D, fara chat
     icon: "✦"
+    bubble-color: "#C4B5FD"
+    italic: true
     colors: ["#C4B5FD", "#8E80C9", "#625A86"]
     format: ""
-    bubble-format: "&d&o{text}"
+  ado:
+    enabled: true
+    radius: 25
+    cooldown-ms: 1500
+    bubble: true
+    chat: false
+    icon: "❖"
+    bubble-color: "#6EE7B7"
+    italic: false
+    colors: ["#6EE7B7", "#4BAA86", "#37705C"]
+    format: ""
   ooc:
+    enabled: true
     radius: 15
+    cooldown-ms: 1500
     bubble: false
     icon: "OOC"
     colors: ["#B8C1CC", "#8C94A0", "#5C636D"]
     format: "{c}(( {name}: {text} ))"
   dice:
+    enabled: true
     radius: 25
+    cooldown-ms: 2000
     bubble: true
     icon: "⚀"
+    bubble-color: "#7DD3FC"
+    italic: false
     colors: ["#7DD3FC", "#5AA0BE", "#3E6C80"]
     format: "{c}{icon} {name} aruncă zarul (d{sides}) &8» &f&l{result}"
-    bubble-format: "&b🎲 {result}"
     default-sides: 6
     max-sides: 1000
   coin:
+    enabled: true
     radius: 25
+    cooldown-ms: 2000
     bubble: true
     icon: "◎"
+    bubble-color: "#FDBA74"
+    italic: false
     colors: ["#FDBA74", "#BE8B58", "#7C5C3B"]
     format: "{c}{icon} {name} aruncă o monedă &8» &f&l{result}"
-    bubble-format: "&6{result}"
     heads: "CAP"
     tails: "PAJURĂ"
 
-# Alias-uri (fara "/"): comenzile principale se pot redenumi/extinde aici
+# /try: sansa de reusita (%)
+try-chance: 50
+
+# Alias-uri (fara "/")
 aliases:
   ooc: [b, looc]
   dice: [zar]

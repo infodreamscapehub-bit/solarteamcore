@@ -44,6 +44,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.mdt.MdtClient.register();
         ro.solarstudios.flowcity.hype.HypeClient.register();
         ro.solarstudios.flowcity.fjobs.FJobsClient.register();
+        ro.solarstudios.flowcity.rp.RpClient.register();
         ro.solarstudios.flowcity.phone.PhoneClient.register();
         ro.solarstudios.flowcity.cars.client.CarsClient.register();
         ro.solarstudios.flowcity.pay.PayClient.register();

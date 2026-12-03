@@ -1,5 +1,7 @@
 package ro.solarstudios.flowcity.bridge.rp;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +21,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.scheduler.BukkitTask;
 import ro.solarstudios.flowcity.bridge.core.Commands;
@@ -51,8 +56,21 @@ public final class RpModule extends JsonModule {
         return "rp";
     }
 
+    private final Listener deaths = new Listener() {
+        @EventHandler
+        public void onDeath(PlayerDeathEvent e) {
+            clear(e.getEntity());
+        }
+    };
+
+    @Override
+    public void onClientReady(Player p) {
+        send(p, "cfg", clientCfg());
+    }
+
     @Override
     protected void onEnable() {
+        plugin.getServer().getPluginManager().registerEvents(deaths, plugin);
         Commands.permission("flowcity.rp.use", "Comenzile RP (/me, /do, /try...)", PermissionDefault.TRUE);
         Commands.permission("flowcity.rp.bypass", "Fara pauza intre comenzile RP", PermissionDefault.OP);
         Commands.permission("flowcity.rp.spy", "Vede mesajele RP de la orice distanta (/rp spy)", PermissionDefault.OP);
@@ -71,7 +89,7 @@ public final class RpModule extends JsonModule {
 
     @Override
     public void onQuit(Player p) {
-        removeBubble(p.getUniqueId());
+        clear(p);
         last.remove(p.getUniqueId());
         spies.remove(p.getUniqueId());
     }
@@ -84,7 +102,7 @@ public final class RpModule extends JsonModule {
 
     private void register() {
         baseCmds.clear();
-        for (String name : new String[] {"me", "do", "try", "ame", "ooc", "dice", "coin"}) {
+        for (String name : new String[] {"me", "do", "try", "ame", "ado", "ooc", "dice", "coin"}) {
             baseCmds.add(name);
             final String key = name;
             List<String> al = cfg.getStringList("aliases." + name);
@@ -119,6 +137,7 @@ public final class RpModule extends JsonModule {
                 return;
             }
             load();
+            for (Player pl : Bukkit.getOnlinePlayers()) send(pl, "cfg", clientCfg());
             s.sendMessage(ChatColor.GREEN + "rp.yml reincarcat.");
             return;
         }
@@ -137,7 +156,8 @@ public final class RpModule extends JsonModule {
         line(s, "/me <acțiune>", "ce face personajul tău (chat + balon)");
         line(s, "/do <descriere>", "descrie mediul / ce se vede");
         line(s, "/try <acțiune>", "încerci ceva; șansa decide (" + cfg.getInt("try-chance", 50) + "%)");
-        line(s, "/ame <acțiune>", "doar balon deasupra capului");
+        line(s, "/ame <acțiune>", "text 3D deasupra capului (acțiune), fără chat");
+        line(s, "/ado <descriere>", "text 3D deasupra capului (descriere), fără chat");
         line(s, "/ooc <text>", "chat local în afara rolului  ((  ))");
         line(s, "/dice [laturi]  ·  /coin", "zar și monedă");
         if (s.hasPermission("flowcity.rp.spy")) line(s, "/rp spy", "vezi mesajele RP de la orice distanță");
@@ -157,13 +177,17 @@ public final class RpModule extends JsonModule {
         Player p = (Player) sender;
         ConfigurationSection st = cfg.getConfigurationSection("styles." + key);
         if (st == null) return;
-        boolean needsText = key.equals("me") || key.equals("do") || key.equals("try") || key.equals("ame") || key.equals("ooc");
+        if (!st.getBoolean("enabled", true)) {
+            p.sendMessage(ChatColor.GRAY + "Comanda /" + key + " este dezactivată.");
+            return;
+        }
+        boolean needsText = key.equals("me") || key.equals("do") || key.equals("try") || key.equals("ame") || key.equals("ado") || key.equals("ooc");
         if (needsText && args.length == 0) {
             p.sendMessage(ChatColor.of("#8E80C9") + "Folosește: /" + key + " <text>");
             return;
         }
         long now = System.currentTimeMillis();
-        long cd = cfg.getLong("cooldown-ms", 1500);
+        long cd = st.getLong("cooldown-ms", cfg.getLong("cooldown-ms", 1500));
         Long prev = last.get(p.getUniqueId());
         if (prev != null && now - prev < cd && !p.hasPermission("flowcity.rp.bypass")) {
             p.sendMessage(ChatColor.GRAY + "Încet, mai așteaptă puțin.");
@@ -177,12 +201,15 @@ public final class RpModule extends JsonModule {
             return;
         }
         String result = "";
+        String plainResult = "";
+        boolean ok = true;
         String bubbleText = text;
         int sides = 0;
         if (key.equals("try")) {
             int chance = Math.max(0, Math.min(100, cfg.getInt("try-chance", 50)));
-            boolean ok = RNG.nextInt(100) < chance;
-            result = color(ok ? st.getString("success", "&aREUȘIT") : st.getString("fail", "&cEȘUAT"));
+            ok = RNG.nextInt(100) < chance;
+            plainResult = ok ? st.getString("success", "REUȘIT") : st.getString("fail", "EȘUAT");
+            result = (ok ? ChatColor.GREEN : ChatColor.RED) + "" + ChatColor.BOLD + plainResult;
         } else if (key.equals("dice")) {
             int max = Math.max(2, st.getInt("max-sides", 1000));
             sides = st.getInt("default-sides", 6);
@@ -196,9 +223,11 @@ public final class RpModule extends JsonModule {
             }
             sides = Math.max(2, Math.min(max, sides));
             result = String.valueOf(1 + RNG.nextInt(sides));
+            plainResult = result;
             bubbleText = result;
         } else if (key.equals("coin")) {
             result = RNG.nextBoolean() ? st.getString("heads", "CAP") : st.getString("tails", "PAJURĂ");
+            plainResult = result;
             bubbleText = result;
         }
 
@@ -207,9 +236,8 @@ public final class RpModule extends JsonModule {
         int radius = Math.max(1, st.getInt("radius", 25));
         if (st.getBoolean("chat", true)) deliver(p, st, name, text, result, sides, radius);
         if (st.getBoolean("bubble", false) && cfg.getBoolean("bubble.enabled", true)) {
-            String bf = st.getString("bubble-format", "{text}");
-            String shown = key.equals("try") ? text + " " + result : bubbleText;
-            showBubble(p, color(bf.replace("{text}", shown).replace("{result}", result)), text.length());
+            String body = key.equals("dice") || key.equals("coin") ? bubbleText : text;
+            bubble(p, key, st, body, key.equals("try") ? plainResult : "", ok, radius);
         }
     }
 
@@ -256,13 +284,130 @@ public final class RpModule extends JsonModule {
         return t;
     }
 
-    // ------------------------------------------------------------------ balon deasupra capului
+    // ------------------------------------------------------------------ text 3D deasupra capului
 
-    private void showBubble(Player p, String text, int len) {
-        int maxChars = Math.max(10, cfg.getInt("bubble.max-chars", 60));
-        String shown = text.length() > maxChars + 12 ? text.substring(0, maxChars + 12) + "…" : text;
+    /** Config trimis clientilor (stil, culori, animatii). */
+    private JsonObject clientCfg() {
+        JsonObject o = new JsonObject();
+        o.addProperty("enabled", cfg.getBoolean("bubble.enabled", true));
+        o.addProperty("scale", Math.max(0.4, Math.min(3.0, cfg.getDouble("bubble.scale", 1.0))));
+        o.addProperty("height", Math.max(0.0, Math.min(3.0, cfg.getDouble("bubble.height", 0.75))));
+        o.addProperty("fadeIn", Math.max(0, cfg.getInt("bubble.fade-in-ms", 220)));
+        o.addProperty("fadeOut", Math.max(0, cfg.getInt("bubble.fade-out-ms", 450)));
+        o.addProperty("bg", Math.max(0, Math.min(255, cfg.getInt("bubble.background-alpha", 96))));
+        o.addProperty("stack", Math.max(1, Math.min(6, cfg.getInt("bubble.max-stack", 3))));
+        JsonObject kinds = new JsonObject();
+        ConfigurationSection ss = cfg.getConfigurationSection("styles");
+        if (ss != null) {
+            for (String k : ss.getKeys(false)) {
+                ConfigurationSection s = ss.getConfigurationSection(k);
+                if (s == null || !s.getBoolean("bubble", false)) continue;
+                JsonObject ko = new JsonObject();
+                ko.addProperty("c", s.getString("bubble-color", "#FFFFFF"));
+                ko.addProperty("i", s.getString("icon", ""));
+                ko.addProperty("it", s.getBoolean("italic", false));
+                kinds.add(k, ko);
+            }
+        }
+        o.add("kinds", kinds);
+        return o;
+    }
+
+    /** Imparte textul pe randuri de maxim line-width caractere (maxim max-lines randuri). */
+    private List<String> wrap(String text) {
+        int width = Math.max(10, cfg.getInt("bubble.line-width", 28));
+        int maxLines = Math.max(1, Math.min(8, cfg.getInt("bubble.max-lines", 4)));
+        List<String> out = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        for (String w : text.split(" ")) {
+            while (w.length() > width) { // cuvant foarte lung: il rupem
+                if (cur.length() > 0) {
+                    out.add(cur.toString());
+                    cur.setLength(0);
+                }
+                out.add(w.substring(0, width));
+                w = w.substring(width);
+            }
+            if (cur.length() + w.length() + (cur.length() > 0 ? 1 : 0) > width) {
+                out.add(cur.toString());
+                cur.setLength(0);
+            }
+            if (cur.length() > 0) cur.append(' ');
+            cur.append(w);
+        }
+        if (cur.length() > 0) out.add(cur.toString());
+        if (out.size() > maxLines) {
+            out = new ArrayList<>(out.subList(0, maxLines));
+            String last = out.get(maxLines - 1);
+            out.set(maxLines - 1, (last.length() >= width ? last.substring(0, width - 1) : last) + "…");
+        }
+        return out;
+    }
+
+    private long durationMs(int len) {
+        double min = cfg.getDouble("bubble.seconds-min", 3);
+        double max = Math.max(min, cfg.getDouble("bubble.seconds-max", 10));
+        return (long) (1000 * Math.min(max, min + len * cfg.getDouble("bubble.seconds-per-char", 0.08)));
+    }
+
+    /** Afiseaza textul 3D: pachet catre clientii cu mod din apropiere; armor stand doar pentru cei fara mod. */
+    private void bubble(Player p, String key, ConfigurationSection st, String text, String result, boolean ok, int radius) {
+        List<String> lines = wrap(text);
+        if (lines.isEmpty() && result.isEmpty()) return;
+        long ms = durationMs(text.length() + result.length());
+        double r2 = (double) radius * radius;
+        boolean needFallback = false;
+        List<Player> targets = new ArrayList<>();
+        Location at = p.getLocation();
+        for (Player to : p.getWorld().getPlayers()) {
+            if (to == p) continue;
+            double d2 = to.getLocation().distanceSquared(at);
+            if (d2 > r2 * 2.25) continue;
+            if (plugin.channel().hasMod(to)) targets.add(to);
+            else if (d2 <= r2) needFallback = true;
+        }
+        if (needFallback && cfg.getBoolean("bubble.fallback-armorstand", true)) {
+            String shown = String.join(" ", lines) + (result.isEmpty() ? "" : " " + result);
+            armorStand(p, hex(st.getString("bubble-color", "#FFFFFF")) + shown, shown.length(), ms);
+            return; // toti vad armor stand-ul; pachetele ar dubla textul
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("u", p.getUniqueId().toString());
+        o.addProperty("k", key);
+        JsonArray arr = new JsonArray();
+        for (String l : lines) arr.add(l);
+        o.add("l", arr);
+        if (!result.isEmpty()) {
+            o.addProperty("rl", result);
+            o.addProperty("ok", ok);
+        }
+        o.addProperty("ms", ms);
+        o.addProperty("r", radius);
+        send(p, "bubble", o); // jucatorul isi vede propriul text in camera 3rd person
+        for (Player to : targets) send(to, "bubble", o);
+    }
+
+    private static String hex(String h) {
+        try {
+            return ChatColor.of(h).toString();
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+    }
+
+    /** Scoate textul 3D al unui jucator de la toti clientii (moarte, deconectare) si armor stand-ul de rezerva. */
+    private void clear(Player p) {
+        JsonObject o = new JsonObject();
+        o.addProperty("u", p.getUniqueId().toString());
+        for (Player to : Bukkit.getOnlinePlayers()) send(to, "clear", o);
         removeBubble(p.getUniqueId());
-        final double height = cfg.getDouble("bubble.height", 2.25);
+    }
+
+    // ------------------------------------------------------------------ armor stand (doar pentru clienti fara mod)
+
+    private void armorStand(Player p, String text, int len, long ms) {
+        removeBubble(p.getUniqueId());
+        final double height = cfg.getDouble("bubble.height", 0.75) + 1.5;
         ArmorStand stand;
         try {
             stand = p.getWorld().spawn(p.getLocation().add(0, height, 0), ArmorStand.class, a -> {
@@ -273,7 +418,7 @@ public final class RpModule extends JsonModule {
                 a.setInvulnerable(true);
                 a.setBasePlate(false);
                 a.setPersistent(false);
-                a.setCustomName(shown);
+                a.setCustomName(text);
                 a.setCustomNameVisible(true);
                 a.addScoreboardTag(TAG);
             });
@@ -282,9 +427,7 @@ public final class RpModule extends JsonModule {
         }
         final Bubble b = new Bubble();
         b.stand = stand;
-        long ticks = (long) (20 * Math.max(cfg.getDouble("bubble.seconds-min", 3),
-            Math.min(cfg.getDouble("bubble.seconds-max", 10), cfg.getDouble("bubble.seconds-min", 3) + len * cfg.getDouble("bubble.seconds-per-char", 0.08))));
-        final long[] left = {ticks};
+        final long[] left = {Math.max(1, ms / 50)};
         final UUID id = p.getUniqueId();
         b.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             Player pl = Bukkit.getPlayer(id);
@@ -304,7 +447,7 @@ public final class RpModule extends JsonModule {
         if (b.stand != null) b.stand.remove();
     }
 
-    /** Sterge baloanele ramase (de ex. dupa un crash). */
+    /** Sterge armor stand-urile ramase (de ex. dupa un crash). */
     private void sweep() {
         for (World w : Bukkit.getWorlds()) {
             for (Entity e : w.getEntities()) {
