@@ -225,6 +225,7 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         Bukkit.getPluginManager().registerEvents(gear, plugin);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         registerCommands();
+        registerPapi();
 
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, () -> store.save(false, plugin), 3600L, 3600L));
@@ -581,7 +582,16 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             if (note != null && !note.isEmpty() && "Tura incheiata.".equals(note)) msg(p, false, "Nu esti in tura.");
             return;
         }
+        long worked = Math.max(0, pr.activeMs(System.currentTimeMillis()) / 1000);
+        double fee = cfg.getDouble("settings.abandon-penalty", 0);
+        boolean early = fee > 0 && worked < cfg.getInt("settings.min-shift-seconds", 0);
         closeShift(p, pr, true, note);
+        if (early) {   // abandon: tura inchisa prea repede, se retine o taxa (maxim cat are jucatorul in cont)
+            double take = Math.min(fee, plugin.money().balance(p.getUniqueId()));
+            if (take > 0 && plugin.money().withdraw(p.getUniqueId(), take)) {
+                msg(p, false, "Ai abandonat tura prea repede: taxa de abandon " + String.format(java.util.Locale.US, "%.2f", take) + ".");
+            }
+        }
         sendData(p, false);
     }
 
@@ -1181,6 +1191,8 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         double pg = cfg.getDouble("settings.profile-xp-growth", 1.3);
         m.addProperty("name", p.getName());
         m.addProperty("job", pr.job);
+        FJobDef cjn = jobs.get(pr.job);
+        m.addProperty("jobName", cjn == null ? "" : cjn.name);
         m.addProperty("level", pl);
         m.addProperty("xp", HypeMath.xpIntoLevel(pr.totalXp(), pb, pg, pmax));
         m.addProperty("xpNeed", pl >= pmax ? 0 : HypeMath.xpForLevel(pl, pb, pg));
@@ -1387,13 +1399,30 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         if (!plugin.channel().hasMod(p)) p.sendMessage((ok ? "§a" : "§c") + text);
     }
 
+    /** Placeholdere PlaceholderAPI (%flowcity_job%, %flowcity_job_level% ...), doar daca PAPI exista. */
+    private void registerPapi() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return;
+        try {
+            new JobPlaceholders(plugin, this).register();
+            plugin.getLogger().info("FJobs: placeholdere PlaceholderAPI inregistrate (%flowcity_job_*%).");
+        } catch (Throwable t) {
+            plugin.getLogger().warning("FJobs: PlaceholderAPI gasit, dar inregistrarea a esuat: " + t);
+        }
+    }
+
     private void openFor(Player p) {
+        openFor(p, null);
+    }
+
+    /** Deschide Job Center; cu jobId, deschide direct detaliile acelui job (pentru NPC-uri: fjobs open <jucator> <job>). */
+    private void openFor(Player p, String jobId) {
         if (!plugin.channel().hasMod(p)) {
             p.sendMessage("§cJob Center necesita modul FlowCity instalat pe client.");
             return;
         }
         JsonObject o = new JsonObject();
         o.addProperty("page", "home");
+        if (jobId != null && jobs.containsKey(jobId.toLowerCase(java.util.Locale.ROOT))) o.addProperty("job", jobId.toLowerCase(java.util.Locale.ROOT));
         send(p, "open", o);
         sendData(p, true);
     }
@@ -1985,11 +2014,11 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
                     s.sendMessage("§cJucator offline.");
                     return true;
                 }
-                openFor(t);
+                openFor(t, a.length >= 3 ? a[2] : null);
                 return true;
             }
             if (!(s instanceof Player)) {
-                s.sendMessage("Doar jucatorii pot deschide Job Center. NPC: fjobs open <jucator>");
+                s.sendMessage("Doar jucatorii pot deschide Job Center. NPC: fjobs open <jucator> [job]");
                 return true;
             }
             openFor((Player) s);

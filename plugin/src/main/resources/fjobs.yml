@@ -43,6 +43,8 @@ settings:
     min-minutes: 10
     per-hour-target: 300     # castig/ora necesar
     percent: 10
+  abandon-penalty: 25           # taxa retinuta daca inchizi tura inainte de min-shift-seconds (0 = dezactivat)
+  min-shift-seconds: 120
   level-rewards:             # bani la atingerea nivelului unui job (o singura data per job)
     5: 100
     10: 300

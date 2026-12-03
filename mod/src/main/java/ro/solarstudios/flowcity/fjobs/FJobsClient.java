@@ -37,6 +37,7 @@ public final class FJobsClient extends JsonClientModule {
         on("open", d -> {
             Minecraft mc = Minecraft.getInstance();
             if (!(mc.screen instanceof FJobsScreen)) mc.setScreen(new FJobsScreen());
+            if (d.has("job") && mc.screen instanceof FJobsScreen) ((FJobsScreen) mc.screen).focus(d.get("job").getAsString());
         });
         on("data", d -> data = d);
         on("hud", FJobsHud::apply);

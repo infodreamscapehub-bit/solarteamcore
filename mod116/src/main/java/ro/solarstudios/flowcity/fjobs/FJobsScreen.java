@@ -31,6 +31,12 @@ public final class FJobsScreen extends FlowScreen {
     private static final int CARD_H = 128;
     private static final int TOP = 62;                 // sub antet
     private static final int VIEW_H = H - TOP - 10;
+    /** Deschide direct detaliile unui job (NPC: fjobs open <jucator> <job>). */
+    public void focus(String id) {
+        page = 1;
+        detail = id;
+    }
+
     private String search = "";
     private boolean searchFocus;
     private String cat = "";
