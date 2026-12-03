@@ -39,6 +39,8 @@ public final class MenuConfig {
     public String background = "auto";
     /** true = fara update instalat nu se poate intra pe server (JOACA trimite la Update Center). Implicit doar oferta. */
     public boolean forceUpdate = false;
+    /** true = cand apare un build nou, se descarca singur si se instaleaza la inchiderea jocului. */
+    public boolean autoUpdate = true;
     /** Hash-ul regulamentului acceptat (0 = neacceptat). Se reseteaza singur cand se schimba regulamentul. */
     public int rulesAccepted = 0;
 

@@ -32,6 +32,9 @@ public final class UpdateChecker {
     public static volatile int latestBuild;
     public static volatile String modName = "";
     public static volatile long modSize;
+    public static volatile String modSha = "";
+    public static volatile boolean installArmed;
+    private static boolean autoTried;
     public static volatile List<String> notes = new ArrayList<>();
     public static volatile boolean checking;
     public static volatile boolean checkedOk;
@@ -104,13 +107,23 @@ public final class UpdateChecker {
             }
             String name = "";
             long size = 0;
+            String sha = "";
             if (r.has("assets")) {
+                // Alege jar-ul cu acelasi nume ca cel instalat; altfel varianta fara "JIJ".
+                java.nio.file.Path curJar = UpdateInstaller.currentJar();
+                String curName = curJar == null ? "" : curJar.getFileName().toString();
+                int bestScore = -1;
                 for (JsonElement e : r.getAsJsonArray("assets")) {
                     JsonObject a = e.getAsJsonObject();
                     String n = a.get("name").getAsString();
-                    if (n.startsWith("FlowCityCore-1.20.1") && n.endsWith(".jar")) {
+                    if (!n.startsWith("FlowCityCore-1.20.1") || !n.endsWith(".jar")) continue;
+                    int score = n.equals(curName) ? 2 : (n.contains("JIJ") ? 0 : 1);
+                    if (score > bestScore) {
+                        bestScore = score;
                         name = n;
                         size = a.get("size").getAsLong();
+                        String dg = a.has("digest") && !a.get("digest").isJsonNull() ? a.get("digest").getAsString() : "";
+                        sha = dg.startsWith("sha256:") ? dg.substring(7).toLowerCase(java.util.Locale.ROOT) : "";
                     }
                 }
             }
@@ -119,6 +132,7 @@ public final class UpdateChecker {
                 notes = lines;
                 modName = name;
                 modSize = size;
+                modSha = sha;
                 checkedOk = true;
             }
             checkedAt = System.currentTimeMillis();
@@ -161,6 +175,14 @@ public final class UpdateChecker {
         return new File(Minecraft.getInstance().gameDirectory, "mods");
     }
 
+    /** Apelat periodic din meniu: daca update-ul automat e pornit, descarca o singura data pe sesiune. */
+    public static void autoTick(boolean enabled) {
+        if (!enabled || autoTried || downloading || downloaded || !updateAvailable() || modName.isEmpty()) return;
+        if (!UpdateInstaller.canInstall()) return;
+        autoTried = true;
+        download();
+    }
+
     /** Descarca noul jar in flowcity-update/ pe un thread separat. */
     public static void download() {
         if (downloading || modName.isEmpty()) return;
@@ -170,6 +192,7 @@ public final class UpdateChecker {
         status = "Se descarca...";
         final String name = modName;
         final long expected = modSize;
+        final String expectedSha = modSha;
         Thread t = new Thread(() -> {
             File dir = updateDir();
             File tmp = new File(dir, name + ".part");
@@ -183,6 +206,7 @@ public final class UpdateChecker {
                 if (c.getResponseCode() != 200) throw new IllegalStateException("HTTP " + c.getResponseCode());
                 long total = c.getContentLengthLong() > 0 ? c.getContentLengthLong() : expected;
                 long got = 0;
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
                 try (InputStream in = c.getInputStream(); OutputStream out = Files.newOutputStream(tmp.toPath())) {
                     byte[] buf = new byte[16384];
                     int n;
@@ -190,6 +214,7 @@ public final class UpdateChecker {
                         got += n;
                         if (got > MAX_BYTES) throw new IllegalStateException("fisier prea mare");
                         out.write(buf, 0, n);
+                        md.update(buf, 0, n);
                         if (total > 0) progress = Math.min(1f, got / (float) total);
                     }
                 }
@@ -197,10 +222,24 @@ public final class UpdateChecker {
                 try (InputStream in = Files.newInputStream(tmp.toPath())) {
                     if (in.read(head) != 2 || head[0] != 'P' || head[1] != 'K') throw new IllegalStateException("fisier invalid");
                 }
-                Files.move(tmp.toPath(), new File(dir, name).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                if (expected > 0 && got != expected) throw new IllegalStateException("marime gresita");
+                if (!expectedSha.isEmpty()) {
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : md.digest()) hex.append(String.format("%02x", b));
+                    if (!hex.toString().equals(expectedSha)) throw new IllegalStateException("suma de control nu corespunde");
+                }
+                File fresh = new File(dir, name);
+                Files.move(tmp.toPath(), fresh.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 progress = 1f;
                 downloaded = true;
-                status = "Descarcat!";
+                String err = UpdateInstaller.arm(fresh);
+                installArmed = err.isEmpty();
+                status = installArmed ? "Descarcat! Se instaleaza singur cand inchizi jocul." : "Descarcat, dar nu pot instala automat: " + err;
+                if (installArmed) {
+                    final int b = latestBuild;
+                    Minecraft.getInstance().execute(() -> ro.solarstudios.flowcity.notify.NotifyToasts.add("INFO", "Update FlowCity",
+                        "Build #" + b + " descarcat. Se instaleaza cand inchizi jocul."));
+                }
             } catch (Exception e) {
                 tmp.delete();
                 status = "Eroare: " + e.getMessage();

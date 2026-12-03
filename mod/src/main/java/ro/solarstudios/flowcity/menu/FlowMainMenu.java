@@ -95,6 +95,7 @@ public final class FlowMainMenu extends Screen {
     @Override
     public void tick() {
         StatusPing.tick(ip());
+        UpdateChecker.autoTick(cfg.autoUpdate);
     }
 
     // ------------------------------------------------------------------ actiuni

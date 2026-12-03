@@ -88,13 +88,17 @@ public final class UpdateScreen extends FlowScreen {
         }
         String st = UpdateChecker.status;
         if (UpdateChecker.downloaded) {
-            Ui.text(ms, "Gata! Inchide jocul si pune fisierul nou in mods/", x, by - 28, Theme.OK);
-            Ui.text(ms, "(sterge-l pe cel vechi).", x, by - 38, Theme.MUTED);
+            if (UpdateChecker.installArmed) {
+                Ui.text(ms, "Gata! Se instaleaza singur cand inchizi jocul.", x, by - 28, Theme.OK);
+                Ui.text(ms, "Jar-ul vechi se salveaza in flowcity-update/backup/.", x, by - 38, Theme.MUTED);
+            } else {
+                Ui.text(ms, "Descarcat in flowcity-update/. Pune-l tu in mods/ (sterge jar-ul vechi).", x, by - 28, Theme.WARN);
+            }
         } else if (!st.isEmpty()) {
             Ui.text(ms, Ui.clip(st, w), x, by - 26, st.startsWith("Eroare") ? Theme.BAD : Theme.MUTED);
         }
-        int bw = (w - 12) / 3;
-        button(ms, UpdateChecker.downloading ? "SE DESCARCA..." : "DESCARCA UPDATE", x, by, bw, 18, mx, my,
+        int bw = (w - 18) / 4;
+        button(ms, UpdateChecker.downloading ? "SE DESCARCA..." : "ACTUALIZEAZA", x, by, bw, 18, mx, my,
             avail && !UpdateChecker.downloading && !UpdateChecker.downloaded, Theme.OK, UpdateChecker::download);
         button(ms, "DESCHIDE FOLDER", x + bw + 6, by, bw, 18, mx, my, UpdateChecker.downloaded, Theme.ACCENT_DIM, () -> {
             java.io.File d = UpdateChecker.updateDir();
@@ -102,8 +106,13 @@ public final class UpdateScreen extends FlowScreen {
             java.io.File m = UpdateChecker.modsDir();
             if (m.isDirectory()) Util.getPlatform().openFile(m);
         });
-        button(ms, "INCHIDE", x + 2 * (bw + 6), by, bw, 18, mx, my, true, Theme.PANEL_3, this::onClose);
-        Ui.text(ms, "Descarcarea vine din GitHub-ul FlowCity. Modul nu se instaleaza singur.", x, py + ph - 16, Theme.FAINT);
+        ro.solarstudios.flowcity.menu.MenuConfig mc = ro.solarstudios.flowcity.menu.MenuConfig.get();
+        button(ms, mc.autoUpdate ? "AUTO: DA" : "AUTO: NU", x + 2 * (bw + 6), by, bw, 18, mx, my, true, mc.autoUpdate ? Theme.OK : Theme.PANEL_3, () -> {
+            mc.autoUpdate = !mc.autoUpdate;
+            mc.save();
+        });
+        button(ms, "INCHIDE", x + 3 * (bw + 6), by, bw, 18, mx, my, true, Theme.PANEL_3, this::onClose);
+        Ui.text(ms, "Descarcarea vine din GitHub-ul FlowCity (verificata cu suma de control).", x, py + ph - 16, Theme.FAINT);
     }
 
     private void card(GuiGraphics ms, int x, int y, int w, int h, String label, String value, int color) {
