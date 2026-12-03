@@ -70,6 +70,21 @@ categories:
       - {usage: ".trip", desc: "Resetează tripul mașinii pe care o conduci (doar cu modul)", perm: ""}
       - {usage: "/notificari [sterge]", desc: "Istoricul notificărilor tale", perm: ""}
 
+  - key: rp
+    title: "Roleplay"
+    icon: "✦"
+    color: "#C4B5FD"
+    to: "#8E80C9"
+    commands:
+      - {usage: "/me <acțiune>", desc: "Ce face personajul tău (chat în rază + balon deasupra capului)", perm: ""}
+      - {usage: "/do <descriere>", desc: "Descrie mediul sau ce se vede", perm: ""}
+      - {usage: "/try <acțiune>", desc: "Încerci ceva; norocul decide reușita", perm: ""}
+      - {usage: "/ame <acțiune>", desc: "Doar balon deasupra capului", perm: ""}
+      - {usage: "/ooc <text>", desc: "Chat local în afara rolului", perm: ""}
+      - {usage: "/dice [laturi]", desc: "Aruncă un zar", perm: ""}
+      - {usage: "/coin", desc: "Aruncă o monedă", perm: ""}
+      - {usage: "/rp spy", desc: "Staff: vezi mesajele RP de la orice distanță", perm: "flowcity.rp.spy"}
+
   - key: telefon
     title: "Telefon"
     icon: "☎"
