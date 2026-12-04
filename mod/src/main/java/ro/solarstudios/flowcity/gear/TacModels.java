@@ -1,5 +1,7 @@
 package ro.solarstudios.flowcity.gear;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -17,59 +19,50 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.FlowCity;
 
-/** Modelul 3D al vestelor tactice (client): cuburi suplimentare pe corp si umeri, peste scheletul HumanoidModel. */
+/** Modelele 3D ale vestelor (client): cuburile din TacCatalog pe corp si brate, peste scheletul HumanoidModel. */
 @Mod.EventBusSubscriber(modid = FlowCity.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TacModels {
+    private static final Map<String, ModelLayerLocation> LAYERS = new HashMap<>();
+    private static final Map<String, HumanoidModel<LivingEntity>> CACHE = new HashMap<>();
+
     private TacModels() {}
 
-    private static final ModelLayerLocation[] LAYERS = {
-        new ModelLayerLocation(new ResourceLocation(FlowCity.MODID, "tacvest_light"), "main"),
-        new ModelLayerLocation(new ResourceLocation(FlowCity.MODID, "tacvest_medium"), "main"),
-        new ModelLayerLocation(new ResourceLocation(FlowCity.MODID, "tacvest_heavy"), "main"),
-    };
-    private static final HumanoidModel<LivingEntity>[] CACHE = newCache();
-
-    @SuppressWarnings("unchecked")
-    private static HumanoidModel<LivingEntity>[] newCache() {
-        return new HumanoidModel[3];
+    private static ModelLayerLocation layer(String id) {
+        return LAYERS.computeIfAbsent(id, k -> new ModelLayerLocation(new ResourceLocation(FlowCity.MODID, k), "main"));
     }
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
-        for (int t = 0; t < LAYERS.length; t++) {
-            final int tier = t;
-            e.registerLayerDefinition(LAYERS[t], () -> definition(tier));
-        }
+        for (TacCatalog.Vest v : TacCatalog.VESTS) e.registerLayerDefinition(layer(v.id()), () -> definition(v));
     }
 
-    private static LayerDefinition definition(int tier) {
+    private static LayerDefinition definition(TacCatalog.Vest v) {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0f);
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
         root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9f, 12f, 0f));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9f, 12f, 0f));
-        root.addOrReplaceChild("body", cubes(tier, "body"), PartPose.ZERO);
-        root.addOrReplaceChild("right_arm", cubes(tier, "right_arm"), PartPose.offset(-5f, 2f, 0f));
-        root.addOrReplaceChild("left_arm", cubes(tier, "left_arm"), PartPose.offset(5f, 2f, 0f));
-        return LayerDefinition.create(mesh, TacLayouts.TEX, TacLayouts.TEX);
+        root.addOrReplaceChild("body", cubes(v, "body"), PartPose.ZERO);
+        root.addOrReplaceChild("right_arm", cubes(v, "right_arm"), PartPose.offset(-5f, 2f, 0f));
+        root.addOrReplaceChild("left_arm", cubes(v, "left_arm"), PartPose.offset(5f, 2f, 0f));
+        return LayerDefinition.create(mesh, TacCatalog.TEX, TacCatalog.TEX);
     }
 
-    private static CubeListBuilder cubes(int tier, String part) {
+    private static CubeListBuilder cubes(TacCatalog.Vest v, String part) {
         CubeListBuilder b = CubeListBuilder.create();
-        for (TacLayouts.Cube c : TacLayouts.TIERS[tier]) {
+        for (TacCatalog.Cube c : v.cubes()) {
             if (!c.part().equals(part)) continue;
             b.texOffs(c.u(), c.v()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.infl()));
         }
         return b;
     }
 
-    /** Modelul copt al unei trepte (0 usoara, 1 medie, 2 grea), cache-uit. */
-    public static HumanoidModel<?> model(int tier) {
-        HumanoidModel<LivingEntity> m = CACHE[tier];
+    public static HumanoidModel<?> model(String id) {
+        HumanoidModel<LivingEntity> m = CACHE.get(id);
         if (m == null) {
-            m = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(LAYERS[tier]));
-            CACHE[tier] = m;
+            m = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(layer(id)));
+            CACHE.put(id, m);
         }
         return m;
     }

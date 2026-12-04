@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genereaza addon-ul FlowCity Tactical Gear: logo-uri originale pe facțiuni (piept / spate / maneca / insigna), texturile
+"""Genereaza vestele tactice integrate in FlowCityCore (pachetul gear): logo-uri originale pe facțiuni (piept / spate / maneca / insigna), texturile
 modelelor 3D, iconitele, modelele de item, traducerile, catalogul Java (geometria fiecarei veste) si vests.yml pentru plugin.
 Tot ce e aici e desenat de la zero (nimic copiat din alte moduri/organizatii).
 Rulare:  python3 tools/gen_tactical.py   (din radacina repo-ului)"""
@@ -7,9 +7,9 @@ import json, math, os, random
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-ADDON = os.path.join(ROOT, "addon-tactical/src/main")
-RES = os.path.join(ADDON, "resources/assets/flowcitytactical")
-JAVA = os.path.join(ADDON, "java/ro/solarstudios/flowcity/tactical/TCatalog.java")
+CORE = os.path.join(ROOT, "mod/src/main")
+RES = os.path.join(CORE, "resources/assets/flowcitycore")
+JAVA = os.path.join(CORE, "java/ro/solarstudios/flowcity/gear/TacCatalog.java")
 PLUGIN_YML = os.path.join(ROOT, "plugin/src/main/resources/vests.yml")
 FC_LOGO = os.path.join(ROOT, "mod/src/main/resources/assets/flowcitycore/textures/gui/logo.png")
 TEX, S = 128, 8
@@ -141,28 +141,26 @@ BLK, NAVY, RED, ORG, KHK, OLV, GRY = (30, 32, 38), (26, 38, 70), (150, 26, 32), 
 V = [
     ("police_patrol", "police", "Vesta Poliție Patrulă", "Police Patrol Vest", "STANDARD", shp("small", False, 2, True, hivis=True, buckle=True), BLK, NAVY, "POLICE", "PATROL UNIT", (240, 240, 244)),
     ("police_officer", "police", "Vesta Poliție Ofițer", "Police Officer Vest", "STANDARD", shp("small", True, 3, True), BLK, NAVY, "POLICE", "OFFICER", (240, 240, 244)),
+    ("police_tactical", "police", "Vesta Poliție Tactical", "Police Tactical Vest", "STANDARD", shp("small", True, 4, True, True), (26, 28, 32), (44, 52, 70), "POLICE", "TACTICAL", (240, 240, 244)),
     ("police_swat", "police", "Vesta Poliție SWAT", "Police SWAT Vest", "HEAVY", shp("big", True, 4, True, True, True, groin=True), (22, 24, 28), (44, 48, 56), "SWAT", "FLOWCITY SWAT", (240, 240, 244)),
     ("police_traffic", "police", "Vesta Poliție Trafic", "Police Traffic Vest", "LIGHT", shp("none", False, 2, True, hivis=True, buckle=True), (34, 44, 74), (240, 200, 40), "POLICE", "TRAFFIC UNIT", (250, 214, 60)),
     ("police_command", "police", "Vesta Poliție Comandă", "Police Command Vest", "SPECIAL", shp("small", True, 2, True, collar=True), (20, 22, 28), (200, 160, 62), "COMMAND", "FLOWCITY COMMAND", (226, 188, 84)),
-    ("ems_basic", "ems", "Vesta EMS Basic", "EMS Basic Vest", "STANDARD", shp("none", True, 3, False, hivis=True), RED, BLK, "EMS", "FLOWCITY EMS", (244, 244, 246)),
-    ("ems_paramedic", "ems", "Vesta EMS Paramedic", "EMS Paramedic Vest", "STANDARD", shp("none", True, 4, True, hivis=True, cargo=False), (26, 28, 34), RED, "PARAMEDIC", "FLOWCITY EMS", (244, 244, 246)),
+    ("ems_basic", "ems", "Vesta EMS Basic", "EMS Basic Vest", "LIGHT", shp("none", True, 3, False, hivis=True), RED, BLK, "EMS", "FLOWCITY EMS", (244, 244, 246)),
+    ("ems_paramedic", "ems", "Vesta EMS Paramedic", "EMS Paramedic Vest", "STANDARD", shp("none", True, 4, True, hivis=True), (26, 28, 34), RED, "PARAMEDIC", "FLOWCITY EMS", (244, 244, 246)),
+    ("ems_advanced", "ems", "Vesta EMS Advanced", "EMS Advanced Vest", "STANDARD", shp("none", True, 2, True, hivis=True, cargo=True), (36, 24, 28), (190, 34, 44), "EMS", "ADVANCED", (244, 244, 246)),
     ("ems_command", "ems", "Vesta EMS Comandă", "EMS Command Vest", "SPECIAL", shp("none", True, 2, True, collar=True, hivis=True), (22, 22, 28), (170, 30, 40), "EMS COMMAND", "FLOWCITY EMS", (226, 188, 84)),
+    ("fire_firefighter", "fire", "Vesta Pompier", "Firefighter Vest", "STANDARD", shp("none", True, 3, False, hivis=True), (32, 30, 32), ORG, "FIREFIGHTER", "FLOWCITY FIRE", (246, 140, 40)),
     ("fire_rescue", "fire", "Vesta Pompieri Rescue", "Fire Rescue Vest", "STANDARD", shp("none", True, 2, True, hivis=True), ORG, BLK, "FIRE RESCUE", "FLOWCITY FIRE", (24, 24, 28)),
-    ("fire_department", "fire", "Vesta Pompieri Department", "Fire Department Vest", "STANDARD", shp("none", True, 3, False, pads=False, hivis=True), (32, 30, 32), ORG, "FIRE DEPT", "FLOWCITY FIRE", (246, 140, 40)),
     ("fire_command", "fire", "Vesta Pompieri Comandă", "Fire Command Vest", "SPECIAL", shp("none", True, 2, True, collar=True, hivis=True), (24, 22, 24), ORG, "FIRE COMMAND", "FLOWCITY FIRE", (226, 188, 84)),
-    ("fire_rescue_unit", "fire", "Vesta Pompieri Rescue Unit", "Rescue Unit Vest", "HEAVY", shp("big", True, 3, True, True, True, groin=True, hivis=True), (190, 84, 18), BLK, "RESCUE UNIT", "FLOWCITY FIRE", (24, 24, 28)),
-    ("security_flowcity", "security", "Vesta FlowCity Security", "FlowCity Security Vest", "STANDARD", shp("small", True, 3, True), (22, 22, 26), GOLD, "SECURITY", "FLOWCITY", (226, 188, 84)),
+    ("security_vest", "security", "Vesta Security", "Security Vest", "STANDARD", shp("small", True, 3, True), (22, 22, 26), GOLD, "SECURITY", "FLOWCITY", (226, 188, 84)),
     ("security_private", "security", "Vesta Private Security", "Private Security Vest", "LIGHT", shp("none", False, 2, False), (30, 32, 38), (120, 124, 132), "SECURITY", "PRIVATE", (240, 240, 244)),
     ("security_supervisor", "security", "Vesta Security Supervisor", "Security Supervisor Vest", "SPECIAL", shp("small", True, 2, True, collar=True), (18, 18, 22), GOLD, "SUPERVISOR", "FLOWCITY SECURITY", (226, 188, 84)),
-    ("security_event", "security", "Vesta Event Security", "Event Security Vest", "LIGHT", shp("none", False, 1, True, hivis=True), (230, 200, 40), BLK, "EVENT", "SECURITY", (24, 24, 28)),
-    ("mechanic_flowcity", "mechanic", "Vesta FlowCity Mechanic", "FlowCity Mechanic Vest", "LIGHT", shp("none", False, 0, False, cargo=True, badge=False), (48, 54, 64), ORG, "MECHANIC", "FLOWCITY", (244, 244, 246)),
-    ("mechanic_workshop", "mechanic", "Vesta Workshop Crew", "Workshop Crew Vest", "LIGHT", shp("none", False, 0, False, cargo=True, badge=False), (200, 94, 20), BLK, "WORKSHOP", "CREW", (24, 24, 28)),
-    ("mechanic_technician", "mechanic", "Vesta Service Technician", "Service Technician Vest", "LIGHT", shp("none", False, 2, False, cargo=False, badge=False), (62, 76, 98), (232, 132, 30), "SERVICE", "TECHNICIAN", (244, 244, 246)),
     ("civil_tactical", "civil", "Vesta Tactical Black", "Tactical Black Vest", "STANDARD", shp("small", True, 3, False, badge=False, sleeve=False), (26, 28, 32), (46, 50, 58), "FLOWCITY", "TACTICAL", (200, 206, 214)),
     ("civil_urban", "civil", "Vesta Urban", "Urban Vest", "LIGHT", shp("none", False, 0, False, badge=False, sleeve=False, cargo=True), GRY, (60, 64, 72), "FLOWCITY", "URBAN", (230, 232, 238)),
     ("civil_utility", "civil", "Vesta Utility", "Utility Vest", "STANDARD", shp("none", True, 2, False, badge=False, sleeve=False, cargo=True), KHK, (86, 76, 52), "FLOWCITY", "UTILITY", (40, 36, 26)),
     ("civil_outdoor", "civil", "Vesta Outdoor", "Outdoor Vest", "LIGHT", shp("none", False, 1, False, badge=False, sleeve=False, cargo=True), OLV, (44, 56, 38), "FLOWCITY", "OUTDOOR", (226, 230, 210)),
 ]
+V = [("vest_" + v[0],) + v[1:] for v in V]  # id-ul itemului: flowcitycore:vest_<nume>
 TIERS = ["LIGHT", "STANDARD", "HEAVY", "SPECIAL"]
 SHELL_INFL = {"LIGHT": 0.30, "STANDARD": 0.42, "HEAVY": 0.58, "SPECIAL": 0.48}
 
@@ -346,9 +344,9 @@ def jstr(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 def java(cat):
-    L = ["package ro.solarstudios.flowcity.tactical;", "",
+    L = ["package ro.solarstudios.flowcity.gear;", "",
          "/** GENERAT de tools/gen_tactical.py - nu edita de mana. Geometria 3D a fiecarei veste (cuburi pe partile corpului). */",
-         "public final class TCatalog {", "    private TCatalog() {}", "",
+         "public final class TacCatalog {", "    private TacCatalog() {}", "",
          "    public static final int TEX = %d;" % TEX, "",
          "    public record Cube(String part, int u, int v, float x, float y, float z, int w, int h, int d, float infl) {}", "",
          "    public record Vest(String id, String faction, String tier, String nameRo, String nameEn, Cube[] cubes) {}", "",
@@ -367,28 +365,37 @@ def java(cat):
 def lang(ro, en):
     for code, d in (("ro_ro", ro), ("en_us", en)):
         p = os.path.join(RES, "lang/%s.json" % code)
-        json.dump(d, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        cur = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+        cur = {k: v for k, v in cur.items() if not k.startswith("item.flowcitycore.vest_")}
+        cur.update(d)
+        json.dump(cur, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        open(p, "a").write("\n")
 
 def yml(cat):
     L = ["# FlowCity Tactical Gear - vestele si accesul la ele (generat de tools/gen_tactical.py, apoi editezi liber).",
          "# Un fisier existent pe server NU se suprascrie; sterge-l ca sa primesti unul nou.",
          "#",
-         "# faction:  etichetă. permissions: oricare dintre ele deschide vesta. jobs: id-uri FlowCity Jobs (în tură).",
+         "# faction:  etichetă. min-rank: gradul MDT minim (1 Recrut, 2-3 Ofițer, 4-5 Supervizor, 6 Comandă); 0 = fără cerință. permissions: oricare dintre ele deschide vesta. jobs: id-uri FlowCity Jobs (în tură).",
          "# Lista goală = vesta liberă pentru oricine (vestele civile).",
          "# enabled: false ascunde vesta din /tgear si o scoate de pe jucator.", "", "vests:"]
     perms = {"police": ["flowcity.politie.officer"], "ems": ["flowcity.ems.officer"], "fire": ["flowcity.fire.officer"], "security": ["flowcity.security"], "mechanic": ["flowcity.mechanic"], "civil": []}
     jobs = {"police": ["police"], "ems": ["doctor"], "fire": ["fire"], "security": [], "mechanic": ["mechanic"], "civil": []}
     extra = {"police_command": ["flowcity.tactical.command"], "police_swat": ["flowcity.tactical.swat"], "ems_command": ["flowcity.tactical.command"],
-             "fire_command": ["flowcity.tactical.command"], "security_supervisor": ["flowcity.tactical.supervisor"]}
+             "fire_command": ["flowcity.tactical.command"], "security_supervisor": ["flowcity.tactical.supervisor"],
+             "ems_paramedic": ["flowcity.tactical.paramedic"], "ems_advanced": ["flowcity.tactical.paramedic"]}
+    # grad MDT minim (1 Recrut .. 6 Comanda), doar la vestele de politie; 0 = fara cerinta
+    rank = {"police_patrol": 1, "police_traffic": 1, "police_officer": 2, "police_tactical": 4, "police_command": 6}
     for vest in cat:
         vid, fac, ro, en, tier = vest[:5]
         L.append("  %s:" % vid)
         L.append("    enabled: true")
         L.append("    faction: %s" % fac)
         L.append("    tier: %s" % tier)
-        pm = extra.get(vid) or perms[fac]
+        key = vid[5:]
+        pm = extra.get(key) or perms[fac]
+        L.append("    min-rank: %d" % rank.get(key, 0))
         L.append("    permissions: [%s]" % ", ".join(pm))
-        L.append("    jobs: [%s]" % ", ".join(jobs[fac] if vid not in extra else []))
+        L.append("    jobs: [%s]" % ", ".join(jobs[fac] if key not in extra else []))
     L.append("")
     open(PLUGIN_YML, "w", encoding="utf-8").write("\n".join(L))
 
@@ -397,14 +404,14 @@ def main():
         os.makedirs(os.path.join(RES, sub), exist_ok=True)
     os.makedirs(os.path.dirname(JAVA), exist_ok=True)
     em = save_logos()
-    ro, en = {"itemGroup.flowcitytactical": "FlowCity Tactical Gear"}, {"itemGroup.flowcitytactical": "FlowCity Tactical Gear"}
+    ro, en = {}, {}
     for vest in V:
         vid = vest[0]
         build_texture(vest, em).save(os.path.join(RES, "textures/models/armor", vid + ".png"))
         build_icon(vest, em).save(os.path.join(RES, "textures/item", vid + ".png"))
-        json.dump({"parent": "item/generated", "textures": {"layer0": "flowcitytactical:item/" + vid}}, open(os.path.join(RES, "models/item", vid + ".json"), "w"), indent=2)
-        ro["item.flowcitytactical." + vid] = vest[2]
-        en["item.flowcitytactical." + vid] = vest[3]
+        json.dump({"parent": "item/generated", "textures": {"layer0": "flowcitycore:item/" + vid}}, open(os.path.join(RES, "models/item", vid + ".json"), "w"), indent=2)
+        ro["item.flowcitycore." + vid] = vest[2]
+        en["item.flowcitycore." + vid] = vest[3]
     lang(ro, en)
     java(V)
     yml(V)

@@ -17,6 +17,7 @@ public class FlowCity {
 
     public FlowCity() {
         ro.solarstudios.flowcity.content.ModContent.register();
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ro.solarstudios.flowcity.gear.TacConfig.SPEC, "flowcity-vests.toml");
         ro.solarstudios.flowcity.cars.CarsNet.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.CarsServer.Events());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.FuelPumps.PumpEvents());

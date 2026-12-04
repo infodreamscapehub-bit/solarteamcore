@@ -15,77 +15,39 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import ro.solarstudios.flowcity.FlowCity;
 
-/** Vesta tactica FlowCity (slot piept): 3 trepte de protectie, model 3D propriu pe client. */
+/** Vesta FlowCity (slot piept) cu model 3D propriu; protectia vine din categoria de gameplay (flowcity-tactical.toml). */
 public final class TacVestItem extends ArmorItem {
-    /** Materialele celor trei trepte: usoara, medie, grea. */
-    private enum Mat implements ArmorMaterial {
-        LIGHT(3, 0f, 0f, 180), MEDIUM(5, 1f, 0f, 330), HEAVY(7, 2f, 0.1f, 520);
+    private static final class Mat implements ArmorMaterial {
+        private final int t;
 
-        private final int defense;
-        private final float toughness;
-        private final float knockback;
-        private final int durability;
-
-        Mat(int defense, float toughness, float knockback, int durability) {
-            this.defense = defense;
-            this.toughness = toughness;
-            this.knockback = knockback;
-            this.durability = durability;
+        Mat(int t) {
+            this.t = t;
         }
 
-        @Override
-        public int getDurabilityForType(ArmorItem.Type type) {
-            return durability;
-        }
-
-        @Override
-        public int getDefenseForType(ArmorItem.Type type) {
-            return type == ArmorItem.Type.CHESTPLATE ? defense : 0;
-        }
-
-        @Override
-        public int getEnchantmentValue() {
-            return 5;
-        }
-
-        @Override
-        public SoundEvent getEquipSound() {
-            return SoundEvents.ARMOR_EQUIP_LEATHER;
-        }
-
-        @Override
-        public Ingredient getRepairIngredient() {
-            return Ingredient.EMPTY;
-        }
-
-        @Override
-        public String getName() {
-            return FlowCity.MODID + ":tacvest";
-        }
-
-        @Override
-        public float getToughness() {
-            return toughness;
-        }
-
-        @Override
-        public float getKnockbackResistance() {
-            return knockback;
-        }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return TacConfig.durability(t); }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? TacConfig.defense(t) : 0; }
+        @Override public int getEnchantmentValue() { return 0; }
+        @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.EMPTY; }
+        @Override public String getName() { return FlowCity.MODID + ":vest"; }
+        @Override public float getToughness() { return TacConfig.toughness(t); }
+        @Override public float getKnockbackResistance() { return TacConfig.knockback(t); }
     }
 
-    private final int tier;
-    private final String id;
+    private final TacCatalog.Vest vest;
 
-    public TacVestItem(int tier, String id) {
-        super(Mat.values()[tier], ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1));
-        this.tier = tier;
-        this.id = id;
+    public TacVestItem(TacCatalog.Vest vest) {
+        super(new Mat(TacConfig.tierIndex(vest.tier())), ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1));
+        this.vest = vest;
+    }
+
+    public TacCatalog.Vest vest() {
+        return vest;
     }
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return FlowCity.MODID + ":textures/models/armor/" + id + ".png";
+        return FlowCity.MODID + ":textures/models/armor/" + vest.id() + ".png";
     }
 
     @Override
@@ -93,7 +55,7 @@ public final class TacVestItem extends ArmorItem {
         consumer.accept(new IClientItemExtensions() {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-                return TacModels.model(tier);
+                return TacModels.model(vest.id());
             }
         });
     }

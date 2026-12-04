@@ -1,146 +1,148 @@
 # FlowCity Tactical Gear - vestele si accesul la ele (generat de tools/gen_tactical.py, apoi editezi liber).
 # Un fisier existent pe server NU se suprascrie; sterge-l ca sa primesti unul nou.
 #
-# faction:  etichetă. permissions: oricare dintre ele deschide vesta. jobs: id-uri FlowCity Jobs (în tură).
+# faction:  etichetă. min-rank: gradul MDT minim (1 Recrut, 2-3 Ofițer, 4-5 Supervizor, 6 Comandă); 0 = fără cerință. permissions: oricare dintre ele deschide vesta. jobs: id-uri FlowCity Jobs (în tură).
 # Lista goală = vesta liberă pentru oricine (vestele civile).
 # enabled: false ascunde vesta din /tgear si o scoate de pe jucator.
 
 vests:
-  police_patrol:
+  vest_police_patrol:
     enabled: true
     faction: police
     tier: STANDARD
+    min-rank: 1
     permissions: [flowcity.politie.officer]
     jobs: [police]
-  police_officer:
+  vest_police_officer:
     enabled: true
     faction: police
     tier: STANDARD
+    min-rank: 2
     permissions: [flowcity.politie.officer]
     jobs: [police]
-  police_swat:
+  vest_police_tactical:
+    enabled: true
+    faction: police
+    tier: STANDARD
+    min-rank: 4
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+  vest_police_swat:
     enabled: true
     faction: police
     tier: HEAVY
+    min-rank: 0
     permissions: [flowcity.tactical.swat]
     jobs: []
-  police_traffic:
+  vest_police_traffic:
     enabled: true
     faction: police
     tier: LIGHT
+    min-rank: 1
     permissions: [flowcity.politie.officer]
     jobs: [police]
-  police_command:
+  vest_police_command:
     enabled: true
     faction: police
     tier: SPECIAL
+    min-rank: 6
     permissions: [flowcity.tactical.command]
     jobs: []
-  ems_basic:
+  vest_ems_basic:
+    enabled: true
+    faction: ems
+    tier: LIGHT
+    min-rank: 0
+    permissions: [flowcity.ems.officer]
+    jobs: [doctor]
+  vest_ems_paramedic:
     enabled: true
     faction: ems
     tier: STANDARD
-    permissions: [flowcity.ems.officer]
-    jobs: [doctor]
-  ems_paramedic:
+    min-rank: 0
+    permissions: [flowcity.tactical.paramedic]
+    jobs: []
+  vest_ems_advanced:
     enabled: true
     faction: ems
     tier: STANDARD
-    permissions: [flowcity.ems.officer]
-    jobs: [doctor]
-  ems_command:
+    min-rank: 0
+    permissions: [flowcity.tactical.paramedic]
+    jobs: []
+  vest_ems_command:
     enabled: true
     faction: ems
     tier: SPECIAL
+    min-rank: 0
     permissions: [flowcity.tactical.command]
     jobs: []
-  fire_rescue:
+  vest_fire_firefighter:
     enabled: true
     faction: fire
     tier: STANDARD
+    min-rank: 0
     permissions: [flowcity.fire.officer]
     jobs: [fire]
-  fire_department:
+  vest_fire_rescue:
     enabled: true
     faction: fire
     tier: STANDARD
+    min-rank: 0
     permissions: [flowcity.fire.officer]
     jobs: [fire]
-  fire_command:
+  vest_fire_command:
     enabled: true
     faction: fire
     tier: SPECIAL
+    min-rank: 0
     permissions: [flowcity.tactical.command]
     jobs: []
-  fire_rescue_unit:
-    enabled: true
-    faction: fire
-    tier: HEAVY
-    permissions: [flowcity.fire.officer]
-    jobs: [fire]
-  security_flowcity:
+  vest_security_vest:
     enabled: true
     faction: security
     tier: STANDARD
+    min-rank: 0
     permissions: [flowcity.security]
     jobs: []
-  security_private:
+  vest_security_private:
     enabled: true
     faction: security
     tier: LIGHT
+    min-rank: 0
     permissions: [flowcity.security]
     jobs: []
-  security_supervisor:
+  vest_security_supervisor:
     enabled: true
     faction: security
     tier: SPECIAL
+    min-rank: 0
     permissions: [flowcity.tactical.supervisor]
     jobs: []
-  security_event:
-    enabled: true
-    faction: security
-    tier: LIGHT
-    permissions: [flowcity.security]
-    jobs: []
-  mechanic_flowcity:
-    enabled: true
-    faction: mechanic
-    tier: LIGHT
-    permissions: [flowcity.mechanic]
-    jobs: [mechanic]
-  mechanic_workshop:
-    enabled: true
-    faction: mechanic
-    tier: LIGHT
-    permissions: [flowcity.mechanic]
-    jobs: [mechanic]
-  mechanic_technician:
-    enabled: true
-    faction: mechanic
-    tier: LIGHT
-    permissions: [flowcity.mechanic]
-    jobs: [mechanic]
-  civil_tactical:
+  vest_civil_tactical:
     enabled: true
     faction: civil
     tier: STANDARD
+    min-rank: 0
     permissions: []
     jobs: []
-  civil_urban:
+  vest_civil_urban:
     enabled: true
     faction: civil
     tier: LIGHT
+    min-rank: 0
     permissions: []
     jobs: []
-  civil_utility:
+  vest_civil_utility:
     enabled: true
     faction: civil
     tier: STANDARD
+    min-rank: 0
     permissions: []
     jobs: []
-  civil_outdoor:
+  vest_civil_outdoor:
     enabled: true
     faction: civil
     tier: LIGHT
+    min-rank: 0
     permissions: []
     jobs: []

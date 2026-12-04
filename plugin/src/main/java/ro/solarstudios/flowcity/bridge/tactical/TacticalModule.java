@@ -30,23 +30,25 @@ import ro.solarstudios.flowcity.bridge.core.Commands;
 import ro.solarstudios.flowcity.bridge.core.ModConfig;
 import ro.solarstudios.flowcity.bridge.fjobs.FJobsModule;
 import ro.solarstudios.flowcity.bridge.items.Rules;
+import ro.solarstudios.flowcity.bridge.mdt.MdtModule;
 import ro.solarstudios.flowcity.bridge.module.JsonModule;
 
 /**
- * Acces la vestele FlowCity Tactical Gear (addon-ul flowcitytactical): un jucator neautorizat nu poate echipa o vesta
+ * Acces la vestele FlowCity Tactical Gear (item din FlowCityCore): un jucator neautorizat nu poate echipa o vesta
  * oficiala (permisiune sau job FlowCity Jobs in tura, din vests.yml). Verificarea e facuta pe server: la click in
  * inventar, la click-dreapta cu vesta in mana si, ca plasa de siguranta, periodic pe vesta deja purtata (dispenser,
  * alte pluginuri). Comenzi: /tgear (lista), /tgear give, /tgear reload, jurnal de distribuire in tactical/log.tsv.
  * Protectia/durabilitatea sunt in modul (flowcity-tactical.toml), nu aici.
  */
 public final class TacticalModule extends JsonModule {
-    private static final String PREFIX = "FLOWCITYTACTICAL_";
+    private static final String PREFIX = "FLOWCITYCORE_";
 
     private static final class Vest {
         String id;
         boolean enabled;
         String faction;
         String tier;
+        int minRank;
         List<String> perms = new ArrayList<>();
         List<String> jobs = new ArrayList<>();
     }
@@ -147,6 +149,7 @@ public final class TacticalModule extends JsonModule {
                 x.enabled = s.getBoolean("enabled", true) && cfg.getBoolean("categories." + s.getString("faction", "civil"), true);
                 x.faction = s.getString("faction", "civil");
                 x.tier = s.getString("tier", "STANDARD");
+                x.minRank = s.getInt("min-rank", 0);
                 x.perms = new ArrayList<>(s.getStringList("permissions"));
                 x.jobs = new ArrayList<>(s.getStringList("jobs"));
                 vests.put(id, x);
@@ -156,7 +159,7 @@ public final class TacticalModule extends JsonModule {
             }
         }
         if (missing > 0) {
-            plugin.getLogger().info("Tactical Gear: " + missing + " vesta/veste nu au item pe server (addon-ul flowcitytactical nu e instalat?).");
+            plugin.getLogger().info("Tactical Gear: " + missing + " vesta/veste nu au item pe server (FlowCityCore vechi pe server?).");
         }
         if (sweep != null) sweep.cancel();
         int ticks = Math.max(20, cfg.getInt("sweep-ticks", 40));
@@ -173,6 +176,10 @@ public final class TacticalModule extends JsonModule {
         if (!cfg.getBoolean("enabled", true)) return true;
         if (p.hasPermission("flowcity.tactical.bypass")) return true;
         if (!v.enabled) return false;
+        if (v.minRank > 0) {
+            MdtModule mdt = MdtModule.instance;
+            if (mdt == null || mdt.kitRank(p.getUniqueId()) < v.minRank) return false;
+        }
         if (v.perms.isEmpty() && v.jobs.isEmpty()) return true;
         if (Rules.hasAny(p::hasPermission, v.perms)) return true;
         if (!v.jobs.isEmpty()) {
@@ -256,7 +263,7 @@ public final class TacticalModule extends JsonModule {
         }
         Material m = Material.matchMaterial(PREFIX + v.id.toUpperCase(Locale.ROOT));
         if (m == null) {
-            s.sendMessage(color("&cItemul nu există pe server (addon-ul flowcitytactical lipsește)."));
+            s.sendMessage(color("&cItemul nu există pe server (FlowCityCore pe server nu are vestele)."));
             return;
         }
         Map<Integer, ItemStack> left = t.getInventory().addItem(new ItemStack(m));
