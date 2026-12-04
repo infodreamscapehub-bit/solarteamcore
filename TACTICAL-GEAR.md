@@ -19,8 +19,17 @@ Un neautorizat nu o poate echipa (click în inventar, shift-click, click-dreapta
 Comenzi: `/tgear` (ce poți purta), `/tgear give <jucător> <vestă>`, `/tgear reload`; jurnal de distribuire în `plugins/FlowCityBridge/tactical/log.tsv`.
 Kituri: itemele sunt iteme reale de registru, deci se adaugă în FAdmin → Kituri → căutare în registru (`flowcitycore:vest_...`).
 
-## Ce NU e încă făcut (din specificația completă)
-Personalizare modulară (patch cu nume/grad/număr validat de server), modul „TACTICAL GEAR” în FAdmin cu preview, editor de logo-uri/patch-uri, fișierele separate `vest-permissions/protection/customization.yml` (acum: `vests.yml` + `tactical-gear.yml` + toml-ul), uzură/stare pe vestă (acum doar durabilitatea vanilla), mesaje Common dedicate (echipare/scoatere/sincronizare), adaptor de damage pentru TaCZ, greutate virtuală.
+## Uzură (stare)
+Vesta se uzează din durabilitate (vanilla, la damage normal). Sub `WEAR.startRatio` (implicit 75%) din durabilitate protecția scade liniar până la `minFactor` (40%) la 0%; tooltip-ul arată starea (Nouă / Bună / Uzată / Deteriorată / Critică), protecția efectivă și reducerea la gloanțe.
+
+## TaCZ (adaptor, fără să atingă codul lui)
+Citit din sursa TaCZ 1.20.1: TaCZ are atributul `tacz:tacz.bullet_resistance` (0..1) pe care îl aplică singur la `LivingHurtEvent` pentru damage din tag-ul `tacz:bullets`. Vesta pune acest atribut (valoarea `bulletResistance` a categoriei, scalată cu uzura), deci protejează de gloanțele TaCZ fără cod TaCZ în mod. În plus, gloanțele `bullet_ignore_armor` nu uzează armura vanilla, așa că adaptorul `TacDamage` uzează vesta (1 durabilitate la fiecare `bypassDivisor` damage). Nu face nimic pentru alte tipuri de damage și nu verifică zona lovită (cap/trunchi): reducerea se aplică oricărui glonț. Dacă TaCZ nu e instalat, partea de gloanțe se omite singură.
+
+## FAdmin > Tactical Gear (grupul „Roleplay systems”, permisiunea `flowcity.tactical.admin` / OP)
+Trei file: **VESTE** (listă cu previzualizare, activare, grad MDT minim, permisiuni, joburi, distribuire către un jucător online), **PROTECȚIE** (defense / toughness / knockback / durabilitate / gloanțe TaCZ pe categorie, uzură, TaCZ; scrie `config/flowcity-vests.toml`, Forge îl reciteste singur, durabilitatea cere repornire) și **ISTORIC** (ultimele distribuiri). Salvarea unei vești rescrie `vests.yml` (comentariile din fișier se pierd).
+
+## Ce NU e încă făcut
+Personalizare modulară (patch cu nume/grad/număr validat de server), editor de logo-uri/patch-uri din joc, mesajele Common dedicate (echipare/scoatere/sincronizare), fișierele separate `vest-permissions/protection/customization.yml`, greutate virtuală.
 
 ## Netestat în joc
-CI verifică doar compilarea. Neverificat: aspectul modelelor pe personaj (proporții, suprapuneri între buzunare/plăci/insignă), emblemele pe mâneci, prima persoană, skin-uri cu mâneci late (slim), blocarea echipării în inventar pe Arclight, `/tgear give`. Numele materialului itemului pe Arclight/Mohist se presupune `FLOWCITYCORE_VEST_<ID>`; dacă `/tgear give` zice „itemul nu există”, vezi numele din consolă și spune-mi.
+CI verifică doar compilarea. Neverificat: ecranul FAdmin (aranjarea câmpurilor), scrierea/recitirea toml-ului, atributul TaCZ pe vesta purtată (`/attribute` pe tine ca să vezi `tacz:tacz.bullet_resistance`), scăderea protecției cu uzura, aspectul modelelor pe personaj (proporții, suprapuneri între buzunare/plăci/insignă), emblemele pe mâneci, prima persoană, skin-uri cu mâneci late (slim), blocarea echipării în inventar pe Arclight, `/tgear give`. Numele materialului itemului pe Arclight/Mohist se presupune `FLOWCITYCORE_VEST_<ID>`; dacă `/tgear give` zice „itemul nu există”, vezi numele din consolă și spune-mi.

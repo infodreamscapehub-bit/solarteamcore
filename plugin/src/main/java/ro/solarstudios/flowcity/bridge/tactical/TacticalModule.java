@@ -1,6 +1,10 @@
 package ro.solarstudios.flowcity.bridge.tactical;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -107,6 +111,18 @@ public final class TacticalModule extends JsonModule {
             Commands.permission("flowcity.tactical." + p, "Acces la vestele " + p, PermissionDefault.FALSE);
         }
         load();
+        on("adm.get", (p, d) -> {
+            if (admin(p)) sendState(p);
+        });
+        on("adm.save", (p, d) -> {
+            if (admin(p)) saveVest(p, d);
+        });
+        on("adm.give", (p, d) -> {
+            if (admin(p)) giveFromGui(p, d);
+        });
+        on("adm.prot", (p, d) -> {
+            if (admin(p)) saveProtection(p, d);
+        });
         plugin.getServer().getPluginManager().registerEvents(listener, plugin);
         Commands.register(plugin, "tgear", "flowcity.tactical.use", (s, c, l, a) -> {
             command(s, a);
@@ -284,5 +300,215 @@ public final class TacticalModule extends JsonModule {
 
     private static String color(String s) {
         return ChatColor.translateAlternateColorCodes('&', s);
+    }
+
+    // ------------------------------------------------------------------ FAdmin > Tactical Gear (GUI)
+
+    private static final String[] TIERS = {"LIGHT", "STANDARD", "HEAVY", "SPECIAL"};
+    private static final int[] D_DEF = {2, 4, 6, 5};
+    private static final double[] D_TOUGH = {0, 0.5, 2, 1};
+    private static final double[] D_KB = {0, 0, 0.1, 0};
+    private static final int[] D_DUR = {200, 350, 550, 450};
+    private static final double[] D_BULLET = {0.10, 0.25, 0.45, 0.35};
+
+    private boolean admin(Player p) {
+        if (p.hasPermission("flowcity.tactical.admin")) return true;
+        result(p, false, "Nu ai permisiunea flowcity.tactical.admin.");
+        return false;
+    }
+
+    private void result(Player p, boolean ok, String msg) {
+        JsonObject o = new JsonObject();
+        o.addProperty("ok", ok);
+        o.addProperty("msg", msg);
+        send(p, "adm.result", o);
+    }
+
+    private File toml() {
+        return new File("config", "flowcity-vests.toml");
+    }
+
+    /** Citeste valorile din toml-ul modului (cheie simpla, sectiuni [LIGHT]...). Lipsa = valoarea implicita. */
+    private Map<String, String> readToml() {
+        Map<String, String> m = new HashMap<>();
+        File f = toml();
+        if (!f.isFile()) return m;
+        try {
+            String sec = "";
+            for (String line : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
+                String t = line.trim();
+                if (t.startsWith("#") || t.isEmpty()) continue;
+                if (t.startsWith("[") && t.endsWith("]")) {
+                    sec = t.substring(1, t.length() - 1).trim();
+                    continue;
+                }
+                int eq = t.indexOf('=');
+                if (eq > 0) m.put(sec + "." + t.substring(0, eq).trim(), t.substring(eq + 1).trim());
+            }
+        } catch (IOException ignore) {
+            // raman valorile implicite
+        }
+        return m;
+    }
+
+    private static double dbl(Map<String, String> m, String k, double def) {
+        try {
+            return Double.parseDouble(m.getOrDefault(k, String.valueOf(def)));
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    private static boolean bool(Map<String, String> m, String k, boolean def) {
+        String v = m.get(k);
+        return v == null ? def : v.equalsIgnoreCase("true");
+    }
+
+    private void sendState(Player p) {
+        JsonObject o = new JsonObject();
+        JsonArray va = new JsonArray();
+        for (Vest v : vests.values()) {
+            JsonObject j = new JsonObject();
+            j.addProperty("id", v.id);
+            j.addProperty("enabled", v.enabled);
+            j.addProperty("faction", v.faction);
+            j.addProperty("tier", v.tier);
+            j.addProperty("minRank", v.minRank);
+            j.addProperty("perms", String.join(",", v.perms));
+            j.addProperty("jobs", String.join(",", v.jobs));
+            va.add(j);
+        }
+        o.add("vests", va);
+        Map<String, String> m = readToml();
+        JsonArray ta = new JsonArray();
+        for (int i = 0; i < 4; i++) {
+            JsonObject t = new JsonObject();
+            t.addProperty("name", TIERS[i]);
+            t.addProperty("defense", (int) dbl(m, TIERS[i] + ".defense", D_DEF[i]));
+            t.addProperty("toughness", dbl(m, TIERS[i] + ".toughness", D_TOUGH[i]));
+            t.addProperty("knockback", dbl(m, TIERS[i] + ".knockbackResistance", D_KB[i]));
+            t.addProperty("durability", (int) dbl(m, TIERS[i] + ".durability", D_DUR[i]));
+            t.addProperty("bullet", dbl(m, TIERS[i] + ".bulletResistance", D_BULLET[i]));
+            ta.add(t);
+        }
+        o.add("tiers", ta);
+        o.addProperty("wearOn", bool(m, "WEAR.enabled", true));
+        o.addProperty("wearStart", dbl(m, "WEAR.startRatio", 0.75));
+        o.addProperty("wearMin", dbl(m, "WEAR.minFactor", 0.4));
+        o.addProperty("wearDiv", dbl(m, "WEAR.bypassDivisor", 4.0));
+        o.addProperty("taczOn", bool(m, "TACZ.enabled", true));
+        o.addProperty("tomlOk", toml().isFile());
+        o.add("hist", history());
+        send(p, "adm.state", o);
+    }
+
+    private JsonArray history() {
+        JsonArray a = new JsonArray();
+        File f = new File(new File(plugin.getDataFolder(), "tactical"), "log.tsv");
+        if (!f.isFile()) return a;
+        try {
+            List<String> lines = Files.readAllLines(f.toPath(), StandardCharsets.UTF_8);
+            for (int i = lines.size() - 1; i >= 0 && a.size() < 40; i--) {
+                String[] c = lines.get(i).split("\t");
+                if (c.length < 5) continue;
+                JsonObject j = new JsonObject();
+                j.addProperty("t", c[0]);
+                j.addProperty("admin", c[1]);
+                j.addProperty("player", c[2]);
+                j.addProperty("vest", c[4]);
+                a.add(j);
+            }
+        } catch (IOException ignore) {
+            // fara istoric
+        }
+        return a;
+    }
+
+    private static List<String> csv(String s, boolean lower) {
+        List<String> r = new ArrayList<>();
+        if (s == null) return r;
+        for (String x : s.split("[,; ]+")) {
+            String t = x.trim();
+            if (!t.isEmpty() && t.length() < 80) r.add(lower ? t.toLowerCase(Locale.ROOT) : t);
+        }
+        return r;
+    }
+
+    private void saveVest(Player p, JsonObject d) {
+        String id = str(d, "id", "");
+        if (!vests.containsKey(id)) {
+            result(p, false, "Vestă necunoscută.");
+            return;
+        }
+        File f = new File(plugin.getDataFolder(), "vests.yml");
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        String base = "vests." + id + ".";
+        y.set(base + "enabled", bool(d, "enabled", true));
+        y.set(base + "min-rank", Math.max(0, Math.min(6, integer(d, "minRank", 0))));
+        y.set(base + "permissions", csv(str(d, "perms", ""), false));
+        y.set(base + "jobs", csv(str(d, "jobs", ""), true));
+        try {
+            y.save(f);
+        } catch (IOException e) {
+            result(p, false, "Nu pot scrie vests.yml: " + e.getMessage());
+            return;
+        }
+        load();
+        result(p, true, "Salvat: " + id);
+        sendState(p);
+    }
+
+    private void giveFromGui(Player p, JsonObject d) {
+        Player t = Bukkit.getPlayerExact(str(d, "player", ""));
+        Vest v = vests.get(str(d, "id", ""));
+        if (t == null || v == null) {
+            result(p, false, "Jucător offline sau vestă necunoscută.");
+            return;
+        }
+        Material m = Material.matchMaterial(PREFIX + v.id.toUpperCase(Locale.ROOT));
+        if (m == null) {
+            result(p, false, "Itemul nu există pe server.");
+            return;
+        }
+        Map<Integer, ItemStack> left = t.getInventory().addItem(new ItemStack(m));
+        for (ItemStack r : left.values()) t.getWorld().dropItemNaturally(t.getLocation(), r);
+        log(p.getName(), t, v);
+        result(p, true, "I-ai dat lui " + t.getName() + " vesta " + v.id + ".");
+        sendState(p);
+    }
+
+    private static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+
+    /** Scrie config/flowcity-vests.toml (Forge il reciteste singur; durabilitatea se aplica la repornire). */
+    private void saveProtection(Player p, JsonObject d) {
+        StringBuilder b = new StringBuilder("# Scris din FAdmin > Tactical Gear. Vezi TACTICAL-GEAR.md pentru semnificatii.\n");
+        JsonArray ta = d.has("tiers") && d.get("tiers").isJsonArray() ? d.getAsJsonArray("tiers") : new JsonArray();
+        for (int i = 0; i < 4; i++) {
+            JsonObject t = i < ta.size() ? ta.get(i).getAsJsonObject() : new JsonObject();
+            b.append("[").append(TIERS[i]).append("]\n");
+            b.append("\tdefense = ").append((int) clamp(num(t, "defense", D_DEF[i]), 0, 20)).append("\n");
+            b.append("\ttoughness = ").append(clamp(num(t, "toughness", D_TOUGH[i]), 0, 20)).append("\n");
+            b.append("\tknockbackResistance = ").append(clamp(num(t, "knockback", D_KB[i]), 0, 1)).append("\n");
+            b.append("\tdurability = ").append((int) clamp(num(t, "durability", D_DUR[i]), 1, 5000)).append("\n");
+            b.append("\tbulletResistance = ").append(clamp(num(t, "bullet", D_BULLET[i]), 0, 0.9)).append("\n");
+        }
+        b.append("[WEAR]\n\tenabled = ").append(bool(d, "wearOn", true)).append("\n");
+        b.append("\tstartRatio = ").append(clamp(num(d, "wearStart", 0.75), 0.05, 1)).append("\n");
+        b.append("\tminFactor = ").append(clamp(num(d, "wearMin", 0.4), 0, 1)).append("\n");
+        b.append("\tbypassDivisor = ").append(clamp(num(d, "wearDiv", 4), 0.5, 100)).append("\n");
+        b.append("[TACZ]\n\tenabled = ").append(bool(d, "taczOn", true)).append("\n");
+        File f = toml();
+        try {
+            File dir = f.getParentFile();
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("folderul config lipseste");
+            Files.write(f.toPath(), b.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            result(p, false, "Nu pot scrie config/flowcity-vests.toml: " + e.getMessage());
+            return;
+        }
+        result(p, true, "Protecție salvată (se aplică imediat; durabilitatea la repornire).");
+        sendState(p);
     }
 }

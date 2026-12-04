@@ -48,12 +48,13 @@ public final class FAdminScreen extends FlowScreen {
     private static final int S_STORE = 20;
     private static final int S_AUTO = 21;
     private static final int S_KIT = 22;
-    private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP", "Live Announcements", "Battle Pass", "Notificări", "PayDay", "FLOWCITY BANK", "Permise", "Magazine", "Dealership", "Kituri"};
-    private static final String[] ICON = {"grid", "eye", "shield", "star-line", "flag", "route", "card", "compass", "lock", "list", "gear", "pencil", "search", "target", "send", "star", "bell", "clock", "home", "unlock", "map", "pin", "layers"};
-    private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash", "live_view", "bp_view", "notify_view", "payday_view", "bank_view", "city_view", "store_view", "auto_view", "kit_view"};
+    private static final int S_TAC = 23;
+    private static final String[] NAME = {"Dashboard", "Jucători", "Moderare", "Staff", "Rapoarte", "Vehicule", "Economie", "Joburi", "Permisiuni", "Loguri", "Server", "Editor", "Căutare globală", "Sisteme RP", "Live Announcements", "Battle Pass", "Notificări", "PayDay", "FLOWCITY BANK", "Permise", "Magazine", "Dealership", "Kituri", "Tactical Gear"};
+    private static final String[] ICON = {"grid", "eye", "shield", "star-line", "flag", "route", "card", "compass", "lock", "list", "gear", "pencil", "search", "target", "send", "star", "bell", "clock", "home", "unlock", "map", "pin", "layers", "shield"};
+    private static final String[] NEED = {"dash", "players", "mod_view", "staff_view", "report_view", "veh_view", "econ_view", "job_view", "perm_view", "logs", "server_view", "cfg_basic", "dash", "dash", "live_view", "bp_view", "notify_view", "payday_view", "bank_view", "city_view", "store_view", "auto_view", "kit_view", "tac_view"};
     /** Cele 9 categorii din bara laterala (spec); fiecare afiseaza doar modulele permise nivelului de staff. */
     private static final String[] GROUP = {"OVERVIEW", "PLAYER MANAGEMENT", "MODERATION", "STAFF", "ECONOMY", "ROLEPLAY SYSTEMS", "VEHICLE MANAGEMENT", "COMMUNITY", "SYSTEM"};
-    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS}, {S_MOD, S_REP}, {S_STAFF, S_PERM}, {S_ECON, S_PAY, S_BANK, S_JOBS}, {S_RP, S_CITY, S_STORE}, {S_VEH, S_AUTO}, {S_LIVE, S_BP, S_NOTIF, S_KIT}, {S_SYS, S_LOGS, S_EDIT}};
+    private static final int[][] GROUP_SEC = {{S_DASH, S_SEARCH}, {S_PLAYERS}, {S_MOD, S_REP}, {S_STAFF, S_PERM}, {S_ECON, S_PAY, S_BANK, S_JOBS}, {S_RP, S_CITY, S_STORE, S_TAC}, {S_VEH, S_AUTO}, {S_LIVE, S_BP, S_NOTIF, S_KIT}, {S_SYS, S_LOGS, S_EDIT}};
     /** Accentul FAdmin: portocaliu cu galben (spec). Se aplica si pe componentele comune prin FTheme.accent. */
     private static final int ORANGE = 0xFFFF8A1F;
     private static final int ORANGE_DIM = 0xFFC66A12;
@@ -427,6 +428,10 @@ public final class FAdminScreen extends FlowScreen {
         }
         if (target == S_AUTO) {
             ro.solarstudios.flowcity.auto.AutoClient.openAdmin();
+            return;
+        }
+        if (target == S_TAC) {
+            ro.solarstudios.flowcity.gear.TacClient.openAdmin();
             return;
         }
         if (target == S_KIT) {

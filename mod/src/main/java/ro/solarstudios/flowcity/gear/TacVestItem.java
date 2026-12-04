@@ -1,6 +1,20 @@
 package ro.solarstudios.flowcity.gear;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -39,6 +53,46 @@ public final class TacVestItem extends ArmorItem {
     public TacVestItem(TacCatalog.Vest vest) {
         super(new Mat(TacConfig.tierIndex(vest.tier())), ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1));
         this.vest = vest;
+    }
+
+    private static final UUID U_ARMOR = UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E");
+    private static final UUID U_TOUGH = UUID.fromString("5A1C0E2B-7D54-4C0B-9B16-3E5B0D6A1F01");
+    private static final UUID U_KB = UUID.fromString("5A1C0E2B-7D54-4C0B-9B16-3E5B0D6A1F02");
+    private static final UUID U_BULLET = UUID.fromString("5A1C0E2B-7D54-4C0B-9B16-3E5B0D6A1F03");
+
+    /** Atributul oficial TaCZ de rezistenta la gloante (cautat in registru dupa nume, fara dependenta de TaCZ); null daca TaCZ nu e instalat. */
+    private static Attribute taczBulletResistance() {
+        return ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("tacz", "tacz.bullet_resistance"));
+    }
+
+    /** Atribute calculate pe stack: protectia scade odata cu uzura (TacWear). Se recalculeaza cand se schimba durabilitatea. */
+    @Override
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot slot, ItemStack stack) {
+        if (slot != net.minecraft.world.entity.EquipmentSlot.CHEST) return ImmutableMultimap.of();
+        int t = TacConfig.tierIndex(vest.tier());
+        double f = TacWear.factor(stack);
+        ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
+        b.put(Attributes.ARMOR, new AttributeModifier(U_ARMOR, "Vest armor", TacConfig.defense(t) * f, AttributeModifier.Operation.ADDITION));
+        if (TacConfig.toughness(t) > 0) b.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(U_TOUGH, "Vest toughness", TacConfig.toughness(t) * f, AttributeModifier.Operation.ADDITION));
+        if (TacConfig.knockback(t) > 0) b.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(U_KB, "Vest knockback", TacConfig.knockback(t), AttributeModifier.Operation.ADDITION));
+        Attribute bullet = TacConfig.taczOn() ? taczBulletResistance() : null;
+        if (bullet != null && TacConfig.bulletResistance(t) > 0) {
+            b.put(bullet, new AttributeModifier(U_BULLET, "Vest bullet resistance", TacConfig.bulletResistance(t) * f, AttributeModifier.Operation.ADDITION));
+        }
+        return b.build();
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tip, TooltipFlag flag) {
+        int t = TacConfig.tierIndex(vest.tier());
+        double r = TacWear.ratio(stack);
+        tip.add(Component.literal("Categorie: " + vest.tier()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x9AA4B2))));
+        tip.add(Component.literal("Stare: " + TacWear.label(r) + " (" + Math.round(r * 100) + "%)").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(TacWear.color(r)))));
+        double f = TacWear.factor(stack);
+        tip.add(Component.literal("Protecție: " + String.format("%.1f", TacConfig.defense(t) * f) + " / " + TacConfig.defense(t)).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x9AA4B2))));
+        if (TacConfig.taczOn() && taczBulletResistance() != null) {
+            tip.add(Component.literal("Gloanțe: -" + Math.round(TacConfig.bulletResistance(t) * f * 100) + "% damage").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x9AA4B2))));
+        }
     }
 
     public TacCatalog.Vest vest() {
