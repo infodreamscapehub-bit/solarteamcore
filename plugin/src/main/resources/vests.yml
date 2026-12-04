@@ -1,0 +1,146 @@
+# FlowCity Tactical Gear - vestele si accesul la ele (generat de tools/gen_tactical.py, apoi editezi liber).
+# Un fisier existent pe server NU se suprascrie; sterge-l ca sa primesti unul nou.
+#
+# faction:  etichetă. permissions: oricare dintre ele deschide vesta. jobs: id-uri FlowCity Jobs (în tură).
+# Lista goală = vesta liberă pentru oricine (vestele civile).
+# enabled: false ascunde vesta din /tgear si o scoate de pe jucator.
+
+vests:
+  police_patrol:
+    enabled: true
+    faction: police
+    tier: STANDARD
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+  police_officer:
+    enabled: true
+    faction: police
+    tier: STANDARD
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+  police_swat:
+    enabled: true
+    faction: police
+    tier: HEAVY
+    permissions: [flowcity.tactical.swat]
+    jobs: []
+  police_traffic:
+    enabled: true
+    faction: police
+    tier: LIGHT
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+  police_command:
+    enabled: true
+    faction: police
+    tier: SPECIAL
+    permissions: [flowcity.tactical.command]
+    jobs: []
+  ems_basic:
+    enabled: true
+    faction: ems
+    tier: STANDARD
+    permissions: [flowcity.ems.officer]
+    jobs: [doctor]
+  ems_paramedic:
+    enabled: true
+    faction: ems
+    tier: STANDARD
+    permissions: [flowcity.ems.officer]
+    jobs: [doctor]
+  ems_command:
+    enabled: true
+    faction: ems
+    tier: SPECIAL
+    permissions: [flowcity.tactical.command]
+    jobs: []
+  fire_rescue:
+    enabled: true
+    faction: fire
+    tier: STANDARD
+    permissions: [flowcity.fire.officer]
+    jobs: [fire]
+  fire_department:
+    enabled: true
+    faction: fire
+    tier: STANDARD
+    permissions: [flowcity.fire.officer]
+    jobs: [fire]
+  fire_command:
+    enabled: true
+    faction: fire
+    tier: SPECIAL
+    permissions: [flowcity.tactical.command]
+    jobs: []
+  fire_rescue_unit:
+    enabled: true
+    faction: fire
+    tier: HEAVY
+    permissions: [flowcity.fire.officer]
+    jobs: [fire]
+  security_flowcity:
+    enabled: true
+    faction: security
+    tier: STANDARD
+    permissions: [flowcity.security]
+    jobs: []
+  security_private:
+    enabled: true
+    faction: security
+    tier: LIGHT
+    permissions: [flowcity.security]
+    jobs: []
+  security_supervisor:
+    enabled: true
+    faction: security
+    tier: SPECIAL
+    permissions: [flowcity.tactical.supervisor]
+    jobs: []
+  security_event:
+    enabled: true
+    faction: security
+    tier: LIGHT
+    permissions: [flowcity.security]
+    jobs: []
+  mechanic_flowcity:
+    enabled: true
+    faction: mechanic
+    tier: LIGHT
+    permissions: [flowcity.mechanic]
+    jobs: [mechanic]
+  mechanic_workshop:
+    enabled: true
+    faction: mechanic
+    tier: LIGHT
+    permissions: [flowcity.mechanic]
+    jobs: [mechanic]
+  mechanic_technician:
+    enabled: true
+    faction: mechanic
+    tier: LIGHT
+    permissions: [flowcity.mechanic]
+    jobs: [mechanic]
+  civil_tactical:
+    enabled: true
+    faction: civil
+    tier: STANDARD
+    permissions: []
+    jobs: []
+  civil_urban:
+    enabled: true
+    faction: civil
+    tier: LIGHT
+    permissions: []
+    jobs: []
+  civil_utility:
+    enabled: true
+    faction: civil
+    tier: STANDARD
+    permissions: []
+    jobs: []
+  civil_outdoor:
+    enabled: true
+    faction: civil
+    tier: LIGHT
+    permissions: []
+    jobs: []

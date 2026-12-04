@@ -9,6 +9,7 @@ Datele jocului se salveaza separat in `*-data.yml` si in baza de date SQLite a p
 | `hype.yml` | HUD (stiluri, rank LuckPerms, prefix/sufix), ATM, joburi, roata, livrari, documente, amenzi (`mdt:`) |
 | `help.yml` | `/help`: categorii, comenzi, permisiuni, culori gradient, **small caps** (`smallcaps: true/false`) |
 | `rp.yml` | `/me /do /try /ame /ooc /dice /coin`: raze, culori pe distanta, balon deasupra capului, pauza, sansa la `/try` |
+| `tactical-gear.yml`, `vests.yml` | acces la vestele FlowCity Tactical Gear (permisiune / job pe vestă), categorii pornite/oprite, comanda `/tgear` |
 | `kits.yml` | Kituri: inventar plin (depozit/refuz), pauză anti-spam, fus orar, notificări (kiturile se editează din FAdmin) |
 | `payday.yml` | PayDay: interval, AFK, salariu de baza, taxa, salarii pe grup (`flowcity.payday.<grup>`) |
 | `bank.yml` | Banca: credite, dobanzi, economii |

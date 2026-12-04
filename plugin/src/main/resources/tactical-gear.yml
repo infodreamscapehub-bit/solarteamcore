@@ -1,0 +1,21 @@
+# FlowCity Tactical Gear (pluginul): cine are voie sa poarte vestele oficiale. Lista vestelor si accesul pe fiecare sunt in vests.yml.
+# Protectia si durabilitatea pe categorii (LIGHT/STANDARD/HEAVY/SPECIAL) se editeaza in modul: config/flowcity-tactical.toml.
+enabled: true
+
+# Ce se intampla cu o vesta oficiala purtata de cineva neautorizat (o gaseste verificarea periodica): return = in inventar, drop = jos.
+unauthorized-action: return
+
+# La cate tick-uri (20 = 1 s) se verifica vestele purtate. Click-ul in inventar si click-dreapta sunt blocate oricum imediat.
+sweep-ticks: 40
+
+# Pornit/oprit pe categorii (false = vestele categoriei nu mai pot fi purtate de nimeni fara bypass).
+categories:
+  police: true
+  ems: true
+  fire: true
+  security: true
+  mechanic: true
+  civil: true
+
+messages:
+  denied: "&cNu ai voie să porți această vestă oficială."
