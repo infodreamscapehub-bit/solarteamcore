@@ -379,7 +379,7 @@ def yml(cat):
          "# Lista goală = vesta liberă pentru oricine (vestele civile).",
          "# enabled: false ascunde vesta din /tgear si o scoate de pe jucator.", "", "vests:"]
     perms = {"police": ["flowcity.politie.officer"], "ems": ["flowcity.ems.officer"], "fire": ["flowcity.fire.officer"], "security": ["flowcity.security"], "mechanic": ["flowcity.mechanic"], "civil": []}
-    jobs = {"police": ["police"], "ems": ["doctor"], "fire": ["fire"], "security": [], "mechanic": ["mechanic"], "civil": []}
+    jobs = {"police": ["police"], "ems": ["doctor"], "fire": ["firefighter"], "security": [], "mechanic": ["mechanic"], "civil": []}
     extra = {"police_command": ["flowcity.tactical.command"], "police_swat": ["flowcity.tactical.swat"], "ems_command": ["flowcity.tactical.command"],
              "fire_command": ["flowcity.tactical.command"], "security_supervisor": ["flowcity.tactical.supervisor"],
              "ems_paramedic": ["flowcity.tactical.paramedic"], "ems_advanced": ["flowcity.tactical.paramedic"]}

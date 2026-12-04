@@ -82,14 +82,14 @@ vests:
     tier: STANDARD
     min-rank: 0
     permissions: [flowcity.fire.officer]
-    jobs: [fire]
+    jobs: [firefighter]
   vest_fire_rescue:
     enabled: true
     faction: fire
     tier: STANDARD
     min-rank: 0
     permissions: [flowcity.fire.officer]
-    jobs: [fire]
+    jobs: [firefighter]
   vest_fire_command:
     enabled: true
     faction: fire
