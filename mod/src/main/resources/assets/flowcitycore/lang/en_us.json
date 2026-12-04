@@ -130,6 +130,9 @@
   "item.flowcitycore.vest_heavy_black": "Heavy tactical vest (black)",
   "item.flowcitycore.vest_heavy_olive": "Heavy tactical vest (olive)",
   "item.flowcitycore.vest_heavy_tan": "Heavy tactical vest (tan)",
+  "item.flowcitycore.vest_light_police": "Light tactical vest (Police)",
   "item.flowcitycore.vest_medium_police": "Medium tactical vest (Police)",
-  "item.flowcitycore.vest_light_smurd": "Light tactical vest (EMS)"
+  "item.flowcitycore.vest_heavy_police": "Heavy tactical vest (Police)",
+  "item.flowcitycore.vest_light_smurd": "Light tactical vest (EMS)",
+  "item.flowcitycore.vest_medium_smurd": "Medium tactical vest (EMS)"
 }

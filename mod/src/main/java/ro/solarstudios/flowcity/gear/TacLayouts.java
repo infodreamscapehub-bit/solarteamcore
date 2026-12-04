@@ -55,7 +55,10 @@ final class TacLayouts {
         {"vest_heavy_black", 2},
         {"vest_heavy_olive", 2},
         {"vest_heavy_tan", 2},
+        {"vest_light_police", 0},
         {"vest_medium_police", 1},
+        {"vest_heavy_police", 2},
         {"vest_light_smurd", 0},
+        {"vest_medium_smurd", 1},
     };
 }

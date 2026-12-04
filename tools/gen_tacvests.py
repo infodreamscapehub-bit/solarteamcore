@@ -3,7 +3,7 @@
 traducerile si clasa Java cu geometria (TacLayouts). Totul e desenat de la zero (pixel-art original).
 Rulare:  python3 tools/gen_tacvests.py   (din radacina repo-ului)"""
 import json, os, random
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 RES = os.path.join(ROOT, "mod/src/main/resources/assets/flowcitycore")
@@ -55,7 +55,8 @@ PLATE = (50, 54, 62)
 
 # (id, tier, colorway)
 VARIANTS = [("vest_%s_%s" % (t, c), i, c) for i, t in enumerate(["light", "medium", "heavy"]) for c in ("black", "olive", "tan")]
-VARIANTS += [("vest_medium_police", 1, "police"), ("vest_light_smurd", 0, "smurd")]
+VARIANTS += [("vest_%s_police" % t, i, "police") for i, t in enumerate(["light", "medium", "heavy"])]
+VARIANTS += [("vest_%s_smurd" % t, i, "smurd") for i, t in enumerate(["light", "medium"])]
 
 
 def pack(cubes):
@@ -110,20 +111,10 @@ def detail(img, x0, y0, fw, fh, kind, face, fabric, color, rnd):
                     px(fx, fy, mul(fabric, 0.7))
         if color == "police" and face == "front":
             px(fw - 3, 2, (232, 192, 62)); px(fw - 2, 2, (232, 192, 62)); px(fw - 3, 3, (232, 192, 62)); px(fw - 2, 3, (232, 192, 62))
-        if color == "police" and face == "back":
-            for fx in range(1, fw - 1):
-                px(fx, 3, (226, 232, 242)); px(fx, 4, (226, 232, 242))
         if color == "smurd":
             for fx in range(0, fw):
                 for fy in (5, 6, 9, 10):
                     px(fx, fy, (244, 232, 140))
-            if face == "back":
-                cx = fw // 2 - 2
-                for yy in range(1, 5 + 1):
-                    for xx in range(5):
-                        px(cx + xx, yy, (235, 235, 235))
-                for k in range(5):
-                    px(cx + 2, 1 + k, (200, 30, 30)); px(cx + k, 3, (200, 30, 30))
     elif kind == "plate":
         px(1, 1, mul(PLATE, 1.5)); px(fw - 2, 1, mul(PLATE, 1.5)); px(1, fh - 2, mul(PLATE, 1.5)); px(fw - 2, fh - 2, mul(PLATE, 1.5))
         for k in range(1, fw - 1):
@@ -142,11 +133,90 @@ def detail(img, x0, y0, fw, fh, kind, face, fabric, color, rnd):
         px(1, 1, (190, 60, 50)); px(fw - 2, 1, (70, 200, 110))
 
 
+S = 8  # PNG-ul e de S ori mai mare decat TEX: UV-urile sunt normalizate, deci decalurile (logo, text) ies clare
+LOGO = os.path.join(RES, "textures/gui/logo.png")
+FONT = ["/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+TXT = {"police": "POLITIE", "smurd": "SMURD"}
+
+
+def _font(px):
+    for f in FONT:
+        if os.path.exists(f):
+            return ImageFont.truetype(f, px)
+    return ImageFont.load_default()
+
+
+def put_text(img, text, fx, fy, fw, fh, col):
+    """Scrie text centrat intr-un dreptunghi (texeli), potrivit pe latime."""
+    px = fh
+    while px > 4:
+        f = _font(px)
+        bb = f.getbbox(text)
+        if bb[2] - bb[0] <= fw and bb[3] - bb[1] <= fh:
+            break
+        px -= 1
+    bb = f.getbbox(text)
+    d = ImageDraw.Draw(img)
+    x = fx + (fw - (bb[2] - bb[0])) // 2 - bb[0]
+    y = fy + (fh - (bb[3] - bb[1])) // 2 - bb[1]
+    d.text((x, y), text, font=f, fill=col + (255,), stroke_width=max(1, S // 6), stroke_fill=(10, 12, 16, 255))
+    d.text((x, y), text, font=f, fill=col + (255,))
+
+
+def put_logo(img, fx, fy, side):
+    lg = Image.open(LOGO).convert("RGBA")
+    lg = lg.crop(lg.getbbox()).resize((side, side), Image.LANCZOS)
+    img.alpha_composite(lg, (int(fx), int(fy)))
+
+
+def decals(img, tier, color, cubes, pos):
+    """Logo FlowCity pe piept (+ text Politie/SMURD) si text/logo pe spate, pe placa (trepte 1-2) sau pe vesta (treapta 0)."""
+    fi = next(i for i, c in enumerate(cubes) if c[1] == ("plate" if tier else "shell") and c[4] < 0)
+    bi = next(i for i, c in enumerate(cubes) if c[1] == ("plate" if tier else "shell") and (c[4] > 0 if tier else c[1] == "shell"))
+    txt = TXT.get(color)
+    for idx, back in ((fi, False), (bi, True)):
+        c = cubes[idx]
+        u, v = pos[idx]
+        w, h, d = int(c[5]), int(c[6]), int(c[7])
+        x0 = (u + d + (w + d if back else 0)) * S
+        y0 = (v + d) * S
+        fw, fh = w * S, h * S
+        # light: pe vesta sunt buzunare intre y 5.5 si 9.5 -> logo sus, text jos
+        if tier == 0:
+            top, bot = 0.9, 10.0
+            if not back:
+                side = int(4.0 * S)
+                put_logo(img, x0 + (fw - side) // 2, y0 + int(top * S), side)
+                if txt:
+                    put_text(img, txt, x0 + S, y0 + int(bot * S), fw - 2 * S, int(1.6 * S), (244, 244, 244))
+            else:
+                if txt:
+                    put_text(img, txt, x0 + S // 2, y0 + int(3.2 * S), fw - S, int(2.6 * S), (244, 244, 244))
+                else:
+                    side = int(4.2 * S)
+                    put_logo(img, x0 + (fw - side) // 2, y0 + int(2.4 * S), side)
+            continue
+        if not back:
+            side = int(min(fw / S - 1.6, fh / S * 0.6) * S)
+            put_logo(img, x0 + (fw - side) // 2, y0 + int(0.7 * S), side)
+            if txt:
+                put_text(img, txt, x0 + int(0.6 * S), y0 + int(0.7 * S) + side + int(0.5 * S), fw - int(1.2 * S), int(1.3 * S), (244, 244, 244))
+        else:
+            if txt:
+                put_text(img, txt, x0 + int(0.4 * S), y0 + int(fh / S * 0.28 * S), fw - int(0.8 * S), int(fh / S * 0.34 * S), (244, 244, 244))
+            else:
+                side = int(min(fw / S - 1.4, fh / S * 0.6) * S)
+                put_logo(img, x0 + (fw - side) // 2, y0 + int(1.0 * S), side)
+
+
 def build_texture(tier, color):
     cubes = TIERS[tier]
     img = Image.new("RGBA", (TEX, TEX), (0, 0, 0, 0))
-    for i, (c, (u, v)) in enumerate(zip(cubes, pack(cubes))):
+    pos = pack(cubes)
+    for i, (c, (u, v)) in enumerate(zip(cubes, pos)):
         paint(img, u, v, c[1], int(c[5]), int(c[6]), int(c[7]), FABRIC[color], color, i * 131 + tier)
+    img = img.resize((TEX * S, TEX * S), Image.NEAREST)
+    decals(img, tier, color, cubes, pos)
     return img
 
 

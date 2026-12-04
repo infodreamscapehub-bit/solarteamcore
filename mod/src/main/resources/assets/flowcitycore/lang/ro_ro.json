@@ -130,6 +130,9 @@
   "item.flowcitycore.vest_heavy_black": "Vesta tactica grea (neagra)",
   "item.flowcitycore.vest_heavy_olive": "Vesta tactica grea (verde)",
   "item.flowcitycore.vest_heavy_tan": "Vesta tactica grea (nisip)",
+  "item.flowcitycore.vest_light_police": "Vesta tactica usoara (Politie)",
   "item.flowcitycore.vest_medium_police": "Vesta tactica medie (Politie)",
-  "item.flowcitycore.vest_light_smurd": "Vesta tactica usoara (SMURD)"
+  "item.flowcitycore.vest_heavy_police": "Vesta tactica grea (Politie)",
+  "item.flowcitycore.vest_light_smurd": "Vesta tactica usoara (SMURD)",
+  "item.flowcitycore.vest_medium_smurd": "Vesta tactica medie (SMURD)"
 }
