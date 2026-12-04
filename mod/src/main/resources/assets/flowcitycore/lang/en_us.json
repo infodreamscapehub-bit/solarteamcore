@@ -120,5 +120,16 @@
   "item.flowcitycore.poarta_bloc": "Gate block",
   "block.flowcitycore.poarta_panou": "Gate control panel",
   "item.flowcitycore.poarta_panou": "Gate control panel",
-  "block.flowcitycore.incarcator_ev": "Incarcator EV"
+  "block.flowcitycore.incarcator_ev": "Incarcator EV",
+  "item.flowcitycore.vest_light_black": "Light tactical vest (black)",
+  "item.flowcitycore.vest_light_olive": "Light tactical vest (olive)",
+  "item.flowcitycore.vest_light_tan": "Light tactical vest (tan)",
+  "item.flowcitycore.vest_medium_black": "Medium tactical vest (black)",
+  "item.flowcitycore.vest_medium_olive": "Medium tactical vest (olive)",
+  "item.flowcitycore.vest_medium_tan": "Medium tactical vest (tan)",
+  "item.flowcitycore.vest_heavy_black": "Heavy tactical vest (black)",
+  "item.flowcitycore.vest_heavy_olive": "Heavy tactical vest (olive)",
+  "item.flowcitycore.vest_heavy_tan": "Heavy tactical vest (tan)",
+  "item.flowcitycore.vest_medium_police": "Medium tactical vest (Police)",
+  "item.flowcitycore.vest_light_smurd": "Light tactical vest (EMS)"
 }

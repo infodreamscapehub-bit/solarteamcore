@@ -120,5 +120,16 @@
   "item.flowcitycore.poarta_bloc": "Bloc poartă",
   "block.flowcitycore.poarta_panou": "Panou control poartă",
   "item.flowcitycore.poarta_panou": "Panou control poartă",
-  "block.flowcitycore.incarcator_ev": "Incarcator EV"
+  "block.flowcitycore.incarcator_ev": "Incarcator EV",
+  "item.flowcitycore.vest_light_black": "Vesta tactica usoara (neagra)",
+  "item.flowcitycore.vest_light_olive": "Vesta tactica usoara (verde)",
+  "item.flowcitycore.vest_light_tan": "Vesta tactica usoara (nisip)",
+  "item.flowcitycore.vest_medium_black": "Vesta tactica medie (neagra)",
+  "item.flowcitycore.vest_medium_olive": "Vesta tactica medie (verde)",
+  "item.flowcitycore.vest_medium_tan": "Vesta tactica medie (nisip)",
+  "item.flowcitycore.vest_heavy_black": "Vesta tactica grea (neagra)",
+  "item.flowcitycore.vest_heavy_olive": "Vesta tactica grea (verde)",
+  "item.flowcitycore.vest_heavy_tan": "Vesta tactica grea (nisip)",
+  "item.flowcitycore.vest_medium_police": "Vesta tactica medie (Politie)",
+  "item.flowcitycore.vest_light_smurd": "Vesta tactica usoara (SMURD)"
 }
