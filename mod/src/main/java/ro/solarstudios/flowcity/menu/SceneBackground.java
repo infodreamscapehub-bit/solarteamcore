@@ -50,6 +50,9 @@ public final class SceneBackground {
     private static boolean bundledOk;
     private static String note = "";
 
+    /** false = fara miscare si fara particule (Performance Mode / animatia oprita din Settings). */
+    public static boolean animate = true;
+
     private float mx;
     private float my;
     private final long born = System.currentTimeMillis();
@@ -115,13 +118,14 @@ public final class SceneBackground {
     }
 
     public void mouse(float x, float y, int w, int h) {
+        if (!animate) return;
         mx += ((x / Math.max(1, w) - 0.5f) - mx) * 0.04f;
         my += ((y / Math.max(1, h) - 0.5f) - my) * 0.04f;
     }
 
     public void render(GuiGraphics g, int w, int h) {
         if (scenes == null) load();
-        float t = (System.currentTimeMillis() - born) / 1000f;
+        float t = animate ? (System.currentTimeMillis() - born) / 1000f : 0f;
         boolean gradient = "gradient".equalsIgnoreCase(String.valueOf(MenuConfig.get().background));
         if (!scenes.isEmpty() && !gradient) {
             float cycle = HOLD + FADE;
@@ -139,7 +143,7 @@ public final class SceneBackground {
             drawGradient(g, w, h, t);
         }
         overlay(g, w, h);
-        particles(g, w, h, t);
+        if (animate) particles(g, w, h, t);
     }
 
     private void drawScene(GuiGraphics g, Scene s, int w, int h, float t, float alpha) {

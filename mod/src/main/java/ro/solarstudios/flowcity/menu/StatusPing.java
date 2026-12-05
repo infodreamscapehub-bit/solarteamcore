@@ -34,6 +34,11 @@ public final class StatusPing {
     /** Cand a raspuns ultima oara serverul (ms epoca, 0 = niciodata). */
     public static volatile long lastAnswer;
 
+    /** Cere o verificare noua cat mai curand (butonul RETRY). */
+    public static void recheck() {
+        if (!running) lastStart = 0;
+    }
+
     /** Apelat la fiecare tick de meniu. */
     public static void tick(String ip) {
         try {

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "serverVersion": "1.20.1",
+  "lastUpdate": "2026-12-05",
+  "news": [
+    {
+      "id": "dev-update",
+      "category": "FEATURE",
+      "title": "Development Update",
+      "text": "[EXEMPLU - editează în content/menu-content.json] Lucrăm la meniul nou, GPS-ul redesenat și sistemul de update direct din joc.",
+      "date": "2026-12-05",
+      "pinned": true
+    },
+    {
+      "id": "police-smurd",
+      "category": "UPDATE",
+      "title": "New Police & SMURD Equipment",
+      "text": "[EXEMPLU] Veste tactice, echipamente noi pentru Poliție și SMURD, plus categorii noi în GPS.",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "rp-system",
+      "category": "ANNOUNCEMENT",
+      "title": "Advanced Roleplay System",
+      "text": "[EXEMPLU] Reguli clarificate și sisteme noi pentru roleplay: joburi, telefon, mecanici.",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "jobs",
+      "category": "UPDATE",
+      "title": "New Jobs System",
+      "text": "[EXEMPLU] Joburi noi cu progres și recompense; administrare din interfață.",
+      "date": "2026-11-20"
+    },
+    {
+      "id": "community",
+      "category": "ANNOUNCEMENT",
+      "title": "Community Update",
+      "text": "[EXEMPLU] Mulțumim comunității! Intră pe Discord pentru evenimente și suport.",
+      "date": "2026-11-15"
+    },
+    {
+      "id": "event-night",
+      "category": "EVENT",
+      "title": "Seară de comunitate",
+      "text": "[EXEMPLU] Eveniment pe server cu premii. Detalii pe Discord.",
+      "date": "2026-12-12"
+    }
+  ],
+  "events": [
+    {
+      "title": "Seară de comunitate (exemplu)",
+      "date": "2026-12-12",
+      "time": "20:00",
+      "place": "Spawn FlowCity",
+      "text": "Exemplu de eveniment."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-01",
+      "title": "Lansare",
+      "added": [
+        "Mod FlowCityCore și plugin FlowCityBridge",
+        "GPS, HUD și sisteme de bază"
+      ],
+      "improved": [],
+      "fixed": [],
+      "removed": []
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-11-20",
+      "title": "Stabilitate",
+      "added": [],
+      "improved": [
+        "Performanță HUD"
+      ],
+      "fixed": [
+        "Mai multe crash-uri la încărcare"
+      ],
+      "removed": []
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-05",
+      "title": "Meniu și GPS",
+      "added": [
+        "Meniu principal nou",
+        "Export/Import waypoint-uri",
+        "Update direct din joc"
+      ],
+      "improved": [
+        "GPS: carduri și scurtături"
+      ],
+      "fixed": [
+        "Afișarea vestelor tactice"
+      ],
+      "removed": []
+    }
+  ],
+  "social": [
+    {
+      "name": "Discord",
+      "url": "https://dsc.gg/solarteam12"
+    }
+  ]
+}

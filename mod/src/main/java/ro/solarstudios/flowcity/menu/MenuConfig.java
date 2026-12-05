@@ -34,6 +34,10 @@ public final class MenuConfig {
     }
     public static final String DEFAULT_DISCORD = "https://dsc.gg/solarteam12";
     public String discord = DEFAULT_DISCORD; // gol = foloseste link-ul implicit
+    public static final String DEFAULT_CONTENT_URL =
+        "https://raw.githubusercontent.com/infodreamscapehub-bit/solarteamcore/main/content/menu-content.json";
+    /** Adresa JSON-ului cu stirile/changelog-ul meniului (gol = doar continutul local/inclus). */
+    public String contentUrl = DEFAULT_CONTENT_URL;
     public String tagline = "Roleplay  |  SolarStudios";
     /** "auto" = scene din config/flowcity/menu/ sau imaginea inclusa; "gradient" = doar fundal desenat din cod. */
     public String background = "auto";
