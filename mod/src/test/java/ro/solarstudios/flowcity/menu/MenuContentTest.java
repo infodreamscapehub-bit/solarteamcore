@@ -21,10 +21,9 @@ class MenuContentTest {
     }
 
     @Test
-    void garbageGivesEmptyContent() {
-        MenuContent c = MenuContent.parse("nu e json");
-        assertNotNull(c);
-        assertTrue(c.news.isEmpty());
+    void garbageGivesNull() {
+        assertNull(MenuContent.parse("nu e json"));
+        assertNull(MenuContent.parse(null));
     }
 
     @Test
