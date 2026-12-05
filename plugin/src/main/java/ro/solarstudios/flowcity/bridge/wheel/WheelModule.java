@@ -135,6 +135,19 @@ public final class WheelModule extends JsonModule {
         on("admin_move", this::adminMove);
         on("admin_cfg", this::adminCfg);
         on("spin", (p, j) -> spin(p, !j.has("bx"), j));
+        // Shift + click pe blocul 3D: staff-ul primeste editorul de premii, ceilalti ecranul cu premii
+        on("panel", (p, j) -> {
+            JsonObject o = new JsonObject();
+            if (p.hasPermission("flowcity.eadmin.wheel")) {
+                o.addProperty("screen", "admin");
+                send(p, "open", o);
+                sendAdmin(p);
+            } else {
+                o.addProperty("screen", "wheel");
+                send(p, "open", o);
+                sendInfo(p);
+            }
+        });
         registerCommands();
     }
 

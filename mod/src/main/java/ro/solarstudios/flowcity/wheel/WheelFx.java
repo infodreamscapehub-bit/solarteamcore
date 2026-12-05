@@ -117,8 +117,7 @@ public final class WheelFx {
         if (mc.player == null) return;
         long now = System.currentTimeMillis();
         if (shift) {
-            WheelClient.requestInfo();
-            mc.setScreen(new WheelScreen());
+            WheelClient.sendAction("panel", new com.google.gson.JsonObject());
             return;
         }
         Anim a = get(pos);
@@ -134,9 +133,9 @@ public final class WheelFx {
 
     /** Cere informatiile rotii (premii, stare) daca nu le avem, cel mult o data la cateva secunde. */
     public static void ensureInfo() {
-        if (!WheelState.prizes.isEmpty()) return;
         long now = System.currentTimeMillis();
-        if (now - lastInfo < 8000L) return;
+        // fara date: reincercam des; cu date: reimprospatam rar (premiile se pot schimba din editor)
+        if (now - lastInfo < (WheelState.prizes.isEmpty() ? 8000L : 60000L)) return;
         lastInfo = now;
         WheelClient.requestInfo();
     }
