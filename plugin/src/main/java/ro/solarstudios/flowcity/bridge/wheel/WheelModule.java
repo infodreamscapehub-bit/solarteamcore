@@ -134,7 +134,7 @@ public final class WheelModule extends JsonModule {
         on("admin_delete", this::adminDelete);
         on("admin_move", this::adminMove);
         on("admin_cfg", this::adminCfg);
-        on("spin", (p, j) -> spin(p, true));
+        on("spin", (p, j) -> spin(p, !j.has("bx"), j));
         registerCommands();
     }
 
@@ -403,7 +403,26 @@ public final class WheelModule extends JsonModule {
 
     // ------------------------------------------------------------------ spin
 
-    private void spin(Player p, boolean viaScreen) {
+    /** Pozitia blocului-roata de la care vine rotirea (valida doar daca jucatorul e langa el), altfel null. */
+    private static int[] blockOf(Player p, JsonObject j) {
+        if (j == null || !j.has("bx") || !j.has("by") || !j.has("bz")) return null;
+        int x = integer(j, "bx", 0);
+        int y = integer(j, "by", 0);
+        int z = integer(j, "bz", 0);
+        org.bukkit.Location l = p.getLocation();
+        double dx = l.getX() - (x + 0.5);
+        double dy = l.getY() - y;
+        double dz = l.getZ() - (z + 0.5);
+        if (dx * dx + dz * dz > 100.0 || Math.abs(dy) > 8.0) return null;
+        return new int[] {x, y, z};
+    }
+
+    private void spin(Player p, boolean viaScreen, JsonObject req) {
+        final int[] blk = blockOf(p, req);
+        spin(p, viaScreen && blk == null, blk);
+    }
+
+    private void spin(Player p, boolean viaScreen, int[] blk) {
         if (!p.hasPermission("flowcity.hype.wheel")) {
             msg(p, false, "Nu ai acces la roata norocului.");
             return;
@@ -421,12 +440,12 @@ public final class WheelModule extends JsonModule {
         long left = leftFor(u);
         if (left > 0) {
             msg(p, false, "Poti invarti din nou peste " + HypeMath.formatLeft(left) + ".");
-            if (viaScreen) sendInfo(p);
+            if (viaScreen || blk != null) sendInfo(p);
             return;
         }
         if (spinsToday(u) >= maxPerDay()) {
             msg(p, false, "Ai atins limita de " + maxPerDay() + " rotiri pe zi.");
-            if (viaScreen) sendInfo(p);
+            if (viaScreen || blk != null) sendInfo(p);
             return;
         }
         // plata (daca nu e rotire gratuita): se ia INAINTE de a alege premiul
@@ -435,7 +454,7 @@ public final class WheelModule extends JsonModule {
         if (cost > 0) {
             if (plugin.money().balance(u) < cost) {
                 msg(p, false, "Ai nevoie de " + (long) cost + "$ pentru o rotire.");
-                if (viaScreen) sendInfo(p);
+                if (viaScreen || blk != null) sendInfo(p);
                 return;
             }
             if (!plugin.money().withdraw(u, cost)) {
@@ -486,7 +505,32 @@ public final class WheelModule extends JsonModule {
             o.addProperty("name", pr.name);
             o.addProperty("detail", detail);
             o.addProperty("cooldownMs", cooldownMs());
+            if (blk != null) {
+                o.addProperty("block", true);
+                o.addProperty("bx", blk[0]);
+                o.addProperty("by", blk[1]);
+                o.addProperty("bz", blk[2]);
+                o.addProperty("n", pool.size());
+                o.addProperty("anim", anim);
+                o.addProperty("who", p.getName());
+            }
             send(p, "result", o);
+            if (blk != null) {
+                // ceilalti jucatori din apropiere vad roata invartindu-se
+                JsonObject fx = new JsonObject();
+                fx.addProperty("bx", blk[0]);
+                fx.addProperty("by", blk[1]);
+                fx.addProperty("bz", blk[2]);
+                fx.addProperty("index", idx);
+                fx.addProperty("n", pool.size());
+                fx.addProperty("name", pr.name);
+                fx.addProperty("who", p.getName());
+                fx.addProperty("anim", anim);
+                for (Player o2 : p.getWorld().getPlayers()) {
+                    if (o2 == p || o2.getLocation().distanceSquared(p.getLocation()) > 48.0 * 48.0) continue;
+                    send(o2, "fx", fx);
+                }
+            }
         } else {
             p.sendMessage("§6§lROATA §r§f-> §e" + pr.name + " §7(" + detail + ")");
         }
@@ -986,7 +1030,7 @@ public final class WheelModule extends JsonModule {
                 send(p, "open", o);
                 sendInfo(p);
             } else {
-                spin(p, false);
+                spin(p, false, (int[]) null);
             }
             return true;
         }, (s, c, l, a) -> a.length == 1 && s.hasPermission("flowcity.hype.admin")

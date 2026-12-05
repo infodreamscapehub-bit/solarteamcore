@@ -23,6 +23,8 @@ public final class ModContent {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, FlowCity.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, FlowCity.MODID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, FlowCity.MODID);
+    public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+        DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, FlowCity.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FlowCity.MODID);
 
     /** Proprietatile implicite ale unui item FlowCity (pe 1.20.1 tab-ul creativ se umple din displayItems). */
@@ -47,6 +49,11 @@ public final class ModContent {
     public static final RegistryObject<Item> POARTA_PANOU_ITEM = ITEMS.register("poarta_panou", () -> new BlockItem(POARTA_PANOU.get(), new Item.Properties()));
     public static final RegistryObject<Block> CHARGER = BLOCKS.register("incarcator_ev", ro.solarstudios.flowcity.cars.ChargerBlock::new);
     public static final RegistryObject<Item> CHARGER_ITEM = ITEMS.register("incarcator_ev", () -> new BlockItem(CHARGER.get(), new Item.Properties()));
+    public static final RegistryObject<Block> WHEEL = BLOCKS.register("roata_norocului", ro.solarstudios.flowcity.wheel.WheelBlock::new);
+    public static final RegistryObject<Item> WHEEL_ITEM = ITEMS.register("roata_norocului", () -> new BlockItem(WHEEL.get(), new Item.Properties()));
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<ro.solarstudios.flowcity.wheel.WheelBlockEntity>> WHEEL_BE =
+        BLOCK_ENTITIES.register("roata_norocului", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+            .of(ro.solarstudios.flowcity.wheel.WheelBlockEntity::new, WHEEL.get()).build(null));
     public static final RegistryObject<Item> PHONE = ITEMS.register("phone", PhoneItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("flowcity", () -> CreativeModeTab.builder()
@@ -147,6 +154,7 @@ public final class ModContent {
         BLOCKS.register(FMLJavaModLoadingContext.get().getModEventBus());
         ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
         ENTITIES.register(FMLJavaModLoadingContext.get().getModEventBus());
+        BLOCK_ENTITIES.register(FMLJavaModLoadingContext.get().getModEventBus());
         TABS.register(FMLJavaModLoadingContext.get().getModEventBus());
     }
 }

@@ -47,6 +47,15 @@ public final class WheelClient extends JsonClientModule {
             WheelState.claims = integer(d, "claims", 0);
         });
         on("result", d -> {
+            if (bool(d, "block", false)) {
+                // rotire facuta la blocul 3D: animam roata din lume, fara ecran
+                WheelState.cooldownMs = lng(d, "cooldownMs", 0);
+                WheelState.cooldownAt = System.currentTimeMillis();
+                WheelFx.start(new net.minecraft.core.BlockPos(integer(d, "bx", 0), integer(d, "by", 0), integer(d, "bz", 0)),
+                    integer(d, "index", 0), integer(d, "n", 12), str(d, "who", ""), str(d, "name", ""), str(d, "detail", ""),
+                    integer(d, "anim", WheelState.animSeconds), true);
+                return;
+            }
             WheelState.resultIndex = integer(d, "index", -1);
             WheelState.resultName = str(d, "name", "");
             WheelState.resultDetail = str(d, "detail", "");
@@ -56,9 +65,15 @@ public final class WheelClient extends JsonClientModule {
             if (!(mc.screen instanceof WheelScreen)) mc.setScreen(new WheelScreen());
             if (mc.screen instanceof WheelScreen) ((WheelScreen) mc.screen).startSpin();
         });
+        on("fx", d -> {
+            WheelFx.start(new net.minecraft.core.BlockPos(integer(d, "bx", 0), integer(d, "by", 0), integer(d, "bz", 0)),
+                integer(d, "index", 0), integer(d, "n", 12), str(d, "who", ""), str(d, "name", ""), "",
+                integer(d, "anim", 6), false);
+        });
         on("msg", d -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof FlowScreen) ((FlowScreen) mc.screen).toast(str(d, "text", ""), !bool(d, "ok", true));
+            else if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(str(d, "text", "")), true);
         });
         on("admin", d -> {
             WheelState.admin.clear();
@@ -153,6 +168,16 @@ public final class WheelClient extends JsonClientModule {
 
     public static void sendAction(String action, JsonObject o) {
         if (instance != null) instance.send(action, o);
+    }
+
+    /** Rotire de la un bloc Roata Norocului (pluginul verifica ca jucatorul e langa el). */
+    public static void spinAt(net.minecraft.core.BlockPos pos) {
+        if (instance == null) return;
+        JsonObject o = new JsonObject();
+        o.addProperty("bx", pos.getX());
+        o.addProperty("by", pos.getY());
+        o.addProperty("bz", pos.getZ());
+        instance.send("spin", o);
     }
 
     public static void spin() {

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "flowcitycore:block/roata_norocului" },
+    "facing=east":  { "model": "flowcitycore:block/roata_norocului" },
+    "facing=south": { "model": "flowcitycore:block/roata_norocului" },
+    "facing=west":  { "model": "flowcitycore:block/roata_norocului" }
+  }
+}
