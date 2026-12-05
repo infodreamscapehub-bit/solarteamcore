@@ -310,15 +310,23 @@ final class GpsStore {
         {"EVENIMENTE", "Evenimente", "SPECIALE", "event", "#FFC53D"}
     };
 
+    /** A doua serie (SMURD, Taxi, Parcări, Locații personale). */
+    private static final String[][] SPEC_CATS_2 = {
+        {"SMURD", "SMURD", "INSTITUȚII", "ambulance", "#798EFF"},
+        {"TAXI", "Taxi", "PUBLICE", "taxi", "#DD700A"},
+        {"PARCARE", "Parcări", "PUBLICE", "parking", "#20AB95"},
+        {"PERSONAL", "Locații personale", "PERSONALE", "pin", "#FFC857"}
+    };
+
     /**
-     * O singura data pe server: adauga categoriile lipsa din specificatie. Un marker de langa fisiere (.spec-cats) retine ca s-a
-     * facut, ca o categorie stearsa de admin sa nu reapara la fiecare pornire.
+     * O singura data pe server pentru fiecare serie: adauga categoriile lipsa din specificatie. Un marker de langa fisiere
+     * retine ca s-a facut, ca o categorie stearsa de admin sa nu reapara la fiecare pornire.
      */
-    private void ensureSpecCats() {
-        File mark = new File(dir, ".spec-cats");
+    private void seedCats(String markName, String[][] spec, String what) {
+        File mark = new File(dir, markName);
         if (mark.exists()) return;
         boolean added = false;
-        for (String[] c : SPEC_CATS) {
+        for (String[] c : spec) {
             if (cat(c[0]) != null || cats.size() >= MAX_CATS) continue;
             Cat n = new Cat();
             n.id = c[0];
@@ -337,8 +345,13 @@ final class GpsStore {
         }
         if (added) {
             saveCats(false);
-            log.info("[GPS] Am adaugat categoriile lipsa (Pompieri, Dealership, Joburi, Restaurante, Recreere, Evenimente).");
+            log.info("[GPS] Am adaugat categoriile lipsa (" + what + ").");
         }
+    }
+
+    private void ensureSpecCats() {
+        seedCats(".spec-cats", SPEC_CATS, "Pompieri, Dealership, Joburi, Restaurante, Recreere, Evenimente");
+        seedCats(".spec-cats2", SPEC_CATS_2, "SMURD, Taxi, Parcări, Locații personale");
     }
 
     /** Reciteste fisierele (cu restaurare din backup daca sunt corupte). */

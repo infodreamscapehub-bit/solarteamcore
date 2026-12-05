@@ -140,5 +140,19 @@
   "item.flowcitycore.vest_civil_tactical": "Vesta Tactical Black",
   "item.flowcitycore.vest_civil_urban": "Vesta Urban",
   "item.flowcitycore.vest_civil_utility": "Vesta Utility",
-  "item.flowcitycore.vest_civil_outdoor": "Vesta Outdoor"
+  "item.flowcitycore.vest_civil_outdoor": "Vesta Outdoor",
+  "key.flowcity.gps": "GPS: deschide / închide harta",
+  "key.flowcity.gps.center": "GPS: centrează pe tine",
+  "key.flowcity.gps.fav": "GPS: favorit",
+  "key.flowcity.gps.set": "GPS: setează destinația",
+  "key.flowcity.gps.delete": "GPS: șterge punctul selectat",
+  "key.flowcity.gps.search": "GPS: caută",
+  "key.flowcity.gps.zoomin": "GPS: zoom +",
+  "key.flowcity.gps.zoomout": "GPS: zoom -",
+  "key.flowcity.minimap.toggle": "Minimap: pornește / oprește",
+  "key.flowcity.minimap.zoomin": "Minimap: zoom +",
+  "key.flowcity.minimap.zoomout": "Minimap: zoom -",
+  "key.flowcity.minimap.center": "Minimap: centrează",
+  "key.flowcity.minimap.north": "Minimap: nord sus",
+  "key.flowcity.minimap.settings": "Minimap: setări"
 }

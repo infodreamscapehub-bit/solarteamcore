@@ -107,6 +107,11 @@ public final class GpsScreen extends FlowScreen {
     private float railW;
     private float headH;
     private float detailW;
+    /** Cardul plutitor al punctului selectat (zona lui, pentru click-uri). */
+    private float cardX;
+    private float cardY;
+    private float cardW;
+    private float cardH;
     private float cx0;
     private float cy0;
     private float cx1;
@@ -610,7 +615,7 @@ public final class GpsScreen extends FlowScreen {
 
     private boolean overMap(double mx, double my) {
         if (menuOpen || menu.isOpen() || mx < sideW || mx < mx0 || mx >= mx1 || my < my0 || my >= my1) return false;
-        return !(detail > 0.05f && mx > width - locBarW - detailW);
+        return !(detail > 0.05f && cardW > 0f && GpsUi.in(mx, my, cardX, cardY, cardW, cardH));
     }
 
     @Override
@@ -621,7 +626,7 @@ public final class GpsScreen extends FlowScreen {
                 layersOpen = false;
                 return true;
             }
-            if (menuOpen && mx > cx1 && !(detail > 0.05f && mx > width - detailW)) {
+            if (menuOpen && mx > cx1 && !(detail > 0.05f && cardW > 0f && GpsUi.in(mx, my, cardX, cardY, cardW, cardH))) {
                 menuOpen = false;
                 return true;
             }
@@ -703,8 +708,20 @@ public final class GpsScreen extends FlowScreen {
                 best = l;
             }
         }
-        if (best != null) select(best, false);
-        else selected = null;
+        if (best != null) {
+            long now = System.currentTimeMillis();
+            boolean dbl = best.id.equals(lastClickId) && now - lastClickAt < 380L;
+            select(best, false);
+            lastClickId = best.id;
+            lastClickAt = now;
+            if (dbl) {
+                lastClickAt = 0L;
+                if (!GpsNav.isTarget(best.id)) activate();
+            }
+        } else {
+            selected = null;
+            lastClickId = "";
+        }
     }
 
     @Override
@@ -748,36 +765,86 @@ public final class GpsScreen extends FlowScreen {
             onClose();
             return true;
         }
-        switch (key) {
-            case GLFW.GLFW_KEY_ENTER:
-            case GLFW.GLFW_KEY_KP_ENTER:
-                activate();
-                return true;
-            case GLFW.GLFW_KEY_SLASH:
-                focus(search, true);
-                return true;
-            case GLFW.GLFW_KEY_C:
-                centerOnPlayer();
-                return true;
-            case GLFW.GLFW_KEY_F:
-                toggleFav(selected);
-                return true;
-            case GLFW.GLFW_KEY_M:
-                menuOpen = false;
-                go(P_MAP);
-                return true;
-            case GLFW.GLFW_KEY_EQUAL:
-            case GLFW.GLFW_KEY_KP_ADD:
-                zoomBy(1.3f, mapCx, mapCy);
-                return true;
-            case GLFW.GLFW_KEY_MINUS:
-            case GLFW.GLFW_KEY_KP_SUBTRACT:
-                zoomBy(1f / 1.3f, mapCx, mapCy);
-                return true;
-            default:
-                return super.keyPressed(key, scan, mods);
+        if (GpsClient.mapSetGps != null && GpsClient.mapSetGps.matches(key, scan) || key == GLFW.GLFW_KEY_KP_ENTER) {
+            activate();
+            return true;
         }
+        if (GpsClient.mapSearch != null && GpsClient.mapSearch.matches(key, scan)) {
+            focus(search, true);
+            return true;
+        }
+        if (GpsClient.mapCenter != null && GpsClient.mapCenter.matches(key, scan)) {
+            centerOnPlayer();
+            return true;
+        }
+        if (GpsClient.mapFav != null && GpsClient.mapFav.matches(key, scan)) {
+            toggleFav(selected);
+            return true;
+        }
+        if (GpsClient.mapDelete != null && GpsClient.mapDelete.matches(key, scan)) {
+            deleteSelected();
+            return true;
+        }
+        if (GpsClient.mapZoomIn != null && GpsClient.mapZoomIn.matches(key, scan) || key == GLFW.GLFW_KEY_KP_ADD) {
+            zoomBy(1.3f, mapCx, mapCy);
+            return true;
+        }
+        if (GpsClient.mapZoomOut != null && GpsClient.mapZoomOut.matches(key, scan) || key == GLFW.GLFW_KEY_KP_SUBTRACT) {
+            zoomBy(1f / 1.3f, mapCx, mapCy);
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_M) {
+            menuOpen = false;
+            go(P_MAP);
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
     }
+
+    // ------------------------------------------------------------------ selectie: drepturi, stergere cu DEL
+
+    /** Intrarea corespunzatoare punctului selectat (locatie de server, waypoint personal/partajat sau punct ales pe harta). */
+    private GpsSidebar.Entry selEntry() {
+        if (selected == null) return null;
+        if (selected.id.startsWith("wp:")) {
+            String id = selected.id.substring(3);
+            for (GpsWps.Wp w : GpsWps.all()) if (w.id.equals(id)) return side.of(w);
+            return null;
+        }
+        if (selected.id.startsWith("h:")) return null;
+        return side.of(selected);
+    }
+
+    /** Aceleasi reguli ca in meniul contextual: locatiile serverului doar admin; waypoint-urile proprii oricine, cele partajate doar admin. */
+    private boolean canEdit(GpsSidebar.Entry e) {
+        if (e == null) return false;
+        boolean serverLoc = e.loc != null && !PIN.equals(e.loc.id);
+        return serverLoc && GpsData.admin || e.wp != null && (!e.wp.shared || GpsData.admin);
+    }
+
+    private long delArmed;
+
+    /** Tasta DEL: sterge punctul selectat. Cere a doua apasare in 3 secunde (ca o stergere din greseala sa nu piarda un punct). */
+    private void deleteSelected() {
+        GpsSidebar.Entry e = selEntry();
+        if (selected == null) return;
+        if (!canEdit(e)) {
+            say(PIN.equals(selected.id) ? "Punctul ales nu e salvat" : "Nu ai voie să ștergi acest punct");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - delArmed > 3000L) {
+            delArmed = now;
+            say("Apasă din nou DEL ca să ștergi „" + selected.name + "”");
+            return;
+        }
+        delArmed = 0L;
+        deleteEntry(e);
+    }
+
+    /** Dublu click pe un punct de pe harta = setare GPS. */
+    private String lastClickId = "";
+    private long lastClickAt;
 
     // ------------------------------------------------------------------ transformari
 
@@ -1797,6 +1864,23 @@ public final class GpsScreen extends FlowScreen {
             GpsPrefs.save();
         }) + GpsTheme.S3;
 
+        y = sectionHeader(g, "WAYPOINT-URI", y, null, null, mx, my);
+        y += actionRow(g, "wpx", "Exportă waypoint-urile tale", "flowcity/waypoints-export.json, lângă joc", "EXPORTĂ", x, y, w, mx, my, () -> {
+            try {
+                say("Exportate " + GpsWps.exportMine() + " waypoint-uri");
+            } catch (java.io.IOException e) {
+                say("Export eșuat: " + e.getMessage());
+            }
+        }) + GpsTheme.S2;
+        y += actionRow(g, "wpi", "Importă waypoint-uri", "din flowcity/waypoints-import.json (formatul exportului)", "IMPORTĂ", x, y, w, mx, my, () -> {
+            try {
+                int[] r = GpsWps.importMine();
+                say("Importate " + r[0] + (r[1] > 0 ? ", sărite " + r[1] : ""));
+            } catch (java.io.IOException e) {
+                say("Import eșuat: " + e.getMessage());
+            }
+        }) + GpsTheme.S3;
+
         y = sectionHeader(g, "MINIMAP", y, "Toate setările", () -> mc.setScreen(new MiniMapSettingsScreen()), mx, my);
         y += toggleRow(g, "tmm", "Minimap pornit", "Harta mică din colțul ecranului", MiniMapSettings.enabled, x, y, w, mx, my, () -> {
             MiniMapSettings.enabled = !MiniMapSettings.enabled;
@@ -1898,6 +1982,21 @@ public final class GpsScreen extends FlowScreen {
         return h;
     }
 
+    /** Rand cu un buton de actiune la dreapta (export / import). */
+    private float actionRow(GuiGraphics g, String id, String title, String sub, String label, float x, float y, float w,
+                            int mx, int my, Runnable run) {
+        float h = 42f * s;
+        GpsTheme.card(g, x, y, w, h, GpsTheme.R_MD, 0f);
+        Gfx.text(g, title, x + 14f * s, y + 19f * s, 8.8f * s, GpsTheme.TEXT, 0, true, 0f);
+        float bw = 66f * s;
+        Gfx.text(g, clip(sub, 7.2f * s, true, w - bw - 36f * s), x + 14f * s, y + 31f * s, 7.2f * s, GpsTheme.MUTED, 0, true, 0f);
+        float bx = x + w - 12f * s - bw;
+        float by = y + (h - 22f * s) / 2f;
+        GpsUi.button(g, id, label, null, bx, by, bw, 22f * s, GpsUi.SOFT, true, mx, my);
+        hitF(bx, by, bw, 22f * s, run);
+        return h;
+    }
+
     private float stepRow(GuiGraphics g, String id, String title, String value, float x, float y, float w,
                           int mx, int my, Runnable minus, Runnable plus) {
         float h = 42f * s;
@@ -1964,74 +2063,133 @@ public final class GpsScreen extends FlowScreen {
 
     // ------------------------------------------------------------------ panou de detalii
 
+    /** Cardul punctului selectat: panou compact langa marker (nu lipit de marginea ecranului), cu actiunile si tastele lor. */
     private void drawDetail(GuiGraphics g, int mx, int my) {
-        if (detail < 0.02f || selected == null) return;
-        GpsData.Loc l = selected;
-        float w = detailW;
-        float right = menuOpen ? width : width - locBarW;
-        float top = menuOpen ? cy0 : 70f * s;
-        float x = right - w * detail;
-        hitF(x, top, w, height - top, () -> {});
-        GpsTheme.shadow(g, x, top, w, height - top, 0f);
-        Gfx.rrect(g, x, top, w, height - top, 0, GpsTheme.BG2);
-        Gfx.rrect(g, x, top, 1f, height - top, 0, GpsTheme.LINE);
-        float px = x + GpsTheme.S4;
-        float pwD = w - GpsTheme.S4 * 2f;
-        float y = top + GpsTheme.S4;
-
-        // antet card
-        GpsUi.badge(g, l.icon, px + 20f * s, y + 20f * s, 19f * s, l.color);
-        float cs = 22f * s;
-        boolean hc = GpsUi.in(mx, my, x + w - cs - 10f, y, cs, cs);
-        GpsUi.icon(g, "close", x + w - cs / 2f - 10f, y + cs / 2f, 11f * s, hc ? GpsTheme.TEXT : GpsTheme.FAINT);
-        hitF(x + w - cs - 10f, y, cs, cs, () -> selected = null);
-        y += 48f * s;
-        Gfx.text(g, clip(l.name, 12.4f * s, true, pwD), px, y, 12.4f * s, GpsTheme.TEXT, 0, true, 0f);
-        y += 16f * s;
-        float cw = GpsUi.chipWidth(l.catName, 20f * s, true);
-        GpsUi.chip(g, "dcat", l.catName, px, y, Math.min(cw, pwD), 20f * s, false, l.color, -1, -1);
-        y += 30f * s;
-
-        if (!l.desc.isEmpty()) {
-            for (String line : wrap(l.desc, 8f * s, pwD, 4)) {
-                Gfx.text(g, line, px, y, 8f * s, GpsTheme.MUTED, 0, true, 0f);
-                y += 12f * s;
-            }
-            y += GpsTheme.S2;
+        if (detail < 0.02f || selected == null) {
+            cardW = 0f;
+            return;
         }
-
-        // date
-        y += GpsTheme.S1;
+        final GpsData.Loc l = selected;
+        final GpsSidebar.Entry se = selEntry();
+        final boolean editable = canEdit(se);
+        float a = GpsTheme.ease(detail);
+        float pad = 10f * s;
+        float cw = Math.max(176f * s, Math.min(222f * s, (width - sideW) * 0.5f));
+        List<String> desc = l.desc.isEmpty() ? new ArrayList<>() : wrap(l.desc, 7.4f * s, cw - 2f * pad, 3);
         double d = dist(l.x, l.z);
-        float limit = height - GpsTheme.S4 - 32f * s - 36f * s - 26f * s;
-        if (y < limit) y += infoRow(g, "DISTANȚĂ", d < 0 ? "—" : GpsNav.fmtDist(d), px, y, pwD);
-        if (y < limit) y += infoRow(g, "COORDONATE", Math.round(l.x) + ", " + Math.round(l.z), px, y, pwD);
-        if (d >= 0 && y < limit) infoRow(g, "TIMP ALERGÂND", GpsNav.fmtEta(d / 4.3), px, y, pwD);
+        float ch = pad + 30f * s                       // antet: iconita + nume + categorie
+            + 38f * s                                  // coordonate (evidentiate)
+            + (desc.isEmpty() ? 0f : desc.size() * 11f * s + 6f * s)
+            + 14f * s + 3f * 14f * s + 6f * s          // ACTIUNI: 3 randuri
+            + 26f * s + pad;                           // butoane
 
-        // actiuni
-        float by = height - GpsTheme.S4 - 32f * s - 36f * s;
-        boolean target = GpsNav.isTarget(l.id);
-        GpsUi.button(g, "dgo", target ? "Oprește navigarea" : "Setează destinația", target ? "close" : "nav",
-            px, by, pwD, 32f * s, target ? GpsUi.DANGER : GpsUi.PRIMARY, true, mx, my);
-        hitF(px, by, pwD, 32f * s, this::activate);
-        by += 36f * s;
-        boolean fav = GpsPrefs.fav.contains(l.id);
-        boolean isPin = PIN.equals(l.id);
-        float half = (pwD - GpsTheme.S2) / 2f;
-        if (isPin) {
-            GpsUi.button(g, "dwp", "Salvează waypoint", "flag", px, by, half, 30f * s, GpsUi.SOFT, true, mx, my);
-            hitF(px, by, half, 30f * s, () -> openNew(l.x, 0d, l.z, false));
+        // ancora: markerul de pe harta; daca e in afara ecranului, coltul din dreapta-sus al hartii
+        float ax = sx(l.x);
+        float ay = sy(l.z);
+        boolean onMap = ax > sideW && ax < width && ay > 0f && ay < height;
+        float x;
+        float y;
+        float gap = 16f * s;
+        boolean right = true;
+        if (onMap) {
+            x = ax + gap;
+            if (x + cw > width - 8f * s) {
+                x = ax - gap - cw;
+                right = false;
+            }
+            y = ay - ch / 2f;
         } else {
-            GpsUi.button(g, "dfav", fav ? "Scoate" : "Favorit", "star-line", px, by, half, 30f * s, GpsUi.SOFT, true, mx, my);
-            hitF(px, by, half, 30f * s, () -> toggleFav(l));
+            x = width - cw - 10f * s;
+            y = 70f * s;
         }
-        GpsUi.button(g, "dmap", "Pe hartă", "map", px + half + GpsTheme.S2, by, half, 30f * s, GpsUi.SOFT, true, mx, my);
-        hitF(px + half + GpsTheme.S2, by, half, 30f * s, () -> {
-            tgtX = l.x;
-            tgtZ = l.z;
-            anim = true;
-            go(P_MAP);
-        });
+        x = Math.max(sideW + 8f * s, Math.min(width - cw - 8f * s, x));
+        y = Math.max(8f * s, Math.min(height - ch - 8f * s, y));
+        x += (1f - a) * (right ? -8f : 8f) * s; // intrare usoara dinspre marker
+        cardX = x;
+        cardY = y;
+        cardW = cw;
+        cardH = ch;
+
+        float prev = Gfx.alpha;
+        Gfx.alpha = prev * a;
+        hitF(x, y, cw, ch, () -> {});
+        GpsTheme.shadow(g, x, y, cw, ch, 5f * s);
+        box(g, x, y, cw, ch, 5f * s, 0xEA0E1117, GpsTheme.LINE);
+        Gfx.rrect(g, x + 8f * s, y, 28f * s, 1.5f, 0f, l.color);
+
+        float px = x + pad;
+        float inner = cw - 2f * pad;
+        float yy = y + pad;
+        // antet
+        GpsUi.badge(g, l.icon, px + 13f * s, yy + 13f * s, 12f * s, l.color);
+        float cs = 18f * s;
+        boolean hc = GpsUi.in(mx, my, x + cw - cs - 6f * s, y + 6f * s, cs, cs);
+        GpsUi.icon(g, "close", x + cw - cs / 2f - 6f * s, y + 6f * s + cs / 2f, 9f * s, hc ? GpsTheme.TEXT : GpsTheme.FAINT);
+        hitF(x + cw - cs - 6f * s, y + 6f * s, cs, cs, () -> selected = null);
+        float tx = px + 32f * s;
+        Gfx.text(g, clip(l.name.toUpperCase(java.util.Locale.ROOT), 8.8f * s, true, cw - 32f * s - pad - cs - 4f * s), tx, yy + 10f * s, 8.8f * s, GpsTheme.TEXT, 0, true, 0.3f);
+        Gfx.disc(g, tx + 2.4f * s, yy + 21f * s, 2.2f * s, l.color);
+        Gfx.text(g, clip(l.catName, 6.6f * s, false, cw - 32f * s - pad), tx + 8f * s, yy + 23.2f * s, 6.6f * s, GpsTheme.MUTED, 0, false, 0f);
+        yy += 32f * s;
+
+        // coordonate: eticheta + valoarea mare in accent, distanta alaturi
+        GpsTheme.caption(g, "COORDONATE", px, yy, GpsTheme.FAINT);
+        yy += 13f * s;
+        String coords = Math.round(l.x) + ", " + Math.round(l.z);
+        Gfx.text(g, coords, px, yy, 11.6f * s, acc(), 0, true, 0.3f);
+        if (d >= 0) Gfx.text(g, GpsNav.fmtDist(d) + "  ·  " + GpsNav.fmtEta(d / 4.3), px + inner, yy, 6.8f * s, GpsTheme.MUTED, 2, false, 0f);
+        yy += 12f * s;
+        if (!desc.isEmpty()) {
+            for (String line : desc) {
+                Gfx.text(g, line, px, yy, 7.4f * s, GpsTheme.MUTED, 0, false, 0f);
+                yy += 11f * s;
+            }
+            yy += 6f * s;
+        }
+        GpsTheme.divider(g, px, yy - 4f * s, inner);
+
+        // actiuni + tastele lor (culori diferite pe actiune)
+        GpsTheme.caption(g, "ACȚIUNI", px, yy + 7f * s, GpsTheme.FAINT);
+        yy += 14f * s;
+        boolean target = GpsNav.isTarget(l.id);
+        String delKey = GpsClient.mapDelete == null ? "DEL" : GpsClient.mapDelete.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+        yy = hint(g, "DUBLU CLICK", target ? "Oprește GPS-ul" : "Setează GPS", 0xFFFF5A4D, true, px, yy + 7f * s, inner);
+        yy = hint(g, delKey, "Șterge punctul", GpsTheme.DANGER, editable, px, yy, inner);
+        yy = hint(g, "CLICK DREAPTA", editable ? "Editează / opțiuni" : "Opțiuni", GpsTheme.AMBER, true, px, yy, inner);
+
+        // butoane
+        float by = y + ch - pad - 24f * s;
+        boolean serverLoc = !PIN.equals(l.id) && !l.id.startsWith("wp:") && !l.id.startsWith("h:");
+        boolean isPin = PIN.equals(l.id);
+        float bw = serverLoc || isPin ? (inner - 6f * s) * 0.62f : inner;
+        GpsUi.button(g, "dgo", target ? "Oprește" : "Setează GPS", target ? "close" : "nav", px, by, bw, 24f * s,
+            target ? GpsUi.DANGER : GpsUi.PRIMARY, true, mx, my);
+        hitF(px, by, bw, 24f * s, this::activate);
+        if (serverLoc || isPin) {
+            float bx = px + bw + 6f * s;
+            float sw2 = inner - bw - 6f * s;
+            if (isPin) {
+                GpsUi.button(g, "dwp", "Salvează", "flag", bx, by, sw2, 24f * s, GpsUi.SOFT, true, mx, my);
+                hitF(bx, by, sw2, 24f * s, () -> openNew(l.x, 0d, l.z, false));
+            } else {
+                boolean fav = GpsPrefs.fav.contains(l.id);
+                GpsUi.button(g, "dfav", fav ? "Scoate" : "Favorit", "star-line", bx, by, sw2, 24f * s, GpsUi.SOFT, true, mx, my);
+                hitF(bx, by, sw2, 24f * s, () -> toggleFav(l));
+            }
+        }
+        Gfx.alpha = prev;
+    }
+
+    /** Un rand de actiune: eticheta tastei colorata + descrierea; estompat cand actiunea nu e disponibila. */
+    private float hint(GuiGraphics g, String keyLabel, String text, int color, boolean enabled, float x, float y, float w) {
+        float ks = 5.8f * s;
+        float kw = Gfx.width(keyLabel, ks, true) + 0.6f * (keyLabel.length() - 1) + 9f * s;
+        int c = enabled ? color : GpsTheme.FAINT;
+        Gfx.rrect(g, x, y - 8f * s, kw, 11f * s, 2.5f * s, GpsTheme.alpha(c & 0xFFFFFF, enabled ? 46 : 26));
+        Gfx.rrect(g, x, y - 8f * s, 1.6f * s, 11f * s, 0f, c);
+        Gfx.text(g, keyLabel, x + kw / 2f + 0.5f * s, y - 0.2f * s, ks, c, 1, true, 0.6f);
+        Gfx.text(g, clip(text, 7.2f * s, false, w - kw - 8f * s), x + kw + 7f * s, y - 0.2f * s, 7.2f * s, enabled ? GpsTheme.TEXT : GpsTheme.FAINT, 0, false, 0f);
+        return y + 14f * s;
     }
 
     private float infoRow(GuiGraphics g, String label, String value, float x, float y, float w) {

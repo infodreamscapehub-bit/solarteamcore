@@ -125,4 +125,100 @@ public final class GpsWps {
         l.addAll(mine);
         return l;
     }
+
+    // ------------------------------------------------------------------ import / export (fisier JSON langa joc)
+
+    public static java.nio.file.Path exportFile() {
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("flowcity").resolve("waypoints-export.json");
+    }
+
+    public static java.nio.file.Path importFile() {
+        return net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("flowcity").resolve("waypoints-import.json");
+    }
+
+    /** Scrie waypoint-urile tale (personale) in flowcity/waypoints-export.json. Intoarce cate au fost scrise. */
+    public static int exportMine() throws java.io.IOException {
+        JsonArray arr = new JsonArray();
+        for (Wp w : mine) {
+            JsonObject o = new JsonObject();
+            o.addProperty("name", w.name);
+            o.addProperty("x", w.x);
+            o.addProperty("y", w.y);
+            o.addProperty("z", w.z);
+            o.addProperty("dim", w.dim);
+            o.addProperty("color", String.format(java.util.Locale.ROOT, "#%06X", w.color & 0xFFFFFF));
+            o.addProperty("icon", w.icon);
+            o.addProperty("label", w.label);
+            o.addProperty("enabled", w.enabled);
+            arr.add(o);
+        }
+        JsonObject root = new JsonObject();
+        root.addProperty("format", "flowcity-waypoints");
+        root.addProperty("version", 1);
+        root.add("waypoints", arr);
+        java.nio.file.Path f = exportFile();
+        java.nio.file.Files.createDirectories(f.getParent());
+        java.nio.file.Files.write(f, new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+            .toJson(root).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return arr.size();
+    }
+
+    /**
+     * Citeste flowcity/waypoints-import.json (formatul exportului) si trimite serverului fiecare punct nou. Serverul
+     * valideaza si aplica limita. Intoarce {trimise, sarite} (sarite = deja existente sau peste limita).
+     */
+    public static int[] importMine() throws java.io.IOException {
+        java.nio.file.Path f = importFile();
+        if (!java.nio.file.Files.isRegularFile(f)) throw new java.io.IOException("lipsește " + f.getFileName());
+        String text = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
+        JsonElement root;
+        try {
+            root = com.google.gson.JsonParser.parseString(text);
+        } catch (RuntimeException e) {
+            throw new java.io.IOException("JSON invalid");
+        }
+        JsonArray arr = root.isJsonArray() ? root.getAsJsonArray()
+            : (root.isJsonObject() && root.getAsJsonObject().has("waypoints") ? root.getAsJsonObject().getAsJsonArray("waypoints") : null);
+        if (arr == null) throw new java.io.IOException("nu găsesc lista „waypoints”");
+        int room = Math.max(0, max - mine.size());
+        int sent = 0;
+        int skipped = 0;
+        for (JsonElement e : arr) {
+            if (!e.isJsonObject()) continue;
+            JsonObject o = e.getAsJsonObject();
+            String name = o.has("name") ? o.get("name").getAsString().trim() : "";
+            if (name.isEmpty() || !o.has("x") || !o.has("z")) {
+                skipped++;
+                continue;
+            }
+            double x = o.get("x").getAsDouble();
+            double z = o.get("z").getAsDouble();
+            boolean dup = false;
+            for (Wp w : mine) {
+                if (w.name.equalsIgnoreCase(name) && Math.abs(w.x - x) < 0.5 && Math.abs(w.z - z) < 0.5) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (dup || sent >= room) {
+                skipped++;
+                continue;
+            }
+            int color = 0xFFFFC857;
+            try {
+                if (o.has("color")) {
+                    String c = o.get("color").getAsString().trim();
+                    color = 0xFF000000 | (int) Long.parseLong(c.startsWith("#") ? c.substring(1) : c, 16);
+                }
+            } catch (RuntimeException ignored) {
+                // culoare invalida: implicita
+            }
+            save("", name, x, o.has("y") ? o.get("y").getAsDouble() : 0d, z,
+                o.has("dim") ? o.get("dim").getAsString() : "minecraft:overworld", color,
+                o.has("icon") ? o.get("icon").getAsString() : "pin", o.has("label") ? o.get("label").getAsString() : "",
+                !o.has("enabled") || o.get("enabled").getAsBoolean(), false);
+            sent++;
+        }
+        return new int[] {sent, skipped};
+    }
 }

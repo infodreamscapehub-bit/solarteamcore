@@ -21,6 +21,14 @@ import ro.solarstudios.flowcity.module.JsonClientModule;
  */
 public final class GpsClient extends JsonClientModule {
     public static KeyMapping key;
+    /** Tastele din interiorul hartii (configurabile din Controale > FlowCity). */
+    public static KeyMapping mapCenter;
+    public static KeyMapping mapFav;
+    public static KeyMapping mapSetGps;
+    public static KeyMapping mapDelete;
+    public static KeyMapping mapSearch;
+    public static KeyMapping mapZoomIn;
+    public static KeyMapping mapZoomOut;
     private static GpsClient instance;
     private static boolean wantOpen;
     private static long lastRequest;
@@ -119,6 +127,14 @@ public final class GpsClient extends JsonClientModule {
     public static void registerKeys(RegisterKeyMappingsEvent e) {
         key = new KeyMapping("key.flowcity.gps", GLFW.GLFW_KEY_M, "key.categories.flowcity");
         e.register(key);
+        mapCenter = new KeyMapping("key.flowcity.gps.center", GLFW.GLFW_KEY_C, "key.categories.flowcity");
+        mapFav = new KeyMapping("key.flowcity.gps.fav", GLFW.GLFW_KEY_F, "key.categories.flowcity");
+        mapSetGps = new KeyMapping("key.flowcity.gps.set", GLFW.GLFW_KEY_ENTER, "key.categories.flowcity");
+        mapDelete = new KeyMapping("key.flowcity.gps.delete", GLFW.GLFW_KEY_DELETE, "key.categories.flowcity");
+        mapSearch = new KeyMapping("key.flowcity.gps.search", GLFW.GLFW_KEY_SLASH, "key.categories.flowcity");
+        mapZoomIn = new KeyMapping("key.flowcity.gps.zoomin", GLFW.GLFW_KEY_EQUAL, "key.categories.flowcity");
+        mapZoomOut = new KeyMapping("key.flowcity.gps.zoomout", GLFW.GLFW_KEY_MINUS, "key.categories.flowcity");
+        for (KeyMapping k : new KeyMapping[] {mapCenter, mapFav, mapSetGps, mapDelete, mapSearch, mapZoomIn, mapZoomOut}) e.register(k);
         MiniMapClient.registerKeys(e);
     }
 
