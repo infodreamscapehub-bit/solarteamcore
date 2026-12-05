@@ -95,6 +95,7 @@ public final class WheelClient extends JsonClientModule {
                     p.color = str(o, "color", "#22D3EE");
                     p.announce = bool(o, "announce", false);
                     p.enabled = bool(o, "enabled", true);
+                    p.stock = integer(o, "stock", -1);
                     p.pct = o.has("pct") ? o.get("pct").getAsDouble() : 0;
                     WheelState.admin.add(p);
                 }

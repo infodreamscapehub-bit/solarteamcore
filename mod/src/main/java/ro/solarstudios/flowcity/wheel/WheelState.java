@@ -34,6 +34,7 @@ public final class WheelState {
         public String color = "#22D3EE";
         public boolean announce;
         public boolean enabled = true;
+        public int stock = -1;
         public double pct;
     }
 

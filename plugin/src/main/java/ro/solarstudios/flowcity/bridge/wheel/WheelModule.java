@@ -56,6 +56,7 @@ public final class WheelModule extends JsonModule {
         String color;
         boolean announce;
         boolean enabled = true;
+        int stock = -1;   // -1 = infinit; la 0 premiul nu mai pica
     }
 
     private YamlConfiguration cfg;
@@ -90,6 +91,7 @@ public final class WheelModule extends JsonModule {
                     addColumn(st, "core_wheel_prizes", "icon", "TEXT NOT NULL DEFAULT ''");
                     addColumn(st, "core_wheel_prizes", "command", "TEXT NOT NULL DEFAULT ''");
                     addColumn(st, "core_wheel_prizes", "enabled", "INTEGER NOT NULL DEFAULT 1");
+                    addColumn(st, "core_wheel_prizes", "stock", "INTEGER NOT NULL DEFAULT -1");
                     try (ResultSet rs = st.executeQuery("SELECT uuid, last_spin FROM core_wheel")) {
                         while (rs.next()) {
                             try {
@@ -134,6 +136,7 @@ public final class WheelModule extends JsonModule {
         on("admin_delete", this::adminDelete);
         on("admin_move", this::adminMove);
         on("admin_cfg", this::adminCfg);
+        on("admin_template", this::adminTemplate);
         on("spin", (p, j) -> spin(p, !j.has("bx"), j));
         // Shift + click pe blocul 3D: staff-ul primeste editorul de premii, ceilalti ecranul cu premii
         on("panel", (p, j) -> {
@@ -195,7 +198,7 @@ public final class WheelModule extends JsonModule {
         db.async(c -> {
             List<Prize> out = new ArrayList<>();
             try (Statement st = c.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT id, pos, name, type, amount, material, weight, color, announce, descr, icon, command, enabled "
+                 ResultSet rs = st.executeQuery("SELECT id, pos, name, type, amount, material, weight, color, announce, descr, icon, command, enabled, stock "
                      + "FROM core_wheel_prizes ORDER BY pos, id")) {
                 while (rs.next()) {
                     Prize p = new Prize();
@@ -212,6 +215,7 @@ public final class WheelModule extends JsonModule {
                     String ic = rs.getString(11);
                     p.command = rs.getString(12) == null ? "" : rs.getString(12);
                     p.enabled = rs.getInt(13) == 1;
+                    p.stock = rs.getInt(14);
                     p.icon = ic == null || ic.isEmpty() ? null : Material.matchMaterial(ic);
                     if ("item".equals(p.type)) {
                         p.material = mat == null || mat.isEmpty() ? null : Material.matchMaterial(mat);
@@ -248,7 +252,7 @@ public final class WheelModule extends JsonModule {
     /** Premiile care chiar pot pica (cele dezactivate raman in editor, dar nu intra in tragere). */
     private List<Prize> active() {
         List<Prize> out = new ArrayList<>();
-        for (Prize p : prizes) if (p.enabled) out.add(p);
+        for (Prize p : prizes) if (p.enabled && p.stock != 0) out.add(p);
         return out;
     }
 
@@ -485,6 +489,18 @@ public final class WheelModule extends JsonModule {
             return;
         }
         Prize pr = pool.get(idx);
+        if (pr.stock > 0) {
+            // stoc limitat: scadem acum (thread-ul principal, deci nu se poate trage de doua ori ultimul)
+            pr.stock--;
+            final long pid = pr.id;
+            db.run(c -> {
+                try (PreparedStatement ps = c.prepareStatement("UPDATE core_wheel_prizes SET stock = stock - 1 WHERE id=? AND stock > 0")) {
+                    ps.setLong(1, pid);
+                    ps.executeUpdate();
+                }
+                return null;
+            });
+        }
 
         // marcam folosirea INAINTE de orice altceva (atomic pe thread-ul principal): nu se poate dubla
         final long now = System.currentTimeMillis();
@@ -602,7 +618,7 @@ public final class WheelModule extends JsonModule {
 
     // ------------------------------------------------------------------ administrare (FAdmin > Roata)
 
-    private static final int MAX_PRIZES = 16;
+    private static final int MAX_PRIZES = 20;
     private static final String[] PALETTE = {"#34D399", "#22D3EE", "#7C83FF", "#FBBF24", "#F59E0B", "#38BDF8", "#F472B6", "#F87171"};
 
     private boolean admin(Player p) {
@@ -620,7 +636,7 @@ public final class WheelModule extends JsonModule {
         JsonObject o = new JsonObject();
         JsonArray arr = new JsonArray();
         long total = 0;
-        for (Prize pr : prizes) if (pr.enabled) total += pr.weight;
+        for (Prize pr : prizes) if (pr.enabled && pr.stock != 0) total += pr.weight;
         for (Prize pr : prizes) {
             JsonObject j = new JsonObject();
             j.addProperty("id", pr.id);
@@ -635,7 +651,8 @@ public final class WheelModule extends JsonModule {
             j.addProperty("color", pr.color);
             j.addProperty("announce", pr.announce);
             j.addProperty("enabled", pr.enabled);
-            j.addProperty("pct", (!pr.enabled || total <= 0) ? 0 : pr.weight * 100.0 / total);
+            j.addProperty("stock", pr.stock);
+            j.addProperty("pct", (!pr.enabled || pr.stock == 0 || total <= 0) ? 0 : pr.weight * 100.0 / total);
             arr.add(j);
         }
         o.add("prizes", arr);
@@ -823,6 +840,7 @@ public final class WheelModule extends JsonModule {
         final String color = cleanColor(str(j, "color", ""), prizes.size());
         final boolean announce = bool(j, "announce", false);
         final String ftype = type;
+        final int fstock = j.has("stock") ? Math.max(-1, Math.min(1_000_000, integer(j, "stock", -1))) : -1;
         final int fweight = weight;
         final String actor = p.getName();
         db.async(c -> {
@@ -831,8 +849,8 @@ public final class WheelModule extends JsonModule {
                 if (rs.next()) pos = rs.getInt(1);
             }
             try (PreparedStatement ps = c.prepareStatement(
-                "INSERT INTO core_wheel_prizes(pos, name, type, amount, material, weight, color, announce, descr, icon, command, enabled) "
-                    + "VALUES (?,?,?,?,?,?,?,?,?,?,?,1)")) {
+                "INSERT INTO core_wheel_prizes(pos, name, type, amount, material, weight, color, announce, descr, icon, command, enabled, stock) "
+                    + "VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)")) {
                 ps.setInt(1, pos);
                 ps.setString(2, fname);
                 ps.setString(3, ftype);
@@ -844,6 +862,7 @@ public final class WheelModule extends JsonModule {
                 ps.setString(9, fdescr);
                 ps.setString(10, ficon);
                 ps.setString(11, fcmd);
+                ps.setInt(12, fstock);
                 ps.executeUpdate();
             }
             return null;
@@ -895,6 +914,17 @@ public final class WheelModule extends JsonModule {
         boolean enabled = j.has("enabled") ? bool(j, "enabled", pr.enabled) : pr.enabled;
         String descr = j.has("descr") ? cleanDescr(str(j, "descr", pr.descr)) : pr.descr;
         String icon = j.has("icon") ? cleanIcon(str(j, "icon", "")) : (pr.icon == null ? "" : pr.icon.name());
+        final int fstock = j.has("stock") ? Math.max(-1, Math.min(1_000_000, integer(j, "stock", pr.stock))) : pr.stock;
+        String matName = pr.material == null ? "" : pr.material.name();
+        if ("item".equals(pr.type) && j.has("material") && !str(j, "material", "").trim().isEmpty()) {
+            Material m2 = Material.matchMaterial(str(j, "material", "").trim());
+            if (m2 == null || m2 == Material.AIR || !m2.isItem()) {
+                msg(p, false, "Material invalid.");
+                return;
+            }
+            matName = m2.name();
+        }
+        final String fmat = matName;
         final long id = pr.id;
         final String fn = name;
         final int fw = weight;
@@ -907,7 +937,7 @@ public final class WheelModule extends JsonModule {
         final String fcmd = command;
         db.async(c -> {
             try (PreparedStatement ps = c.prepareStatement(
-                "UPDATE core_wheel_prizes SET name=?, weight=?, amount=?, color=?, announce=?, descr=?, icon=?, command=?, enabled=? WHERE id=?")) {
+                "UPDATE core_wheel_prizes SET name=?, weight=?, amount=?, color=?, announce=?, descr=?, icon=?, command=?, enabled=?, stock=?, material=? WHERE id=?")) {
                 ps.setString(1, fn);
                 ps.setInt(2, fw);
                 ps.setDouble(3, fa);
@@ -917,7 +947,9 @@ public final class WheelModule extends JsonModule {
                 ps.setString(7, fi);
                 ps.setString(8, fcmd);
                 ps.setInt(9, fen ? 1 : 0);
-                ps.setLong(10, id);
+                ps.setInt(10, fstock);
+                ps.setString(11, fmat);
+                ps.setLong(12, id);
                 ps.executeUpdate();
             }
             return null;
@@ -928,6 +960,68 @@ public final class WheelModule extends JsonModule {
             }
             reloadPrizes(() -> {
                 msg(p, true, "Premiu salvat.");
+                sendAdmin(p);
+            });
+        }));
+    }
+
+    /** Seturi gata facute: name|type|amount|material|weight|announce. */
+    private static String[] template(String id) {
+        switch (id) {
+            case "bani":
+                return new String[] {"100$|money|100||120|0", "250$|money|250||100|0", "500$|money|500||80|0", "1.000$|money|1000||50|0",
+                    "2.500$|money|2500||25|0", "5.000$|money|5000||10|0", "10.000$|money|10000||4|1", "JACKPOT 50.000$|money|50000||1|1"};
+            case "casino20":
+                return new String[] {"100$|money|100||100|0", "250$|money|250||100|0", "500$|money|500||90|0", "1.000$|money|1000||60|0",
+                    "2.500$|money|2500||35|0", "5.000$|money|5000||20|0", "10.000$|money|10000||8|1", "25.000$|money|25000||3|1",
+                    "1.000$ banca|bank|1000||60|0", "5.000$ banca|bank|5000||20|0", "100 XP|xp|100||80|0", "500 XP|xp|500||30|0",
+                    "100 XP pass|bpxp|100||30|0", "300 XP pass|bpxp|300||10|0", "16x Friptura|item|16|COOKED_BEEF|80|0",
+                    "8x Fier|item|8|IRON_INGOT|60|0", "16x Aur|item|16|GOLD_INGOT|30|0", "2x Diamant|item|2|DIAMOND|20|0",
+                    "1x Netherite|item|1|NETHERITE_INGOT|3|1", "JACKPOT 100.000$|money|100000||1|1"};
+            default:
+                return new String[] {"250$|money|250||100|0", "500$|money|500||100|0", "1.000$|money|1000||60|0", "2.500$ banca|bank|2500||40|0",
+                    "100 XP|xp|100||60|0", "500 XP|xp|500||25|0", "100 XP pass|bpxp|100||25|0", "2x Diamant|item|2|DIAMOND|25|0",
+                    "16x Aur|item|16|GOLD_INGOT|40|0", "16x Friptura|item|16|COOKED_BEEF|80|0", "10.000$|money|10000||5|1",
+                    "JACKPOT 50.000$|money|50000||1|1"};
+        }
+    }
+
+    /** Inlocuieste TOATE premiile cu un set gata facut (standard / bani / casino20). */
+    private void adminTemplate(Player p, JsonObject j) {
+        if (!admin(p)) return;
+        final String[] rows = template(str(j, "id", "standard"));
+        final String actor = p.getName();
+        db.async(c -> {
+            try (Statement st = c.createStatement()) {
+                st.executeUpdate("DELETE FROM core_wheel_prizes");
+            }
+            int pos = 0;
+            for (String r : rows) {
+                String[] f = r.split("\\|", -1);
+                try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO core_wheel_prizes(pos, name, type, amount, material, weight, color, announce, descr, icon, command, enabled, stock) "
+                        + "VALUES (?,?,?,?,?,?,?,?,'','','',1,-1)")) {
+                    ps.setInt(1, pos);
+                    ps.setString(2, f[0]);
+                    ps.setString(3, f[1]);
+                    ps.setDouble(4, Double.parseDouble(f[2]));
+                    ps.setString(5, f[3]);
+                    ps.setInt(6, Integer.parseInt(f[4]));
+                    ps.setString(7, PALETTE[pos % PALETTE.length]);
+                    ps.setInt(8, "1".equals(f[5]) ? 1 : 0);
+                    ps.executeUpdate();
+                }
+                pos++;
+            }
+            return null;
+        }).whenComplete((v, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (err != null) {
+                msg(p, false, "Eroare la aplicarea setului.");
+                return;
+            }
+            plugin.getLogger().info("Roata: " + actor + " a aplicat setul '" + str(j, "id", "standard") + "' (" + rows.length + " premii).");
+            reloadPrizes(() -> {
+                msg(p, true, "Set aplicat: " + rows.length + " premii.");
                 sendAdmin(p);
             });
         }));
