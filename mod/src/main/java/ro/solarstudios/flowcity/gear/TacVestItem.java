@@ -111,6 +111,23 @@ public final class TacVestItem extends ArmorItem {
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 return TacModels.model(vest.id());
             }
+
+            /** Copiem explicit pozitia/rotatia/animatiile corpului pe modelul vestei si fortam partile vizibile (nu ne bazam pe hook-ul implicit). */
+            @Override
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            public net.minecraft.client.model.Model getGenericArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+                HumanoidModel<?> m = TacModels.model(vest.id());
+                original.copyPropertiesTo((HumanoidModel) m);
+                m.head.visible = false;
+                m.hat.visible = false;
+                m.body.visible = true;
+                m.rightArm.visible = true;
+                m.leftArm.visible = true;
+                m.rightLeg.visible = false;
+                m.leftLeg.visible = false;
+                TacModels.rendered++;
+                return m;
+            }
         });
     }
 }

@@ -25,7 +25,14 @@ public final class TacModels {
     private static final Map<String, ModelLayerLocation> LAYERS = new HashMap<>();
     private static final Map<String, HumanoidModel<LivingEntity>> CACHE = new HashMap<>();
 
+    /** Contor de randari (pentru /vestdebug pe client). */
+    public static int rendered;
+
     private TacModels() {}
+
+    public static void clear() {
+        CACHE.clear();
+    }
 
     private static ModelLayerLocation layer(String id) {
         return LAYERS.computeIfAbsent(id, k -> new ModelLayerLocation(new ResourceLocation(FlowCity.MODID, k), "main"));
