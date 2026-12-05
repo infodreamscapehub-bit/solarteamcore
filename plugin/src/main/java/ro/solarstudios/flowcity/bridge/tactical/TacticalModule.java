@@ -131,6 +131,7 @@ public final class TacticalModule extends JsonModule {
             List<String> o = new ArrayList<>();
             if (a.length == 1) {
                 o.add("list");
+                o.add("debug");
                 if (s.hasPermission("flowcity.tactical.admin")) {
                     o.add("give");
                     o.add("reload");
@@ -174,6 +175,7 @@ public final class TacticalModule extends JsonModule {
                 else missing++;
             }
         }
+        plugin.getLogger().info("Tactical Gear: " + byMaterial.size() + "/" + vests.size() + " veste legate de iteme (FLOWCITYCORE_VEST_*).");
         if (missing > 0) {
             plugin.getLogger().info("Tactical Gear: " + missing + " vesta/veste nu au item pe server (FlowCityCore vechi pe server?).");
         }
@@ -205,8 +207,25 @@ public final class TacticalModule extends JsonModule {
         return false;
     }
 
+    /** Motivul pentru care jucatorul nu poate purta vesta, sau null daca poate. */
+    private String why(Player p, Vest v) {
+        if (!cfg.getBoolean("enabled", true) || p.hasPermission("flowcity.tactical.bypass")) return null;
+        if (!v.enabled) return "vesta sau categoria ei (" + v.faction + ") e dezactivată în vests.yml / tactical-gear.yml";
+        if (v.minRank > 0) {
+            MdtModule mdt = MdtModule.instance;
+            int r = mdt == null ? 0 : mdt.kitRank(p.getUniqueId());
+            if (r < v.minRank) return "cere grad MDT " + v.minRank + " (tu: " + r + ")";
+        }
+        if (v.perms.isEmpty() && v.jobs.isEmpty()) return null;
+        if (Rules.hasAny(p::hasPermission, v.perms)) return null;
+        String job = FJobsModule.shiftJob(p);
+        if (!v.jobs.isEmpty() && job != null && !job.isEmpty() && v.jobs.contains(job)) return null;
+        return "lipsește permisiunea (" + String.join(" / ", v.perms) + ") sau jobul în tură (" + String.join(" / ", v.jobs) + ")";
+    }
+
     private void deny(Player p, Vest v) {
-        p.sendMessage(color(cfg.getString("messages.denied", "&cNu ai voie să porți această vestă oficială.")));
+        String r = why(p, v);
+        p.sendMessage(color(cfg.getString("messages.denied", "&cNu ai voie să porți această vestă oficială.") + (r == null ? "" : " &7(" + r + ")")));
     }
 
     private void sweepAll() {
@@ -242,9 +261,30 @@ public final class TacticalModule extends JsonModule {
             case "give":
                 give(s, a);
                 return;
+            case "debug":
+                debug(s);
+                return;
             default:
                 list(s);
         }
+    }
+
+    private void debug(CommandSender s) {
+        s.sendMessage(color("&6Tactical Gear: " + byMaterial.size() + " / " + vests.size() + " veste legate de iteme."));
+        if (!(s instanceof Player)) return;
+        Player p = (Player) s;
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        s.sendMessage(color("&7În mână: &f" + hand.getType().name()));
+        Vest hv = vestOf(hand);
+        if (hv == null) {
+            s.sendMessage(color("&7Itemul din mână nu e o vestă cunoscută (material neasociat în vests.yml)."));
+            if (byMaterial.isEmpty()) s.sendMessage(color("&cNicio vestă nu are item pe server: FlowCityCore de pe server nu are vestele (jar vechi?)."));
+        } else {
+            String r = why(p, hv);
+            s.sendMessage(color("&7Vestă: &f" + hv.id + " &7· poți purta: " + (r == null ? "&aDA" : "&cNU &7- " + r)));
+        }
+        ItemStack chest = p.getInventory().getChestplate();
+        s.sendMessage(color("&7Pe piept: &f" + (chest == null ? "nimic" : chest.getType().name())));
     }
 
     private void list(CommandSender s) {
