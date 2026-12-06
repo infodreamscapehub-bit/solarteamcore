@@ -27,18 +27,6 @@ public final class SocialModule extends JsonModule {
         return "social";
     }
 
-    /** Scoate caracterele de control si codurile de culoare, taie la lungime. */
-    static String clean(String s, int max) {
-        if (s == null) return "";
-        StringBuilder b = new StringBuilder();
-        for (char c : s.toCharArray()) {
-            if (c == '§' || Character.isISOControl(c)) continue;
-            b.append(c);
-        }
-        String t = b.toString().trim();
-        return t.length() > max ? t.substring(0, max) : t;
-    }
-
     @Override
     protected void onEnable() {
         try {
@@ -56,7 +44,7 @@ public final class SocialModule extends JsonModule {
         Commands.permission(P_MOD, "Moderator Social: sterge orice postare", PermissionDefault.OP);
         on("feed", (p, j) -> feed(p));
         on("post", (p, j) -> {
-            String text = clean(str(j, "text", ""), MAX_LEN);
+            String text = SocialRules.clean(str(j, "text", ""), MAX_LEN);
             if (text.isEmpty()) {
                 msg(p, false, "Scrie ceva inainte sa postezi.");
                 return;

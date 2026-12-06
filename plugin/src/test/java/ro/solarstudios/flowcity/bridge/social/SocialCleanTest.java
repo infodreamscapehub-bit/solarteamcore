@@ -7,16 +7,16 @@ import org.junit.jupiter.api.Test;
 class SocialCleanTest {
     @Test
     void stripsColorCodesAndControls() {
-        assertEquals("salut", SocialModule.clean("§csalut\n", 50));
+        assertEquals("salut", SocialRules.clean("§csalut\n", 50));
     }
 
     @Test
     void truncates() {
-        assertEquals("abc", SocialModule.clean("abcdef", 3));
+        assertEquals("abc", SocialRules.clean("abcdef", 3));
     }
 
     @Test
     void nullIsEmpty() {
-        assertEquals("", SocialModule.clean(null, 10));
+        assertEquals("", SocialRules.clean(null, 10));
     }
 }
