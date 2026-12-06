@@ -101,6 +101,10 @@ public final class UpdateChecker {
                     } catch (NumberFormatException ignored) {
                         // fara numar
                     }
+                } else if (t.matches("(?i)build\\s*#\\d+.*")) {
+                    // antetul release-ului: "Build #424  ·  commit abc1234"
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("#(\\d+)").matcher(t);
+                    if (m.find()) build = Integer.parseInt(m.group(1));
                 } else if (!t.isEmpty()) {
                     lines.add(t.startsWith("- ") ? t.substring(2) : t);
                 }
