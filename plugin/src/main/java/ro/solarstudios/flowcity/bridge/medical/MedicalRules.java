@@ -98,4 +98,42 @@ public final class MedicalRules {
     public static boolean callStatus(String s) {
         return CALL_FLOW.contains(s);
     }
+
+    /** Tipuri de interventie (id, eticheta, prioritate implicita 1-3, text implicit). Doar gameplay fictiv de Roleplay. */
+    public static final String[][] KINDS = {
+        {"general", "Urgenta", "2", ""},
+        {"rutier", "Accident rutier", "2", "Accident rutier pe drum, ninsoare"},
+        {"gheata", "Accident pe gheata", "2", "Persoana cazuta pe gheata"},
+        {"zapada", "Cazut in zapada", "2", "Persoana cazuta in zapada"},
+        {"blocat", "Blocat in zona izolata", "3", "Persoana blocata intr-o zona izolata"},
+        {"montan", "Accident montan", "3", "Accident in zona montana"},
+        {"transport", "Transport medical", "1", "Transport medical programat"},
+        {"ambulanta", "Solicitare ambulanta", "2", "Solicitare de ambulanta"},
+    };
+
+    /** Id valid de tip de interventie; "general" daca nu e recunoscut. */
+    public static String kind(String s) {
+        if (s != null) for (String[] k : KINDS) if (k[0].equals(s)) return k[0];
+        return "general";
+    }
+
+    public static String kindLabel(String id) {
+        for (String[] k : KINDS) if (k[0].equals(id)) return k[1];
+        return KINDS[0][1];
+    }
+
+    /** Prioritatea ceruta (1-3), sau cea implicita a tipului daca nu s-a cerut una valida. */
+    public static int priority(String kind, int requested) {
+        if (requested >= 1 && requested <= 3) return requested;
+        for (String[] k : KINDS) if (k[0].equals(kind)) return Integer.parseInt(k[2]);
+        return 2;
+    }
+
+    /** Textul apelului: cel scris de jucator, altfel cel implicit al tipului (gol pentru "general"). */
+    public static String callText(String kind, String typed) {
+        String t = clean(typed, 200);
+        if (!t.isEmpty()) return t;
+        for (String[] k : KINDS) if (k[0].equals(kind)) return k[3];
+        return "";
+    }
 }

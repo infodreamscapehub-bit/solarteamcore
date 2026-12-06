@@ -92,6 +92,16 @@ public final class MedicalModule extends JsonModule {
                     st.execute("CREATE TABLE IF NOT EXISTS med_admissions (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, name TEXT NOT NULL, center INTEGER NOT NULL, ward TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', ts_in INTEGER NOT NULL, ts_out INTEGER NOT NULL DEFAULT 0, by_who TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '')");
                     st.execute("CREATE TABLE IF NOT EXISTS med_units (id INTEGER PRIMARY KEY AUTOINCREMENT, callsign TEXT NOT NULL UNIQUE, status TEXT NOT NULL DEFAULT 'disponibila', crew TEXT NOT NULL DEFAULT '')");
                     st.execute("CREATE TABLE IF NOT EXISTS med_calls (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, uuid TEXT NOT NULL, name TEXT NOT NULL, world TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, text TEXT NOT NULL, priority INTEGER NOT NULL DEFAULT 2, status TEXT NOT NULL DEFAULT 'deschis', unit INTEGER NOT NULL DEFAULT 0, report TEXT NOT NULL DEFAULT '', closed INTEGER NOT NULL DEFAULT 0)");
+                    try {
+                        st.execute("ALTER TABLE med_calls ADD COLUMN kind TEXT NOT NULL DEFAULT 'general'");
+                    } catch (SQLException ignored) {
+                        // coloana exista deja
+                    }
+                    try {
+                        st.execute("ALTER TABLE med_calls ADD COLUMN by_name TEXT NOT NULL DEFAULT ''");
+                    } catch (SQLException ignored) {
+                        // coloana exista deja
+                    }
                     st.execute("CREATE TABLE IF NOT EXISTS med_staff (uuid TEXT PRIMARY KEY, name TEXT NOT NULL, rank TEXT NOT NULL, center INTEGER NOT NULL DEFAULT 0)");
                 }
                 return null;
@@ -125,7 +135,7 @@ public final class MedicalModule extends JsonModule {
         on("stock_use", this::stockUse);
         on("stock_adjust", this::stockAdjust);
         on("pharm_buy", this::pharmBuy);
-        on("call", (p, j) -> call(p, str(j, "text", ""), integer(j, "priority", 2)));
+        on("call", (p, j) -> call(p, str(j, "text", ""), integer(j, "priority", 0), str(j, "kind", "general")));
         on("call_update", this::callUpdate);
         on("unit_save", this::unitSave);
         on("unit_delete", this::unitDelete);
@@ -165,7 +175,7 @@ public final class MedicalModule extends JsonModule {
                 p.sendMessage("§7Folosire: §e/smurd <ce s-a intamplat>");
                 return true;
             }
-            call(p, String.join(" ", a), 2);
+            call(p, String.join(" ", a), 0, "general");
             return true;
         }, null, "ambulanta");
     }
@@ -324,7 +334,7 @@ public final class MedicalModule extends JsonModule {
         o.add("myDonations", rows(c, "SELECT d.ts, d.ml, d.blood, COALESCE(c.name, '?') AS center FROM med_donations d LEFT JOIN med_centers c ON c.id = d.center WHERE d.uuid=? ORDER BY d.id DESC LIMIT 20", id));
         o.add("myAppts", rows(c, "SELECT a.id, a.kind, a.slot, a.status, COALESCE(c.name, '?') AS center, a.center AS cid FROM med_appts a LEFT JOIN med_centers c ON c.id = a.center WHERE a.uuid=? ORDER BY a.id DESC LIMIT 15", id));
         o.add("myRecords", rows(c, "SELECT ts, author, kind, diagnosis, text FROM med_records WHERE uuid=? ORDER BY id DESC LIMIT 30", id));
-        JsonArray mc = rows(c, "SELECT id, ts, text, priority, status, unit FROM med_calls WHERE uuid=? AND closed=0 ORDER BY id DESC LIMIT 1", id);
+        JsonArray mc = rows(c, "SELECT id, ts, text, priority, status, unit, kind FROM med_calls WHERE uuid=? AND closed=0 ORDER BY id DESC LIMIT 1", id);
         if (mc.size() > 0) o.add("myCall", mc.get(0));
         // programari: sloturi libere
         int cap = Math.max(1, cfg.getInt("appointments.capacity", 2));
@@ -368,7 +378,7 @@ public final class MedicalModule extends JsonModule {
         }
         o.add("pharmacy", ph);
         if (st) {
-            o.add("calls", rows(c, "SELECT id, ts, name, world, x, y, z, text, priority, status, unit, report FROM med_calls WHERE closed=0 ORDER BY priority DESC, id LIMIT 40"));
+            o.add("calls", rows(c, "SELECT id, ts, name, world, x, y, z, text, priority, status, unit, report, kind, by_name FROM med_calls WHERE closed=0 ORDER BY priority DESC, id LIMIT 40"));
             o.add("units", rows(c, "SELECT id, callsign, status, crew FROM med_units ORDER BY callsign"));
             o.add("queue", rows(c, "SELECT a.id, a.uuid, a.name, a.kind, a.slot, a.status, COALESCE(c.name, '?') AS center, COALESCE(d.blood, '') AS blood FROM med_appts a LEFT JOIN med_centers c ON c.id = a.center LEFT JOIN med_donors d ON d.uuid = a.uuid WHERE a.status IN ('pending','confirmed') AND a.slot < ? ORDER BY a.slot LIMIT 60", now + 3 * 86_400_000L));
             o.add("admissions", rows(c, "SELECT m.id, m.name, COALESCE(c.name, '?') AS center, m.ward, m.reason, m.ts_in FROM med_admissions m LEFT JOIN med_centers c ON c.id = m.center WHERE m.ts_out=0 ORDER BY m.id DESC LIMIT 40"));
@@ -837,12 +847,13 @@ public final class MedicalModule extends JsonModule {
 
     // ------------------------------------------------------------------ SMURD: apeluri, unitati, dispatch
 
-    private void call(Player p, String raw, int priority) {
+    private void call(Player p, String raw, int priority, String rawKind) {
         if (!p.hasPermission(P_USE)) {
             note(p, false, "Nu ai permisiunea.");
             return;
         }
-        final String text = MedicalRules.clean(raw, 200);
+        final String kind = MedicalRules.kind(rawKind);
+        final String text = MedicalRules.callText(kind, raw);
         if (text.isEmpty()) {
             note(p, false, "Descrie pe scurt ce s-a intamplat.");
             return;
@@ -854,14 +865,14 @@ public final class MedicalModule extends JsonModule {
             note(p, false, "Ai sunat deja de curand. Asteapta " + ((cd - (now - last)) / 1000 + 1) + " secunde.");
             return;
         }
-        final int pr = Math.max(1, Math.min(3, priority));
+        final int pr = MedicalRules.priority(kind, priority);
         final Location l = p.getLocation();
         final String id = p.getUniqueId().toString();
         final String name = p.getName();
         final String world = l.getWorld() == null ? "world" : l.getWorld().getName();
         db.async(c -> {
             if (one(c, "SELECT COUNT(*) FROM med_calls WHERE uuid=? AND closed=0", id) > 0) return -1L;
-            exec(c, "INSERT INTO med_calls(ts, uuid, name, world, x, y, z, text, priority) VALUES (?,?,?,?,?,?,?,?,?)", now, id, name, world, l.getX(), l.getY(), l.getZ(), text, pr);
+            exec(c, "INSERT INTO med_calls(ts, uuid, name, world, x, y, z, text, priority, kind) VALUES (?,?,?,?,?,?,?,?,?,?)", now, id, name, world, l.getX(), l.getY(), l.getZ(), text, pr, kind);
             return one(c, "SELECT last_insert_rowid()");
         }).whenComplete((callId, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (err != null || callId == null) {
@@ -874,12 +885,12 @@ public final class MedicalModule extends JsonModule {
             }
             lastCall.put(p.getUniqueId(), System.currentTimeMillis());
             note(p, true, "Apel SMURD trimis (#" + callId + "). Ramai pe loc, echipajul a fost anuntat.");
-            String msg = "#" + callId + " " + name + ": " + text + " (" + (int) l.getX() + ", " + (int) l.getY() + ", " + (int) l.getZ() + ")";
+            String msg = "#" + callId + " [" + MedicalRules.kindLabel(kind) + " P" + pr + "] " + name + ": " + text + " (" + (int) l.getX() + ", " + (int) l.getY() + ", " + (int) l.getZ() + ")";
             for (Player o : Bukkit.getOnlinePlayers()) {
                 if (!alertable(o)) continue;
                 o.sendMessage("§c[SMURD] §fApel nou " + msg);
                 NotifyModule nm = NotifyModule.get();
-                if (nm != null) nm.send(o, NotifyModule.Type.WARN, "Apel SMURD", name + ": " + text);
+                if (nm != null) nm.send(o, NotifyModule.Type.WARN, "Apel SMURD - " + MedicalRules.kindLabel(kind), "P" + pr + "  " + name + ": " + text);
                 sendState(o, false);
             }
             plugin.getLogger().info("Medical: apel SMURD " + msg);
@@ -908,8 +919,8 @@ public final class MedicalModule extends JsonModule {
             JsonArray a = rows(c, "SELECT uuid, name FROM med_calls WHERE id=? AND closed=0", id);
             if (a.size() == 0) return null;
             if (unit > 0 && one(c, "SELECT COUNT(*) FROM med_units WHERE id=?", unit) < 1) return null;
-            exec(c, "UPDATE med_calls SET status=?, unit=CASE WHEN ?>0 THEN ? ELSE unit END, report=CASE WHEN ?<>'' THEN ? ELSE report END, closed=? WHERE id=?",
-                status, unit, unit, report, report, close ? 1 : 0, id);
+            exec(c, "UPDATE med_calls SET status=?, unit=CASE WHEN ?>0 THEN ? ELSE unit END, report=CASE WHEN ?<>'' THEN ? ELSE report END, closed=?, by_name=? WHERE id=?",
+                status, unit, unit, report, report, close ? 1 : 0, who, id);
             if (unit > 0) exec(c, "UPDATE med_units SET status=? WHERE id=?", close ? "disponibila" : "ocupata", unit);
             else if (close) exec(c, "UPDATE med_units SET status='disponibila' WHERE id=(SELECT unit FROM med_calls WHERE id=?)", id);
             return a.get(0).getAsJsonObject();

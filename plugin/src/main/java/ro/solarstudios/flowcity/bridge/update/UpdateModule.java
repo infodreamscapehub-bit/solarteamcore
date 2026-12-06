@@ -136,6 +136,10 @@ public final class UpdateModule extends JsonModule {
                     } catch (NumberFormatException ignored) {
                         // lipsa numarului de build
                     }
+                } else if (line.trim().matches("(?i)build\\s*#\\d+.*")) {
+                    // antetul release-ului: "Build #424  ·  commit abc1234"
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("#(\\d+)").matcher(line);
+                    if (m.find()) build = Integer.parseInt(m.group(1));
                 } else if (!line.trim().isEmpty()) {
                     if (changes.length() > 0) changes.append('\n');
                     changes.append(line.trim());

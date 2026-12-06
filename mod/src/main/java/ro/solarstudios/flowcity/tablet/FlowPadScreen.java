@@ -718,6 +718,7 @@ public final class FlowPadScreen extends FlowScreen {
                 break;
             case "spital":
             case "smurd":
+            case "dispatch":
                 Gfx.rrect(ms, cx - 2.8f * k, cy - 9f * k, 5.6f * k, 18f * k, 1.4f * k, w);
                 Gfx.rrect(ms, cx - 9f * k, cy - 2.8f * k, 18f * k, 5.6f * k, 1.4f * k, w);
                 break;

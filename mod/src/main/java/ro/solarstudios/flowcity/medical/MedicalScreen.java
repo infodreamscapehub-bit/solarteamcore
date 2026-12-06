@@ -21,13 +21,20 @@ public final class MedicalScreen extends FlowScreen {
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(ZoneId.systemDefault());
     private static final String[] FLOW = {"deschis", "alocat", "in drum", "la fata locului", "inchis"};
 
+    /** Tipuri de interventie (id, eticheta): aceleasi ca in plugin (MedicalRules.KINDS). */
+    private static final String[][] KINDS = {
+        {"general", "Urgenta"}, {"rutier", "Accident rutier"}, {"gheata", "Pe gheata"}, {"zapada", "In zapada"},
+        {"blocat", "Blocat izolat"}, {"montan", "Accident montan"}, {"transport", "Transport"}, {"ambulanta", "Ambulanta"},
+    };
+
     static String startTab;
+    private String callKind = "general";
     private String tab = "DONARE";
     private int center = 0;          // id centru selectat (0 = primul)
     private String blood = "";
     private boolean consent;
     private String kind = "donare";
-    private int prio = 2;
+    private int prio = 0;
     private int selCall = -1;
     private int selUnit = 0;
     private String recKind = "nota";
@@ -69,6 +76,12 @@ public final class MedicalScreen extends FlowScreen {
 
     private static String s(JsonObject o, String k) {
         return o != null && o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : "";
+    }
+
+    private static String kindLabel(JsonObject c) {
+        String id = c.has("kind") ? s(c, "kind") : "general";
+        for (String[] k : KINDS) if (k[0].equals(id)) return k[1];
+        return KINDS[0][1];
     }
 
     private static long n(JsonObject o, String k) {
@@ -291,23 +304,30 @@ public final class MedicalScreen extends FlowScreen {
     private void urgenta(GuiGraphics ms, int x, int y, int w, int mx, int my) {
         JsonObject c = S().has("myCall") && S().get("myCall").isJsonObject() ? S().getAsJsonObject("myCall") : null;
         if (c != null) {
-            Ui.text(ms, "Apel activ #" + n(c, "id") + ": " + s(c, "text"), x, y, Theme.TEXT);
+            Ui.text(ms, "Apel activ #" + n(c, "id") + " [" + kindLabel(c) + "]: " + s(c, "text"), x, y, Theme.TEXT);
             Ui.text(ms, "Stare: " + s(c, "status") + "  |  ramai pe loc, un echipaj a fost anuntat.", x, y + 14, Theme.WARN);
             return;
         }
-        Ui.text(ms, "URGENTA MEDICALA - descrie pe scurt ce s-a intamplat. Locatia ta se trimite automat.", x, y, Theme.TEXT);
-        drawField(ms, fText, x, y + 18, w, 18, mx, my);
-        Ui.text(ms, "Prioritate:", x, y + 46, Theme.MUTED);
-        String[] pl = {"1 USOARA", "2 MEDIE", "3 CRITICA"};
-        for (int i = 0; i < 3; i++) {
-            final int p = i + 1;
-            chip(ms, pl[i], x + 60 + i * 84, y + 42, 80, 16, mx, my, prio == p, Theme.BAD, () -> prio = p);
+        Ui.text(ms, "URGENTA MEDICALA - alege tipul interventiei. Locatia ta se trimite automat.", x, y, Theme.TEXT);
+        int kw = (w - 6) / 4;
+        for (int i = 0; i < KINDS.length; i++) {
+            final String id = KINDS[i][0];
+            chip(ms, KINDS[i][1], x + (i % 4) * (kw + 2), y + 14 + (i / 4) * 18, kw, 16, mx, my, callKind.equals(id), Theme.BAD, () -> callKind = id);
         }
-        button(ms, "SUNA SMURD", x, y + 70, 130, 22, mx, my, !fText.getValue().trim().isEmpty(), Theme.BAD, () -> {
-            MedicalClient.act("call", obj("text", fText.getValue().trim(), "priority", prio));
+        Ui.text(ms, "Descriere (optional pentru tipurile de mai sus):", x, y + 54, Theme.MUTED);
+        drawField(ms, fText, x, y + 66, w, 18, mx, my);
+        Ui.text(ms, "Prioritate:", x, y + 94, Theme.MUTED);
+        String[] pl = {"AUTO", "1 USOARA", "2 MEDIE", "3 CRITICA"};
+        for (int i = 0; i < 4; i++) {
+            final int p = i;
+            chip(ms, pl[i], x + 60 + i * 84, y + 90, 80, 16, mx, my, prio == p, Theme.BAD, () -> prio = p);
+        }
+        boolean can = !fText.getValue().trim().isEmpty() || !callKind.equals("general");
+        button(ms, "SUNA SMURD", x, y + 114, 130, 22, mx, my, can, Theme.BAD, () -> {
+            MedicalClient.act("call", obj("text", fText.getValue().trim(), "priority", prio, "kind", callKind));
             fText.setValue("");
         });
-        Ui.text(ms, "Folosit abuziv, apelul poate fi sanctionat de staff.", x, y + 100, Theme.FAINT);
+        Ui.text(ms, "Folosit abuziv, apelul poate fi sanctionat de staff.", x, y + 144, Theme.FAINT);
     }
 
     private void smurd(GuiGraphics ms, int x, int y, int w, int mx, int my) {
@@ -323,7 +343,7 @@ public final class MedicalScreen extends FlowScreen {
             boolean sel = i == selCall;
             Ui.round(ms, x, yy, lw, 20, sel ? Theme.PANEL_3 : Theme.PANEL_2);
             Ui.rect(ms, x, yy, 3, 20, n(c, "priority") >= 3 ? Theme.BAD : n(c, "priority") == 2 ? Theme.WARN : Theme.OK);
-            Ui.text(ms, Ui.clip("#" + n(c, "id") + " " + s(c, "name") + ": " + s(c, "text"), lw - 12), x + 8, yy + 6, Theme.TEXT);
+            Ui.text(ms, Ui.clip("#" + n(c, "id") + " [" + kindLabel(c) + "] " + s(c, "name") + ": " + s(c, "text"), lw - 12), x + 8, yy + 6, Theme.TEXT);
             hit(x, yy, lw, 20, () -> selCall = idx);
         }
         // detaliu
@@ -334,21 +354,31 @@ public final class MedicalScreen extends FlowScreen {
             final long id = n(c, "id");
             Ui.text(ms, "Apel #" + id + "  |  " + s(c, "status") + "  |  " + DT.format(Instant.ofEpochMilli(n(c, "ts"))), dx, y, Theme.TEXT);
             Ui.text(ms, Ui.clip(s(c, "name") + " @ " + (int) c.get("x").getAsDouble() + ", " + (int) c.get("y").getAsDouble() + ", " + (int) c.get("z").getAsDouble(), dw), dx, y + 12, Theme.MUTED);
-            Ui.text(ms, "Unitate:", dx, y + 28, Theme.MUTED);
+            String by = c.has("by_name") ? s(c, "by_name") : "";
+            Ui.text(ms, Ui.clip(kindLabel(c) + "  |  prioritate " + n(c, "priority") + (by.isEmpty() ? "" : "  |  preluat: " + by), dw), dx, y + 24, Theme.WARN);
+            Ui.text(ms, "Unitate:", dx, y + 42, Theme.MUTED);
             int ux = dx + 44;
             for (JsonObject u : units) {
                 final int uid = (int) n(u, "id");
                 int uw = Ui.width(s(u, "callsign")) + 12;
-                chip(ms, s(u, "callsign"), ux, y + 24, uw, 14, mx, my, uid == selUnit, Theme.ACCENT, () -> selUnit = uid);
+                chip(ms, s(u, "callsign"), ux, y + 38, uw, 14, mx, my, uid == selUnit, Theme.ACCENT, () -> selUnit = uid);
                 ux += uw + 2;
             }
-            for (int i = 0; i < FLOW.length; i++) {
+            final double cx = c.get("x").getAsDouble();
+            final double cz = c.get("z").getAsDouble();
+            button(ms, "ACCEPTA", dx, y + 58, 92, 20, mx, my, !s(c, "status").equals("inchis"), Theme.OK,
+                () -> MedicalClient.act("call_update", obj("id", id, "status", "alocat", "unit", selUnit, "report", "")));
+            button(ms, "PE HARTA", dx + 96, y + 58, 92, 20, mx, my, true, Theme.ACCENT, () -> {
+                ro.solarstudios.flowcity.gps.GpsNav.set("apel" + id, "Apel #" + id, cx, cz, "minecraft:overworld", 0xFFE0645B);
+                net.minecraft.client.Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen());
+            });
+            for (int i = 2; i < FLOW.length; i++) {
                 final String st = FLOW[i];
-                button(ms, st.toUpperCase(), dx + (i % 2) * 96, y + 46 + (i / 2) * 22, 92, 18, mx, my, true, st.equals("inchis") ? Theme.BAD : Theme.PANEL_3,
+                button(ms, st.toUpperCase(), dx + ((i - 2) % 3) * 96, y + 82, 92, 18, mx, my, true, st.equals("inchis") ? Theme.BAD : Theme.PANEL_3,
                     () -> MedicalClient.act("call_update", obj("id", id, "status", st, "unit", selUnit, "report", fText.getValue().trim())));
             }
-            drawField(ms, fText, dx, y + 96, dw, 16, mx, my);
-            Ui.text(ms, "Raport (se salveaza cu starea)", dx, y + 114, Theme.FAINT);
+            drawField(ms, fText, dx, y + 106, dw, 16, mx, my);
+            Ui.text(ms, "Raport (se salveaza cu starea)", dx, y + 124, Theme.FAINT);
         } else {
             Ui.text(ms, "Alege un apel din stanga.", dx, y, Theme.FAINT);
         }

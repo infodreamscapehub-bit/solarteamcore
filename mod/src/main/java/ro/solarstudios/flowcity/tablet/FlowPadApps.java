@@ -70,6 +70,7 @@ public final class FlowPadApps {
         ext("spital", "Spital", "FlowCity", 0xFFE0645B, 0xFFA83A33, "", ro.solarstudios.flowcity.medical.MedicalClient::open);
         ext("radio", "Radio", "Servicii", 0xFFEAA63C, 0xFFB5731A, "", ro.solarstudios.flowcity.radio.RadioClient::openDevice);
         ext("mdt", "MDT Politie", "Servicii", 0xFF3F72DA, 0xFF22449A, "police", ro.solarstudios.flowcity.mdt.MdtClient::requestOpen);
+        ext("dispatch", "Medical Dispatch", "Servicii", 0xFFE0645B, 0xFF8E2A24, "smurd", () -> ro.solarstudios.flowcity.medical.MedicalClient.openTab("SMURD"));
         ext("smurd", "SMURD", "Servicii", 0xFFDE5D54, 0xFF99302A, "smurd", ro.solarstudios.flowcity.medical.MedicalClient::open);
     }
 

@@ -78,4 +78,22 @@ class MedicalRulesTest {
         assertTrue(MedicalRules.within(1, 0, 1, 2));
         assertFalse(MedicalRules.within(3, 0, 3, 2));
     }
+
+    @Test
+    void interventionKindsFallBackAndKeepPriority() {
+        assertEquals("gheata", MedicalRules.kind("gheata"));
+        assertEquals("general", MedicalRules.kind("necunoscut"));
+        assertEquals("general", MedicalRules.kind(null));
+        assertEquals(3, MedicalRules.priority("montan", 0));
+        assertEquals(1, MedicalRules.priority("montan", 1));
+        assertEquals(2, MedicalRules.priority("general", 9));
+        assertEquals("Accident montan", MedicalRules.kindLabel("montan"));
+    }
+
+    @Test
+    void callTextUsesDefaultOnlyForTypedKinds() {
+        assertEquals("Persoana cazuta pe gheata", MedicalRules.callText("gheata", "  "));
+        assertEquals("Ajutor", MedicalRules.callText("gheata", "Ajutor"));
+        assertEquals("", MedicalRules.callText("general", ""));
+    }
 }
