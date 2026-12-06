@@ -164,5 +164,12 @@
   "key.flowcity.minimap.zoomout": "Minimap: zoom -",
   "key.flowcity.minimap.center": "Minimap: centrează",
   "key.flowcity.minimap.north": "Minimap: nord sus",
-  "key.flowcity.minimap.settings": "Minimap: setări"
+  "key.flowcity.minimap.settings": "Minimap: setări",
+  "item.flowcitycore.flowphone11": "FlowPhone 11",
+  "item.flowcitycore.flowphone12": "FlowPhone 12",
+  "item.flowcitycore.flowphone13": "FlowPhone 13",
+  "item.flowcitycore.flowphone14": "FlowPhone 14",
+  "item.flowcitycore.flowphone14pro": "FlowPhone 14 Pro",
+  "item.flowcitycore.flowphone15": "FlowPhone 15",
+  "item.flowcitycore.flowphone15pro": "FlowPhone 15 Pro"
 }

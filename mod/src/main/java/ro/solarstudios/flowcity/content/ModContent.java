@@ -160,6 +160,7 @@ public final class ModContent {
         for (String b : new String[] {"gps_path", "gps_intersection", "gps_oneway", "gps_twoway"})
             ITEMS.register(b, () -> new BlockItem(ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation(FlowCity.MODID, b)), new Item.Properties()));
         for (int i = 1; i <= 5; i++) ITEMS.register("phone" + i, PhoneItem::new);
+        for (ro.solarstudios.flowcity.phone.PhoneModel pm : ro.solarstudios.flowcity.phone.PhoneModel.values()) ITEMS.register(pm.id, () -> new PhoneItem(pm));
         ITEMS.register("sim_card", () -> new Item(new Item.Properties().stacksTo(16)));
         for (int i = 1; i <= 5; i++) ITEMS.register("cardbancar" + i, () -> new Item(new Item.Properties().stacksTo(1)));
         for (int n : new int[] {1, 5, 10, 20, 50, 100, 200, 500}) ITEMS.register(n + "_lei", () -> new Item(new Item.Properties()));

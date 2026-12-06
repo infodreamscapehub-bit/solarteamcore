@@ -12,8 +12,19 @@ import ro.solarstudios.flowcity.client.ClientHooks;
 
 /** Telefon: click dreapta deschide ePhone. */
 public class PhoneItem extends Item {
+    private final ro.solarstudios.flowcity.phone.PhoneModel model;
+
     public PhoneItem() {
+        this(ro.solarstudios.flowcity.phone.PhoneModel.FP14PRO);
+    }
+
+    public PhoneItem(ro.solarstudios.flowcity.phone.PhoneModel model) {
         super(ro.solarstudios.flowcity.content.ModContent.props().stacksTo(1));
+        this.model = model;
+    }
+
+    public ro.solarstudios.flowcity.phone.PhoneModel model() {
+        return model;
     }
 
     @Override

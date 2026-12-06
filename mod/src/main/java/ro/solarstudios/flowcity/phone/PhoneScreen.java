@@ -71,7 +71,30 @@ public final class PhoneScreen extends FlowScreen {
 
     private static int volumeStep = 2; // 0, 1(50%), 2(100%)
 
-    private static final int W = 190;
+    private static PhoneModel M = PhoneModel.FP14PRO;
+    private static int W = 190;
+
+    /** Alege modelul din mana (sau din inventar) si aplica dimensiunile lui. */
+    private static PhoneModel init() {
+        Minecraft mc = Minecraft.getInstance();
+        PhoneModel found = null;
+        if (mc.player != null) {
+            found = PhoneModel.of(mc.player.getMainHandItem());
+            if (found == null) found = PhoneModel.of(mc.player.getOffhandItem());
+            if (found == null) {
+                for (net.minecraft.world.item.ItemStack st : mc.player.getInventory().items) {
+                    found = PhoneModel.of(st);
+                    if (found != null) break;
+                }
+            }
+        }
+        if (found != null) M = found;
+        W = M.w;
+        SCREEN_R = M.screenR;
+        BEZEL = M.bezel;
+        ICON = M.icon;
+        return M;
+    }
 
     private Page page = Page.HOME;
     private long pageSince = System.currentTimeMillis();
@@ -85,7 +108,7 @@ public final class PhoneScreen extends FlowScreen {
     private final long born = System.currentTimeMillis();
 
     public PhoneScreen() {
-        super("ePhone", W, 350);
+        super("ePhone", init().w, init().maxH);
         msgField = field("Scrie un mesaj...", 200, null);
         contactField = field("Nume sau #ID", 40, null);
         storeField = field("Cauta aplicatii", 30, v -> scroll = 0);
@@ -211,7 +234,7 @@ public final class PhoneScreen extends FlowScreen {
         float appear = Math.min(1f, (now - born) / 220f);
         float open = 1f - (1f - appear) * (1f - appear) * (1f - appear);
         Sk.background(ms, 0, 0, width, height, open);
-        int ph2 = Math.min(height - 36, 356);
+        int ph2 = Math.min(height - 36, M.maxH);
         int x = (width - W) / 2;
         int y = (height - ph2) / 2 + 2 + Math.round((1f - appear) * 40f);
         Gfx.alpha = open;
@@ -272,9 +295,12 @@ public final class PhoneScreen extends FlowScreen {
                 if (page == Page.HOME) closeAnim(ms, sx, sy, sw, sh, now);
                 confirmDialog(ms, sx, sy, sw, sh, mx, my);
             }
+            if (call == null) lockLayer(ms, sx, sy, sw, sh, mx, my, now);
+            if (brightness < 0.99f) Ui.rect(ms, sx, sy, sw, sh, ((int) ((1f - brightness) * 190) << 24));
             pollIsland(now);
             statusBar(ms, sx, sy, sw, now);
             island(ms, sx, sy, sw, now, call);
+            centers(ms, sx, sy, sw, sh, mx, my, now, call);
             // colturile ecranului (masca) si bara home
             screenCorners(ms, sx, sy, sw, sh, SCREEN_R, 0xFF07080B);
             boolean darkBar = PhoneState.light && page == Page.HOME && call == null;
@@ -353,7 +379,7 @@ public final class PhoneScreen extends FlowScreen {
     }
 
     private void wallpaper(GuiGraphics ms, int x, int y, int w, int h, long now) {
-        int[] c = WALL[(PhoneState.wallpaper % 3) + (PhoneState.light ? 3 : 0)];
+        int[] c = M.wall[(PhoneState.wallpaper % 3) + (PhoneState.light ? 3 : 0)];
         int steps = 24;
         for (int i = 0; i < steps; i++) {
             int y0 = y + h * i / steps;
@@ -391,9 +417,9 @@ public final class PhoneScreen extends FlowScreen {
     }
 
     /** Raza colturilor ecranului; rama urmeaza aceeasi curba, cu 4px mai mult. */
-    private static final float SCREEN_R = 19f;
+    private static float SCREEN_R = 19f;
     /** Latimea ramei in jurul ecranului. */
-    private static final float BEZEL = 4.5f;
+    private static float BEZEL = 4.5f;
 
     /**
      * Corpul telefonului: rama de titan gri inchis, mat, cu muchii drepte si colturi foarte rotunjite,
@@ -406,20 +432,22 @@ public final class PhoneScreen extends FlowScreen {
         float bh = sh + BEZEL * 2f;
         float r = SCREEN_R + BEZEL;
         // butoane laterale: actiune + volum pe stanga, pornire pe dreapta
-        sideButton(ms, bx - 2.2f, by + 34f, 12f);
+        sideButton(ms, bx - 2.2f, by + 34f, M.actionButton ? 16f : 10f);
         sideButton(ms, bx - 2.2f, by + 54f, 20f);
         sideButton(ms, bx - 2.2f, by + 78f, 20f);
         sideButton(ms, bx + bw - 0.8f, by + 62f, 32f);
         // umbra, muchia exterioara si fata de titan (gradient vertical fin, mat)
         Gfx.rrect(ms, bx + 1f, by + 3.5f, bw, bh, r, 0x55000000);
         Gfx.rrect(ms, bx - 1.2f, by - 1.2f, bw + 2.4f, bh + 2.4f, r + 1.2f, 0xFF0C0E12);
-        Gfx.rrect(ms, bx, by, bw, bh, r, 0xFF5A6068, 0xFF2B2F36);
-        Gfx.rrect(ms, bx + 1.1f, by + 1.1f, bw - 2.2f, bh - 2.2f, r - 1.1f, 0xFF474C55, 0xFF23262C);
+        Gfx.rrect(ms, bx, by, bw, bh, r, M.frameTop, M.frameBot);
+        hit(Math.round(bx + bw - 3f), Math.round(by + 58f), 10, 40, this::lockNow);
+        Gfx.rrect(ms, bx + 1.1f, by + 1.1f, bw - 2.2f, bh - 2.2f, r - 1.1f, Gfx.mixArgb(M.frameTop, 0xFF000000, 0.2f), Gfx.mixArgb(M.frameBot, 0xFF000000, 0.14f));
         // luciu scurt pe muchia de sus si pe cea de jos (titan satinat, fara reflexii puternice)
         Gfx.rrect(ms, bx + r * 0.5f, by + 1.4f, bw - r, 1.1f, 0.55f, 0x4CFFFFFF);
         Gfx.rrect(ms, bx + r * 0.5f, by + bh - 2.4f, bw - r, 1.1f, 0.55f, 0x1AFFFFFF);
         // rama neagra din jurul ecranului
-        Gfx.rrect(ms, x - 1.6f, y - 1.6f, W + 3.2f, sh + 3.2f, SCREEN_R + 1.6f, 0xFF07080B);
+        float rim = Math.max(0.9f, 1.6f + (BEZEL - 4.5f) * 0.6f);
+        Gfx.rrect(ms, x - rim, y - rim, W + rim * 2f, sh + rim * 2f, SCREEN_R + rim, 0xFF07080B);
     }
 
     /** Buton lateral de titan (bara scurta, putin mai deschisa decat rama). */
@@ -436,7 +464,7 @@ public final class PhoneScreen extends FlowScreen {
         boolean ok = PhoneState.simActive();
         int bars = ok ? Math.max(1, Math.min(4, PhoneState.signal)) : 0;
         String opn = ok && PhoneState.operator != null && !PhoneState.operator.isEmpty() ? PhoneState.operator : (ok ? "" : "Fara retea");
-        if (!opn.isEmpty()) Gfx.text(ms, clipG(opn, 5.8f, false, 26f), x + w - 42f, y + 9.2f, 5.8f, Gfx.fade(tc, 0.7f), 2, false, 0.1f);
+        if (!opn.isEmpty() && M.island) Gfx.text(ms, clipG(opn, 5.8f, false, 26f), x + w - 42f, y + 9.2f, 5.8f, Gfx.fade(tc, 0.7f), 2, false, 0.1f);
         // semnal: patru bare cu colturi rotunde, ca in iOS
         for (int i = 0; i < 4; i++) {
             float bh = 2f + i * 1.6f;
@@ -485,6 +513,10 @@ public final class PhoneScreen extends FlowScreen {
      * apelul in curs (nume + cronometru) si pentru o notificare proaspata; lipsa cartelei apare ca punct rosu.
      */
     private void island(GuiGraphics ms, int sx, int sy, int sw, long now, PhoneState.Call call) {
+        if (!M.island) {
+            notchBar(ms, sx, sy, sw, now);
+            return;
+        }
         boolean flash = now < islandMsgUntil;
         float tw;
         float th;
@@ -497,6 +529,10 @@ public final class PhoneScreen extends FlowScreen {
             mode = 2;
             tw = Math.min(sw - 34f, Math.max(76f, Gfx.width(islandMsg, 6.4f, false) + 36f));
             th = 17f;
+        } else if (M.liveIsland && ro.solarstudios.flowcity.gps.GpsNav.active) {
+            mode = 4;
+            tw = Math.min(sw - 26f, 96f);
+            th = 12f;
         } else {
             mode = PhoneState.simActive() ? 0 : 1;
             tw = 46f;
@@ -514,7 +550,19 @@ public final class PhoneScreen extends FlowScreen {
         Gfx.rrect(ms, ix, iy, islW, islH, r, 0xFF000000);
         float pad = r + 2f;
         float my2 = iy + islH / 2f;
+        if (M.activeDots && call == null) {
+            // indicatoare de activitate, ca pe modelele Pro: navigare activa (albastru)
+            if (ro.solarstudios.flowcity.gps.GpsNav.active && mode != 4) Gfx.disc(ms, ix + islW + 4f, my2, 1.6f, 0xFF3BA7FF);
+        }
+        if (M.activeDots && call != null && call.active) Gfx.disc(ms, ix - 4f, my2, 1.6f, 0xFF34C759);
         switch (mode) {
+            case 4: {
+                float ax = ix + 9f;
+                Gfx.poly(ms, new float[] {ax, my2 - 3.4f, ax + 3.2f, my2 + 3f, ax - 3.2f, my2 + 3f}, 0xFF3BA7FF);
+                double dd = ro.solarstudios.flowcity.gps.GpsNav.distance(Minecraft.getInstance());
+                Gfx.text(ms, dd >= 0 ? ro.solarstudios.flowcity.gps.GpsNav.fmtDist(dd) : "GPS", ix + islW - 9f, my2 + 2.4f, 6.8f, Sk.WHITE, 2, true, 0.2f);
+                break;
+            }
             case 3: {
                 int ac = avatarColor(call.with.name);
                 Gfx.rrect(ms, ix + 5f, my2 - 7f, 14f, 14f, 4.5f, Gfx.mixArgb(ac, 0xFFFFFFFF, 0.12f), Gfx.mixArgb(ac, 0xFF000000, 0.3f));
@@ -559,7 +607,7 @@ public final class PhoneScreen extends FlowScreen {
 
     private static final int COLS = 4;
     private static final int ROW_H = 54;
-    private static final int ICON = 30;
+    private static int ICON = 30;
 
     /** Pagina curenta a ecranului principal (static: ramane la redeschiderea telefonului). */
     private static int homePage;
@@ -608,7 +656,7 @@ public final class PhoneScreen extends FlowScreen {
     private final List<IconRect> icons = new ArrayList<>();
 
     private static int gridTop(int page, int y) {
-        return page == 0 ? y + 100 : y + 34;
+        return page == 0 && M.widgets > 0 ? y + 100 : y + 34;
     }
 
     private void home(GuiGraphics ms, int x, int y, int w, int h, int mx, int my, long now) {
@@ -643,7 +691,7 @@ public final class PhoneScreen extends FlowScreen {
         for (int pg = 0; pg < pages.size(); pg++) {
             int px0 = Math.round(x + pg * w - off);
             if (px0 >= x + w || px0 + w <= x) continue;
-            if (pg == 0) clockWidget(ms, px0, y, w, now);
+            if (pg == 0) widgets(ms, px0, y, w, now, mx, my, pg == homePage && !editMode && Math.abs(pageX - homePage) < 0.05f);
             int cellW = (w - 12) / COLS;
             int gy = gridTop(pg, y);
             List<String> list = pages.get(pg);
@@ -668,10 +716,12 @@ public final class PhoneScreen extends FlowScreen {
         }
 
         // dock (sticla mata)
-        Gfx.rrect(ms, x + 6, dockY, w - 12, 44, 17f, PhoneState.light ? 0x59FFFFFF : 0x33FFFFFF, PhoneState.light ? 0x3DFFFFFF : 0x1AFFFFFF);
-        Gfx.rrect(ms, x + 6.8f, dockY + 0.8f, w - 13.6f, 1f, 0.5f, PhoneState.light ? 0x66FFFFFF : 0x3DFFFFFF);
+        dockBack(ms, x, dockY, w);
         int dc = (w - 12) / 4;
-        for (int k = 0; k < dock.size(); k++) appIcon(ms, dock.get(k), x + 6 + k * dc, dockY + 7, dc, mx, my, false, now);
+        for (int k = 0; k < dock.size(); k++) {
+            appIcon(ms, dock.get(k), x + 6 + k * dc, dockY + 7, dc, mx, my, false, now);
+            if (M.activeDots && recent.contains(dock.get(k))) Gfx.disc(ms, x + 6 + k * dc + dc / 2f, dockY + 41f, 1.3f, homeText());
+        }
 
         if (editMode) {
             Gfx.rrect(ms, x + 6, y + 16, w - 12, 15, 7f, 0xCC0A1220);
@@ -689,6 +739,473 @@ public final class PhoneScreen extends FlowScreen {
             editMode = true;
             editSel = null;
             FlowSounds.play("notify", 0.6F);
+        }
+    }
+
+    // ------------------------------------------------------------------ FLOW OS: profil per model
+
+    private static final java.util.Set<String> recent = new java.util.HashSet<>();
+    private static long unlockedUntil;
+    private static boolean torch;
+    private static float brightness = 1f;
+
+    private boolean screenLocked = System.currentTimeMillis() > unlockedUntil && lastPage == Page.HOME;
+    private long unlockAt = -1000L;
+    private boolean ccOpen;
+    private boolean ncOpen;
+    private long panelSince;
+    private int stackIdx;
+
+    @Override
+    public void removed() {
+        if (!screenLocked) unlockedUntil = System.currentTimeMillis() + 20000L;
+        super.removed();
+    }
+
+    private void unlock() {
+        if (!screenLocked) return;
+        screenLocked = false;
+        unlockAt = System.currentTimeMillis();
+        FlowSounds.play("notify", 0.5F);
+    }
+
+    private void lockNow() {
+        screenLocked = true;
+        ccOpen = false;
+        ncOpen = false;
+        if (page != Page.HOME) go(Page.HOME);
+        FlowSounds.play("notify", 0.4F);
+    }
+
+    private static String hhmm() {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        return String.format("%02d:%02d", cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE));
+    }
+
+    private static String dateStr(boolean upper) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        String[] days = {"Duminica", "Luni", "Marti", "Miercuri", "Joi", "Vineri", "Sambata"};
+        String[] months = {"ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"};
+        String s = days[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1] + ", " + cal.get(java.util.Calendar.DAY_OF_MONTH) + " " + months[cal.get(java.util.Calendar.MONTH)];
+        return upper ? s.toUpperCase(java.util.Locale.ROOT) : s;
+    }
+
+    /** Notificarile reale ale telefonului: {titlu, text, culoare, aplicatie}. */
+    private List<Object[]> notifs() {
+        List<Object[]> l = new ArrayList<>();
+        if (PhoneState.unread > 0) l.add(new Object[] {"Mesaje", PhoneState.unread + " mesaje necitite", 0xFF34C759, "messages"});
+        if (PhoneState.missed > 0) l.add(new Object[] {"Telefon", PhoneState.missed + " apeluri pierdute", 0xFFFF453A, "phone"});
+        int nt = ro.solarstudios.flowcity.notify.NotifyState.unread;
+        if (nt > 0) l.add(new Object[] {"Notificari", nt + " notificari noi", M.accent, "notify"});
+        if (ro.solarstudios.flowcity.gps.GpsNav.active) {
+            double d = ro.solarstudios.flowcity.gps.GpsNav.distance(Minecraft.getInstance());
+            l.add(new Object[] {"Harta", "Navigare: " + ro.solarstudios.flowcity.gps.GpsNav.name + (d >= 0 ? "  " + ro.solarstudios.flowcity.gps.GpsNav.fmtDist(d) : ""), 0xFF27B3C9, "gps"});
+        }
+        return l;
+    }
+
+    private void openFromLock(String app) {
+        unlock();
+        openApp(app);
+    }
+
+    private void lockCircle(GuiGraphics ms, float cx, float cy, boolean on, String label, int mx, int my, Runnable r) {
+        boolean hv = Ui.in(mx, my, (int) (cx - 11), (int) (cy - 11), 22, 22);
+        Gfx.disc(ms, cx, cy, 10.5f, on ? 0xF0F2F4F8 : (hv ? 0x66FFFFFF : 0x44FFFFFF));
+        Gfx.text(ms, label, cx, cy + 2.4f, 6.4f, on ? 0xFF10141C : Sk.WHITE, 1, true, 0.2f);
+        if (M.lock == 6) Gfx.ring(ms, cx, cy, 10.5f, 11.4f, Gfx.fade(M.accent, 0.8f), Gfx.fade(M.accent, 0.8f));
+        hit((int) (cx - 11), (int) (cy - 11), 22, 22, r);
+    }
+
+    private void lockLayer(GuiGraphics ms, int sx, int sy, int sw, int sh, int mx, int my, long now) {
+        if (screenLocked) icons.clear();
+        float ue = screenLocked ? 0f : Math.min(1f, (now - unlockAt) / 240f);
+        if (!screenLocked && ue >= 1f) return;
+        float off = -ue * ue * sh;
+        Ui.scissor(sx, sy, sw, sh);
+        ms.pose().pushPose();
+        ms.pose().translate(0, off, 0);
+        wallpaper(ms, sx, sy, sw, sh, now);
+        Ui.rect(ms, sx, sy, sw, sh, PhoneState.light ? 0x33FFFFFF : 0x40060A12);
+        if (torch) Ui.rect(ms, sx, sy, sw, 26, 0x40FFF3C4);
+        if (screenLocked) hit(sx, sy, sw, sh, this::unlock);
+        float cx = sx + sw / 2f;
+        boolean lt = PhoneState.light;
+        int tc = lt ? 0xFF10243C : Sk.WHITE;
+        int mc2 = lt ? 0xFF2A4A6E : Sk.MUTED;
+        float listY;
+        switch (M.lock) {
+            case 0: {
+                Gfx.text(ms, "Blocat", cx, sy + 36, 6.4f, mc2, 1, false, 0.6f);
+                Gfx.text(ms, hhmm(), cx, sy + 72, 36f, tc, 1, false, 0.4f);
+                Gfx.text(ms, dateStr(false), cx, sy + 88, 7.4f, mc2, 1, false, 0.3f);
+                listY = sy + 108;
+                break;
+            }
+            case 1: {
+                Gfx.text(ms, dateStr(false), cx, sy + 40, 7.6f, mc2, 1, false, 0.3f);
+                Gfx.text(ms, hhmm(), cx, sy + 78, 40f, tc, 1, true, 0.2f);
+                listY = sy + 100;
+                break;
+            }
+            case 2: {
+                Gfx.text(ms, dateStr(false), cx, sy + 40, 7.6f, mc2, 1, false, 0.3f);
+                Gfx.text(ms, hhmm(), cx, sy + 76, 38f, tc, 1, true, 0.2f);
+                float chx = sx + 14;
+                int cy2 = sy + 86;
+                chx = chip(ms, chx, cy2, PhoneState.storeLoaded ? Ui.money(PhoneState.balance) : "Sold", lt ? 0xFF1E4C80 : Sk.ACC);
+                chx = chip(ms, chx, cy2, PhoneState.unread + " msg", 0xFF34C759);
+                chip(ms, chx, cy2, WEATHER_NAMES[weatherCond(Minecraft.getInstance())], 0xFFFF9F0A);
+                listY = sy + 106;
+                break;
+            }
+            case 3: {
+                Gfx.text(ms, dateStr(true), sx + 16, sy + 42, 6.8f, mc2, 0, true, 1.1f);
+                Gfx.text(ms, hhmm(), sx + 14, sy + 88, 50f, tc, 0, true, 0.2f);
+                Gfx.rrect(ms, sx + 16, sy + 96, 26, 2.4f, 1.2f, M.accent);
+                listY = sy + 112;
+                break;
+            }
+            case 4: {
+                Gfx.text(ms, dateStr(false), cx, sy + 44, 7.6f, mc2, 1, false, 0.3f);
+                Gfx.text(ms, hhmm(), cx, sy + 83.5f, 46f, Gfx.fade(M.accent, 0.35f), 1, true, 0.2f);
+                Gfx.text(ms, hhmm(), cx, sy + 82f, 46f, tc, 1, true, 0.2f);
+                listY = sy + 104;
+                break;
+            }
+            case 5: {
+                Gfx.text(ms, dateStr(false), cx, sy + 44, 7.6f, mc2, 1, false, 0.3f);
+                Gfx.text(ms, hhmm(), cx, sy + 82, 44f, tc, 1, true, 0.2f);
+                Gfx.rrect(ms, cx - 14, sy + 90, 28, 2.4f, 1.2f, M.accent);
+                listY = sy + 106;
+                break;
+            }
+            default: {
+                for (int i = 0; i < 4; i++) Gfx.ring(ms, cx, sy + 74, 36f + i * 11f, 36.8f + i * 11f, Gfx.fade(M.accent, 0.14f - i * 0.028f), Gfx.fade(M.accent, 0.14f - i * 0.028f));
+                Gfx.text(ms, dateStr(true), cx, sy + 46, 6.6f, M.accent, 1, true, 1.4f);
+                Gfx.text(ms, hhmm(), cx, sy + 86, 48f, lt ? 0xFF10243C : 0xFFFBF1D6, 1, true, 0.3f);
+                listY = sy + 108;
+                break;
+            }
+        }
+        // notificari reale (atingi ca sa deschizi aplicatia)
+        List<Object[]> ns = notifs();
+        float maxY = sy + sh - 56;
+        for (int i = 0; i < ns.size() && listY + 24 <= maxY; i++) {
+            Object[] n = ns.get(i);
+            final String app = (String) n[3];
+            int col = (Integer) n[2];
+            boolean card = M.lock >= 1;
+            boolean live = M.lock >= 5 && "gps".equals(app);
+            float rh = live ? 30f : 22f;
+            Gfx.rrect(ms, sx + 8, listY, sw - 16, rh, card ? 10f : 4f, lt ? 0x99FFFFFF : 0x44101824);
+            if (M.lock == 3 || M.lock == 4 || M.lock == 6) Gfx.rrect(ms, sx + 12, listY + (rh - 12) / 2f, 12, 12, 3.4f, col);
+            else Gfx.disc(ms, sx + 18, listY + rh / 2f, 3.2f, col);
+            Gfx.text(ms, (String) n[0], sx + 30, listY + 9f, 6.2f, mc2, 0, true, 0.4f);
+            Gfx.text(ms, clipG((String) n[1], 6.8f, false, sw - 52f), sx + 30, listY + 18.5f, 6.8f, tc, 0, false, 0.1f);
+            if (live) Gfx.rrect(ms, sx + 30, listY + rh - 5f, sw - 52f, 1.6f, 0.8f, Gfx.fade(col, 0.8f));
+            if (screenLocked) hit(sx + 8, (int) listY, sw - 16, (int) rh, () -> openFromLock(app));
+            listY += rh + 4f;
+        }
+        // lanterna + camera
+        float by = sy + sh - 34;
+        lockCircle(ms, sx + 24, by, torch, "L", mx, my, () -> torch = !torch);
+        lockCircle(ms, sx + sw - 24, by, false, "C", mx, my, () -> {
+            if (screenLocked) openFromLock("camera");
+        });
+        String hint = M.lock <= 1 ? "Apasa pentru a debloca" : (M.lock == 6 ? "Atinge ca sa intri" : "Atinge pentru a debloca");
+        Gfx.text(ms, hint, cx, sy + sh - 14, 6.2f, Gfx.fade(tc, 0.7f), 1, false, 0.5f);
+        ms.pose().popPose();
+        Ui.endScissor();
+    }
+
+    // ------------------------------------------------------------------ centre de control si notificari
+
+    private void openPanel(boolean cc) {
+        ccOpen = cc;
+        ncOpen = !cc;
+        panelSince = System.currentTimeMillis();
+        FlowSounds.play("notify", 0.4F);
+    }
+
+    private void closePanels() {
+        ccOpen = false;
+        ncOpen = false;
+    }
+
+    private void panelTile(GuiGraphics ms, float x, float y, float w, float h, float r, String label, String val, boolean on, int mx, int my, Runnable run) {
+        boolean hv = Ui.in(mx, my, (int) x, (int) y, (int) w, (int) h);
+        int base = on ? M.accent : (hv ? 0xFF343C4C : 0xFF262D3A);
+        Gfx.rrect(ms, x, y, w, h, r, base);
+        int fg = on ? 0xFF0A1220 : Sk.WHITE;
+        Gfx.text(ms, label, x + w / 2f, y + h / 2f + (val == null ? 2.4f : -0.5f), 6.6f, fg, 1, true, 0.3f);
+        if (val != null) Gfx.text(ms, val, x + w / 2f, y + h / 2f + 8f, 5.8f, on ? 0xCC0A1220 : Sk.MUTED, 1, false, 0.2f);
+        hit((int) x, (int) y, (int) w, (int) h, run);
+    }
+
+    private void segBar(GuiGraphics ms, float x, float y, float w, float h, int steps, int cur, int mx, int my, java.util.function.IntConsumer set) {
+        float sw2 = (w - (steps - 1) * 2f) / steps;
+        for (int i = 0; i < steps; i++) {
+            float sx2 = x + i * (sw2 + 2f);
+            Gfx.rrect(ms, sx2, y, sw2, h, h / 2f, i <= cur ? M.accent : 0xFF2B3342);
+            final int k = i;
+            hit((int) sx2, (int) y - 3, (int) sw2 + 1, (int) h + 6, () -> set.accept(k));
+        }
+    }
+
+    private void toggleSound() {
+        volumeStep = (volumeStep + 1) % 3;
+        FlowSounds.volume = volumeStep == 0 ? 0f : (volumeStep == 1 ? 0.5f : 1f);
+        FlowSounds.play("notify", 0.8F);
+    }
+
+    private void centers(GuiGraphics ms, int sx, int sy, int sw, int sh, int mx, int my, long now, PhoneState.Call call) {
+        if (call != null || screenLocked) {
+            closePanels();
+            return;
+        }
+        if (!ccOpen && !ncOpen) {
+            hit(sx + sw - 46, sy, 46, 14, () -> openPanel(true));
+            hit(sx, sy, 42, 14, () -> openPanel(false));
+            if (M.island) hit(sx + sw / 2 - 28, sy, 56, 14, () -> openPanel(false));
+            return;
+        }
+        float e = Math.min(1f, (now - panelSince) / 200f);
+        float ease = 1f - (1f - e) * (1f - e) * (1f - e);
+        hit(sx, sy, sw, sh, this::closePanels);
+        Ui.rect(ms, sx, sy, sw, sh, ((int) (ease * 110) << 24));
+        float px = sx + 8;
+        float pw = sw - 16;
+        float py = sy + 20 - (1f - ease) * 40f;
+        float r = M.cc == 0 ? 12f : 16f;
+        int bg = M.cc == 0 ? 0xF01C2230 : (M.cc == 1 ? 0xEE141A26 : 0xF2101521);
+        if (ccOpen) {
+            float ph = M.cc == 0 ? 150f : (M.cc == 1 ? 168f : 176f);
+            Gfx.rrect(ms, px - 1, py - 1, pw + 2, ph + 2, r + 1, M.cc == 2 ? Gfx.fade(M.accent, 0.35f) : 0x33FFFFFF);
+            Gfx.rrect(ms, px, py, pw, ph, r, bg);
+            hit((int) px, (int) py, (int) pw, (int) ph, () -> {});
+            Gfx.text(ms, M.cc == 2 ? M.os.toUpperCase(java.util.Locale.ROOT) : "Centru de control", px + 12, py + 15, 6.6f, M.cc == 2 ? M.accent : Sk.MUTED, 0, true, M.cc == 2 ? 1.2f : 0.4f);
+            if (M.cc == 0) {
+                float tw = (pw - 24 - 12) / 3f;
+                String[][] t = {{"Luminos", PhoneState.light ? "Pornit" : "Oprit"}, {"Sunet", new String[] {"Mut", "50%", "100%"}[volumeStep]}, {"Lanterna", torch ? "Pornita" : "Oprita"},
+                    {"Harta", null}, {"Camera", null}, {"Calc", null}};
+                for (int i = 0; i < 6; i++) {
+                    final int k = i;
+                    float tx = px + 12 + (i % 3) * (tw + 6);
+                    float ty = py + 24 + (i / 3) * (tw + 6);
+                    boolean on = (i == 0 && PhoneState.light) || (i == 2 && torch);
+                    panelTile(ms, tx, ty, tw, tw, 10f, t[i][0], t[i][1], on, mx, my, () -> ccAction(k));
+                }
+                float by = py + 24 + 2 * (tw + 6) + 4;
+                Gfx.text(ms, "Luminozitate", px + 12, by + 6, 5.8f, Sk.MUTED, 0, false, 0.2f);
+                segBar(ms, px + 12, by + 10, pw - 24, 5f, 5, Math.round((brightness - 0.35f) / 0.65f * 4f), mx, my, k -> brightness = 0.35f + 0.65f * k / 4f);
+            } else if (M.cc == 1) {
+                float cw = (pw - 24 - 6) / 2f;
+                // stanga: luminozitate (bare verticale), dreapta: 2x2 comutatoare
+                Gfx.rrect(ms, px + 12, py + 24, cw, 78, 12f, 0xFF232A38);
+                int cur = Math.round((brightness - 0.35f) / 0.65f * 4f);
+                for (int i = 0; i < 5; i++) {
+                    final int k = i;
+                    float bx = px + 12 + 8 + i * ((cw - 16 - 12) / 4f + 3f);
+                    float bh = 14 + i * 9;
+                    Gfx.rrect(ms, bx, py + 24 + 78 - 10 - bh, 6, bh, 3f, i <= cur ? M.accent : 0xFF39445A);
+                    hit((int) bx - 2, (int) (py + 24), 10, 78, () -> brightness = 0.35f + 0.65f * k / 4f);
+                }
+                Gfx.text(ms, "Luminozitate", px + 12 + cw / 2f, py + 24 + 12, 5.6f, Sk.MUTED, 1, false, 0.2f);
+                float hw = (cw - 6) / 2f;
+                panelTile(ms, px + 18 + cw, py + 24, hw, 36, 10f, "Luminos", null, PhoneState.light, mx, my, () -> ccAction(0));
+                panelTile(ms, px + 24 + cw + hw, py + 24, hw, 36, 10f, "Sunet", new String[] {"Mut", "50%", "100%"}[volumeStep], volumeStep > 0, mx, my, () -> ccAction(1));
+                panelTile(ms, px + 18 + cw, py + 66, hw, 36, 10f, "Lanterna", null, torch, mx, my, () -> ccAction(2));
+                panelTile(ms, px + 24 + cw + hw, py + 66, hw, 36, 10f, "Harta", null, false, mx, my, () -> ccAction(3));
+                float bw2 = (pw - 24 - 6) / 2f;
+                panelTile(ms, px + 12, py + 108, bw2, 22, 9f, "Camera", null, false, mx, my, () -> ccAction(4));
+                panelTile(ms, px + 18 + bw2, py + 108, bw2, 22, 9f, "Calculator", null, false, mx, my, () -> ccAction(5));
+                Gfx.text(ms, "Sunet", px + 12, py + 142, 5.8f, Sk.MUTED, 0, false, 0.2f);
+                segBar(ms, px + 12, py + 148, pw - 24, 5f, 3, volumeStep, mx, my, k -> {
+                    volumeStep = k;
+                    FlowSounds.volume = k == 0 ? 0f : (k == 1 ? 0.5f : 1f);
+                });
+            } else {
+                String[][] t = {{"Mod luminos", PhoneState.light ? "Pornit" : "Oprit"}, {"Sunet", new String[] {"Mut", "50%", "100%"}[volumeStep]}, {"Lanterna", torch ? "Pornita" : "Oprita"},
+                    {"Harta", "Deschide"}, {"Camera", "Deschide"}, {"Calculator", "Deschide"}};
+                float tw = (pw - 24 - 6) / 2f;
+                for (int i = 0; i < 6; i++) {
+                    final int k = i;
+                    float tx = px + 12 + (i % 2) * (tw + 6);
+                    float ty = py + 24 + (i / 2) * 30;
+                    boolean on = (i == 0 && PhoneState.light) || (i == 2 && torch);
+                    panelTile(ms, tx, ty, tw, 26, 13f, t[i][0], t[i][1], on, mx, my, () -> ccAction(k));
+                }
+                Gfx.text(ms, "Luminozitate", px + 12, py + 24 + 3 * 30 + 6, 5.8f, Sk.MUTED, 0, false, 0.2f);
+                segBar(ms, px + 12, py + 24 + 3 * 30 + 11, pw - 24, 5f, 5, Math.round((brightness - 0.35f) / 0.65f * 4f), mx, my, k -> brightness = 0.35f + 0.65f * k / 4f);
+            }
+        } else {
+            List<Object[]> ns = notifs();
+            float ph = 34f + Math.max(1, ns.size()) * 28f;
+            Gfx.rrect(ms, px - 1, py - 1, pw + 2, ph + 2, r + 1, M.cc == 2 ? Gfx.fade(M.accent, 0.35f) : 0x33FFFFFF);
+            Gfx.rrect(ms, px, py, pw, ph, r, bg);
+            hit((int) px, (int) py, (int) pw, (int) ph, () -> {});
+            Gfx.text(ms, "Notificari", px + 12, py + 17, 8.4f, Sk.WHITE, 0, true, 0.2f);
+            if (ns.isEmpty()) Gfx.text(ms, "Nimic nou.", px + 12, py + 44, 7f, Sk.MUTED, 0, false, 0.2f);
+            for (int i = 0; i < ns.size(); i++) {
+                Object[] n = ns.get(i);
+                final String app = (String) n[3];
+                float ry = py + 26 + i * 28;
+                boolean hv = Ui.in(mx, my, (int) px + 6, (int) ry, (int) pw - 12, 25);
+                Gfx.rrect(ms, px + 6, ry, pw - 12, 25, M.cc == 0 ? 6f : 10f, hv ? 0xFF2E3647 : 0xFF232A38);
+                Gfx.rrect(ms, px + 12, ry + 6, 12, 12, 3.4f, (Integer) n[2]);
+                Gfx.text(ms, (String) n[0], px + 30, ry + 10, 6.2f, Sk.MUTED, 0, true, 0.3f);
+                Gfx.text(ms, clipG((String) n[1], 6.8f, false, pw - 44f), px + 30, ry + 20, 6.8f, Sk.WHITE, 0, false, 0.1f);
+                hit((int) px + 6, (int) ry, (int) pw - 12, 25, () -> {
+                    closePanels();
+                    openApp(app);
+                });
+            }
+        }
+    }
+
+    private void ccAction(int k) {
+        switch (k) {
+            case 0:
+                PhoneState.light = !PhoneState.light;
+                PhoneClient.savePrefs();
+                break;
+            case 1: toggleSound(); break;
+            case 2: torch = !torch; break;
+            case 3: closePanels(); openApp("gps"); break;
+            case 4: closePanels(); openApp("camera"); break;
+            default: closePanels(); openApp("calc"); break;
+        }
+    }
+
+    // ------------------------------------------------------------------ decupaj (notch), dock si widget-uri
+
+    /** Decupajul modelelor fara Dynamic Island: urechea neagra de sus + banner pentru notificari. */
+    private void notchBar(GuiGraphics ms, int sx, int sy, int sw, long now) {
+        float cx = sx + sw / 2f;
+        float nw = M.notchW;
+        float nh = M.notchH;
+        Gfx.rrect(ms, cx - nw / 2f, sy - 12f, nw, nh + 12f, Math.min(7f, nh * 0.55f), 0xFF000000);
+        Gfx.rrect(ms, cx - 7f, sy + nh * 0.32f, 14f, 2.4f, 1.2f, 0xFF1B1F27);
+        float camx = cx + nw * 0.3f;
+        Gfx.disc(ms, camx, sy + nh * 0.42f, 2.3f, 0xFF10141C);
+        Gfx.disc(ms, camx, sy + nh * 0.42f, 1.3f, 0xFF1C2F52);
+        if (now < islandMsgUntil) {
+            float by = sy + nh + 4f;
+            float bw = sw - 22f;
+            Gfx.rrect(ms, sx + 11.5f, by + 1.5f, bw, 22, 10f, 0x55000000);
+            Gfx.rrect(ms, sx + 11, by, bw, 22, 10f, 0xF2181C24);
+            Gfx.disc(ms, sx + 24, by + 11, 3.2f, islandMsgColor);
+            Gfx.text(ms, clipG(islandMsg, 7f, true, bw - 32f), sx + 33, by + 14f, 7f, Sk.WHITE, 0, true, 0.1f);
+        }
+    }
+
+    private void dockBack(GuiGraphics ms, int x, int dockY, int w) {
+        boolean lt = PhoneState.light;
+        int c1 = lt ? 0x59FFFFFF : 0x33FFFFFF;
+        int c2 = lt ? 0x3DFFFFFF : 0x1AFFFFFF;
+        switch (M.dock) {
+            case 0:
+                Gfx.rrect(ms, x, dockY - 5, w, 70, 0f, lt ? 0x70FFFFFF : 0x3AFFFFFF);
+                Ui.rect(ms, x, dockY - 5, w, 1, lt ? 0x66FFFFFF : 0x40FFFFFF);
+                break;
+            case 2:
+                Gfx.rrect(ms, x + 12.5f, dockY + 2f, w - 24, 42, 21f, 0x40000000);
+                Gfx.rrect(ms, x + 12, dockY, w - 24, 42, 21f, c1, c2);
+                break;
+            case 3:
+            case 4:
+                Gfx.rrect(ms, x + 5.2f, dockY - 0.8f, w - 10.4f, 45.6f, 17.8f, Gfx.fade(M.accent, 0.22f));
+                Gfx.rrect(ms, x + 6, dockY, w - 12, 44, 17f, c1, c2);
+                Gfx.rrect(ms, x + 6.8f, dockY + 0.8f, w - 13.6f, 1f, 0.5f, lt ? 0x66FFFFFF : 0x3DFFFFFF);
+                if (M.dock == 4) Gfx.rrect(ms, x + w / 2f - 30f, dockY + 42.4f, 60f, 1.4f, 0.7f, Gfx.fade(M.accent, 0.85f));
+                break;
+            default:
+                Gfx.rrect(ms, x + 6, dockY, w - 12, 44, 17f, c1, c2);
+                Gfx.rrect(ms, x + 6.8f, dockY + 0.8f, w - 13.6f, 1f, 0.5f, lt ? 0x66FFFFFF : 0x3DFFFFFF);
+                break;
+        }
+    }
+
+    private static final String[] CARD_APP = {"clock", "weather", "bank", "messages"};
+
+    private void card(GuiGraphics ms, int kind, float x, float y, float w, float h, float dy) {
+        boolean lt = PhoneState.light;
+        Gfx.rrect(ms, x, y, w, h, 14f, lt ? 0x88FFFFFF : 0x30FFFFFF, lt ? 0x55FFFFFF : 0x14FFFFFF);
+        int tc = homeText();
+        int mc2 = homeMuted();
+        boolean wide = w > 120f;
+        float yy = y + dy;
+        Minecraft mc = Minecraft.getInstance();
+        switch (kind) {
+            case 0:
+                Gfx.text(ms, hhmm(), x + 10, yy + (wide ? 30f : 28f), wide ? 22f : 16f, tc, 0, true, 0.4f);
+                Gfx.text(ms, dateStr(false), x + 11, yy + 44, 6.2f, mc2, 0, false, 0.2f);
+                break;
+            case 1: {
+                int cond = weatherCond(mc);
+                weatherGlyph(ms, x + 22, yy + 25, cond, 1f);
+                Gfx.text(ms, WEATHER_NAMES[cond], x + 44, yy + 24, 6.6f, tc, 0, true, 0.2f);
+                Gfx.text(ms, gameTime(mc), x + 44, yy + 35, 6f, mc2, 0, false, 0.2f);
+                break;
+            }
+            case 2:
+                Gfx.text(ms, "SOLD", x + 10, yy + 18, 5.8f, mc2, 0, true, 0.8f);
+                Gfx.text(ms, PhoneState.storeLoaded ? Ui.money(PhoneState.balance) : "---", x + 10, yy + 38, wide ? 14f : 10.5f, tc, 0, true, 0.2f);
+                break;
+            default:
+                Gfx.text(ms, "MESAJE", x + 10, yy + 18, 5.8f, mc2, 0, true, 0.8f);
+                Gfx.text(ms, String.valueOf(PhoneState.unread), x + 10, yy + 40, 20f, PhoneState.unread > 0 ? 0xFF34C759 : tc, 0, true, 0.2f);
+                Gfx.text(ms, PhoneState.missed > 0 ? PhoneState.missed + " apeluri pierdute" : "necitite", x + 28 + (PhoneState.unread > 9 ? 8 : 0), yy + 39, 5.8f, mc2, 0, false, 0.2f);
+                break;
+        }
+    }
+
+    private void widgets(GuiGraphics ms, int x, int y, int w, long now, int mx, int my, boolean live) {
+        int wx = x + 8;
+        int wy = y + 34;
+        int ww = w - 16;
+        switch (M.widgets) {
+            case 0:
+                return;
+            case 1:
+                clockWidget(ms, x, y, w, now);
+                return;
+            case 3:
+                clockWidget(ms, x, y, w, now);
+                if (live) {
+                    hit(wx, wy, ww - 58, 60, () -> openApp("clock"));
+                    hit(wx + ww - 58, wy, 58, 60, () -> openApp("weather"));
+                }
+                return;
+            case 2:
+            case 5: {
+                int a = M.widgets == 2 ? 0 : 2;
+                int half = (ww - 4) / 2;
+                card(ms, a, wx, wy, half, 60, 0f);
+                card(ms, 3, wx + half + 4, wy, half, 60, 0f);
+                if (live) {
+                    hit(wx, wy, half, 60, () -> openApp(CARD_APP[a]));
+                    hit(wx + half + 4, wy, half, 60, () -> openApp("messages"));
+                }
+                return;
+            }
+            default: {
+                boolean auto = M.widgets == 6;
+                int idx = auto ? (int) ((now / 4200L) % 4L) : stackIdx;
+                float dy = 0f;
+                if (auto) {
+                    float p = Math.min(1f, (now % 4200L) / 260f);
+                    dy = (1f - p) * 10f;
+                }
+                final int fi = idx;
+                card(ms, idx, wx, wy, ww, 60, dy);
+                for (int i = 0; i < 4; i++) Gfx.disc(ms, wx + ww - 36 + i * 7f, wy + 52f, 1.7f, i == idx ? homeText() : (PhoneState.light ? 0x5510243C : 0x55FFFFFF));
+                if (live) {
+                    hit(wx, wy, ww, 60, () -> openApp(CARD_APP[fi]));
+                    if (!auto) hit(wx + ww - 44, wy + 44, 44, 16, () -> stackIdx = (stackIdx + 1) % 4);
+                }
+            }
         }
     }
 
@@ -780,11 +1297,12 @@ public final class PhoneScreen extends FlowScreen {
         }
         float sz = press ? ICON - 3 : ICON;
         boolean lock = locked(a);
-        float ir = sz * 0.235f; // raza de squircle, ca pe iOS
+        float ir = sz * M.iconK; // raza de squircle, ca pe iOS
         Gfx.rrect(ms, ox + 0.4f, oy + 1.6f, sz, sz, ir, 0x4D000000); // umbra
         int c1 = hover ? Theme.lighten(a.color, 14) : a.color;
         Gfx.rrect(ms, ox, oy, sz, sz, ir, c1, a.color2);
-        Gfx.rrect(ms, ox + 1.2f, oy + 0.9f, sz - 2.4f, sz * 0.46f, ir - 1.2f, 0x26FFFFFF, 0x00FFFFFF); // luciu
+        if (M.iconStyle != 1) Gfx.rrect(ms, ox + 1.2f, oy + 0.9f, sz - 2.4f, sz * (M.iconStyle == 0 ? 0.52f : 0.46f), ir - 1.2f, M.iconStyle == 0 ? 0x3AFFFFFF : 0x26FFFFFF, 0x00FFFFFF); // luciu
+        if (M.iconStyle == 2) Gfx.rrect(ms, ox + 0.3f, oy + sz * 0.55f, sz - 0.6f, sz * 0.45f - 0.3f, ir - 0.3f, 0x00000000, 0x22FFFFFF);
         Gfx.rrect(ms, ox + 0.5f, oy + 0.5f, sz - 1f, sz - 1f, ir - 0.5f, 0x1FFFFFFF, 0x0A000000); // muchie
         ms.pose().pushPose();
         float scl = sz / ICON;
@@ -986,6 +1504,7 @@ public final class PhoneScreen extends FlowScreen {
     private void openApp(String id) {
         PhoneApps.App a = PhoneApps.get(id);
         if (a == null) return;
+        recent.add(id);
         if (locked(a)) {
             toast("NONE".equals(PhoneState.simStatus) ? "Fara SIM: introdu o cartela din aplicatia SIM." : (PhoneState.signal <= 0 ? "Fara semnal in aceasta zona." : "Cartela SIM este blocata."), true);
             return;
@@ -1587,7 +2106,7 @@ public final class PhoneScreen extends FlowScreen {
             PhoneState.light = !PhoneState.light;
             PhoneClient.savePrefs();
         });
-        row(ms, x, yy, w, "Fundal telefon", WALL_NAMES[PhoneState.wallpaper % 3], mx, my, () -> {
+        row(ms, x, yy, w, "Fundal telefon", M.wallNames[PhoneState.wallpaper % 3], mx, my, () -> {
             PhoneState.wallpaper = (PhoneState.wallpaper + 1) % 3;
             PhoneClient.savePrefs();
         });
