@@ -1,0 +1,74 @@
+# FlowCity Medical - configurare. Se aplica dupa /spital reload (sau repornire). Datele (donatori, programari, fise, stocuri,
+# apeluri) sunt salvate in baza de date eadmin.db a pluginului, deci supravietuiesc repornirilor.
+
+# Cine e "personal medical": permisiunile LuckPerms de mai jos (si flowcity.ems.officer, din sistemul de iteme medicale).
+#   flowcity.medical.use      toti jucatorii (default true): donare, programari, fisa mea, farmacie, apel SMURD
+#   flowcity.medical.staff    asistent / paramedic: dispatch, programari, stoc (transfuzie), fise (note), pacienti
+#   flowcity.medical.doctor   medic: consultatii, diagnostic, internare/externare
+#   flowcity.medical.admin    centre, stocuri, recompense, personal, setari
+# Exemplu LuckPerms:  lp group smurd permission set flowcity.medical.staff true
+
+donation:
+  cooldown-hours: 72          # pauza intre doua donari (timp real). 0 = fara pauza
+  procedure-seconds: 25       # cat dureaza procedura (jucatorul trebuie sa ramana la centru)
+  ml: 450                     # cantitate afisata in istoric
+  units: 1                    # unitati adaugate in stoc pe donare
+  require-staff: false        # true = procedura o porneste un membru al personalului (din fila SPITAL)
+  walk-in: true               # false = doar cu programare activa
+  reward-money: 250           # cash dat dupa donare (se poate suprascrie pe centru). 0 = fara
+  reward-commands: []         # comenzi din consola dupa donare, ex: "fcitem give %player% geanta_medicala"  (%player% %amount%)
+  low-stock: 3                # sub acest numar de unitati, grupa apare ca "scazuta"
+
+appointments:
+  start-hour: 8               # program (ora serverului)
+  end-hour: 22
+  step-minutes: 30
+  capacity: 2                 # cate programari pe slot si centru
+  lead-minutes: 10            # minim acum + atat
+  max-active: 3               # programari active pe jucator
+  show-slots: 10
+
+records:
+  # tipuri de intrari in fisa; asistentii/paramedicii pot scrie doar tipurile din staff-kinds, medicii pe toate
+  kinds: [consultatie, diagnostic, tratament, interventie, nota]
+  staff-kinds: [interventie, nota]
+
+emergency:
+  call-cooldown-seconds: 45   # intre doua apeluri SMURD ale aceluiasi jucator
+  notify-permissions: [flowcity.medical.staff, flowcity.ems.officer]
+
+pharmacy:
+  # id -> name, price (0 = gratuit), command (consola, %player%), staff-only
+  geanta_medicala:
+    name: "Geanta medicala"
+    price: 500
+    command: "fcitem give %player% geanta_medicala"
+    staff-only: true
+  defibrilator:
+    name: "Defibrilator"
+    price: 1500
+    command: "fcitem give %player% defibrilator"
+    staff-only: true
+  suc_vitamine:
+    name: "Vitamine (mar auriu)"
+    price: 120
+    command: "give %player% minecraft:golden_apple 1"
+    staff-only: false
+
+# Grade: la setarea unui grad se ruleaza comenzile din consola (ex. LuckPerms). %player% = numele.
+ranks:
+  asistent:
+    label: "Asistent medical"
+    on-set: []
+  paramedic:
+    label: "Paramedic"
+    on-set: []
+  medic:
+    label: "Medic"
+    on-set: []
+  medic-primar:
+    label: "Medic primar"
+    on-set: []
+  director:
+    label: "Director"
+    on-set: []
