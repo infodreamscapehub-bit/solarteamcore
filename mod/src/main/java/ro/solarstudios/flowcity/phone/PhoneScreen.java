@@ -48,6 +48,14 @@ public final class PhoneScreen extends FlowScreen {
         ps.openThread(uuid, name);
     }
 
+    /** Deschide telefonul direct intr-o aplicatie (folosit de tableta FlowPad), fara ecranul de blocare. */
+    public static void launch(String id) {
+        PhoneScreen ps = new PhoneScreen();
+        ps.screenLocked = false;
+        Minecraft.getInstance().setScreen(ps);
+        ps.openApp(id);
+    }
+
     /** Deschide telefonul direct in aplicatia indicata de o notificare (sms, call, news, ads, bank, jobs). */
     public static void openFor(String app) {
         if ("ads".equals(app) || "news".equals(app)) {

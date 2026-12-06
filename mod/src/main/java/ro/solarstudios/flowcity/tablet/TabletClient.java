@@ -38,6 +38,6 @@ public final class TabletClient extends JsonClientModule {
 
     public static void open() {
         if (instance != null) instance.send("profile", new JsonObject());
-        Minecraft.getInstance().setScreen(new TabletScreen());
+        Minecraft.getInstance().setScreen(new FlowPadScreen());
     }
 }
