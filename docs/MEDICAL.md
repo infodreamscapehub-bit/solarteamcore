@@ -1,0 +1,23 @@
+# FlowCity Medical
+
+Server: `plugin/.../bridge/medical/MedicalModule.java` (date in `eadmin.db`), config `medical.yml`. Client: `mod/.../medical/` (ecranul SPITAL).
+
+Deschidere: `/spital` (alias `/medical`, `/donare`), sau FAdmin -> "Spital (medical)". Urgenta fara mod: `/smurd <text>`. `/spital reload` (admin) reincarca medical.yml.
+
+## Permisiuni (LuckPerms)
+- `flowcity.medical.use` (implicit toti): donare, programari, farmacie, apel SMURD
+- `flowcity.medical.staff` (sau `flowcity.ems.officer`): SMURD, coada programari, stoc, note de interventie
+- `flowcity.medical.doctor`: toate tipurile de fisa, internare/externare
+- `flowcity.medical.admin`: centre, ajustare stoc, grade, setari
+
+## Functii
+- Donare voluntara: inregistrare cu acord + grupa; programare sau walk-in (config); procedura cu progres, se opreste fara consecinte daca te departezi sau o anulezi; pauza intre donari; istoric; stoc pe centru si grupa; recompensa in bani/comenzi.
+- Spital: programari (sloturi, capacitate), fise medicale, internare/externare, farmacie (plata prin PayModule).
+- SMURD: apel cu locatie, prioritate, flux deschis->alocat->in drum->la fata locului->inchis, unitati cu indicativ; personalul medical e notificat.
+- Date persistente, starea e trimisa de server dupa fiecare operatie.
+
+## Neimplementat (etape urmatoare)
+Obiecte 3D de echipament medical, tableta (MDT medical, radio PlasmoVoice), animatie de donare in lume, panou admin pentru recompense per centru in GUI (acum prin medical.yml / camp per centru in DB).
+
+## Teste
+`MedicalRulesTest` (reguli pure). Nu a fost testat in joc.
