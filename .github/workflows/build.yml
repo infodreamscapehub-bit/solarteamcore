@@ -17,7 +17,7 @@ jobs:
       - name: Stamp build
         run: |
           mkdir -p mod/src/main/resources
-          printf 'build=%s\nsha=%s\ntime=%s\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date +%s)" > mod/src/main/resources/build.properties
+          printf 'build=%s\nsha=%s\ntime=%s\n' "421" "${{ github.sha }}" "$(date +%s)" > mod/src/main/resources/build.properties
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
@@ -61,7 +61,7 @@ jobs:
       - name: Stamp build
         run: |
           mkdir -p mod116/src/main/resources
-          printf 'build=%s\nsha=%s\ntime=%s\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date +%s)" > mod116/src/main/resources/build.properties
+          printf 'build=%s\nsha=%s\ntime=%s\n' "421" "${{ github.sha }}" "$(date +%s)" > mod116/src/main/resources/build.properties
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.6.4'
@@ -85,7 +85,7 @@ jobs:
       - name: Stamp build
         run: |
           mkdir -p plugin/src/main/resources
-          printf 'build=%s\nsha=%s\ntime=%s\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date +%s)" > plugin/src/main/resources/build.properties
+          printf 'build=%s\nsha=%s\ntime=%s\n' "421" "${{ github.sha }}" "$(date +%s)" > plugin/src/main/resources/build.properties
       - name: Build
         working-directory: plugin
         run: |
