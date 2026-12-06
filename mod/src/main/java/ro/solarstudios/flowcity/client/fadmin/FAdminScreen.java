@@ -2057,6 +2057,8 @@ public final class FAdminScreen extends FlowScreen {
         float bw = 128f;
         btn(ms, "fa-sc-wheel", "Roata (recompense)", "star", x0 + cw - bw * 2 - 8, sy, bw, 18, FUi.GHOST, true, mx, my, () ->
             Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.wheel.WheelAdminScreen()));
+        btn(ms, "fa-sc-med", "Spital (medical)", "star", x0 + cw - bw * 3 - 16, sy, bw, 18, FUi.GHOST, true, mx, my, () ->
+            ro.solarstudios.flowcity.medical.MedicalClient.open());
         btn(ms, "fa-sc-gar", "Garaje (locații)", "pin", x0 + cw - bw, sy, bw, 18, FUi.GHOST, true, mx, my, () ->
             Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.cars.client.GarageAdminScreen()));
         JsonObject d = FAdminClient.cfgList;
