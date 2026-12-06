@@ -1006,7 +1006,7 @@ public final class PhoneScreen extends FlowScreen {
             case "jobs": ro.solarstudios.flowcity.fjobs.FJobsClient.open(); break;
             case "wallet": ro.solarstudios.flowcity.city.CityClient.openWallet(); break;
             case "wheel": WheelClient.requestInfo(); mc.setScreen(new WheelScreen()); break;
-            case "gps": mc.setScreen(new ro.solarstudios.flowcity.gps.GpsScreen()); break;
+            case "gps": mc.setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen()); break;
             case "ads":
                 ro.solarstudios.flowcity.news.AdsClient.requestInfo();
                 ro.solarstudios.flowcity.news.AdsClient.requestList();
