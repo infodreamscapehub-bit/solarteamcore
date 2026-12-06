@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/donare_scaun"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/donare_scaun",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/donare_scaun",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/donare_scaun",
+   "y": 270
+  }
+ }
+}

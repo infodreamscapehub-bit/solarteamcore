@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/pat_spital"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/pat_spital",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/pat_spital",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/pat_spital",
+   "y": 270
+  }
+ }
+}

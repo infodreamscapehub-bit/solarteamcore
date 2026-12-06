@@ -84,7 +84,12 @@ public final class MedicalClient extends JsonClientModule {
 
     /** Deschide direct fila URGENTA (aplicatia 112 din telefon). */
     public static void openUrgent() {
-        MedicalScreen.startTab = "URGENTA";
+        openTab("URGENTA");
+    }
+
+    /** Deschide ecranul direct pe o fila (DONARE, PROGRAMARI, FARMACIE, URGENTA...). */
+    public static void openTab(String tab) {
+        MedicalScreen.startTab = tab;
         open();
     }
 

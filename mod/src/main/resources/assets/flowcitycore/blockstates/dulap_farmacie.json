@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/dulap_farmacie"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/dulap_farmacie",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/dulap_farmacie",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/dulap_farmacie",
+   "y": 270
+  }
+ }
+}

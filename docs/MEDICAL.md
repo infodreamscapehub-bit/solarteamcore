@@ -21,3 +21,6 @@ Obiecte 3D de echipament medical, tableta (MDT medical, radio PlasmoVoice), anim
 
 ## Teste
 `MedicalRulesTest` (reguli pure). Nu a fost testat in joc.
+
+## Obiecte 3D (blocuri cu model JSON)
+`donare_scaun` (fila DONARE), `pat_spital` (PROGRAMARI), `dulap_farmacie` (FARMACIE), `punct_smurd` (URGENTA). Click dreapta deschide ecranul Spital pe fila potrivita; se obtin cu `/give` sau din tab-ul creativ. Se aseaza orientate dupa jucator. Donarea in sine ramane conditionata de apropierea de un centru (raza configurata de admin), nu de bloc.

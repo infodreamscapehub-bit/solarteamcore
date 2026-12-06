@@ -33,6 +33,14 @@ public final class ModContent {
     }
 
     public static final RegistryObject<Item> MDT_TABLET = ITEMS.register("mdt_tablet", MdtItem::new);
+    public static final RegistryObject<Block> MED_DONARE_SCAUN = BLOCKS.register("donare_scaun", ro.solarstudios.flowcity.medical.MedicalBlock::chair);
+    public static final RegistryObject<Item> MED_DONARE_SCAUN_ITEM = ITEMS.register("donare_scaun", () -> new BlockItem(MED_DONARE_SCAUN.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_PAT_SPITAL = BLOCKS.register("pat_spital", ro.solarstudios.flowcity.medical.MedicalBlock::bed);
+    public static final RegistryObject<Item> MED_PAT_SPITAL_ITEM = ITEMS.register("pat_spital", () -> new BlockItem(MED_PAT_SPITAL.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_DULAP_FARMACIE = BLOCKS.register("dulap_farmacie", ro.solarstudios.flowcity.medical.MedicalBlock::cabinet);
+    public static final RegistryObject<Item> MED_DULAP_FARMACIE_ITEM = ITEMS.register("dulap_farmacie", () -> new BlockItem(MED_DULAP_FARMACIE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_PUNCT_SMURD = BLOCKS.register("punct_smurd", ro.solarstudios.flowcity.medical.MedicalBlock::emergency);
+    public static final RegistryObject<Item> MED_PUNCT_SMURD_ITEM = ITEMS.register("punct_smurd", () -> new BlockItem(MED_PUNCT_SMURD.get(), new Item.Properties()));
     public static final RegistryObject<Item> FLOW_TABLET = ITEMS.register("flowcity_tablet", ro.solarstudios.flowcity.tablet.TabletItem::new);
     public static final RegistryObject<Item> ADMIN_TABLET = ITEMS.register("admin_tablet", AdminTabletItem::new);
     public static final RegistryObject<Item> CAR_KEY = ITEMS.register("cheie_masina", ro.solarstudios.flowcity.cars.CarKeyItem::new);
