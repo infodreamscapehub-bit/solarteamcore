@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/brad_craciun"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/brad_craciun",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/brad_craciun",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/brad_craciun",
+   "y": 270
+  }
+ }
+}

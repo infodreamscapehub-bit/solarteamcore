@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/om_de_zapada"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/om_de_zapada",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/om_de_zapada",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/om_de_zapada",
+   "y": 270
+  }
+ }
+}

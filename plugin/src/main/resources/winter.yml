@@ -1,0 +1,27 @@
+# FlowCity Winter - configurare. Se aplica dupa /iarna reload (admin). Permisiune admin: flowcity.winter.admin
+enabled: true
+timezone: Europe/Bucharest      # fusul orar dupa care se calculeaza ziua din calendarul de advent
+
+snow:
+  mode: auto                    # on = mereu | off = niciodata | auto = decembrie, ianuarie, februarie
+
+cold:
+  enabled: true
+  drain: 4                      # puncte pierdute la fiecare 5 secunde cand e frig, afara si fara protectie (100 -> 0 in ~2 min)
+  regen: 8                      # puncte castigate la fiecare 5 secunde cand te incalzesti
+  # piese de armura (prefix de material) care tin de cald: fiecare reduce scaderea cu 20%
+  warm-armor: [LEATHER_, NETHERITE_]
+  # Ceaiul cald (item din mod) da efectul Fire Resistance 3 minute = nu mai pierzi caldura.
+  # Sursele de caldura (foc, camin, lava, cuptor) incalzesc pe o raza de 3 blocuri. Sub 20 apare inghetul, la 0 pierzi viata (pana la 2 inimi).
+
+advent:
+  enabled: true
+  catch-up: false               # true = poti deschide si usile zilelor trecute
+  default:
+    label: "Mica surpriza"
+    money: 150
+  days:
+    6:  { label: "Cadou de iarna", money: 200, commands: ["give %player% flowcitycore:cadou_iarna 1"] }
+    12: { label: "Ceai cald", money: 250, commands: ["give %player% flowcitycore:ceai_cald 2"] }
+    18: { label: "Cadou de iarna", money: 300, commands: ["give %player% flowcitycore:cadou_iarna 2"] }
+    24: { label: "Marele cadou", money: 1000, commands: ["give %player% flowcitycore:cadou_iarna 3", "give %player% flowcitycore:brad_craciun 1"] }

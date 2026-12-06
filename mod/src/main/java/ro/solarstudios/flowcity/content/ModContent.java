@@ -41,6 +41,12 @@ public final class ModContent {
     public static final RegistryObject<Item> MED_DULAP_FARMACIE_ITEM = ITEMS.register("dulap_farmacie", () -> new BlockItem(MED_DULAP_FARMACIE.get(), new Item.Properties()));
     public static final RegistryObject<Block> MED_PUNCT_SMURD = BLOCKS.register("punct_smurd", ro.solarstudios.flowcity.medical.MedicalBlock::emergency);
     public static final RegistryObject<Item> MED_PUNCT_SMURD_ITEM = ITEMS.register("punct_smurd", () -> new BlockItem(MED_PUNCT_SMURD.get(), new Item.Properties()));
+    public static final RegistryObject<Block> W_BRAD_CRACIUN = BLOCKS.register("brad_craciun", ro.solarstudios.flowcity.winter.DecorBlock::tree);
+    public static final RegistryObject<Item> W_BRAD_CRACIUN_ITEM = ITEMS.register("brad_craciun", () -> new BlockItem(W_BRAD_CRACIUN.get(), new Item.Properties()));
+    public static final RegistryObject<Block> W_OM_DE_ZAPADA = BLOCKS.register("om_de_zapada", ro.solarstudios.flowcity.winter.DecorBlock::snowman);
+    public static final RegistryObject<Item> W_OM_DE_ZAPADA_ITEM = ITEMS.register("om_de_zapada", () -> new BlockItem(W_OM_DE_ZAPADA.get(), new Item.Properties()));
+    public static final RegistryObject<Item> W_TEA = ITEMS.register("ceai_cald", ro.solarstudios.flowcity.winter.TeaItem::new);
+    public static final RegistryObject<Item> W_GIFT = ITEMS.register("cadou_iarna", ro.solarstudios.flowcity.winter.GiftItem::new);
     public static final RegistryObject<Item> FLOW_TABLET = ITEMS.register("flowcity_tablet", ro.solarstudios.flowcity.tablet.TabletItem::new);
     public static final RegistryObject<Item> ADMIN_TABLET = ITEMS.register("admin_tablet", AdminTabletItem::new);
     public static final RegistryObject<Item> CAR_KEY = ITEMS.register("cheie_masina", ro.solarstudios.flowcity.cars.CarKeyItem::new);
