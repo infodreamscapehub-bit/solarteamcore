@@ -931,6 +931,34 @@ public final class PhoneScreen extends FlowScreen {
                 Gfx.disc(ms, cx + 8.2f, cy - 8.2f, 0.9f, a.color2);
                 Gfx.disc(ms, cx + 7f, cy + 5f, 2.6f, 0xFFFF5A5A);
                 break;
+            case "calendar":
+                Gfx.rrect(ms, cx - 8f, cy - 8f, 16f, 16f, 2.5f, c);
+                Gfx.rrect(ms, cx - 8f, cy - 8f, 16f, 4.5f, 2f, 0xFFE0453C);
+                for (int i = 0; i < 3; i++) Gfx.rrect(ms, cx - 5.5f + i * 4f, cy - 1f, 2.4f, 2.4f, 0.5f, 0xFF9AA2AE);
+                for (int i = 0; i < 3; i++) Gfx.rrect(ms, cx - 5.5f + i * 4f, cy + 3.2f, 2.4f, 2.4f, 0.5f, 0xFF9AA2AE);
+                break;
+            case "camera":
+                Gfx.rrect(ms, cx - 9f, cy - 5f, 18f, 13f, 3f, c);
+                Gfx.rrect(ms, cx - 3.5f, cy - 8f, 7f, 4f, 1.5f, c);
+                Gfx.disc(ms, cx, cy + 1.5f, 4.6f, 0xFF2B303A);
+                Gfx.disc(ms, cx, cy + 1.5f, 2.6f, 0xFF6EA8FF);
+                break;
+            case "gallery":
+                Gfx.rrect(ms, cx - 9f, cy - 8f, 18f, 16f, 2.5f, c);
+                Gfx.poly(ms, new float[] {cx - 7f, cy + 6f, cx - 1.5f, cy - 1f, cx + 2f, cy + 3f, cx + 4.5f, cy + 0.5f, cx + 7f, cy + 6f}, 0xFF3FA766);
+                Gfx.disc(ms, cx + 3.5f, cy - 3.5f, 2f, 0xFFFFD34A);
+                break;
+            case "urgente":
+                Gfx.rrect(ms, cx - 2.5f, cy - 9f, 5f, 18f, 1.2f, c);
+                Gfx.rrect(ms, cx - 9f, cy - 2.5f, 18f, 5f, 1.2f, c);
+                break;
+            case "social":
+                Gfx.disc(ms, cx - 1f, cy - 1f, 7.5f, c);
+                Gfx.poly(ms, new float[] {cx - 6f, cy + 3f, cx - 8.5f, cy + 8f, cx - 1f, cy + 5f}, c);
+                Gfx.disc(ms, cx - 3.5f, cy - 1f, 1.1f, a.color2);
+                Gfx.disc(ms, cx - 1f, cy - 1f, 1.1f, a.color2);
+                Gfx.disc(ms, cx + 1.5f, cy - 1f, 1.1f, a.color2);
+                break;
             case "weather":
                 Gfx.disc(ms, cx - 2.5f, cy - 3f, 5.5f, 0xFFFFD34A);
                 Gfx.disc(ms, cx + 1f, cy + 2.5f, 4f, c);
@@ -990,6 +1018,11 @@ public final class PhoneScreen extends FlowScreen {
             case "notes": PhoneClient.requestNotes(); go(Page.NOTES); break;
             case "clock": go(Page.CLOCK); break;
             case "weather": go(Page.WEATHER); break;
+            case "calendar": mc.setScreen(new ro.solarstudios.flowcity.phone.apps.CalendarScreenAccess().make()); break;
+            case "camera": ro.solarstudios.flowcity.phone.apps.CameraApp.shoot(); break;
+            case "gallery": mc.setScreen(new ro.solarstudios.flowcity.phone.apps.CalendarScreenAccess().gallery()); break;
+            case "urgente": ro.solarstudios.flowcity.medical.MedicalClient.openUrgent(); break;
+            case "social": ro.solarstudios.flowcity.phone.apps.SocialClient.open(); break;
             case "snake": go(Page.SNAKE); break;
             default: go(Page.SETTINGS); break;
         }

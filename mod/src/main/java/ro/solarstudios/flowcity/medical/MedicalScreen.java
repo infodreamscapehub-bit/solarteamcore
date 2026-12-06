@@ -21,6 +21,7 @@ public final class MedicalScreen extends FlowScreen {
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(ZoneId.systemDefault());
     private static final String[] FLOW = {"deschis", "alocat", "in drum", "la fata locului", "inchis"};
 
+    static String startTab;
     private String tab = "DONARE";
     private int center = 0;          // id centru selectat (0 = primul)
     private String blood = "";
@@ -39,6 +40,10 @@ public final class MedicalScreen extends FlowScreen {
 
     public MedicalScreen() {
         super("Spital FlowCity", 580, 372);
+        if (startTab != null) {
+            tab = startTab;
+            startTab = null;
+        }
     }
 
     @Override

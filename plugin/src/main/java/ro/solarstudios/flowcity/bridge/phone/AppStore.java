@@ -32,7 +32,7 @@ public final class AppStore {
     public static final List<String> CORE = Collections.unmodifiableList(Arrays.asList("phone", "messages", "contacts", "store", "settings", "sim"));
     /** Aplicatiile din magazin (doar cele care functioneaza real in mod). */
     public static final List<String> OPTIONAL = Collections.unmodifiableList(Arrays.asList(
-        "cnn", "ads", "bank", "pay", "notify", "gps", "jobs", "wheel", "calc", "notes", "clock", "weather", "snake", "wallet"));
+        "cnn", "ads", "bank", "pay", "notify", "gps", "jobs", "wheel", "calc", "notes", "clock", "weather", "snake", "wallet", "calendar", "camera", "gallery", "urgente", "social"));
     private static final List<String> DEFAULT_EXTRA = Arrays.asList("cnn", "bank", "pay", "notify", "gps", "jobs", "ads", "wallet");
 
     public static final int MAX_NOTES = 30;

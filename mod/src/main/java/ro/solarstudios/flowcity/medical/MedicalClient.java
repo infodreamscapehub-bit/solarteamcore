@@ -77,6 +77,17 @@ public final class MedicalClient extends JsonClientModule {
         act(action, new JsonObject());
     }
 
+    /** Programarile mele (pentru Calendar). */
+    public static com.google.gson.JsonArray appointments() {
+        return state.has("myAppts") && state.get("myAppts").isJsonArray() ? state.getAsJsonArray("myAppts") : new com.google.gson.JsonArray();
+    }
+
+    /** Deschide direct fila URGENTA (aplicatia 112 din telefon). */
+    public static void openUrgent() {
+        MedicalScreen.startTab = "URGENTA";
+        open();
+    }
+
     /** Deschide ecranul (cere starea; serverul raspunde cu "open"). */
     public static void open() {
         act("refresh");

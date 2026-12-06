@@ -65,6 +65,11 @@ public final class PhoneApps {
         add(new App("clock", "Ceas", 0xFF262A33, 0xFF0B0D12, "Utilitare", 4, false, false, "Ora reala si ora din joc, cronometru si temporizator cu alarma."));
         add(new App("wallet", "Wallet", 0xFF0EA5A4, 0xFF0B6F73, "Finante", 11, false, false, "Documentele tale oficiale: permise, autorizatii si licente, cu stare, valabilitate si istoric."));
         add(new App("snake", "Snake", 0xFF3DD16A, 0xFF157A36, "Distractie", 2, false, false, "Clasicul joc cu sarpele: mananca mere, creste si bate-ti recordul. Scorul se salveaza pe calculatorul tau."));
+        add(new App("calendar", "Calendar", 0xFFE0453C, 0xFFA12722, "Utilitare", 5, false, false, "Calendar: luna curenta si programarile tale medicale marcate pe zile."));
+        add(new App("camera", "Camera", 0xFF8A94A8, 0xFF3A4152, "Utilitare", 14, false, false, "Fa o fotografie a ce vezi in joc. Se salveaza in Galerie."));
+        add(new App("gallery", "Galerie", 0xFFF5A623, 0xFFD0701C, "Utilitare", 12, false, false, "Capturile tale de ecran, cu vizualizare pe tot ecranul."));
+        add(new App("urgente", "112", 0xFFDA3A32, 0xFF8E1B16, "Utilitare", 4, false, false, "Apel de urgenta catre SMURD, cu locatia ta trimisa automat."));
+        add(new App("social", "Social", 0xFF2FB5C8, 0xFF1B7C8C, "Social", 16, false, false, "Postari scurte, like-uri si noutati din oras."));
         add(new App("weather", "Vremea", 0xFF4FA8F0, 0xFF2A6FC4, "Info", 7, false, false, "Vremea din lumea jocului unde te afli: ploaie, furtuna, temperatura biomului."));
     }
 
