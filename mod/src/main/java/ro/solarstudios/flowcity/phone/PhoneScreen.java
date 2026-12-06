@@ -75,7 +75,7 @@ public final class PhoneScreen extends FlowScreen {
     private static int W = 190;
 
     /** Alege modelul din mana (sau din inventar) si aplica dimensiunile lui. */
-    private static PhoneModel init() {
+    private static PhoneModel pickModel() {
         Minecraft mc = Minecraft.getInstance();
         PhoneModel found = null;
         if (mc.player != null) {
@@ -108,7 +108,7 @@ public final class PhoneScreen extends FlowScreen {
     private final long born = System.currentTimeMillis();
 
     public PhoneScreen() {
-        super("ePhone", init().w, init().maxH);
+        super("ePhone", pickModel().w, pickModel().maxH);
         msgField = field("Scrie un mesaj...", 200, null);
         contactField = field("Nume sau #ID", 40, null);
         storeField = field("Cauta aplicatii", 30, v -> scroll = 0);
