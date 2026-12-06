@@ -23,6 +23,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.PermissionDefault;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import ro.solarstudios.flowcity.bridge.core.Commands;
 import ro.solarstudios.flowcity.bridge.core.ModConfig;
@@ -180,7 +181,7 @@ public final class WinterModule extends JsonModule {
             double n = WinterRules.nextWarmth(w, cold, outdoors, heat, tea, warmPieces(p), drain, regen);
             warmth.put(p.getUniqueId(), n);
             if (n <= 20 && cold) {
-                p.setFreezeTicks(p.getMaxFreezeTicks());
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 140, 0, false, false));
                 if (n <= 0 && p.getHealth() > 4 && !p.isDead()) p.damage(1.0);
             }
             if (plugin.channel().hasMod(p)) sendTemp(p, n, cold, snow, winter);

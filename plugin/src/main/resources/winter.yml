@@ -12,7 +12,7 @@ cold:
   # piese de armura (prefix de material) care tin de cald: fiecare reduce scaderea cu 20%
   warm-armor: [LEATHER_, NETHERITE_]
   # Ceaiul cald (item din mod) da efectul Fire Resistance 3 minute = nu mai pierzi caldura.
-  # Sursele de caldura (foc, camin, lava, cuptor) incalzesc pe o raza de 3 blocuri. Sub 20 apare inghetul, la 0 pierzi viata (pana la 2 inimi).
+  # Sursele de caldura (foc, camin, lava, cuptor) incalzesc pe o raza de 3 blocuri. Sub 20 esti incetinit, la 0 pierzi viata (pana la 2 inimi).
 
 advent:
   enabled: true
