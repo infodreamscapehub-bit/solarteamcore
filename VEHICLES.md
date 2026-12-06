@@ -28,3 +28,6 @@ Caroserie + habitaclu + geamuri, dungă și text POLIȚIA (textură generată), 
 
 ## Estimare pentru celelalte 35
 Fiecare vehicul = un `.json` de proprietăți + un model generat + (opțional) renderer/entitate proprie; cu Logan PD ca șablon, ~1 sesiune per 4–6 vehicule similare (civile/SUV/sport), mai mult pentru camioane (remorci), motociclete (`MotorcycleEntity`) și urgență (sirene proprii, uși).
+
+## Duba S.A.S. (`flowcityvehicles:sasvan`)
+Furgon de intervenție după planșa de referință (6 vederi): caroserie întunecată, geamuri laterale, dungă albastră, text **S.A.S** pe uși/capotă/spate, stemă mică (originală), girofar pe plafon + lumini albastre în grilă (alternante la claxon), faruri când e condus, 6 locuri, 4 roți. Model generat de `tools/gen_sasvan.py` (grilă generică, **fără emblema de marcă** din poză). Test: `/summon flowcityvehicles:sasvan`. Nimic testat în joc: pozițiile locurilor/roților sunt estimate după Logan PD și pot cere ajustări.

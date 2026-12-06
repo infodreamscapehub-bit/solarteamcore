@@ -18,6 +18,8 @@ public final class FcVehicles {
 
     public static final RegistryObject<EntityType<LoganPdEntity>> LOGAN_PD = vehicle("loganpd", LoganPdEntity::new, 1.5F, 1.3F);
 
+    public static final RegistryObject<EntityType<SasVanEntity>> SAS_VAN = vehicle("sasvan", SasVanEntity::new, 1.7F, 2.0F);
+
     private static <T extends com.mrcrayfish.vehicle.entity.VehicleEntity> RegistryObject<EntityType<T>> vehicle(
         String name, EntityType.EntityFactory<T> factory, float w, float h) {
         ResourceLocation id = new ResourceLocation(FlowCityVehicles.MODID, name);
