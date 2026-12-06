@@ -83,6 +83,13 @@ public final class RadioClient extends JsonClientModule {
         carry.clear();
     }
 
+    /** Deschide statia ca aparat (folosit si de tableta). */
+    public static void openDevice() {
+        act("refresh");
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.screen instanceof RadioDeviceScreen)) mc.setScreen(new RadioDeviceScreen());
+    }
+
     public static void register() {
         instance = new RadioClient();
         ClientModules.register(instance);

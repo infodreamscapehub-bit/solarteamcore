@@ -35,6 +35,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.wheel.WheelClient.register();
         ro.solarstudios.flowcity.wheel.WheelFx.register();
         ro.solarstudios.flowcity.medical.MedicalClient.register();
+        ro.solarstudios.flowcity.tablet.TabletClient.register();
         ro.solarstudios.flowcity.notify.NotifyClient.register();
         ro.solarstudios.flowcity.payday.PaydayClient.register();
         ro.solarstudios.flowcity.city.CityClient.register();

@@ -76,6 +76,7 @@ public final class FlowCityBridge extends JavaPlugin {
         Modules.register(this, new ro.solarstudios.flowcity.bridge.pay.PayModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.fines.FinesModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.medical.MedicalModule());
+        Modules.register(this, new ro.solarstudios.flowcity.bridge.tablet.TabletModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.help.HelpModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.rp.RpModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.tactical.TacticalModule());
