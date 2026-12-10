@@ -270,5 +270,10 @@ public final class TacCatalog {
             new Cube("body", 58, 0, -4.2f, 5.8f, -3.1999999999999997f, 3, 4, 2, 0.0f),
             new Cube("body", 68, 0, 1.2f, 5.8f, -3.1999999999999997f, 3, 4, 2, 0.0f),
         }),
+        new Vest("vesta_reflect", "civil", "LIGHT", "Vesta reflectorizanta", "Hi-Vis Vest", new Cube[] {
+            new Cube("body", 0, 0, -4f, 0f, -2f, 8, 12, 4, 0.3f),
+            new Cube("body", 24, 0, -3.5f, -0.8f, -2.5f, 2, 1, 5, 0.1f),
+            new Cube("body", 38, 0, 1.5f, -0.8f, -2.5f, 2, 1, 5, 0.1f),
+        }),
     };
 }

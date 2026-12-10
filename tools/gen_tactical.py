@@ -161,6 +161,10 @@ V = [
     ("civil_outdoor", "civil", "Vesta Outdoor", "Outdoor Vest", "LIGHT", shp("none", False, 1, False, badge=False, sleeve=False, cargo=True), OLV, (44, 56, 38), "FLOWCITY", "OUTDOOR", (226, 230, 210)),
 ]
 V = [("vest_" + v[0],) + v[1:] for v in V]  # id-ul itemului: flowcitycore:vest_<nume>
+# Vesta reflectorizanta a joburilor/kiturilor: id-ul vechi (flowcity:vesta_reflect) ramane, dar se poarta in 3D. Modelul/icoana itemului vin din gen_items3d.py.
+V.append(("vesta_reflect", "civil", "Vesta reflectorizanta", "Hi-Vis Vest", "LIGHT", shp("none", False, 0, False, badge=False, sleeve=False, hivis=True),
+          (236, 190, 24), (206, 210, 216), "FLOWCITY", "HI-VIS", (40, 36, 26)))
+KEEP_ITEM = {"vesta_reflect"}  # nu rescrie icoana/modelul itemului
 TIERS = ["LIGHT", "STANDARD", "HEAVY", "SPECIAL"]
 SHELL_INFL = {"LIGHT": 0.30, "STANDARD": 0.42, "HEAVY": 0.58, "SPECIAL": 0.48}
 
@@ -408,8 +412,9 @@ def main():
     for vest in V:
         vid = vest[0]
         build_texture(vest, em).save(os.path.join(RES, "textures/models/armor", vid + ".png"))
-        build_icon(vest, em).save(os.path.join(RES, "textures/item", vid + ".png"))
-        json.dump({"parent": "item/generated", "textures": {"layer0": "flowcitycore:item/" + vid}}, open(os.path.join(RES, "models/item", vid + ".json"), "w"), indent=2)
+        if vid not in KEEP_ITEM:
+            build_icon(vest, em).save(os.path.join(RES, "textures/item", vid + ".png"))
+            json.dump({"parent": "item/generated", "textures": {"layer0": "flowcitycore:item/" + vid}}, open(os.path.join(RES, "models/item", vid + ".json"), "w"), indent=2)
         ro["item.flowcitycore." + vid] = vest[2]
         en["item.flowcitycore." + vid] = vest[3]
     lang(ro, en)

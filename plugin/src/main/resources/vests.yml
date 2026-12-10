@@ -146,3 +146,10 @@ vests:
     min-rank: 0
     permissions: []
     jobs: []
+  vesta_reflect:
+    enabled: true
+    faction: civil
+    tier: LIGHT
+    min-rank: 0
+    permissions: []
+    jobs: []

@@ -180,7 +180,6 @@ public final class ModContent {
         {"ca_chei", "1"},
         {"ma_carucior", "1"},
         {"ma_palet", "16"},
-        {"vesta_reflect", "1"},
         {"manusi_lucru", "1"}
     };
 
