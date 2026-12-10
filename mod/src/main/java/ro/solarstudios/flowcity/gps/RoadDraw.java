@@ -12,9 +12,14 @@ final class RoadDraw {
     private static final int MAX_LINES = 7000;
 
     /** Deseneaza muchiile unei retele. Transformare: ecran = centru + (lume - cam) * zoom. */
+    private static final Gfx.LineBuf LINES = new Gfx.LineBuf();
+    private static float[] arrowBuf = new float[6 * 256];
+
     static void network(GuiGraphics g, RoadNet.Data d, double camX, double camZ, float zoom, float cx, float cy, float sw, float sh, int color, float thick, boolean oneWayArrows, java.util.Set<Integer> hot) {
         int n = 0;
+        int an = 0;
         float margin = 30f;
+        LINES.flush(g, thick, color);
         for (int[] e : d.edges) {
             int[] a = d.nodes.get(e[0]);
             int[] b = d.nodes.get(e[1]);
@@ -25,10 +30,29 @@ final class RoadDraw {
             float by = (float) (cy + (b[1] + 0.5 - camZ) * zoom);
             if ((ax < -margin && bx < -margin) || (ax > sw + margin && bx > sw + margin) || (ay < -margin && by < -margin) || (ay > sh + margin && by > sh + margin)) continue;
             boolean h = hot != null && (hot.contains(e[0]) && hot.contains(e[1]));
-            Gfx.line(g, ax, ay, bx, by, h ? thick + 1.2f : thick, h ? 0xFFFFC857 : color);
-            if (oneWayArrows && (e[2] & 1) != 0) arrow(g, ax, ay, bx, by, 0xFFFFFFFF);
-            if (++n >= MAX_LINES) return;
+            if (h) Gfx.line(g, ax, ay, bx, by, thick + 1.2f, 0xFFFFC857);
+            else LINES.add(ax, ay, bx, by);
+            if (oneWayArrows && (e[2] & 1) != 0 && an + 6 <= arrowBuf.length) {
+                float dx = bx - ax;
+                float dy = by - ay;
+                float len = (float) Math.sqrt(dx * dx + dy * dy);
+                if (len >= 14f) {
+                    float ux = dx / len;
+                    float uy = dy / len;
+                    float mx = (ax + bx) / 2f;
+                    float my = (ay + by) / 2f;
+                    arrowBuf[an++] = mx + ux * 5f;
+                    arrowBuf[an++] = my + uy * 5f;
+                    arrowBuf[an++] = mx - ux * 4f - uy * 4f;
+                    arrowBuf[an++] = my - uy * 4f + ux * 4f;
+                    arrowBuf[an++] = mx - ux * 4f + uy * 4f;
+                    arrowBuf[an++] = my - uy * 4f - ux * 4f;
+                }
+            }
+            if (++n >= MAX_LINES) break;
         }
+        LINES.flush(g, thick, color);
+        Gfx.triBatch(g, arrowBuf, an, 0xFFFFFFFF);
     }
 
     private static void arrow(GuiGraphics g, float ax, float ay, float bx, float by, int color) {

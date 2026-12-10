@@ -675,19 +675,27 @@ public final class GpsHub extends FScreen {
         if (hover != null && !blocked(mx, my)) tooltip(g, hover, mx, my);
     }
 
+    private final Gfx.LineBuf gridBuf = new Gfx.LineBuf();
+    private final Gfx.LineBuf zoneLines = new Gfx.LineBuf();
+    private final Gfx.LineBuf glowBuf = new Gfx.LineBuf();
+    private final Gfx.LineBuf mainBuf = new Gfx.LineBuf();
+    private final Gfx.LineBuf dashBuf = new Gfx.LineBuf();
+    private float[] triBuf = new float[512];
+
     private void drawGrid(GuiGraphics g) {
         int stepW = zoom >= 2.4f ? 16 : (zoom >= 1f ? 64 : 256);
         int c = FTheme.alpha(0xFFFFFF, 10);
         double x0 = Math.floor((camX - mapCx / zoom) / stepW) * stepW;
         for (double x = x0; sx(x) < width + stepW; x += stepW) {
             float px = sx(x);
-            if (px >= 0 && px <= width) Gfx.rrect(g, px, 0, 1f, height, 0, c);
+            if (px >= 0 && px <= width) gridBuf.add(px, 0, px, height);
         }
         double z0 = Math.floor((camZ - mapCy / zoom) / stepW) * stepW;
         for (double z = z0; sy(z) < height + stepW; z += stepW) {
             float py = sy(z);
-            if (py >= 0 && py <= height) Gfx.rrect(g, 0, py, width, 1f, 0, c);
+            if (py >= 0 && py <= height) gridBuf.add(0, py, width, py);
         }
+        gridBuf.flush(g, 1f, c);
     }
 
     private void drawZones(GuiGraphics g) {
@@ -696,20 +704,20 @@ public final class GpsHub extends FScreen {
             if (!z.enabled || !z.dim.equals(dim) || z.tris.length < 6) continue;
             if (!GpsPrefs.layerOn(GpsData.zoneLayer(z))) continue;
             if (sx(z.maxX) < 0 || sx(z.minX) > width || sy(z.maxZ) < 0 || sy(z.minZ) > height) continue;
-            float[] tri = new float[6];
-            for (int i = 0; i + 5 < z.tris.length; i += 6) {
-                for (int k = 0; k < 3; k++) {
-                    tri[k * 2] = sx(z.tris[i + k * 2]);
-                    tri[k * 2 + 1] = sy(z.tris[i + k * 2 + 1]);
-                }
-                Gfx.poly(g, tri, z.color);
+            int n = z.tris.length - z.tris.length % 6;
+            if (triBuf.length < n) triBuf = new float[n];
+            for (int i = 0; i < n; i += 2) {
+                triBuf[i] = sx(z.tris[i]);
+                triBuf[i + 1] = sy(z.tris[i + 1]);
             }
+            Gfx.triBatch(g, triBuf, n, z.color);
             for (int i = 0; i + 1 < z.px.length; i++) {
-                Gfx.line(g, sx(z.px[i]), sy(z.pz[i]), sx(z.px[i + 1]), sy(z.pz[i + 1]), 1.6f, z.outline);
+                zoneLines.add(sx(z.px[i]), sy(z.pz[i]), sx(z.px[i + 1]), sy(z.pz[i + 1]));
             }
             if (z.px.length > 1) {
-                Gfx.line(g, sx(z.px[z.px.length - 1]), sy(z.pz[z.pz.length - 1]), sx(z.px[0]), sy(z.pz[0]), 1.6f, z.outline);
+                zoneLines.add(sx(z.px[z.px.length - 1]), sy(z.pz[z.pz.length - 1]), sx(z.px[0]), sy(z.pz[0]));
             }
+            zoneLines.flush(g, 1.6f, z.outline);
             if (zoom >= 0.55f) {
                 float lx = sx((z.minX + z.maxX) / 2f);
                 float ly = sy((z.minZ + z.maxZ) / 2f);
@@ -724,7 +732,7 @@ public final class GpsHub extends FScreen {
         if (!GpsNav.active || !GpsNav.dim.equals(GpsData.dimOf(mc))) return;
         List<double[]> path = GpsNav.route.path(mc.player.getX(), mc.player.getZ(), GpsNav.x, GpsNav.z);
         int rc = GpsPrefs.routeColor();
-        int glow = FTheme.alpha(rc, 70);
+        int dashes = 0;
         for (int i = 0; i + 1 < path.size(); i++) {
             float ax = sx(path.get(i)[0]);
             float ay = sy(path.get(i)[1]);
@@ -732,10 +740,10 @@ public final class GpsHub extends FScreen {
             float by = sy(path.get(i + 1)[1]);
             if ((ax < -40 && bx < -40) || (ax > width + 40 && bx > width + 40)) continue;
             if ((ay < -40 && by < -40) || (ay > height + 40 && by > height + 40)) continue;
-            Gfx.line(g, ax, ay, bx, by, 9f, glow);
-            Gfx.line(g, ax, ay, bx, by, 5.5f, rc);
+            glowBuf.add(ax, ay, bx, by);
+            mainBuf.add(ax, ay, bx, by);
             float len = (float) Math.hypot(bx - ax, by - ay);
-            if (len < 1f) continue;
+            if (len < 1f || dashes > 1500) continue;
             float ux = (bx - ax) / len;
             float uy = (by - ay) / len;
             float off = (Motion0.on() ? (t * 36f) % 18f : 0f);
@@ -744,9 +752,13 @@ public final class GpsHub extends FScreen {
                 float d0 = Math.max(0f, d);
                 float d1 = Math.min(len, d + 10f);
                 if (d1 <= d0) continue;
-                Gfx.line(g, ax + ux * d0, ay + uy * d0, ax + ux * d1, ay + uy * d1, 2.6f, FTheme.mix(rc, 0xFFFFFFFF, 0.72f));
+                dashBuf.add(ax + ux * d0, ay + uy * d0, ax + ux * d1, ay + uy * d1);
+                dashes++;
             }
         }
+        glowBuf.flush(g, 9f, FTheme.alpha(rc, 70));
+        mainBuf.flush(g, 5.5f, rc);
+        dashBuf.flush(g, 2.6f, FTheme.mix(rc, 0xFFFFFFFF, 0.72f));
         if (GpsNav.route.roads()) {
             for (RoadRouteProvider.Step st : RoadRouteProvider.I.steps()) {
                 if (st.turn == 9) continue;

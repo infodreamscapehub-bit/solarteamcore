@@ -58,6 +58,126 @@ public final class Gfx {
         b.vertex(m, x, y, 0f).color((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, Math.round(((argb >>> 24) & 255) * alpha)).endVertex();
     }
 
+    // ------------------------------------------------------------------ tabele trigonometrice (sin/cos nu se mai calculeaza la fiecare cadru)
+
+    private static final java.util.HashMap<Integer, float[]> CIRC = new java.util.HashMap<>();
+    private static final java.util.HashMap<Integer, float[]> QUARTER = new java.util.HashMap<>();
+
+    /** cos/sin pentru n+1 puncte pe cercul complet: [cos0, sin0, cos1, sin1, ...]. */
+    private static float[] circ(int n) {
+        float[] t = CIRC.get(n);
+        if (t == null) {
+            t = new float[(n + 1) * 2];
+            for (int i = 0; i <= n; i++) {
+                double a = Math.PI * 2 * i / n;
+                t[i * 2] = (float) Math.cos(a);
+                t[i * 2 + 1] = (float) Math.sin(a);
+            }
+            CIRC.put(n, t);
+        }
+        return t;
+    }
+
+    /** cos/sin pentru un sfert de cerc in steps+1 puncte (0..90 grade). */
+    private static float[] quarter(int steps) {
+        float[] t = QUARTER.get(steps);
+        if (t == null) {
+            t = new float[(steps + 1) * 2];
+            for (int i = 0; i <= steps; i++) {
+                double a = Math.PI / 2 * i / steps;
+                t[i * 2] = (float) Math.cos(a);
+                t[i * 2 + 1] = (float) Math.sin(a);
+            }
+            QUARTER.put(steps, t);
+        }
+        return t;
+    }
+
+    // ------------------------------------------------------------------ desen in grup (un singur apel GL pentru multe linii / triunghiuri)
+
+    /** Lista de segmente reutilizabila: se umple pe cadru si se deseneaza dintr-un singur apel. */
+    public static final class LineBuf {
+        private float[] a = new float[512];
+        private int n;
+
+        public void add(float x0, float y0, float x1, float y1) {
+            if (n + 4 > a.length) a = java.util.Arrays.copyOf(a, a.length * 2);
+            a[n++] = x0;
+            a[n++] = y0;
+            a[n++] = x1;
+            a[n++] = y1;
+        }
+
+        public int size() {
+            return n / 4;
+        }
+
+        public void flush(GuiGraphics g, float w, int color) {
+            if (n > 0) lineBatch(g, a, n, w, color);
+            n = 0;
+        }
+    }
+
+    /** Multe segmente de aceeasi grosime si culoare, intr-un singur apel de desen. seg = x0,y0,x1,y1,...; floats = cate valori sunt folosite. */
+    public static void lineBatch(GuiGraphics g, float[] seg, int floats, float w, int color) {
+        if (floats < 4) return;
+        Matrix4f m = g.pose().last().pose();
+        int al = Math.round(((color >>> 24) & 255) * alpha);
+        if (al <= 0) return;
+        int r = (color >> 16) & 255;
+        int gr = (color >> 8) & 255;
+        int bl = color & 255;
+        float h = w / 2f;
+        int done = 0;
+        while (done < floats) {
+            BufferBuilder b = begin(VertexFormat.Mode.TRIANGLES);
+            int end = Math.min(floats, done + 4 * 4000);
+            for (int i = done; i + 3 < end; i += 4) {
+                float x0 = seg[i];
+                float y0 = seg[i + 1];
+                float x1 = seg[i + 2];
+                float y1 = seg[i + 3];
+                float dx = x1 - x0;
+                float dy = y1 - y0;
+                float len = (float) Math.sqrt(dx * dx + dy * dy);
+                if (len < 0.001f) continue;
+                float nx = -dy / len * h;
+                float ny = dx / len * h;
+                b.vertex(m, x0 + nx, y0 + ny, 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, x1 + nx, y1 + ny, 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, x1 - nx, y1 - ny, 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, x0 + nx, y0 + ny, 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, x1 - nx, y1 - ny, 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, x0 - nx, y0 - ny, 0f).color(r, gr, bl, al).endVertex();
+            }
+            end();
+            done = end;
+        }
+    }
+
+    /** Multe triunghiuri de aceeasi culoare dintr-un singur apel: pts = x0,y0,x1,y1,x2,y2 per triunghi; floats = cate valori sunt folosite. */
+    public static void triBatch(GuiGraphics g, float[] pts, int floats, int color) {
+        if (floats < 6) return;
+        Matrix4f m = g.pose().last().pose();
+        int al = Math.round(((color >>> 24) & 255) * alpha);
+        if (al <= 0) return;
+        int r = (color >> 16) & 255;
+        int gr = (color >> 8) & 255;
+        int bl = color & 255;
+        int done = 0;
+        while (done < floats) {
+            BufferBuilder b = begin(VertexFormat.Mode.TRIANGLES);
+            int end = Math.min(floats, done + 6 * 4000);
+            for (int i = done; i + 5 < end; i += 6) {
+                b.vertex(m, pts[i], pts[i + 1], 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, pts[i + 2], pts[i + 3], 0f).color(r, gr, bl, al).endVertex();
+                b.vertex(m, pts[i + 4], pts[i + 5], 0f).color(r, gr, bl, al).endVertex();
+            }
+            end();
+            done = end;
+        }
+    }
+
     // ------------------------------------------------------------------ forme
 
     /** Disc plin; centrul poate avea alta culoare (gradient radial), mutat cu (ox, oy). */
@@ -65,11 +185,9 @@ public final class Gfx {
         Matrix4f m = g.pose().last().pose();
         BufferBuilder b = begin(VertexFormat.Mode.TRIANGLE_FAN);
         v(b, m, cx + ox, cy + oy, center);
-        int n = Math.max(24, (int) (r * 1.5f));
-        for (int i = 0; i <= n; i++) {
-            double a = Math.PI * 2 * i / n;
-            v(b, m, cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r, edge);
-        }
+        int n = Math.max(10, Math.min(64, (int) (r * 2f)));
+        float[] ct = circ(n);
+        for (int i = 0; i <= n; i++) v(b, m, cx + ct[i * 2] * r, cy + ct[i * 2 + 1] * r, edge);
         end();
     }
 
@@ -81,11 +199,11 @@ public final class Gfx {
     public static void ring(GuiGraphics g, float cx, float cy, float r0, float r1, int in, int out) {
         Matrix4f m = g.pose().last().pose();
         BufferBuilder b = begin(VertexFormat.Mode.TRIANGLE_STRIP);
-        int n = Math.max(32, (int) (r1 * 1.5f));
+        int n = Math.max(16, Math.min(72, (int) (r1 * 2f)));
+        float[] ct = circ(n);
         for (int i = 0; i <= n; i++) {
-            double a = Math.PI * 2 * i / n;
-            float c = (float) Math.cos(a);
-            float s = (float) Math.sin(a);
+            float c = ct[i * 2];
+            float s = ct[i * 2 + 1];
             v(b, m, cx + c * r0, cy + s * r0, in);
             v(b, m, cx + c * r1, cy + s * r1, out);
         }
@@ -151,20 +269,44 @@ public final class Gfx {
 
     /** Dreptunghi cu colturi rotunde de raza r; culoarea poate trece de la top la bottom (gradient vertical). */
     public static void rrect(GuiGraphics g, float x, float y, float w, float h, float r, int top, int bottom) {
+        if (w <= 0f || h <= 0f) return;
+        if (alpha <= 0.002f || (top == bottom && Math.round(((top >>> 24) & 255) * alpha) <= 0)) return;
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2f));
         Matrix4f m = g.pose().last().pose();
+        if (r < 0.8f) {
+            // dreptunghi simplu: 4 varfuri, fara trigonometrie
+            BufferBuilder q = begin(VertexFormat.Mode.TRIANGLE_FAN);
+            v(q, m, x, y, top);
+            v(q, m, x + w, y, top);
+            v(q, m, x + w, y + h, bottom);
+            v(q, m, x, y + h, bottom);
+            end();
+            return;
+        }
         BufferBuilder b = begin(VertexFormat.Mode.TRIANGLE_FAN);
+        boolean flat = top == bottom;
         float cx = x + w / 2f;
         float cy = y + h / 2f;
-        v(b, m, cx, cy, mixArgb(top, bottom, 0.5f));
-        float[][] corners = {{x + w - r, y + r, -90}, {x + w - r, y + h - r, 0}, {x + r, y + h - r, 90}, {x + r, y + r, 180}};
-        int steps = Math.max(3, (int) (r * 1.2f));
-        for (float[] c : corners) {
+        v(b, m, cx, cy, flat ? top : mixArgb(top, bottom, 0.5f));
+        int steps = Math.max(3, Math.min(12, (int) (r * 1.2f)));
+        float[] qt = quarter(steps);
+        for (int c = 0; c < 4; c++) {
+            float ox = c == 0 || c == 1 ? x + w - r : x + r;
+            float oy = c == 1 || c == 2 ? y + h - r : y + r;
             for (int i = 0; i <= steps; i++) {
-                double a = Math.toRadians(c[2] + 90.0 * i / steps);
-                float px = c[0] + (float) Math.cos(a) * r;
-                float py = c[1] + (float) Math.sin(a) * r;
-                v(b, m, px, py, mixArgb(top, bottom, h <= 0 ? 0 : (py - y) / h));
+                float co = qt[i * 2];
+                float si = qt[i * 2 + 1];
+                float dx;
+                float dy;
+                switch (c) {
+                    case 0: dx = si; dy = -co; break;
+                    case 1: dx = co; dy = si; break;
+                    case 2: dx = -si; dy = co; break;
+                    default: dx = -co; dy = -si; break;
+                }
+                float px = ox + dx * r;
+                float py = oy + dy * r;
+                v(b, m, px, py, flat ? top : mixArgb(top, bottom, (py - y) / h));
             }
         }
         v(b, m, x + w - r, y, top); // inchide conturul

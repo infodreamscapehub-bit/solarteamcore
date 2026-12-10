@@ -1170,10 +1170,11 @@ public final class GpsMap {
         int drawn = 0;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        for (long k : known) {
+        int vc = collectVisible(t0x, t1x, t0z, t1z);
+        for (int vi = 0; vi < vc; vi++) {
+            long k = visBuf[vi];
             int tx = kx(k);
             int tz = kz(k);
-            if (tx < t0x || tx > t1x || tz < t0z || tz > t1z) continue;
             Tile t = tiles.get(k);
             if (t == null) {
                 if (loads-- <= 0) continue;
@@ -1205,6 +1206,33 @@ public final class GpsMap {
             Tesselator.getInstance().end();
         }
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
+    private static long[] visBuf = new long[256];
+
+    /** Cheile dalelor cunoscute din fereastra vizibila: parcurge fie fereastra, fie multimea, dupa care e mai mica. */
+    private static int collectVisible(int t0x, int t1x, int t0z, int t1z) {
+        int n = 0;
+        long span = (long) (t1x - t0x + 1) * (long) (t1z - t0z + 1);
+        if (span >= 0 && span < known.size()) {
+            for (int tz = t0z; tz <= t1z; tz++) {
+                for (int tx = t0x; tx <= t1x; tx++) {
+                    long k = key(tx, tz);
+                    if (!known.contains(k)) continue;
+                    if (n == visBuf.length) visBuf = java.util.Arrays.copyOf(visBuf, n * 2);
+                    visBuf[n++] = k;
+                }
+            }
+        } else {
+            for (long k : known) {
+                int tx = kx(k);
+                int tz = kz(k);
+                if (tx < t0x || tx > t1x || tz < t0z || tz > t1z) continue;
+                if (n == visBuf.length) visBuf = java.util.Arrays.copyOf(visBuf, n * 2);
+                visBuf[n++] = k;
+            }
+        }
+        return n;
     }
 
     private static float[] shA = new float[4 * (MiniMapClip.MAX + 8)];
