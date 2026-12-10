@@ -13,7 +13,6 @@ import ro.solarstudios.flowcity.client.ui.FScreen;
 import ro.solarstudios.flowcity.client.ui.FTheme;
 import ro.solarstudios.flowcity.client.ui.FUi;
 import ro.solarstudios.flowcity.client.ui.Gfx;
-import ro.solarstudios.flowcity.client.ui.Ui;
 
 /**
  * GPS / Harta, rescrisa de la zero in designul FLW: harta pe tot ecranul si doar panouri plutitoare (cautare cu rezultate live,
@@ -42,8 +41,9 @@ public final class GpsHub extends FScreen {
     private float detailT;
     private int tab;
     private String catFilter = "";
-    private final float[] scroll = new float[4];
-    private float contentH;
+    private final int[] page = new int[4];
+    private int perPage = 8;
+    private boolean catsOpen;
     private boolean panelOpen = true;
     private boolean layersOpen;
     private boolean moreOpen;
@@ -53,7 +53,11 @@ public final class GpsHub extends FScreen {
     private boolean wpAdd;
     private boolean wpShared;
     private double wpX;
+    private double wpY;
     private double wpZ;
+    private String wpIcon = "pin";
+    private int wpColor = 0xFFF5B942;
+    private boolean wpEnabled = true;
 
     // mouse
     private boolean pressMap;
@@ -73,6 +77,8 @@ public final class GpsHub extends FScreen {
     private float listY;
     private float listW;
     private float listH;
+    /** Marginea stanga a coloanei din dreapta (sau latimea ecranului daca lista e inchisa). */
+    private float rightEdge;
 
     public GpsHub() {
         super("GPS", 960, 540);
@@ -304,12 +310,33 @@ public final class GpsHub extends FScreen {
     }
 
     private void openWpAdd(double x, double z) {
+        Minecraft mc = Minecraft.getInstance();
         wpAdd = true;
         wpShared = false;
-        wpX = x;
-        wpZ = z;
+        wpEnabled = true;
+        wpIcon = "pin";
+        wpColor = WP_COLORS[0];
+        wpX = Math.round(x);
+        wpZ = Math.round(z);
+        wpY = mc.player != null ? Math.round(mc.player.getY()) : 64;
         setText("wpn", "");
+        setText("wpx", String.valueOf((long) wpX));
+        setText("wpy", String.valueOf((long) wpY));
+        setText("wpz", String.valueOf((long) wpZ));
         focusField("wpn", 32);
+    }
+
+    private static final int[] WP_COLORS = {
+        0xFFF5B942, 0xFFEF4444, 0xFF22C55E, 0xFF4F8FE0, 0xFF8B5CF6, 0xFF3BB8B0, 0xFFF2F2F0, 0xFF8A7A6A
+    };
+    private static final String[] WP_COLOR_NAMES = {"Auriu", "Roșu", "Verde", "Albastru", "Violet", "Turcoaz", "Alb", "Maro"};
+
+    private static double parseNum(String s, double def) {
+        try {
+            return Double.parseDouble(s.trim().replace(',', '.'));
+        } catch (RuntimeException e) {
+            return def;
+        }
     }
 
     private void saveWp() {
@@ -318,7 +345,10 @@ public final class GpsHub extends FScreen {
             say("Scrie un nume pentru waypoint");
             return;
         }
-        GpsWps.save("", name, wpX, wpZ, GpsData.dimOf(Minecraft.getInstance()), GpsTheme.GOLD, wpShared);
+        wpX = parseNum(text("wpx"), wpX);
+        wpY = parseNum(text("wpy"), wpY);
+        wpZ = parseNum(text("wpz"), wpZ);
+        GpsWps.save("", name, wpX, wpY, wpZ, GpsData.dimOf(Minecraft.getInstance()), wpColor, wpIcon, "", wpEnabled, wpShared);
         wpAdd = false;
         blur();
         say("Waypoint salvat");
@@ -335,13 +365,13 @@ public final class GpsHub extends FScreen {
     protected void onInputChanged(String id) {
         if ("q".equals(id)) {
             dirty = true;
-            scroll[tab] = 0f;
+            page[tab] = 0;
         }
     }
 
     @Override
     protected void onInputEnter(String id) {
-        if ("wpn".equals(id)) {
+        if ("wpn".equals(id) || "wpx".equals(id) || "wpy".equals(id) || "wpz".equals(id)) {
             saveWp();
             return;
         }
@@ -470,17 +500,17 @@ public final class GpsHub extends FScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        if (panelOpen && mx >= listX && mx < listX + listW && my >= listY && my < listY + listH) {
-            scroll[tab] = Math.max(0f, Math.min(Math.max(0f, contentH - listH), scroll[tab] - (float) delta * 40f));
-        } else if (!blocked(mx, my)) {
-            zoomBy(delta > 0 ? 1.18f : 1f / 1.18f, (float) mx, (float) my);
+        if (panelOpen && listW > 0 && mx >= listX && mx < listX + listW && my >= listY && my < listY + listH) {
+            page[tab] += delta < 0 ? 1 : -1;
+            return true;
         }
+        if (!blocked(mx, my)) zoomBy(delta > 0 ? 1.18f : 1f / 1.18f, (float) mx, (float) my);
         return true;
     }
 
     @Override
     public boolean charTyped(char c, int mods) {
-        if (!focused("q") && !focused("wpn") && !wpAdd && Character.isLetterOrDigit(c) && "cfmCFM".indexOf(c) < 0) {
+        if (!focused("q") && !wpAdd && Character.isLetterOrDigit(c) && "cfmCFM".indexOf(c) < 0) {
             focusField("q", 40);
         }
         return super.charTyped(c, mods);
@@ -512,7 +542,7 @@ public final class GpsHub extends FScreen {
             onClose();
             return true;
         }
-        if (focused("q") || focused("wpn") || wpAdd) return super.keyPressed(key, scan, mods);
+        if (focused("q") || wpAdd) return super.keyPressed(key, scan, mods);
         if (GpsClient.key != null && GpsClient.key.matches(key, scan)) {
             onClose();
             return true;
@@ -525,7 +555,7 @@ public final class GpsHub extends FScreen {
             focusField("q", 40);
             return true;
         }
-        if (GpsClient.mapCenter != null && GpsClient.mapCenter.matches(key, scan)) {
+        if (key == GLFW.GLFW_KEY_SPACE || (GpsClient.mapCenter != null && GpsClient.mapCenter.matches(key, scan))) {
             centerOnPlayer();
             return true;
         }
@@ -575,22 +605,29 @@ public final class GpsHub extends FScreen {
         ui = tmp;
         ui.clear();
 
-        float panelW = Math.min(318f, width * 0.34f);
-        float freeL = panelOpen ? 16f + panelW + 8f : 0f;
-        mapCx = freeL + (width - freeL) / 2f;
+        float rpW = rightW();
+        rightEdge = panelOpen ? width - 16f - rpW : width - 16f - 32f;
+        float mapW = panelOpen ? width - rpW - 32f : width;
+        mapCx = mapW / 2f;
         mapCy = height / 2f;
 
         drawMap(g, mc, mx, my, t, open);
 
-        // panouri plutitoare
-        searchBox(g, mx, my, panelW);
-        panel(g, mx, my, panelW);
+        // panouri plutitoare (ordinea conteaza: ultimul inregistrat prinde click-ul)
+        zonesCard(g, mx, my);
+        coordBar(g, mc);
+        listPanel(g, mx, my);
         detail(g, mx, my);
         navBanner(g, mc, mx, my);
         controls(g, mx, my);
+        hints(g, mx, my);
+        searchBox(g, mx, my);
         popovers(g, mx, my);
-        cursorText(g, mx, my);
         if (wpAdd) wpDialog(g, mx, my);
+    }
+
+    private float rightW() {
+        return Math.min(270f, Math.max(200f, width * 0.28f));
     }
 
     // ------------------------------------------------------------------ harta
@@ -795,25 +832,28 @@ public final class GpsHub extends FScreen {
         Gfx.textS(g, cur, 20f, height - 10f, 6.8f, 0xFFE6EAF0, 0, true, 0.3f);
     }
 
-    // ------------------------------------------------------------------ cautare
+    // ------------------------------------------------------------------ stanga sus: cautare + zone
 
-    private void searchBox(GuiGraphics g, int mx, int my, float panelW) {
+    private float leftW() {
+        return Math.min(250f, Math.max(180f, width * 0.26f));
+    }
+
+    private void searchBox(GuiGraphics g, int mx, int my) {
         float x = 16f;
         float y = 16f;
-        float w = panelW;
-        input(g, "q", "Caută locuri, categorii…", x, y, w, 30f, 40, mx, my);
-        zone(x, y, w, 30f);
-        // input() a inregistrat deja zona campului; zone() de mai sus o suprascrie cu noop, deci o reinregistram
-        hit((int) x, (int) y, (int) w, 30, () -> focusField("q", 40));
-        boolean showRes = focused("q") || !text("q").isEmpty();
-        if (!showRes) return;
+        float w = leftW();
+        float h = 32f;
+        input(g, "q", "Caută un loc…", x, y, w, h, 40, mx, my);
+        zone(x, y, w, h);
+        hit((int) x, (int) y, (int) w, (int) h, () -> focusField("q", 40));
+        if (!focused("q") && text("q").isEmpty()) return;
         List<GpsData.Loc> rows = bar;
-        int n = Math.min(7, rows.size());
+        int n = Math.min(6, rows.size());
         float rh = 38f;
-        float h = Math.max(46f, n * rh + 12f);
-        float ry = y + 36f;
-        FTheme.glass(g, x, ry, w, h, FTheme.R_MD);
-        zone(x, ry, w, h);
+        float rh2 = Math.max(46f, n * rh + 12f);
+        float ry = y + h + 6f;
+        FTheme.glass(g, x, ry, w, rh2, FTheme.R_MD);
+        zone(x, ry, w, rh2);
         if (n == 0) {
             t(g, text("q").isEmpty() ? "Începe să scrii pentru a căuta." : "Nimic găsit pentru „" + clip(text("q"), w - 100f, 7f, false) + "”.", x + 14, ry + 28, 7f, FTheme.MUTED);
             return;
@@ -824,9 +864,9 @@ public final class GpsHub extends FScreen {
             boolean hov = inr(mx, my, x + 6, yy, w - 12, rh - 2);
             float ht = FUi.hot("sr" + i, hov);
             Gfx.rrect(g, x + 6, yy, w - 12, rh - 2, 8f, FTheme.mix(0x00000000, FTheme.alpha(0xFFFFFF, 18), ht));
-            GpsIcons.pin(g, l.icon, x + 24, yy + (rh - 2) / 2f + 1f, 3.6f, l.color, 1f, false);
-            tx(g, clip(l.name, w - 130f, 7.8f, true), x + 42, yy + 14, 7.8f, FTheme.TEXT);
-            t(g, clip(l.catName, w - 130f, 6.2f, false), x + 42, yy + 26, 6.2f, FTheme.MUTED);
+            tile(g, l, x + 12, yy + 4f, 28f);
+            tx(g, clip(l.name, w - 130f, 7.8f, true), x + 48, yy + 14, 7.8f, FTheme.TEXT);
+            t(g, clip(l.catName, w - 130f, 6.2f, false), x + 48, yy + 26, 6.2f, FTheme.MUTED);
             tr(g, distText(l.x, l.z), x + w - 14, yy + 20, 6.8f, FTheme.MUTED);
             hit((int) (x + 6), (int) yy, (int) (w - 12), (int) (rh - 2), () -> {
                 select(l, true);
@@ -838,86 +878,84 @@ public final class GpsHub extends FScreen {
         }
     }
 
-    // ------------------------------------------------------------------ panoul din stanga
+    /** Placuta patrata cu iconita locului (contur in culoarea lui). */
+    private void tile(GuiGraphics g, GpsData.Loc l, float x, float y, float s) {
+        FTheme.panel(g, x, y, s, s, 8f, FTheme.BG2, l.color);
+        GpsIcons.listIcon(g, l.icon, x + s / 2f, y + s / 2f, s * 0.62f, l.color, 1f);
+    }
 
-    private void panel(GuiGraphics g, int mx, int my, float panelW) {
+    private void zonesCard(GuiGraphics g, int mx, int my) {
         float x = 16f;
-        float y = 54f;
-        float h = height - y - 66f;
-        if (!panelOpen) {
-            iconBtn(g, "gp-open", "list", x, y, 30, false, mx, my, () -> panelOpen = true);
-            ui.add(new float[] {x, y, 30, 30});
-            listX = listY = listW = listH = 0;
-            return;
+        float y = 56f;
+        float w = leftW();
+        float h = 88f;
+        String dim = GpsData.dimOf(Minecraft.getInstance());
+        int legal = 0;
+        int illegal = 0;
+        for (GpsData.Zone z : GpsData.zones) {
+            if (!z.enabled || !z.dim.equals(dim)) continue;
+            if (z.legal) legal++;
+            else illegal++;
         }
-        if (focused("q") || !text("q").isEmpty()) {
-            listX = listY = listW = listH = 0;
-            return;
-        }
-        float e = FTheme.ease(panelT);
-        FTheme.glass(g, x, y, panelW, h, FTheme.R_LG);
-        zone(x, y, panelW, h);
-        // file
-        float cx = x + 12f;
-        for (int i = 0; i < 4; i++) {
-            final int ti = i;
-            cx += chipAt(g, "gt" + i, TABS[i], cx, y + 12f, 22f, tab == i, mx, my, () -> tab = ti);
-        }
-        iconBtn(g, "gp-close", "chev-left", x + panelW - 30, y + 12f, 20, false, mx, my, () -> panelOpen = false);
-        float top = y + 44f;
-        if (tab == 0) top = categoryBar(g, x, top, panelW, mx, my);
-        else if (tab == 2) {
-            btn(g, "gp-addwp", "Waypoint aici", "plus", x + 12, top, panelW - 24, 28, FUi.PRIMARY, true, mx, my, () -> {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.player != null) openWpAdd(mc.player.getX(), mc.player.getZ());
-            });
-            top += 36f;
-        }
-        listX = x + 6f;
-        listY = top;
-        listW = panelW - 12f;
-        listH = y + h - top - 8f;
-        Ui.scissor(Math.round(listX), Math.round(listY), Math.round(listW), Math.round(listH));
-        try {
-            list(g, mx, my);
-        } finally {
-            Ui.endScissor();
-        }
-        scroll[tab] = Math.max(0f, Math.min(Math.max(0f, contentH - listH), scroll[tab]));
-        if (contentH > listH) {
-            float th = Math.max(20f, listH * listH / contentH);
-            float ty = listY + (listH - th) * (scroll[tab] / Math.max(1f, contentH - listH));
-            Gfx.rrect(g, x + panelW - 6f, ty, 2.5f, th, 1.2f, FTheme.alpha(0xFFFFFF, 40));
-        }
+        boolean on = GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault;
+        FTheme.glass(g, x, y, w, h, FTheme.R_MD);
+        zone(x, y, w, h);
+        FTheme.caption(g, "ZONE", x + 14, y + 22, FTheme.FAINT);
+        FUi.toggle(g, "gz-t", x + w - 14 - 34, y + 10, on, mx, my);
+        hit((int) (x + w - 54), (int) (y + 8), 40, 22, () -> {
+            GpsPrefs.showZones = !(GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault);
+            GpsPrefs.save();
+        });
+        legendRow(g, "Zonă legală", legal, FTheme.OK, x + 14, y + 38, w - 28);
+        legendRow(g, "Zonă ilegală", illegal, FTheme.DANGER, x + 14, y + 62, w - 28);
     }
 
-    private float categoryBar(GuiGraphics g, float x, float top, float panelW, int mx, int my) {
-        List<GpsData.Cat> cats = new ArrayList<>();
-        Map<GpsData.Cat, Integer> counts = catCounts();
-        cats.addAll(counts.keySet());
-        int idx = -1;
-        for (int i = 0; i < cats.size(); i++) if (cats.get(i).id.equals(catFilter)) idx = i;
-        if (idx < 0) catFilter = "";
-        String label = idx < 0 ? "Toate categoriile" : cats.get(idx).name + "  ·  " + counts.get(cats.get(idx));
-        final int fi = idx;
-        final int n = cats.size();
-        iconBtn(g, "gc-prev", "chev-left", x + 12, top, 24, false, mx, my, () -> {
-            int k = fi - 1;
-            catFilter = k < -1 ? (n == 0 ? "" : cats.get(n - 1).id) : (k < 0 ? "" : cats.get(k).id);
-            scroll[0] = 0;
-        });
-        iconBtn(g, "gc-next", "chev-right", x + panelW - 36, top, 24, false, mx, my, () -> {
-            int k = fi + 1;
-            catFilter = k >= n ? "" : cats.get(k).id;
-            scroll[0] = 0;
-        });
-        FTheme.panel(g, x + 42, top, panelW - 84, 24, 8f, FTheme.BG2, FTheme.LINE);
-        if (idx >= 0) Gfx.disc(g, x + 54, top + 12, 3.2f, cats.get(idx).color);
-        tc(g, clip(label, panelW - 130f, 7.2f, true), x + panelW / 2f + (idx >= 0 ? 4f : 0f), top + 15.6f, 7.2f, FTheme.TEXT);
-        return top + 34f;
+    private void legendRow(GuiGraphics g, String label, int n, int col, float x, float y, float w) {
+        FTheme.panel(g, x, y + 1, 18, 11, 3f, FTheme.alpha(col, 80), col);
+        t(g, label, x + 28, y + 10, 7.4f, FTheme.TEXT);
+        tr(g, String.valueOf(n), x + w, y + 10, 6.6f, FTheme.MUTED);
     }
 
-    private void list(GuiGraphics g, int mx, int my) {
+    // ------------------------------------------------------------------ sus la mijloc: coordonate
+
+    private String zoneNameAt(double x, double z) {
+        String dim = GpsData.dimOf(Minecraft.getInstance());
+        for (GpsData.Zone zn : GpsData.zones) {
+            if (!zn.enabled || !zn.dim.equals(dim) || zn.px.length < 3) continue;
+            if (x < zn.minX || x > zn.maxX || z < zn.minZ || z > zn.maxZ) continue;
+            boolean in = false;
+            for (int i = 0, j = zn.px.length - 1; i < zn.px.length; j = i++) {
+                if ((zn.pz[i] > z) != (zn.pz[j] > z)
+                    && x < (zn.px[j] - zn.px[i]) * (z - zn.pz[i]) / (zn.pz[j] - zn.pz[i]) + zn.px[i]) {
+                    in = !in;
+                }
+            }
+            if (in) return zn.name;
+        }
+        return "";
+    }
+
+    private void coordBar(GuiGraphics g, Minecraft mc) {
+        String xz = "X " + Math.round(mc.player.getX()) + "   Z " + Math.round(mc.player.getZ());
+        String zn = zoneNameAt(mc.player.getX(), mc.player.getZ());
+        float w = 44f + Gfx.width(xz, 7.6f, true) + (zn.isEmpty() ? 0f : Gfx.width(zn, 6.8f, false) + 18f) + 14f;
+        float x = Math.max(16f + leftW() + 10f, Math.min(mapCx - w / 2f, rightEdge - w - 10f));
+        if (x + w > rightEdge - 6f && panelOpen) return;
+        float y = 16f;
+        FTheme.glass(g, x, y, w, 32f, FTheme.R_MD);
+        zone(x, y, w, 32f);
+        tx(g, "N", x + 14, y + 20, 8.4f, FTheme.GOLD);
+        Gfx.rrect(g, x + 28, y + 9, 1f, 14f, 0f, FTheme.LINE);
+        tx(g, xz, x + 38, y + 20, 7.6f, FTheme.TEXT);
+        if (!zn.isEmpty()) t(g, zn, x + 46 + Gfx.width(xz, 7.6f, true), y + 20, 6.8f, FTheme.MUTED);
+    }
+
+    // ------------------------------------------------------------------ dreapta: lista de locuri
+
+    private static final String[] TAB_TITLE = {"Locuri", "Favorite", "Waypoint-uri", "Recente"};
+    private static final String[] TAB_ICON = {"pin", "star", "flag", "clock"};
+
+    private List<Object> rowsFor() {
         List<Object> rows = new ArrayList<>();
         if (tab == 0) {
             for (GpsData.Loc l : bar) if (catFilter.isEmpty() || l.cat.equals(catFilter)) rows.add(l);
@@ -929,106 +967,207 @@ public final class GpsHub extends FScreen {
         } else {
             rows.addAll(GpsPrefs.history);
         }
-        float rh = 46f;
-        contentH = rows.size() * rh + 4f;
+        return rows;
+    }
+
+    private void listPanel(GuiGraphics g, int mx, int my) {
+        float w = rightW();
+        float x = width - 16f - w;
+        float y = 16f;
+        float h = height - 32f;
+        if (!panelOpen) {
+            iconBtn(g, "gp-open", "list", width - 16f - 32f, 16f, 32f, false, mx, my, () -> panelOpen = true);
+            ui.add(new float[] {width - 48f, 16f, 32f, 32f});
+            listX = listY = listW = listH = 0;
+            return;
+        }
+        FTheme.glass(g, x, y, w, h, FTheme.R_LG);
+        zone(x, y, w, h);
+        List<Object> rows = rowsFor();
+        tx(g, TAB_TITLE[tab], x + 16, y + 28, 10.5f, FTheme.TEXT);
+        String cnt = rows.size() + (tab == 0 ? " pe hartă" : "");
+        tr(g, cnt, x + w - 44, y + 27, 6.4f, FTheme.MUTED);
+        iconBtn(g, "gp-close", "chev-right", x + w - 32, y + 12, 20, false, mx, my, () -> panelOpen = false);
+        // file
+        float tw = (w - 28f - 12f) / 4f;
+        for (int i = 0; i < 4; i++) {
+            final int ti = i;
+            float bx = x + 14f + i * (tw + 4f);
+            boolean hov = inr(mx, my, bx, y + 40f, tw, 24f);
+            float ht = FUi.hot("gt" + i, hov);
+            int fill = tab == i ? FTheme.alpha(FTheme.accent, 70) : FTheme.mix(FTheme.alpha(0xFFFFFF, 8), FTheme.alpha(0xFFFFFF, 22), ht);
+            Gfx.rrect(g, bx, y + 40f, tw, 24f, 8f, fill);
+            FUi.icon(g, TAB_ICON[i], bx + tw / 2f, y + 52f, 11f, tab == i ? FTheme.TEXT : FTheme.MUTED);
+            hit((int) bx, (int) (y + 40f), (int) tw, 24, () -> {
+                tab = ti;
+                page[ti] = 0;
+            });
+        }
+        float top = y + 74f;
+        if (tab == 0) top = categoryChips(g, x, top, w, mx, my);
+        float rh = 42f;
+        float footH = 40f;
+        listX = x + 6f;
+        listY = top;
+        listW = w - 12f;
+        listH = y + h - footH - top - 2f;
+        perPage = Math.max(1, (int) (listH / rh));
+        int pages = Math.max(1, (rows.size() + perPage - 1) / perPage);
+        page[tab] = Math.max(0, Math.min(pages - 1, page[tab]));
         if (rows.isEmpty()) {
             String m = tab == 1 ? "Nicio favorită. Apasă ☆ pe o locație."
                 : tab == 2 ? "Niciun waypoint în această dimensiune."
                 : tab == 3 ? "Încă nu ai navigat nicăieri." : "Nicio locație în această categorie.";
             tc(g, clip(m, listW - 20f, 7f, false), listX + listW / 2f, listY + 30f, 7f, FTheme.FAINT);
-            return;
         }
-        float y0 = listY - scroll[tab];
-        for (int i = 0; i < rows.size(); i++) {
-            float yy = y0 + i * rh;
-            if (yy + rh < listY || yy > listY + listH) continue;
+        int from = page[tab] * perPage;
+        for (int i = from; i < rows.size() && i < from + perPage; i++) {
             Object o = rows.get(i);
             GpsData.Loc l = o instanceof GpsData.Loc ? (GpsData.Loc) o : o instanceof GpsWps.Wp ? pseudoWp((GpsWps.Wp) o) : pseudoHist((GpsPrefs.Hist) o);
-            row(g, i, l, listX + 4f, yy, listW - 14f, rh - 4f, mx, my);
+            row(g, i, l, listX + 2f, listY + (i - from) * rh, listW - 4f, rh - 3f, mx, my);
         }
+        // paginare
+        float fy = y + h - footH;
+        Gfx.rrect(g, x + 12, fy, w - 24, 1f, 0f, FTheme.LINE);
+        final int pg = pages;
+        iconBtn(g, "gp-pv", "chev-left", x + 14, fy + 8, 26, false, mx, my, () -> page[tab] = Math.max(0, page[tab] - 1));
+        iconBtn(g, "gp-nx", "chev-right", x + w - 40, fy + 8, 26, false, mx, my, () -> page[tab] = Math.min(pg - 1, page[tab] + 1));
+        tc(g, (page[tab] + 1) + " / " + pages, x + w / 2f, fy + 25f, 7.4f, FTheme.TEXT);
+    }
+
+    private float categoryChips(GuiGraphics g, float x, float top, float w, int mx, int my) {
+        Map<GpsData.Cat, Integer> counts = catCounts();
+        List<GpsData.Cat> cats = new ArrayList<>(counts.keySet());
+        boolean known = catFilter.isEmpty();
+        for (GpsData.Cat c : cats) if (c.id.equals(catFilter)) known = true;
+        if (!known) catFilter = "";
+        float ch = 20f;
+        float cx = x + 14f;
+        float cy = top;
+        float maxX = x + w - 14f;
+        int row = 0;
+        List<String[]> chips = new ArrayList<>();
+        chips.add(new String[] {"", "Toate"});
+        for (GpsData.Cat c : cats) chips.add(new String[] {c.id, c.name});
+        boolean overflow = false;
+        for (String[] c : chips) {
+            float cw = FUi.chipWidth(c[1], ch, false);
+            if (cx + cw > maxX && cx > x + 14f) {
+                row++;
+                cx = x + 14f;
+                cy += ch + 5f;
+                if (!catsOpen && row >= 2) {
+                    overflow = true;
+                    break;
+                }
+            }
+            final String id = c[0];
+            cx += chipAt(g, "gc" + id, c[1], cx, cy, ch, catFilter.equals(id), mx, my, () -> {
+                catFilter = id;
+                page[0] = 0;
+            });
+        }
+        if (overflow || (catsOpen && chips.size() > 1 && row >= 2)) {
+            String lbl = catsOpen ? "Mai puține ▴" : "Mai multe ▾";
+            float cw = FUi.chipWidth(lbl, ch, false);
+            if (cx + cw > maxX && cx > x + 14f) {
+                cx = x + 14f;
+                cy += ch + 5f;
+            }
+            chipAt(g, "gc-more", lbl, cx, cy, ch, false, mx, my, () -> catsOpen = !catsOpen);
+        }
+        return cy + ch + 10f;
     }
 
     private void row(GuiGraphics g, int i, GpsData.Loc l, float x, float y, float w, float h, int mx, int my) {
-        boolean inList = my >= listY && my < listY + listH;
-        boolean hov = inList && inr(mx, my, x, y, w, h);
+        boolean hov = inr(mx, my, x, y, w, h);
         boolean sel = selected != null && selected.id.equals(l.id);
-        float ht = FUi.hot("gr" + tab + "_" + i, hov);
-        int fill = sel ? FTheme.alpha(FTheme.accent, 40) : FTheme.mix(FTheme.alpha(0xFFFFFF, 6), FTheme.alpha(0xFFFFFF, 20), ht);
+        float ht = FUi.hot("gr" + tab + "_" + (i % 64), hov);
+        int fill = sel ? FTheme.alpha(FTheme.accent, 46) : FTheme.mix(FTheme.alpha(0xFFFFFF, 0), FTheme.alpha(0xFFFFFF, 20), ht);
         Gfx.rrect(g, x, y, w, h, 9f, fill);
-        if (sel) Gfx.rrect(g, x, y + 8, 2.5f, h - 16, 1.2f, FTheme.accent);
-        GpsIcons.pin(g, l.icon, x + 22, y + h / 2f + 1f, 4f, l.color, 1f, GpsNav.isTarget(l.id));
-        float right = canFav(l) ? 64f : 36f;
-        tx(g, clip(l.name, w - 50f - right, 7.8f, true), x + 42, y + 17, 7.8f, FTheme.TEXT);
-        String d = distText(l.x, l.z);
-        t(g, clip(l.catName + (d.isEmpty() ? "" : "  ·  " + d), w - 50f - right, 6.2f, false), x + 42, y + 29, 6.2f, FTheme.MUTED);
-        final GpsData.Loc fl = l;
-        hit((int) x, (int) y, (int) w, (int) h, () -> select(fl, true));
-        float bx = x + w - 30f;
+        tile(g, l, x + 7, y + (h - 28f) / 2f, 28f);
         boolean target = GpsNav.isTarget(l.id);
-        boolean hn = inList && inr(mx, my, bx, y + 8, 22, 22);
-        float nt = FUi.hot("gn" + tab + "_" + i, hn);
-        Gfx.rrect(g, bx, y + 8, 22, 22, 11f, target ? FTheme.DANGER : FTheme.mix(FTheme.alpha(FTheme.accent, 70), FTheme.accent, nt));
-        FUi.icon(g, target ? "close" : "nav", bx + 11, y + 19, 11f, 0xFFFFFFFF);
-        hit((int) bx, (int) (y + 8), 22, 22, () -> navTo(fl));
-        if (canFav(l)) {
-            float fx = bx - 26f;
-            boolean fav = GpsPrefs.fav.contains(l.id);
-            FUi.icon(g, fav ? "star" : "star-line", fx + 11, y + 19, 11f, fav ? FTheme.GOLD : FTheme.FAINT);
-            hit((int) fx, (int) (y + 8), 22, 22, () -> toggleFav(fl));
-        }
+        String d = distText(l.x, l.z);
+        float room = w - 52f - Math.max(34f, Gfx.width(d, 6.6f, false) + 6f);
+        tx(g, clip(l.name, room, 7.8f, true), x + 44, y + 17, 7.8f, FTheme.TEXT);
+        t(g, clip(target ? "Destinație activă" : l.catName, room, 6.2f, false), x + 44, y + 29, 6.2f, target ? FTheme.GOLD : FTheme.MUTED);
+        if (!d.isEmpty()) tr(g, d, x + w - 8, y + h / 2f + 3f, 6.6f, FTheme.MUTED);
+        final GpsData.Loc fl = l;
+        hit((int) x, (int) y, (int) w, (int) h, () -> {
+            long now = System.currentTimeMillis();
+            boolean dbl = fl.id.equals(lastClickId) && now - lastClickAt < 380L;
+            select(fl, true);
+            lastClickId = fl.id;
+            lastClickAt = now;
+            if (dbl) {
+                lastClickAt = 0L;
+                if (!GpsNav.isTarget(fl.id)) navTo(fl);
+            }
+        });
     }
 
-    // ------------------------------------------------------------------ cardul punctului ales
+    // ------------------------------------------------------------------ cardul locului ales (pe harta, langa marker)
 
     private void detail(GuiGraphics g, int mx, int my) {
         if (detailT < 0.02f || selected == null) return;
         GpsData.Loc l = selected;
-        float w = Math.min(300f, width * 0.3f);
+        float w = Math.min(226f, width * 0.3f);
         float e = FTheme.ease(detailT);
-        float x = width - 16f - w + (1f - e) * 24f;
-        float y = 16f;
         boolean admin = GpsData.admin && !PIN.equals(l.id) && !l.id.startsWith("wp:") && !l.id.startsWith("h:");
         boolean isWp = l.id.startsWith("wp:");
         boolean isPin = PIN.equals(l.id);
-        List<String> desc = wrap(l.desc == null ? "" : l.desc, 7f, w - 32f, 3);
-        float h = 150f + desc.size() * 11f + (admin ? 34f : 0f) + (isWp || isPin ? 34f : 0f);
+        List<String> desc = wrap(l.desc == null ? "" : l.desc, 6.8f, w - 28f, 2);
+        float h = 60f + desc.size() * 10f + 40f + 36f + (admin ? 32f : 0f) + (isWp || isPin ? 32f : 0f);
+        float px = sx(l.x);
+        float py = sy(l.z);
+        float limitR = panelOpen ? width - 16f - rightW() - 10f : width - 12f;
+        float x = px - w - 24f;
+        if (x < 12f) x = px + 24f;
+        x = Math.max(12f, Math.min(limitR - w, x));
+        float y = Math.max(56f, Math.min(height - h - 60f, py - h / 2f));
+        x += (1f - e) * 12f;
         Gfx.alpha = Math.max(0.02f, e);
         FTheme.glass(g, x, y, w, h, FTheme.R_LG);
         zone(x, y, w, h);
-        Gfx.rrect(g, x + 16, y + 16, 3.5f, 34, 1.7f, l.color);
-        tx(g, clip(l.name, w - 100f, 11f, true), x + 28, y + 30, 11f, FTheme.TEXT);
-        pill(g, clip(l.catName.isEmpty() ? "Punct" : l.catName, w - 100f, 6.4f, true), x + 28, y + 36, FTheme.GOLD);
-        iconBtn(g, "gd-x", "close", x + w - 34, y + 12, 20, false, mx, my, () -> selected = null);
-        float yy = y + 62f;
+        Gfx.rrect(g, x + 12, y + 12, 32, 32, 9f, l.color);
+        GpsIcons.glyph(g, l.icon, x + 28, y + 28, 8.4f, 0xFF14161A, l.color, 1f);
+        tx(g, clip(l.name, w - 100f, 9.2f, true), x + 52, y + 26, 9.2f, FTheme.TEXT);
+        t(g, clip(l.catName.isEmpty() ? "Punct" : l.catName, w - 100f, 6.4f, false), x + 52, y + 38, 6.4f, FTheme.MUTED);
+        iconBtn(g, "gd-x", "close", x + w - 30, y + 10, 18, false, mx, my, () -> selected = null);
+        float yy = y + 54f;
         for (String s : desc) {
-            t(g, s, x + 16, yy + 8, 7f, FTheme.MUTED);
-            yy += 11f;
+            t(g, s, x + 14, yy + 6, 6.8f, FTheme.MUTED);
+            yy += 10f;
         }
         yy += 6f;
-        FTheme.divider(g, x + 16, yy, w - 32);
-        yy += 16f;
-        FTheme.caption(g, "DISTANȚĂ", x + 16, yy, FTheme.FAINT);
-        tr(g, distText(l.x, l.z).isEmpty() ? "—" : distText(l.x, l.z), x + w - 16, yy, 8f, FTheme.TEXT);
-        yy += 16f;
-        FTheme.caption(g, "COORDONATE", x + 16, yy, FTheme.FAINT);
-        tr(g, Math.round(l.x) + ", " + Math.round(l.z), x + w - 16, yy, 8f, FTheme.TEXT);
-        yy += 14f;
+        t(g, "Distanță", x + 14, yy + 6, 7f, FTheme.MUTED);
+        tr(g, distText(l.x, l.z).isEmpty() ? "—" : distText(l.x, l.z), x + w - 14, yy + 6, 7.4f, FTheme.TEXT);
+        yy += 15f;
+        t(g, "Coordonate", x + 14, yy + 6, 7f, FTheme.MUTED);
+        tr(g, Math.round(l.x) + ", " + Math.round(l.z), x + w - 14, yy + 6, 7.4f, FTheme.TEXT);
+        yy += 18f;
         boolean target = GpsNav.isTarget(l.id);
         final GpsData.Loc fl = l;
-        float bw = w - 32f;
-        btn(g, "gd-nav", target ? "Anulează navigarea" : "Navighează", target ? "close" : "nav", x + 16, yy, bw - (canFav(l) ? 40f : 0f), 30,
+        float bw = w - 28f;
+        float side = 28f;
+        int extra = canFav(l) ? 2 : 1;
+        float navW = bw - extra * (side + 6f);
+        btn(g, "gd-nav", target ? "Anulează" : "Navighează", target ? "close" : "nav", x + 14, yy, navW, 28f,
             target ? FUi.DANGER : FUi.PRIMARY, true, mx, my, () -> navTo(fl));
+        float bx = x + 14 + navW + 6f;
         if (canFav(l)) {
             boolean fav = GpsPrefs.fav.contains(l.id);
-            iconBtn(g, "gd-fav", fav ? "star" : "star-line", x + w - 16 - 30, yy, 30, fav, mx, my, () -> toggleFav(fl));
+            iconBtn(g, "gd-fav", fav ? "star" : "star-line", bx, yy, side, fav, mx, my, () -> toggleFav(fl));
+            bx += side + 6f;
         }
-        yy += 38f;
+        iconBtn(g, "gd-ct", "target", bx, yy, side, false, mx, my, () -> select(fl, true));
+        yy += 36f;
         if (isPin || isWp) {
             if (isPin) {
-                btn(g, "gd-wp", "Salvează ca waypoint", "plus", x + 16, yy, bw, 28, FUi.SOFT, true, mx, my, () -> openWpAdd(fl.x, fl.z));
+                btn(g, "gd-wp", "Salvează ca waypoint", "plus", x + 14, yy, bw, 26, FUi.SOFT, true, mx, my, () -> openWpAdd(fl.x, fl.z));
             } else {
                 final String wid = l.id.substring(3);
-                btn(g, "gd-del", "Șterge waypoint-ul", "trash", x + 16, yy, bw, 28, FUi.DANGER, true, mx, my, () -> {
+                btn(g, "gd-del", "Șterge waypoint-ul", "trash", x + 14, yy, bw, 26, FUi.DANGER, true, mx, my, () -> {
                     for (GpsWps.Wp w0 : GpsWps.all()) {
                         if (w0.id.equals(wid)) {
                             GpsWps.delete(w0);
@@ -1039,13 +1178,13 @@ public final class GpsHub extends FScreen {
                     }
                 });
             }
-            yy += 34f;
+            yy += 32f;
         }
         if (admin) {
-            float hw = (bw - 8f) / 2f;
-            btn(g, "gd-edit", "Editează", "pencil", x + 16, yy, hw, 26, FUi.SOFT, true, mx, my,
+            float hw = (bw - 6f) / 2f;
+            btn(g, "gd-edit", "Editează", "pencil", x + 14, yy, hw, 26, FUi.SOFT, true, mx, my,
                 () -> Minecraft.getInstance().setScreen(new MapEditorScreen(camX, camZ, zoom, MapEditorScreen.TAB_LOC, fl.id)));
-            btn(g, "gd-tp", "Teleport", "send", x + 24 + hw, yy, hw, 26, FUi.SOFT, true, mx, my, () -> teleport(fl));
+            btn(g, "gd-tp", "Teleport", "send", x + 20 + hw, yy, hw, 26, FUi.SOFT, true, mx, my, () -> teleport(fl));
         }
         Gfx.alpha = 1f;
     }
@@ -1072,10 +1211,10 @@ public final class GpsHub extends FScreen {
 
     private void navBanner(GuiGraphics g, Minecraft mc, int mx, int my) {
         if (!GpsNav.active) return;
-        float w = Math.min(380f, width - 40f);
+        float w = Math.min(360f, Math.max(220f, rightEdge - 32f));
         float h = 46f;
-        float x = (width - w) / 2f;
-        float y = height - 16f - 40f - 10f - h;
+        float x = Math.max(12f, mapCx - w / 2f);
+        float y = height - 16f - 36f - 10f - h;
         FTheme.glass(g, x, y, w, h, FTheme.R_LG);
         zone(x, y, w, h);
         Gfx.rrect(g, x + 14, y + 12, 22, 22, 11f, GpsNav.color);
@@ -1095,57 +1234,128 @@ public final class GpsHub extends FScreen {
         });
     }
 
-    // ------------------------------------------------------------------ controale + popovere
+    // ------------------------------------------------------------------ jos: controale, taste, scara
+
+    private float ctlLeft;
 
     private void controls(GuiGraphics g, int mx, int my) {
         float s = 30f;
-        int n = 8;
-        float w = n * (s + 4f) + 8f + 56f;
-        float x = (width - w) / 2f;
-        float y = height - 16f - 40f;
-        FTheme.glass(g, x, y, w, 40f, 20f);
-        zone(x, y, w, 40f);
-        float cx = x + 8f;
-        float cy = y + 5f;
-        iconBtn(g, "gc-zo", "minus", cx, cy, s, false, mx, my, () -> zoomBy(1f / 1.3f, mapCx, mapCy));
-        cx += s + 4f;
-        tc(g, Math.round(zoom * 100f) + "%", cx + 14, y + 24f, 7.2f, FTheme.TEXT);
-        cx += 28f;
-        iconBtn(g, "gc-zi", "plus", cx, cy, s, false, mx, my, () -> zoomBy(1.3f, mapCx, mapCy));
-        cx += s + 8f;
-        iconBtn(g, "gc-me", "target", cx, cy, s, false, mx, my, this::centerOnPlayer);
-        cx += s + 4f;
-        iconBtn(g, "gc-all", "expand", cx, cy, s, false, mx, my, this::fitAll);
-        cx += s + 4f;
+        float h = 36f;
+        float y = height - 16f - h;
+        float right = panelOpen ? rightEdge - 12f : width - 16f;
+        // grup 2: straturi si unelte
+        float w2 = 5 * s + 4 * 2f + 12f;
+        float x2 = right - w2;
+        FTheme.glass(g, x2, y, w2, h, FTheme.R_MD);
+        zone(x2, y, w2, h);
+        float cx = x2 + 6f;
+        float cy = y + 3f;
         boolean zonesOn = GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault;
         iconBtn(g, "gc-zn", "shield", cx, cy, s, zonesOn, mx, my, () -> {
             GpsPrefs.showZones = !(GpsPrefs.showZones != null ? GpsPrefs.showZones : GpsData.showZonesDefault);
             GpsPrefs.save();
         });
-        cx += s + 4f;
+        cx += s + 2f;
         iconBtn(g, "gc-ly", "layers", cx, cy, s, layersOpen, mx, my, () -> {
             layersOpen = !layersOpen;
             moreOpen = false;
         });
-        cx += s + 4f;
+        cx += s + 2f;
         iconBtn(g, "gc-gr", "grid", cx, cy, s, GpsPrefs.grid, mx, my, () -> {
             GpsPrefs.grid = !GpsPrefs.grid;
             GpsPrefs.save();
         });
-        cx += s + 4f;
+        cx += s + 2f;
+        iconBtn(g, "gc-all", "expand", cx, cy, s, false, mx, my, this::fitAll);
+        cx += s + 2f;
         iconBtn(g, "gc-mo", "gear", cx, cy, s, moreOpen, mx, my, () -> {
             moreOpen = !moreOpen;
             layersOpen = false;
         });
+        // grup 1: zoom + centrare
+        float w1 = 3 * s + 2 * 2f + 12f + 38f;
+        float x1 = x2 - 8f - w1;
+        FTheme.glass(g, x1, y, w1, h, FTheme.R_MD);
+        zone(x1, y, w1, h);
+        cx = x1 + 6f;
+        iconBtn(g, "gc-zo", "minus", cx, cy, s, false, mx, my, () -> zoomBy(1f / 1.3f, mapCx, mapCy));
+        cx += s + 2f;
+        tc(g, Math.round(zoom * 100f) + "%", cx + 17f, y + 22f, 6.8f, FTheme.TEXT);
+        cx += 34f;
+        iconBtn(g, "gc-zi", "plus", cx, cy, s, false, mx, my, () -> zoomBy(1.3f, mapCx, mapCy));
+        cx += s + 2f;
+        iconBtn(g, "gc-me", "target", cx, cy, s, false, mx, my, this::centerOnPlayer);
+        ctlLeft = x1;
+        ctlRight = x2 + w2;
+    }
+
+    private float ctlRight;
+
+    private static float[] niceScale(float zoom) {
+        int[] steps = {10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000};
+        int pick = steps[0];
+        for (int st : steps) if (st * zoom <= 110f) pick = st;
+        return new float[] {pick, pick * zoom};
+    }
+
+    private void hints(GuiGraphics g, int mx, int my) {
+        float y = height - 16f - 36f;
+        float x = 16f;
+        String[][] items = new String[4][];
+        items[0] = new String[] {keyName(GpsClient.mapSearch), "caută"};
+        items[1] = new String[] {keyName(GpsClient.mapSetGps), "navighează"};
+        items[2] = new String[] {"Spațiu", "centrează"};
+        items[3] = new String[] {keyName(GpsClient.mapFav), "favorit"};
+        float limit = ctlLeft - 120f;
+        float total = 10f;
+        int cnt = 0;
+        for (String[] it : items) {
+            float iw = Gfx.width(it[0], 6.4f, true) + 12f + 6f + Gfx.width(it[1], 6.6f, false) + 12f;
+            if (16f + total + iw > limit) break;
+            total += iw;
+            cnt++;
+        }
+        float endX = 16f;
+        if (cnt > 0) {
+            FTheme.glass(g, x, y, total + 4f, 36f, FTheme.R_MD);
+            zone(x, y, total + 4f, 36f);
+            float cx = x + 12f;
+            for (int i = 0; i < cnt; i++) {
+                String[] it = items[i];
+                float kw = Gfx.width(it[0], 6.4f, true) + 12f;
+                FTheme.panel(g, cx, y + 9f, kw, 18f, 5f, FTheme.BG2, FTheme.LINE);
+                tc(g, it[0], cx + kw / 2f, y + 21f, 6.4f, FTheme.TEXT);
+                cx += kw + 6f;
+                t(g, it[1], cx, y + 21f, 6.6f, FTheme.MUTED);
+                cx += Gfx.width(it[1], 6.6f, false) + 12f;
+            }
+            endX = x + total + 4f;
+        }
+        // scara
+        float[] sc = niceScale(zoom);
+        float bx = endX + 14f;
+        if (bx + sc[1] + 6f < ctlLeft) {
+            String lbl = sc[0] >= 1000 ? (sc[0] / 1000f) + " km" : (int) sc[0] + " m";
+            Gfx.textS(g, lbl, bx, y + 14f, 6.6f, 0xFFF4F1EA, 0, true, 0.3f);
+            Gfx.rrect(g, bx, y + 26f, sc[1], 2f, 0f, 0xFFF4F1EA);
+            Gfx.rrect(g, bx, y + 21f, 2f, 7f, 0f, 0xFFF4F1EA);
+            Gfx.rrect(g, bx + sc[1] - 2f, y + 21f, 2f, 7f, 0f, 0xFFF4F1EA);
+        }
+    }
+
+    private static String keyName(net.minecraft.client.KeyMapping km) {
+        if (km == null) return "?";
+        String s = km.getTranslatedKeyMessage().getString();
+        return s.length() > 8 ? s.substring(0, 8) : s;
     }
 
     private void popovers(GuiGraphics g, int mx, int my) {
         float w = 250f;
-        float x = (width - w) / 2f + 40f;
+        float x = Math.max(12f, ctlRight - w);
         if (layersOpen) {
             int n = GpsScreen.LAYERS.length;
             float h = 40f + n * 26f;
-            float y = height - 16f - 40f - 8f - h;
+            float y = height - 16f - 36f - 8f - h;
             FTheme.glass(g, x, y, w, h, FTheme.R_LG);
             zone(x, y, w, h);
             FTheme.caption(g, "STRATURI HARTĂ", x + 16, y + 24, FTheme.FAINT);
@@ -1164,7 +1374,7 @@ public final class GpsHub extends FScreen {
         if (moreOpen) {
             int items = GpsData.admin ? 5 : 4;
             float h = 24f + items * 34f;
-            float y = height - 16f - 40f - 8f - h;
+            float y = height - 16f - 36f - 8f - h;
             FTheme.glass(g, x, y, w, h, FTheme.R_LG);
             zone(x, y, w, h);
             float yy = y + 12f;
@@ -1177,7 +1387,7 @@ public final class GpsHub extends FScreen {
             btn(g, "gm-wm", "World Map", "compass", x + 12, yy, w - 24, 28, FUi.SOFT, true, mx, my,
                 () -> Minecraft.getInstance().setScreen(new WorldMapScreen()));
             yy += 34f;
-            btn(g, "gm-cl", "GPS clasic", "list", x + 12, yy, w - 24, 28, FUi.SOFT, true, mx, my,
+            btn(g, "gm-cl", "GPS clasic (vechi)", "list", x + 12, yy, w - 24, 28, FUi.SOFT, true, mx, my,
                 () -> Minecraft.getInstance().setScreen(new GpsScreen()));
             yy += 34f;
             if (GpsData.admin) {
@@ -1189,33 +1399,112 @@ public final class GpsHub extends FScreen {
 
     // ------------------------------------------------------------------ waypoint nou
 
+    private void field(GuiGraphics g, String id, float x, float y, float w, float h, int max) {
+        boolean f = focused(id);
+        FTheme.panel(g, x, y, w, h, 8f, FTheme.BG, f ? FTheme.accent : FTheme.LINE);
+        boolean caret = f && (System.currentTimeMillis() / 500) % 2 == 0;
+        t(g, clip(text(id), w - 20f, 7.6f, false) + (caret ? "|" : ""), x + 9, y + h / 2f + 3f, 7.6f, FTheme.TEXT);
+        hit((int) x, (int) y, (int) w, (int) h, () -> focusField(id, max));
+    }
+
     private void wpDialog(GuiGraphics g, int mx, int my) {
+        wpX = parseNum(text("wpx"), wpX);
+        wpY = parseNum(text("wpy"), wpY);
+        wpZ = parseNum(text("wpz"), wpZ);
         hit(0, 0, width, height, () -> { });
         Gfx.rrect(g, 0, 0, width, height, 0, FTheme.alpha(0x05070B, 170));
-        float w = 340f;
-        float h = 190f;
+        // previzualizare pe harta
+        float ppx = sx(wpX);
+        float ppy = sy(wpZ);
+        if (ppx > -20 && ppy > -20 && ppx < width + 20 && ppy < height + 20) {
+            GpsIcons.pin(g, wpIcon, ppx, ppy, 5.2f, wpColor, 1f, true);
+            String nm = text("wpn").trim();
+            if (!nm.isEmpty()) {
+                float nw = Gfx.width(nm, 7f, true) + 12f;
+                Gfx.rrect(g, ppx - nw / 2f, ppy - 34f, nw, 14f, 4f, wpColor);
+                tc(g, nm, ppx, ppy - 24f, 7f, 0xFF14161A);
+            }
+        }
+        float w = Math.min(440f, width - 24f);
+        float h = 368f;
         float x = (width - w) / 2f;
-        float y = (height - h) / 2f;
+        float y = Math.max(4f, (height - h) / 2f);
         FTheme.glass(g, x, y, w, h, FTheme.R_LG);
         zone(x, y, w, h);
-        tx(g, "Waypoint nou", x + 20, y + 32, 12f, FTheme.TEXT);
-        t(g, Math.round(wpX) + ", " + Math.round(wpZ), x + 21, y + 46, 7f, FTheme.MUTED);
-        FTheme.caption(g, "NUME", x + 20, y + 68, FTheme.FAINT);
-        boolean f = focused("wpn");
-        FTheme.panel(g, x + 20, y + 74, w - 40, 26, 8f, FTheme.BG, f ? FTheme.accent : FTheme.LINE);
-        boolean caret = f && (System.currentTimeMillis() / 500) % 2 == 0;
-        String v = text("wpn");
-        if (v.isEmpty() && !f) t(g, "ex. Casa mea", x + 30, y + 91, 7.4f, FTheme.FAINT);
-        else t(g, clip(v, w - 64f, 7.8f, false) + (caret ? "|" : ""), x + 30, y + 91, 7.8f, FTheme.TEXT);
-        hit((int) (x + 20), (int) (y + 74), (int) (w - 40), 26, () -> focusField("wpn", 32));
-        t(g, "Partajat cu toți jucătorii", x + 20, y + 124, 7.2f, FTheme.TEXT);
-        FUi.toggle(g, "wp-sh", x + w - 20 - 34, y + 111, wpShared, mx, my);
-        hit((int) (x + w - 56), (int) (y + 109), 40, 22, () -> wpShared = !wpShared);
-        btn(g, "wp-no", "Anulează", null, x + 20, y + h - 42, 110, 28, FUi.SOFT, true, mx, my, () -> {
+        tx(g, "Waypoint nou", x + 20, y + 28, 11.5f, FTheme.TEXT);
+        t(g, "X " + Math.round(wpX) + " · Y " + Math.round(wpY) + " · Z " + Math.round(wpZ), x + 21, y + 42, 6.8f, FTheme.MUTED);
+        iconBtn(g, "wp-x", "close", x + w - 38, y + 14, 22, false, mx, my, () -> {
             wpAdd = false;
             blur();
         });
-        btn(g, "wp-ok", "Salvează", "check", x + w - 20 - 130, y + h - 42, 130, 28, FUi.PRIMARY, true, mx, my, this::saveWp);
+        FTheme.divider(g, x + 16, y + 52, w - 32);
+        float pad = 20f;
+        FTheme.caption(g, "NUME", x + pad, y + 70, FTheme.FAINT);
+        field(g, "wpn", x + pad, y + 76, w - 2 * pad, 26, 32);
+        // iconita
+        String[] icons = GpsIcons.WAYPOINT_SET;
+        FTheme.caption(g, "ICONIȚĂ", x + pad, y + 120, FTheme.FAINT);
+        int cols = 12;
+        float gap = 4f;
+        float cell = (w - 2 * pad - (cols - 1) * gap) / cols;
+        float gy = y + 126f;
+        for (int i = 0; i < icons.length; i++) {
+            final String ic = icons[i];
+            float cx = x + pad + (i % cols) * (cell + gap);
+            float cy = gy + (i / cols) * (cell + gap);
+            boolean sel = ic.equals(wpIcon);
+            boolean hov = inr(mx, my, cx, cy, cell, cell);
+            float ht = FUi.hot("wi" + i, hov);
+            FTheme.panel(g, cx, cy, cell, cell, 7f, sel ? FTheme.alpha(FTheme.accent, 60) : FTheme.mix(FTheme.BG2, 0xFF2A3350, ht),
+                sel ? FTheme.accent : FTheme.LINE);
+            GpsIcons.glyph(g, ic, cx + cell / 2f, cy + cell / 2f, cell * 0.34f, sel ? wpColor : 0xFFD4D8E0, FTheme.BG2, 1f);
+            hit((int) cx, (int) cy, (int) cell, (int) cell, () -> wpIcon = ic);
+        }
+        // culoare
+        float colY = gy + 2 * (cell + gap) + 18f;
+        FTheme.caption(g, "CULOARE", x + pad, colY, FTheme.FAINT);
+        float sw = Math.min(30f, (w - 2 * pad) / 8f);
+        for (int i = 0; i < WP_COLORS.length; i++) {
+            final int col = WP_COLORS[i];
+            float cx = x + pad + i * sw + sw / 2f - 2f;
+            float cy = colY + 17f;
+            Gfx.disc(g, cx, cy, 8f, col);
+            if (col == wpColor) Gfx.ring(g, cx, cy, 10f, 11.6f, 0xFFFFFFFF, 0xFFFFFFFF);
+            hit((int) (cx - 11), (int) (cy - 11), 22, 22, () -> wpColor = col);
+        }
+        // coordonate
+        float fy = colY + 44f;
+        float fw = (w - 2 * pad - 16f) / 3f;
+        String[] ids = {"wpx", "wpy", "wpz"};
+        String[] lb = {"X", "Y", "Z"};
+        for (int i = 0; i < 3; i++) {
+            float fx = x + pad + i * (fw + 8f);
+            FTheme.caption(g, lb[i], fx, fy, FTheme.FAINT);
+            field(g, ids[i], fx, fy + 6f, fw, 26, 10);
+        }
+        // optiuni
+        float oy = fy + 46f;
+        float half = (w - 2 * pad) / 2f;
+        t(g, "Vizibil pe hartă", x + pad, oy + 14, 7.2f, FTheme.TEXT);
+        FUi.toggle(g, "wp-en", x + pad + half - 50, oy + 2, wpEnabled, mx, my);
+        hit((int) (x + pad + half - 52), (int) oy, 40, 22, () -> wpEnabled = !wpEnabled);
+        t(g, "Partajat cu toți", x + pad + half + 8, oy + 14, 7.2f, FTheme.TEXT);
+        FUi.toggle(g, "wp-sh", x + w - pad - 34, oy + 2, wpShared, mx, my);
+        hit((int) (x + w - pad - 36), (int) oy, 40, 22, () -> wpShared = !wpShared);
+        // butoane
+        float by = y + h - 44f;
+        btn(g, "wp-me", "Poziția mea", "target", x + pad, by, 112, 28, FUi.SOFT, true, mx, my, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            setText("wpx", String.valueOf(Math.round(mc.player.getX())));
+            setText("wpy", String.valueOf(Math.round(mc.player.getY())));
+            setText("wpz", String.valueOf(Math.round(mc.player.getZ())));
+        });
+        btn(g, "wp-ok", "Salvează", "check", x + w - pad - 112, by, 112, 28, FUi.PRIMARY, true, mx, my, this::saveWp);
+        btn(g, "wp-no", "Anulează", null, x + w - pad - 112 - 8 - 92, by, 92, 28, FUi.SOFT, true, mx, my, () -> {
+            wpAdd = false;
+            blur();
+        });
     }
 
     /** Animatiile GPS-ului respecta setarea globala de miscare. */
