@@ -96,7 +96,7 @@ public final class HypeClient extends JsonClientModule {
     private void onAtm(JsonObject d) {
         HypeState.atm = d;
         Minecraft mc = Minecraft.getInstance();
-        if (bool(d, "open", false) && !(mc.screen instanceof ro.solarstudios.flowcity.bank.FlowBankScreen)) mc.setScreen(new ro.solarstudios.flowcity.bank.FlowBankScreen());
+        if (bool(d, "open", false) && !(mc.screen instanceof ro.solarstudios.flowcity.bank.FlowBankScreen)) mc.setScreen(new ro.solarstudios.flowcity.bank.FlowBankScreen(true));
         String message = str(d, "message", "");
         if (!message.isEmpty() && mc.screen instanceof ro.solarstudios.flowcity.bank.FlowBankScreen) {
             ((FlowScreen) mc.screen).toast(message, !bool(d, "ok", true));

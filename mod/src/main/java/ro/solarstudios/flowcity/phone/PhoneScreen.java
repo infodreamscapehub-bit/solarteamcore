@@ -1986,9 +1986,9 @@ public final class PhoneScreen extends FlowScreen {
         Ui.text(ms, Ui.money(cash), x + 16, y + 62, Sk.WHITE);
         Ui.text(ms, "In banca", x + 16, y + 76, Sk.MUTED);
         Ui.textRight(ms, Ui.money(bank), x + w - 16, y + 76, Sk.WHITE);
-        button(ms, "Deschide ATM", x + 8, y + 104, w - 16, 18, mx, my, true, Sk.ACC_DARK, () -> {
-            HypeClient.request("atm_req", new JsonObject());
-            Minecraft.getInstance().setScreen(new FlowBankScreen());
+        button(ms, "Deschide Banca", x + 8, y + 104, w - 16, 18, mx, my, true, Sk.ACC_DARK, () -> {
+            HypeClient.request("atm_info", new JsonObject());
+            Minecraft.getInstance().setScreen(new FlowBankScreen(false));
         });
         Ui.text(ms, "Ultimele tranzactii", x + 10, y + 132, Sk.MUTED);
         int yy = y + 146;

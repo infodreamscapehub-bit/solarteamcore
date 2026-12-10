@@ -31,6 +31,7 @@ import ro.solarstudios.flowcity.module.JsonClientModule;
  */
 public final class FlowBankScreen extends FScreen {
     static final int ORANGE = 0xFFFF7A1A;
+    static final int BLUE = 0xFF3376E8;
     private static final int W = 660;
     private static final int H = 380;
     private static final int SB = 164;
@@ -45,8 +46,15 @@ public final class FlowBankScreen extends FScreen {
     private static final int CARD = 5;
     private static final int SETTINGS = 6;
     private static final int PRODUCTS = 7;
-    private static final String[] NAV = {"Acasă", "Retragere", "Depunere", "Transfer", "Istoric tranzacții", "Card bancar", "Setări cont"};
-    private static final String[] NAV_ICON = {"home", "chev-up", "chev-down", "send", "list", "card", "gear"};
+    private static final String[] NAV = {"Acasă", "Retragere", "Depunere", "Transfer", "Istoric tranzacții", "Card bancar", "Setări cont", "Credit și economii"};
+    private static final String[] NAV_ICON = {"home", "chev-up", "chev-down", "send", "list", "card", "gear", "layers"};
+    /** Paginile fiecarei aplicatii: ATM-ul (bancomatul) nu are card/credit, aplicatia Banca nu are retragere/depunere. */
+    private static final int[] NAV_ATM = {HOME, WITHDRAW, DEPOSIT, TRANSFER, HISTORY, SETTINGS};
+    private static final int[] NAV_BANK = {HOME, TRANSFER, HISTORY, CARD, PRODUCTS, SETTINGS};
+
+    /** true = terminalul ATM (bancomat), false = aplicatia Banca (telefon, /bank, profil). */
+    private final boolean atm;
+    private int acc;
 
     // preferinte (client): salvate in flowcity/bank-prefs.json
     private static boolean confirmOps = true;
@@ -69,7 +77,13 @@ public final class FlowBankScreen extends FScreen {
     private String resolved = "";
 
     public FlowBankScreen() {
-        super("FlowCity Bank", W, H);
+        this(false);
+    }
+
+    public FlowBankScreen(boolean atm) {
+        super(atm ? "FlowCity ATM" : "FlowCity Bank", W, H);
+        this.atm = atm;
+        this.acc = atm ? ORANGE : BLUE;
         loadPrefs();
         requestData();
     }
@@ -195,6 +209,9 @@ public final class FlowBankScreen extends FScreen {
 
     private void go(int p) {
         if (page == p) return;
+        boolean ok = false;
+        for (int q : atm ? NAV_ATM : NAV_BANK) if (q == p) ok = true;
+        if (!ok) return;
         page = p;
         pageT = 0f;
         blur();
@@ -206,7 +223,7 @@ public final class FlowBankScreen extends FScreen {
 
     @Override
     protected void paint(GuiGraphics g, int mx, int my) {
-        FTheme.accent = ORANGE;
+        FTheme.accent = acc;
         pageT = Math.min(1f, pageT + 0.09f);
         shell(g);
         sidebar(g, mx, my);
@@ -214,7 +231,7 @@ public final class FlowBankScreen extends FScreen {
         float cx = SB + 20;
         float cw = W - SB - 40;
         if (!loaded()) {
-            FUi.loading(g, SB + (W - SB) / 2f, H / 2f - 6, (System.currentTimeMillis() - openedAt) / 1000f, ORANGE);
+            FUi.loading(g, SB + (W - SB) / 2f, H / 2f - 6, (System.currentTimeMillis() - openedAt) / 1000f, acc);
             tc(g, System.currentTimeMillis() - openedAt > 5000 ? "Nu am primit datele contului. Verifică cardul și conexiunea." : "Se încarcă contul…", SB + (W - SB) / 2f, H / 2f + 24, 7.6f, FTheme.MUTED);
             iconBtn(g, "x-close", "close", W - 32, 14, 18, false, mx, my, this::onClose);
             return;
@@ -268,22 +285,23 @@ public final class FlowBankScreen extends FScreen {
         Gfx.rrect(g, SB - 16, 0, 16, H, 0f, 0xFF0B0D10);
         Gfx.rrect(g, SB - 1, 14, 1, H - 28, 0f, FTheme.LINE);
         // marca: patrat portocaliu cu F + cuvinte
-        Gfx.rrect(g, 18, 20, 22, 22, 5f, ORANGE);
+        Gfx.rrect(g, 18, 20, 22, 22, 5f, acc);
         tc(g, "F", 29, 36.4f, 12f, 0xFF0B0D10);
         tx(g, "FLOWCITY", 48, 30, 9.4f, FTheme.TEXT);
-        FTheme.caption(g, "BANK", 49, 40, ORANGE);
+        FTheme.caption(g, atm ? "ATM" : "BANK", 49, 40, acc);
 
         float y = 66;
-        for (int i = 0; i < NAV.length; i++) {
-            final int pi = i;
-            boolean on = page == i || (page == PRODUCTS && i == HOME);
+        int[] nav = atm ? NAV_ATM : NAV_BANK;
+        for (int i = 0; i < nav.length; i++) {
+            final int pi = nav[i];
+            boolean on = page == pi;
             boolean hov = inr(mx, my, 8, y, SB - 16, 28);
             float t = FUi.hot("bnav" + i, hov && !on);
-            if (on) Gfx.rrect(g, 8, y, SB - 16, 28, 6f, FTheme.alpha(ORANGE, 30));
+            if (on) Gfx.rrect(g, 8, y, SB - 16, 28, 6f, FTheme.alpha(acc, 30));
             else if (t > 0.01f) Gfx.rrect(g, 8, y, SB - 16, 28, 6f, FTheme.alpha(0xFFFFFF, (int) (12 * t)));
-            if (on) Gfx.rrect(g, 8, y + 6, 2.5f, 16, 1.2f, ORANGE);
-            FUi.icon(g, NAV_ICON[i], 26, y + 14, 12f, on ? ORANGE : FTheme.MUTED);
-            tx(g, NAV[i], 42, y + 17.6f, 8.2f, on ? FTheme.TEXT : FTheme.MUTED);
+            if (on) Gfx.rrect(g, 8, y + 6, 2.5f, 16, 1.2f, acc);
+            FUi.icon(g, NAV_ICON[pi], 26, y + 14, 12f, on ? acc : FTheme.MUTED);
+            tx(g, NAV[pi], 42, y + 17.6f, 8.2f, on ? FTheme.TEXT : FTheme.MUTED);
             hit(8, (int) y, SB - 16, 28, () -> go(pi));
             y += 31;
         }
@@ -310,7 +328,7 @@ public final class FlowBankScreen extends FScreen {
     // ------------------------------------------------------------------ acasa
 
     private void home(GuiGraphics g, float x, float y, float w, int mx, int my) {
-        head(g, "Acasă", "Contul tău FlowCity Bank", x, y);
+        head(g, "Acasă", atm ? "Terminal ATM FlowCity" : "Contul tău FlowCity Bank", x, y);
         double bank = bank();
         double cash = cash();
 
@@ -331,20 +349,24 @@ public final class FlowBankScreen extends FScreen {
 
         // card miniatura
         cardArt(g, x + lw + 12, by, 212, 96, mx, my);
-        hit((int) (x + lw + 12), (int) by, 212, 96, () -> go(CARD));
+        if (!atm) hit((int) (x + lw + 12), (int) by, 212, 96, () -> go(CARD));
 
         // acces rapid
         float qy = by + 110;
         FTheme.caption(g, "ACCES RAPID", x, qy, FTheme.FAINT);
-        String[] ql = {"Retragere", "Depunere", "Transfer", "Credit și economii"};
-        String[] qi = {"chev-up", "chev-down", "send", "layers"};
-        int[] qp = {WITHDRAW, DEPOSIT, TRANSFER, PRODUCTS};
+        int[] qp = atm ? new int[] {WITHDRAW, DEPOSIT, TRANSFER, HISTORY} : new int[] {TRANSFER, CARD, PRODUCTS, HISTORY};
+        String[] ql = new String[4];
+        String[] qi = new String[4];
+        for (int k = 0; k < 4; k++) {
+            ql[k] = qp[k] == HISTORY ? "Istoric" : NAV[qp[k]];
+            qi[k] = NAV_ICON[qp[k]];
+        }
         float qw = (w - 3 * 8) / 4f;
         for (int i = 0; i < 4; i++) {
             final int target = qp[i];
             float qx = x + i * (qw + 8);
             boolean hv = FUi.card(g, "bq" + i, qx, qy + 6, qw, 34, true, mx, my);
-            FUi.icon(g, qi[i], qx + 18, qy + 23, 12f, hv ? ORANGE : FTheme.MUTED);
+            FUi.icon(g, qi[i], qx + 18, qy + 23, 12f, hv ? acc : FTheme.MUTED);
             tx(g, clip(ql[i], qw - 40, 7.6f, true), qx + 32, qy + 26.6f, 7.6f, FTheme.TEXT);
             hit((int) qx, (int) (qy + 6), (int) qw, 34, () -> go(target));
         }
@@ -368,7 +390,7 @@ public final class FlowBankScreen extends FScreen {
 
     private void iconBtnText(GuiGraphics g, String s, float x, float y, int mx, int my, Runnable r) {
         boolean hv = inr(mx, my, x - 4, y, 58, 14);
-        tx(g, s, x, y + 9, 7f, hv ? ORANGE : FTheme.MUTED);
+        tx(g, s, x, y + 9, 7f, hv ? acc : FTheme.MUTED);
         hit((int) x - 4, (int) y, 58, 14, r);
     }
 
@@ -396,8 +418,8 @@ public final class FlowBankScreen extends FScreen {
         Gfx.rrect(g, x, y, w, h, 8f, FTheme.LINE);
         Gfx.rrect(g, x + 1, y + 1, w - 2, h - 2, 7f, body);
         // banda portocalie in partea de sus, plata
-        Gfx.rrect(g, x + 1, y + 1, w - 2, 6, 7f, blocked ? FTheme.DANGER : ORANGE);
-        Gfx.rrect(g, x + 1, y + 4, w - 2, 3, 0f, blocked ? FTheme.DANGER : ORANGE);
+        Gfx.rrect(g, x + 1, y + 1, w - 2, 6, 7f, blocked ? FTheme.DANGER : acc);
+        Gfx.rrect(g, x + 1, y + 4, w - 2, 3, 0f, blocked ? FTheme.DANGER : acc);
         tx(g, "FLOWCITY BANK", x + 14, y + 26, 8f, FTheme.TEXT);
         // cip
         Gfx.rrect(g, x + 14, y + 36, 26, 19, 4f, 0xFFB8903A);
@@ -445,7 +467,7 @@ public final class FlowBankScreen extends FScreen {
                 }));
             FUi.message(g, FUi.MSG_INFO, "Dacă ți-ai pierdut cardul, blochează-l până îl găsești.", x + 212, by - 1, w - 212);
         }
-        if (pending()) FUi.loading(g, x + 220, by + 15, (System.currentTimeMillis() % 2000) / 1000f, ORANGE);
+        if (pending()) FUi.loading(g, x + 220, by + 15, (System.currentTimeMillis() % 2000) / 1000f, acc);
     }
 
     private void row(GuiGraphics g, String k, String v, float x, float y, float w) {
@@ -884,7 +906,7 @@ public final class FlowBankScreen extends FScreen {
         FTheme.panel(g, rx, y0, lw, ch, 6f, FTheme.BG2, FTheme.LINE);
         FTheme.caption(g, "ECONOMII", rx + 14, y0 + 20, FTheme.FAINT);
         tx(g, lei(savings), rx + 14, y0 + 46, 16f, FTheme.TEXT);
-        t(g, "dobândă " + rate + "% / zi", rx + 14, y0 + 60, 7f, ORANGE);
+        t(g, "dobândă " + rate + "% / zi", rx + 14, y0 + 60, 7f, acc);
         float qw2 = (lw - 28 - 16) / 3f;
         FTheme.caption(g, "PUNE LA ECONOMII", rx + 14, y0 + 90, FTheme.FAINT);
         qbtn(g, "si1", "1.000", rx + 14, y0 + 96, qw2, bank >= 1, mx, my, () -> BankClient.saveIn(1000, false));
@@ -1019,7 +1041,7 @@ public final class FlowBankScreen extends FScreen {
         long dt = now - shakeAt;
         float sh = dt < 420 ? (float) Math.sin(dt * 0.07) * 9f * (1f - dt / 420f) : 0f;
         FTheme.panel(g, px, py, pw, ph, 10f, FTheme.BG2, FTheme.LINE);
-        Gfx.rrect(g, px + 18, py, pw - 36, 2, 1, ORANGE);
+        Gfx.rrect(g, px + 18, py, pw - 36, 2, 1, acc);
         String title = pinMode == 2 ? "PIN nou" : pinMode == 3 ? "Confirmă PIN-ul" : "Introdu PIN-ul";
         String sub = pinMode == 2 ? "Alege 4 cifre (nu 1234 sau 0000)" : pinMode == 3 ? "Scrie din nou aceleași 4 cifre" : "Cardul tău e protejat";
         tc(g, title, W / 2f, py + 30, 10f, FTheme.TEXT);
@@ -1028,7 +1050,7 @@ public final class FlowBankScreen extends FScreen {
             float dx = W / 2f - 33 + i * 22 + sh;
             boolean on = i < pinBuf.length();
             Gfx.disc(g, dx, py + 72, 6.5f, FTheme.LINE);
-            if (on) Gfx.disc(g, dx, py + 72, 5.2f, ORANGE);
+            if (on) Gfx.disc(g, dx, py + 72, 5.2f, acc);
             else Gfx.disc(g, dx, py + 72, 4.2f, FTheme.BG2);
         }
         long left = lockEnd - now;
@@ -1053,7 +1075,7 @@ public final class FlowBankScreen extends FScreen {
             boolean hov = enabled && mx >= kx && mx < kx + kw && my >= ky && my < ky + kh;
             float ht = FUi.hot("pk" + k, hov);
             int fill = FTheme.mix(FTheme.PANEL, FTheme.PANEL_HI, ht);
-            Gfx.rrect(g, kx, ky, kw, kh, 7f, FTheme.mix(FTheme.LINE, ORANGE, ht * 0.7f));
+            Gfx.rrect(g, kx, ky, kw, kh, 7f, FTheme.mix(FTheme.LINE, acc, ht * 0.7f));
             Gfx.rrect(g, kx + 1, ky + 1, kw - 2, kh - 2, 6f, fill);
             String lab = k.equals("C") ? "Șterge" : k.equals("<") ? "←" : k;
             tc(g, lab, kx + kw / 2f, ky + kh / 2f + 4f, k.length() == 1 && Character.isDigit(k.charAt(0)) ? 12f : 7.4f, enabled ? FTheme.TEXT : FTheme.FAINT);
@@ -1106,7 +1128,7 @@ public final class FlowBankScreen extends FScreen {
         if (procState == 1) {
             float rot = (now % 1100) / 1100f * 360f;
             Gfx.ring(g, ix, iy, 15f, 17f, FTheme.fade(FTheme.LINE, a), FTheme.fade(FTheme.LINE, a));
-            Gfx.sector(g, ix, iy, 15f, 17f, rot, rot + 100f, FTheme.fade(ORANGE, a), FTheme.fade(ORANGE, a));
+            Gfx.sector(g, ix, iy, 15f, 17f, rot, rot + 100f, FTheme.fade(acc, a), FTheme.fade(acc, a));
             tc(g, "Se procesează…", ix, cy + 82, 8f, FTheme.fade(FTheme.TEXT, a));
         } else {
             boolean ok = procState == 2;
