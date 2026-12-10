@@ -32,11 +32,3 @@ Fiecare vehicul = un `.json` de proprietăți + un model generat + (opțional) r
 ## Duba S.A.S. (`flowcityvehicles:sasvan`)
 Furgon de intervenție după planșa de referință (6 vederi): caroserie întunecată, geamuri laterale, dungă albastră, text **S.A.S** pe uși/capotă/spate, stemă mică (originală), girofar pe plafon + lumini albastre în grilă (alternante la claxon), faruri când e condus, 6 locuri, 4 roți. Model generat de `tools/gen_sasvan.py` (grilă generică, **fără emblema de marcă** din poză). Test: `/summon flowcityvehicles:sasvan`. Nimic testat în joc: pozițiile locurilor/roților sunt estimate după Logan PD și pot cere ajustări.
 
-## Pachetul "flowcity-vehicles" (5 vehicule terestre)
-Modele Blockbench primite de la proprietar (`addon-vehicles/blockbench/*.bbmodel`), importate cu `python3 tools/import_flowcity_pack.py <pachet>`:
-`flowcityvehicles:ambulance`, `police_car`, `taxi`, `city_sedan` (vopsibil, tintindex 0), `fire_truck`. Entitate generica `CityVehicleEntity` + `CityVehicleRenderer` (caroserie dintr-un singur model).
-- Proprietatile din pachet erau in schema veche (`general/axles/position`) si au fost rescrise in schema portului (`seats/wheels/extended`); pozitiile rotilor si locurilor vin din elementele modelului (`front_axle`/`rear_axle`, scaunele, bancheta).
-- Rotatii invalide corectate (vanilla accepta doar 0/±22.5/±45): ambulanta `hood_top` -10 -> 0, politie `a_pillar_*` -28 -> -22.5.
-- Scara corpului (`position.body.scale` 1.3 din schema veche) NU se aplica: modelele se randeaza la marimea din fisier.
-- Elicopterul din pachet a fost scos din repo (cere clase de elicopter ale modului `vehicle`, neverificabile); ramane doar in arhiva originala a proprietarului.
-- Neverificat in joc: valorile de putere/rezervor, inaltimea rotilor (y=3.5/4.5), pozitia locurilor si a mufei de combustibil/contact sunt estimari.

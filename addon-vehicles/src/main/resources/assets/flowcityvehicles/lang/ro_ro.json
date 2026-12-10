@@ -1,9 +1,4 @@
 {
   "entity.flowcityvehicles.loganpd": "Logan PD",
-  "entity.flowcityvehicles.sasvan": "Duba S.A.S.",
-  "entity.flowcityvehicles.ambulance": "Ambulanță SMURD",
-  "entity.flowcityvehicles.police_car": "Mașină de poliție",
-  "entity.flowcityvehicles.taxi": "Taxi",
-  "entity.flowcityvehicles.city_sedan": "Sedan civil",
-  "entity.flowcityvehicles.fire_truck": "Autospecială pompieri"
+  "entity.flowcityvehicles.sasvan": "Duba S.A.S."
 }
