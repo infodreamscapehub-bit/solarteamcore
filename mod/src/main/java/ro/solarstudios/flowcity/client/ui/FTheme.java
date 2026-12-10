@@ -79,11 +79,13 @@ public final class FTheme {
 
     /** Interpolare cadru-cu-cadru spre o tinta; speed ~ 1/durata (12 = ~160ms). */
     public static float to(float cur, float target, float dt, float speed) {
-        return cur + (target - cur) * Math.min(1f, dt * speed);
+        if (Motion.off()) return target;
+        return cur + (target - cur) * Math.min(1f, dt * speed * Motion.mul());
     }
 
     /** Ease-out cubic, pentru intrari scurte. */
     public static float ease(float t) {
+        if (Motion.still()) return 1f;
         t = Math.max(0f, Math.min(1f, t));
         float u = 1f - t;
         return 1f - u * u * u;
@@ -91,6 +93,7 @@ public final class FTheme {
 
     /** Ease-out elastic scurt (pastila care se extinde). */
     public static float easeBack(float t) {
+        if (Motion.still()) return 1f;
         t = Math.max(0f, Math.min(1f, t));
         float u = t - 1f;
         return 1f + u * u * (2.2f * u + 1.2f);

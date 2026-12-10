@@ -116,6 +116,12 @@ public abstract class FScreen extends FlowScreen {
 
     private final Map<String, Integer> maxLen = new HashMap<>();
 
+    /** Da focus unui camp de text (apelat din zona de click a campului). */
+    protected void focusField(String id, int max) {
+        focusId = id;
+        maxLen.put(id, max);
+    }
+
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (focusId != null) {
@@ -310,7 +316,7 @@ public abstract class FScreen extends FlowScreen {
     /** Deseneaza fereastra de confirmare (daca e deschisa) si inregistreaza zonele ei; se apeleaza ultima in cadru. */
     protected void drawModal(GuiGraphics g, String title, String text, String ok, String cancel, boolean danger, int mx, int my) {
         if (!modalOpen) return;
-        modalT = Math.min(1f, modalT + 0.12f);
+        modalT = Motion.still() ? 1f : Math.min(1f, modalT + 0.12f);
         hit(0, 0, pw, ph, () -> {});
         FUi.modal(g, "fs-modal", title, text, ok, cancel, danger, 0, 0, pw, ph, modalT, mx, my);
         float[] a = FUi.modalSecondary();

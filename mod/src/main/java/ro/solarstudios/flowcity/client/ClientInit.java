@@ -18,6 +18,8 @@ public final class ClientInit {
 
     public static KeyMapping openAdmin;
     public static KeyMapping hudEdit;
+    public static KeyMapping openSettings;
+    public static KeyMapping openProfile;
     private static int helloTicks = -1;
     private static int helloTries;
 
@@ -87,6 +89,10 @@ public final class ClientInit {
         event.register(openAdmin);
         hudEdit = new KeyMapping("key.flowcity.hudedit", GLFW.GLFW_KEY_F8, "key.categories.flowcity");
         event.register(hudEdit);
+        openSettings = new KeyMapping("key.flowcity.settings", GLFW.GLFW_KEY_F7, "key.categories.flowcity");
+        event.register(openSettings);
+        openProfile = new KeyMapping("key.flowcity.profile", GLFW.GLFW_KEY_O, "key.categories.flowcity");
+        event.register(openProfile);
         ro.solarstudios.flowcity.mdt.MdtClient.registerKeys(event);
         ro.solarstudios.flowcity.phone.PhoneClient.registerKeys(event);
         ro.solarstudios.flowcity.gps.GpsClient.registerKeys(event);
@@ -184,6 +190,12 @@ public final class ClientInit {
                 while (hudEdit.consumeClick()) {
                     if (mc.screen == null) mc.setScreen(new ro.solarstudios.flowcity.client.ui.HudEditorScreen());
                 }
+            }
+            while (openSettings != null && openSettings.consumeClick()) {
+                if (mc.screen == null) mc.setScreen(new ro.solarstudios.flowcity.client.ui.FlowSettingsScreen());
+            }
+            while (openProfile != null && openProfile.consumeClick()) {
+                if (mc.screen == null) mc.setScreen(new ro.solarstudios.flowcity.client.ui.ProfileScreen());
             }
             long pending = ClientBridge.pendingOpenAt;
             if (pending > 0 && System.currentTimeMillis() - pending > 3000) {
