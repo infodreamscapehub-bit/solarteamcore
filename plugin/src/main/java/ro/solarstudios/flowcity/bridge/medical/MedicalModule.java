@@ -847,6 +847,11 @@ public final class MedicalModule extends JsonModule {
 
     // ------------------------------------------------------------------ SMURD: apeluri, unitati, dispatch
 
+    /** Apel SMURD facut de {@code caller} pentru un om aflat langa el (meniul de interactiune); aceleasi verificari ca la apelul normal. */
+    public void callFor(Player caller, Player patient) {
+        call(caller, "Persoana ranita: " + patient.getName(), 0, "general");
+    }
+
     private void call(Player p, String raw, int priority, String rawKind) {
         if (!p.hasPermission(P_USE)) {
             note(p, false, "Nu ai permisiunea.");

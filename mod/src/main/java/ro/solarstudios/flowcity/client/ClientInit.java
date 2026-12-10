@@ -59,6 +59,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.pay.PayClient.register();
         ro.solarstudios.flowcity.shop.ShopClient.register();
         ro.solarstudios.flowcity.fines.FinesClient.register();
+        ro.solarstudios.flowcity.interact.InteractClient.register();
         ro.solarstudios.flowcity.bank.BankClient.register();
         ro.solarstudios.flowcity.fpay.FlowPayClient.register();
         ro.solarstudios.flowcity.houses.HousesClient.register();
@@ -103,6 +104,7 @@ public final class ClientInit {
         ro.solarstudios.flowcity.announce.AnnounceClient.registerKeys(event);
         ro.solarstudios.flowcity.battlepass.BattlepassClient.registerKeys(event);
         ro.solarstudios.flowcity.notify.NotifyKeys.register(event);
+        ro.solarstudios.flowcity.interact.InteractClient.registerKeys(event);
     }
 
     private static boolean openHudEditor;

@@ -41,6 +41,14 @@ public final class MedicalHandlers {
     private MedicalHandlers() {}
 
     static DownedRegistry reg;
+
+    /** Starea de "doborat" a unui jucator (BLEEDING / STABLE / ARREST), sau "" daca nu e la pamant. Folosit de meniul de interactiune. */
+    public static String downedState(UUID u) {
+        DownedRegistry r = reg;
+        if (r == null || !r.isDown(u)) return "";
+        DownedRegistry.State s = r.state(u);
+        return s == null ? "" : s.name();
+    }
     static DownedSystem sys;
 
     static void init(FlowCityItemActions fx) {

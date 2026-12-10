@@ -4,5 +4,8 @@
   "key.flowcity.notify.dismiss": "Notification: dismiss",
   "key.flowcity.admin": "Deschide FAdmin",
   "key.flowcity.radio": "Open radio (stations)",
-  "key.categories.flowcity": "FlowCity"
+  "key.categories.flowcity": "FlowCity",
+  "key.flowcity.interact.open": "Interact with player",
+  "key.flowcity.interact.accept": "Interaction: accept request",
+  "key.flowcity.interact.decline": "Interaction: decline request"
 }

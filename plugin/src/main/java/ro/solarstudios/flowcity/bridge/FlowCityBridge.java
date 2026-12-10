@@ -57,6 +57,7 @@ public final class FlowCityBridge extends JavaPlugin {
             cmd.setTabCompleter(handler);
         }
         Modules.register(this, new ro.solarstudios.flowcity.bridge.core.IdsModule());
+        Modules.register(this, new ro.solarstudios.flowcity.bridge.interact.InteractModule());
         notify = new ro.solarstudios.flowcity.bridge.notify.NotifyModule();
         Modules.register(this, notify);
         Modules.register(this, new ro.solarstudios.flowcity.bridge.news.NewsModule());

@@ -7,7 +7,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 
-/** Tastele notificarilor: N = Centrul de notificari, H = actiunea notificarii de pe ecran, G = inchide notificarea. */
+/** Tastele notificarilor: N = Centrul de notificari, H = actiunea notificarii de pe ecran, J = inchide notificarea (implicit; G e interactiunea cu jucatori). */
 public final class NotifyKeys {
     private NotifyKeys() {}
 
@@ -18,7 +18,7 @@ public final class NotifyKeys {
     public static void register(RegisterKeyMappingsEvent e) {
         center = new KeyMapping("key.flowcity.notify.center", GLFW.GLFW_KEY_N, "key.categories.flowcity");
         action = new KeyMapping("key.flowcity.notify.action", GLFW.GLFW_KEY_H, "key.categories.flowcity");
-        dismiss = new KeyMapping("key.flowcity.notify.dismiss", GLFW.GLFW_KEY_G, "key.categories.flowcity");
+        dismiss = new KeyMapping("key.flowcity.notify.dismiss", GLFW.GLFW_KEY_J, "key.categories.flowcity");
         e.register(center);
         e.register(action);
         e.register(dismiss);

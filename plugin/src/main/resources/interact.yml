@@ -1,0 +1,81 @@
+# Meniul de interactiune dintre jucatori (tasta G in mod). Totul se valideaza pe server.
+# Reincarca cu restart; fisierul existent nu se suprascrie (sterge-l ca sa primesti unul nou).
+
+range: 6.0            # raza maxima la care se deschide meniul / se detecteaza jucatorul
+act-range: 4.5        # raza maxima pentru executarea unei actiuni
+text-max: 160         # lungimea maxima a mesajelor / motivelor
+request-seconds: 30   # cat timp poate fi acceptata o cerere (schimb, grup, buletin, urmarire, perchezitie)
+greet-radius: 10.0
+blocked-items: [catuse, bodycam]   # id-uri de iteme FlowCity care nu pot fi date / schimbate intre jucatori
+
+cooldown:
+  message-seconds: 3
+  greet-seconds: 4
+  help-seconds: 20
+
+group:
+  max-size: 5
+
+follow:
+  seconds: 120
+  max-distance: 120.0
+
+# Cine are rolul: oricare dintre permisiuni SAU jobul FlowCity Jobs curent (in tura).
+# Fondator = nivelul Owner din FAdmin (sau permisiunea flowcity.interact.founder). Staff = orice nivel FAdmin.
+roles:
+  police:
+    label: "Poliție"
+    permissions: [flowcity.politie.officer]
+    jobs: [police]
+  ems:
+    label: "EMS / SMURD"
+    permissions: [flowcity.ems.officer]
+    jobs: [doctor]
+  fire:
+    label: "Pompieri"
+    permissions: [flowcity.fire.officer]
+    jobs: [firefighter]
+  security:
+    label: "Security"
+    permissions: [flowcity.security]
+    jobs: []
+  mechanic:
+    label: "Mecanici"
+    permissions: [flowcity.mechanic]
+    jobs: [mechanic]
+  civil:
+    label: "Civil"
+
+# Eticheta gradului dupa grupul principal LuckPerms (grupul necunoscut se afiseaza cu prima litera mare).
+ranks:
+  default: "Cetățean"
+  owner: "Fondator"
+  coowner: "Co-fondator"
+  manager: "Manager"
+  headadmin: "Head Admin"
+  admin: "Administrator"
+  moderator: "Moderator"
+  helper: "Helper"
+  trialhelper: "Trial Helper"
+  politist: "Polițist"
+  ofiter: "Ofițer"
+  detectiv: "Detectiv"
+  agentrutier: "Agent rutier"
+  comisar: "Comisar"
+  sefpolitie: "Șef Poliție"
+  jandarm: "Jandarm"
+  medic: "Medic"
+  paramedic: "Paramedic"
+  doctor: "Doctor"
+  sefspital: "Șef Spital"
+  pompier: "Pompier"
+  pompiersenior: "Pompier Senior"
+  sefpompieri: "Șef Pompieri"
+  primar: "Primar"
+
+# Per actiune (optional): enabled: false o ascunde; permission: cere in plus un nod.
+actions:
+  report:
+    enabled: true
+  admin_bring:
+    permission: ""

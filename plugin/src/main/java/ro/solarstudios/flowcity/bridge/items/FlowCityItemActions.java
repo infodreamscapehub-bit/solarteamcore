@@ -95,7 +95,7 @@ public final class FlowCityItemActions implements Listener {
         }
 
         public boolean sneaking() {
-            return player.isSneaking();
+            return forcedSneak || player.isSneaking();
         }
 
         public ConfigurationSection sec() {
@@ -216,6 +216,24 @@ public final class FlowCityItemActions implements Listener {
             this.panel = panel;
             this.handler = handler;
             this.serial = serial;
+        }
+    }
+
+    /** Setat doar in timpul {@link #useHeldOnPlayer}: simuleaza Shift (ex. escortarea cu catuse) fara sa atingem jucatorul. */
+    private boolean forcedSneak;
+
+    /**
+     * Folosirea itemului din mana lui {@code actor} pe {@code target}, exact ca la click dreapta (serial, permisiune/job, pauza,
+     * activitate cu durata). Folosit de meniul de interactiune ca sa nu duplicam logica catuselor / trusei medicale.
+     */
+    public boolean useHeldOnPlayer(Player actor, Player target, boolean sneak) {
+        ItemStack it = actor.getInventory().getItemInMainHand();
+        if (it == null || it.getType() == Material.AIR) return false;
+        forcedSneak = sneak;
+        try {
+            return dispatch(actor, it, null, target, true);
+        } finally {
+            forcedSneak = false;
         }
     }
 

@@ -14,7 +14,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
  * permisiunile si grupurile unui jucator si le (de)atribuie prin UserManager/NodeMap, deci LuckPerms isi pastreaza propria validare si
  * salvare; nimic nu trece pe langa el.
  */
-final class LpApi {
+public final class LpApi {
     private static final String LP = "net.luckperms.api.LuckPerms";
     private static final String NODE = "net.luckperms.api.node.Node";
     private static final String USER = "net.luckperms.api.model.user.User";
@@ -174,6 +174,10 @@ final class LpApi {
     }
 
     /** Numele grupului principal (afisat in tabelul de jucatori), din cache pentru cei online; null daca lipseste. */
+    public static String primaryGroup(UUID u) {
+        return primary(u);
+    }
+
     static String primary(UUID u) {
         if (!available()) return null;
         try {
