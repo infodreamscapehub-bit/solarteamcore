@@ -35,7 +35,7 @@ public final class AdsClient extends JsonClientModule {
             AdsState.extendAllowed = bool(d, "extendAllowed", true);
             AdsState.isMod = bool(d, "isMod", false);
             AdsState.phone = str(d, "phone", "");
-            AdsState.requireSim = bool(d, "requireSim", true);
+            AdsState.requireSim = bool(d, "requireSim", false);
             AdsState.defaultDuration = integer(d, "defaultDuration", 24);
             AdsState.editAllowed = bool(d, "editAllowed", true);
             AdsState.feeEdit = dbl(d, "feeEdit");

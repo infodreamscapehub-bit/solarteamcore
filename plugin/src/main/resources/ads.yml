@@ -72,7 +72,7 @@ limits:
   max-active-per-player: 3     # anunturi active + in asteptare per jucator
 
 # Anti-abuz
-require-sim: true              # numarul din anunt = cartela SIM activa a autorului (nu se poate pune alt numar)
+require-sim: false             # nefolosit: CNN nu mai cere cartela SIM (daca autorul are una activa, numarul ei se ataseaza anuntului)
 duplicate-hours: 24            # acelasi anunt (aceeasi categorie/titlu/descriere) nu se poate republica atata timp
 block-links: true              # fara linkuri / invitatii Discord
 blocked-words: []              # cuvinte interzise (fara diacritice, nu conteaza literele mari)

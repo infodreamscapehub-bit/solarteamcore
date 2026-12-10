@@ -85,7 +85,7 @@ public final class AdsState {
     public static boolean extendAllowed = true;
     public static boolean isMod;
     public static String phone = "";
-    public static boolean requireSim = true;
+    public static boolean requireSim = false;
 
     public static String lastMsg = "";
     public static boolean lastOk;

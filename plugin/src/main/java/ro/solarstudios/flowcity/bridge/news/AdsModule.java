@@ -497,7 +497,7 @@ public final class AdsModule extends JsonModule {
         SimStore sims = SimStore.get();
         SimStore.Sim sim = sims == null ? null : sims.activeOf(u);
         o.addProperty("phone", sim == null ? "" : NumberLogic.phoneDisplay(sim.number));
-        o.addProperty("requireSim", cfg.getBoolean("require-sim", true));
+        o.addProperty("requireSim", false);
         o.addProperty("defaultDuration", cfg.getInt("default-duration-hours", 24));
         o.addProperty("editAllowed", cfg.getBoolean("edit.enabled", true));
         o.addProperty("feeEdit", Math.max(0, cfg.getDouble("edit.fee", 0)));
@@ -569,16 +569,11 @@ public final class AdsModule extends JsonModule {
             res(p, false, "Publicarea ta este suspendata inca " + fmt(susp) + ". " + suspendReason.getOrDefault(u, ""));
             return;
         }
+        // CNN nu mai cere cartela SIM; daca jucatorul are una activa, numarul ei se ataseaza anuntului ca date de contact
         String phone = "";
-        if (cfg.getBoolean("require-sim", true)) {
-            SimStore sims = SimStore.get();
-            SimStore.Sim sim = sims == null ? null : sims.activeOf(u);
-            if (sim == null) {
-                res(p, false, "Ai nevoie de o cartela SIM activa in telefon: numarul tau apare in anunt.");
-                return;
-            }
-            phone = sim.number;
-        }
+        SimStore sims = SimStore.get();
+        SimStore.Sim sim = sims == null ? null : sims.activeOf(u);
+        if (sim != null) phone = sim.number;
         String cat = str(j, "cat", "").toLowerCase(Locale.ROOT);
         if (!categories().containsKey(cat)) {
             res(p, false, "Categorie invalida.");

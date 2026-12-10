@@ -822,7 +822,6 @@ public final class AdsScreen extends FlowScreen {
         if (!AdsState.enabled) return "Anunturile sunt dezactivate.";
         long susp = Math.max(0, AdsState.suspendedMs - since());
         if (susp > 0) return "Publicarea ta e suspendata inca " + left(susp) + ".";
-        if (AdsState.requireSim && AdsState.phone.isEmpty() && editId < 0) return "Ai nevoie de o cartela SIM activa in telefon.";
         if (cCat.isEmpty()) return "Alege o categorie.";
         String t = titleField.getValue().trim();
         if (t.length() < AdsState.titleMin) return "Titlul e prea scurt (minim " + AdsState.titleMin + ").";
@@ -886,9 +885,11 @@ public final class AdsScreen extends FlowScreen {
             drawField(ms, priceField, x, y + 8, 120, 17, mx, my);
             y += 30;
         }
-        t(ms, "TELEFON (DIN SIM)", x, y, 6f, FAINT, 0, true);
-        t(ms, AdsState.phone.isEmpty() ? "FARA SIM ACTIV" : AdsState.phone, x, y + 10, 8f, AdsState.phone.isEmpty() ? BAD : TXT, 0, true);
-        y += 26;
+        if (!AdsState.phone.isEmpty()) {
+            t(ms, "TELEFON DE CONTACT", x, y, 6f, FAINT, 0, true);
+            t(ms, AdsState.phone, x, y + 10, 8f, TXT, 0, true);
+            y += 26;
+        }
         if (!editing) {
             t(ms, "TIPUL ANUNȚULUI", x, y, 6f, FAINT, 0, true);
             y += 10;
