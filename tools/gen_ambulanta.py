@@ -91,7 +91,7 @@ E += [cube([0, 19, 26.4], [16, 28, 27.4], "glass", ["north", "south", "up"], {"a
 for (z0, z1) in [(13.0, 21.5), (1.0, 9.5), (-11.0, -1.5)]:
     E += [cube([X0 - 0.05, 20, z0], [X0 + 0.2, 26, z1], "glass", ["west"]), cube([X1 - 0.2, 20, z0], [X1 + 0.05, 26, z1], "glass", ["east"])]
 # dunga rosie pe ambele parti
-E += [cube([X0 - 0.06, 14.4, -18], [X0 + 0.1, 15.4, 22], "stripe", ["west"]), cube([X1 - 0.1, 14.4, -18], [X1 + 0.06, 15.4, 22], "stripe", ["east"])]
+E += [cube([X0 - 0.06, 13.4, -18], [X0 + 0.1, 15.4, 22], "stripe", ["west"]), cube([X1 - 0.1, 13.4, -18], [X1 + 0.06, 15.4, 22], "stripe", ["east"])]
 # text SMURD pe usi (stanga = east, dreapta = west, ca la Logan PD) + stema
 E += [cube([X0 - 0.07, 16, -5], [X0 + 0.1, 20, 8], "body", ["west"], uv={"west": TEXT_W})]
 E += [cube([X1 - 0.1, 16, -5], [X1 + 0.07, 20, 8], "body", ["east"], uv={"east": TEXT_E})]
@@ -112,11 +112,9 @@ E += [cube([5.5, 5, -20.1], [10.5, 7, -20], "plate", ["north"])]
 E += [cube([5.5, 5, 36.0], [10.5, 7, 36.1], "plate", ["south"])]
 # oglinzi
 E += [cube([X0 - 2.2, 19, 19.5], [X0 - 0.2, 23, 21.2], "dark"), cube([X1 + 0.2, 19, 19.5], [X1 + 2.2, 23, 21.2], "dark")]
-# bara girofar fata + portbagaj de plafon
-E += [cube([2, 28, 14], [14, 29, 19], "coal")]
-for z in (-14, -8, -2, 4, 10):
-    E += [cube([1, 28, z], [15, 28.8, z + 0.8], "coal")]
-E += [cube([1, 28, -14], [1.8, 28.8, 10.8], "coal"), cube([14.2, 28, -14], [15, 28.8, 10.8], "coal")]
+# bara de girofar pe plafon (lentilele albastre vin din lights_a / lights_b)
+E += [cube([2, 28, 12], [14, 29, 20], "dark")]
+E += [cube([1.2, 28, 11.2], [14.8, 28.6, 20.8], "coal")]
 save("body", E)
 
 # lentile girofar (A = stanga aprins / dreapta stins, B = invers) + lumini albastre in grila, emisive la randare
