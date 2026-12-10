@@ -28,7 +28,7 @@ public class SemaforBlock extends PropBlock {
 
     public SemaforBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).noOcclusion().lightLevel(s -> 4),
-            new double[]{4.5, 0, 4.8, 11.5, 16, 10.2}, false);
+            new double[]{4.5, 0, 4.8, 11.5, 16, 10.2}, null);
         registerDefaultState(defaultBlockState().setValue(SIGNAL, Signal.RED));
     }
 

@@ -183,6 +183,17 @@ MEDSHAPES={'defibrilator_masa':[1,0,4,15,9,12],'targa_ambulanta':[3,0,1,13,8.4,1
  'scaun_rotile':[0.8,0,0.4,15.2,15.5,14.6],'lampa_operatie':[2.6,0,0.1,13.4,14,12],'birou_medic':[0,0,2,16,16,14],'cantar_medical':[3,0,3,13,15,13],
  'vitrina_medicamente':[1,0,3,15,16,13],'raft_analize':[1,0,4.5,15,16,11.5]}
 for n,els in med.items(): write_model(n,els,(30,225,0,.5)); state_simple(n); item(n); loot(n)
+# lampa de operatie comutabila: model aprins (cu panou luminos) + model stins; blockstate cu facing + lit
+def lamp(on):
+    return [B([4,0,6],[12,1,12],'steel'),B([7.4,1,8.4],[8.6,10.5,9.6],'chrome'),B([7.4,10,4],[8.6,11,9.6],'chrome'),
+      B([3,11,0.5],[13,13.2,7.5],'white'),B([2.6,11.2,0.1],[13.4,12,7.9],'chrome'),
+      B([4,10.7,1.5],[12,11,6.5],'cream' if on else 'slate',glow=('all',) if on else ()),B([5.5,13.2,3],[10.5,13.8,5],'steel')]
+write_model('lampa_operatie',lamp(True),(30,225,0,.5)); write_model('lampa_operatie_off',lamp(False),(30,225,0,.5))
+lv={}
+for d,y in (('north',0),('east',90),('south',180),('west',270)):
+    for lit,mod in (('true','lampa_operatie'),('false','lampa_operatie_off')):
+        lv[f'facing={d},lit={lit}']={'model':f'flowcitycore:block/{mod}',**({'y':y} if y else {})}
+json.dump({'variants':lv},open(A+'/blockstates/lampa_operatie.json','w'),indent=1)
 json.dump(MEDSHAPES,open('/tmp/medshapes.json','w'))
 names={'flowpay_terminal':'Terminal FlowPay','semafor':'Semafor','con_trafic':'Con de trafic','bariera_drum':'Barieră rutieră','pompa_benzina':'Pompă de benzină',
  'defibrilator_masa':'Defibrilator de masă','targa_ambulanta':'Targă de ambulanță','monitor_puls':'Monitor de puls','stativ_perfuzie':'Stativ cu perfuzie','scaun_rotile':'Scaun cu rotile',

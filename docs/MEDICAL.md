@@ -17,10 +17,17 @@ Deschidere: `/spital` (alias `/medical`, `/donare`), sau FAdmin -> "Spital (medi
 - Date persistente, starea e trimisa de server dupa fiecare operatie.
 
 ## Neimplementat (etape urmatoare)
-Obiecte 3D de echipament medical, tableta (MDT medical, radio PlasmoVoice), animatie de donare in lume, panou admin pentru recompense per centru in GUI (acum prin medical.yml / camp per centru in DB).
+Tableta (MDT medical, radio PlasmoVoice), animatie de donare in lume, panou admin pentru recompense per centru in GUI (acum prin medical.yml / camp per centru in DB).
 
 ## Teste
 `MedicalRulesTest` (reguli pure). Nu a fost testat in joc.
 
 ## Obiecte 3D (blocuri cu model JSON)
 `donare_scaun` (fila DONARE), `pat_spital` (PROGRAMARI), `dulap_farmacie` (FARMACIE), `punct_smurd` (URGENTA). Click dreapta deschide ecranul Spital pe fila potrivita; se obtin cu `/give` sau din tab-ul creativ. Se aseaza orientate dupa jucator. Donarea in sine ramane conditionata de apropierea de un centru (raza configurata de admin), nu de bloc.
+
+## Obiecte 3D de echipament (props, `tools/gen_props.py`)
+Click dreapta deschide ecranul Spital pe fila potrivita (daca jucatorul nu are permisiunea pentru fila, se deschide prima fila disponibila):
+`defibrilator_masa` -> URGENTA, `targa_ambulanta` -> SMURD (staff), `monitor_puls` -> PACIENTI (staff), `birou_medic` -> PACIENTI (staff), `raft_analize` -> CENTRU (staff),
+`stativ_perfuzie` -> DONARE, `scaun_rotile` -> PROGRAMARI, `cantar_medical` -> PROGRAMARI, `vitrina_medicamente` -> FARMACIE.
+`lampa_operatie`: click dreapta o aprinde/stinge (lumina 14, model cu panou luminos / stins), porneste aprinsa.
+Nu am facut: pacient asezat pe targa / scaun cu rotile, defibrilare reala (resuscitare), perfuzie care vindeca - necesita logica de server si entitati, neverificabile aici.

@@ -23,16 +23,16 @@ import net.minecraftforge.fml.DistExecutor;
 /** Prop 3D de oras (model JSON): orientat dupa jucator, cu forma rotita dupa directie si, optional, o actiune la click. */
 public class PropBlock extends HorizontalDirectionalBlock {
     private final VoxelShape[] shapes = new VoxelShape[4];
-    private final boolean opensFlowPay;
+    private final String action;
 
     /** @param box x1,y1,z1,x2,y2,z2 in pixeli (16 = un bloc), pentru directia NORTH; celelalte se rotesc. */
-    public PropBlock(double[] box, int light, boolean opensFlowPay) {
-        this(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).noOcclusion().lightLevel(s -> light), box, opensFlowPay);
+    public PropBlock(double[] box, int light, String action) {
+        this(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).noOcclusion().lightLevel(s -> light), box, action);
     }
 
-    protected PropBlock(BlockBehaviour.Properties props, double[] box, boolean opensFlowPay) {
+    protected PropBlock(BlockBehaviour.Properties props, double[] box, String action) {
         super(props);
-        this.opensFlowPay = opensFlowPay;
+        this.action = action;
         double x1 = box[0], z1 = box[2], x2 = box[3], z2 = box[5];
         for (int k = 0; k < 4; k++) {
             shapes[k] = Block.box(x1, box[1], z1, x2, box[4], z2);
@@ -66,8 +66,12 @@ public class PropBlock extends HorizontalDirectionalBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!opensFlowPay) return InteractionResult.PASS;
-        if (world.isClientSide) DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ro.solarstudios.flowcity.client.ClientHooks::openFlowPay);
+        if (action == null) return InteractionResult.PASS;
+        if (world.isClientSide) {
+            final String a = action;
+            if (a.equals("flowpay")) DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ro.solarstudios.flowcity.client.ClientHooks::openFlowPay);
+            else if (a.startsWith("med:")) DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ro.solarstudios.flowcity.medical.MedicalClient.openTab(a.substring(4)));
+        }
         return InteractionResult.sidedSuccess(world.isClientSide);
     }
 }
