@@ -24,7 +24,8 @@ import ro.solarstudios.flowcity.module.JsonClientModule;
 public final class HypeHud {
     private static final int W = 236;
     private static final int W2 = 232;
-    private static final int W3 = 214;
+    private static final int W3 = 224;
+    private static final int H3 = 96;
     private static final int ORANGE = 0xFFFF9A3C;
     private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm");
     private static final ResourceLocation LOGO = new ResourceLocation("flowcitycore", "textures/gui/logo.png");
@@ -70,6 +71,7 @@ public final class HypeHud {
     private String cOnline = "0";
     private String cId = "-";
     private String cIdHash = "";
+    private String cIdFlw = "";
     private String cHours = "0:00";
     private String cHoursShort = "0m";
     private String cOnlineLong = "0 online";
@@ -176,8 +178,9 @@ public final class HypeHud {
     }
 
     private static int bottom(JsonObject s, int style) {
-        int h = style == 2 ? 140 : (style == 3 ? 78 : 74);
+        int h = style == 2 ? 140 : (style == 3 ? H3 : 74);
         if (!JsonClientModule.str(s, "job", "").isEmpty()) h += 16;
+        if (style == 3 && !JsonClientModule.str(s, "faction", "").isEmpty()) h += 14;
         if (JsonClientModule.bool(s, "thirstOn", false) && !StatusHud.showsWater()) h += 12;
         return h;
     }
@@ -189,7 +192,7 @@ public final class HypeHud {
 
     /** Inaltimea aproximativa (fara job/sete) pentru un stil, ca sa se poata afisa chenarul in editor. */
     public static int heightOf(int style) {
-        return style == 2 ? 140 : (style == 3 ? 78 : 74);
+        return style == 2 ? 140 : (style == 3 ? H3 : 74);
     }
 
     // ------------------------------------------------------------------ elemente
@@ -545,6 +548,7 @@ public final class HypeHud {
         cOnlineLong = online + " online";
         cId = id > 0 ? String.valueOf(id) : "-";
         cIdHash = id > 0 ? "#" + id : "";
+        cIdFlw = id > 0 ? String.format("FLW-%05d", id) : "";
         long m = min % 60;
         cHours = (min / 60) + ":" + (m < 10 ? "0" : "") + m;
         cHoursShort = min >= 60 ? (min / 60) + "h " + m + "m" : min + "m";
@@ -704,46 +708,69 @@ public final class HypeHud {
         return w;
     }
 
+    /** Stilul 3 (premium dark): antet FLOWCITY ROLEPLAY, nume + rank, carduri CASH / BANK in RON, ID FLW-xxxxx, job, factiune. */
     private void drawStyle3(GuiGraphics ms, Minecraft mc, JsonObject s, int x, int y, float dt, double t, long now) {
         final int w = W3;
-        int accent = HudLayout.accent("hud", BLUE);
+        int accent = HudLayout.accent("hud", 0xFF8B5CF6);
         int h = bottom(s, 3);
-        Gfx.rrect(ms, x - 1, y - 1, w + 2, h + 2, 10f, Gfx.fade(accent, 0.5f), Gfx.fade(accent, 0.12f));
-        Gfx.rrect(ms, x, y, w, h, 9f, Gfx.fade(0xFF173A66, 0.82f), Gfx.fade(0xFF06101D, 0.9f));
-        Gfx.rrect(ms, x + 8, y + 1, w - 16, 1, 0f, Gfx.fade(0xFFFFFFFF, 0.28f));
+        final int line = 0xFF222836;
+        Gfx.rrect(ms, x - 1, y - 1, w + 2, h + 2, 11f, Gfx.fade(line, 0.95f), Gfx.fade(0xFF161B26, 0.95f));
+        Gfx.rrect(ms, x, y, w, h, 10f, Gfx.fade(0xFF121620, 0.93f), Gfx.fade(0xFF0B0D12, 0.96f));
+        Gfx.rrect(ms, x + 10, y + 1, w - 20, 1, 0f, Gfx.fade(0xFFFFFFFF, 0.16f));
+        Gfx.rrect(ms, x + 1, y + 12, 2, h - 24, 1f, accent);
         boolean ident = HudLayout.part("hud", "identity");
         if (HudLayout.part("hud", "title")) {
-            Gfx.disc(ms, x + 9f, y + 11f, 2.4f, accent);
-            Ui.text(ms, "FLOWCITY", x + 15, y + 7, accent);
-            Ui.text(ms, "ROLEPLAY", x + 15 + Ui.width("FLOWCITY") + 4, y + 7, Theme.FAINT);
+            Gfx.disc(ms, x + 13f, y + 11f, 2.5f, accent);
+            Gfx.text(ms, "FLOWCITY", x + 20, y + 14, 7.2f, 0xFFF8FAFC, 0, true, 1.2f);
+            float fw = Gfx.smallCapsWidth("FLOWCITY", 7.2f, true, 1.2f);
+            Gfx.text(ms, "ROLEPLAY", x + 20 + fw + 5, y + 14, 7.2f, 0xFF94A3B8, 0, true, 1.2f);
             drawBell(ms, x + w - 2, y - 4, t);
         }
-        if (HudLayout.part("hud", "clock")) {
-            int pw = Ui.width(realStr) + 12;
-            pill(ms, realStr, x + w - 6 - pw, y + 5, Theme.MUTED);
-        }
+        if (HudLayout.part("hud", "clock")) Gfx.text(ms, realStr, x + w - 12, y + 14, 7f, 0xFF94A3B8, 2, false, 0f);
+        Gfx.rrect(ms, x + 10, y + 20, w - 20, 1, 0f, Gfx.fade(line, 0.9f));
         int rw = HudLayout.part("hud", "rank") ? rankChipWidth(s) : 0;
         if (ident) {
-            float ns = fitScale(pieces, 1.4f, w - 16 - (rw > 0 ? rw + 6 : 0));
-            drawPieces(ms, pieces, x + 8, y + 23 + Math.round((1.4f - ns) * 3f), ns);
+            float ns = fitScale(pieces, 1.3f, w - 24 - (rw > 0 ? rw + 6 : 0));
+            drawPieces(ms, pieces, x + 11, y + 27 + Math.round((1.3f - ns) * 3f), ns);
         }
-        if (rw > 0) rankChip(ms, s, x + w - 8 - rw, y + 22);
+        if (rw > 0) rankChip(ms, s, x + w - 10 - rw, y + 25);
         if (HudLayout.part("hud", "money")) {
             refreshMoney2(s);
-            int cw = bigPill(ms, cashPill, 0, 0, 0, 0, false);
-            int bw = bigPill(ms, bankPill, 0, 0, 0, 1, false);
-            int bx = Math.max(x + 8 + cw + 4, x + w - 8 - bw);
-            bigPill(ms, cashPill, x + 8, y + 42, moneyColor(now) == Theme.TEXT ? Theme.OK : moneyColor(now), 0, true);
-            bigPill(ms, bankPill, bx, y + 42, 0xFF5FA8FF, 1, true);
+            int cw = (w - 28) / 2;
+            card3(ms, x + 10, y + 45, cw, "CASH", moneyStr + " RON", moneyColor(now) == Theme.TEXT ? 0xFFF8FAFC : moneyColor(now), 0xFF22C55E);
+            card3(ms, x + w - 10 - cw, y + 45, cw, "BANK", bank2Str + " RON", 0xFFF8FAFC, 0xFFF5C451);
         }
         if (ident) {
-            int px = x + 8;
-            if (!cIdHash.isEmpty()) px += pill(ms, cIdHash, px, y + 62, accent) + 4;
-            px += pill(ms, cOnlineLong, px, y + 62, Theme.OK) + 4;
-            pill(ms, cHoursShort, px, y + 62, Theme.VIOLET);
+            int px = x + 10;
+            if (!cIdFlw.isEmpty()) px += chip3(ms, cIdFlw, px, y + 78, accent) + 4;
+            px += chip3(ms, cOnlineLong, px, y + 78, 0xFF22C55E) + 4;
+            chip3(ms, cHoursShort, px, y + 78, 0xFF94A3B8);
         }
-        int jy = y + 78;
-        if (HudLayout.part("hud", "job")) jy = drawJob(ms, s, x + 6, jy, dt, t, now, w - 12);
-        if (HudLayout.part("hud", "thirst")) drawThirst(ms, s, x + 6, jy, dt, t, w - 12);
+        int jy = y + H3;
+        if (HudLayout.part("hud", "job")) jy = drawJob(ms, s, x + 10, jy, dt, t, now, w - 20);
+        String faction = JsonClientModule.str(s, "faction", "");
+        if (!faction.isEmpty() && HudLayout.part("hud", "job")) {
+            Gfx.text(ms, "FACTIUNE", x + 11, jy + 7, 5.8f, 0xFF94A3B8, 0, true, 1.1f);
+            Gfx.text(ms, faction, x + w - 11, jy + 7, 6.6f, 0xFFF5C451, 2, true, 0.4f);
+            jy += 14;
+        }
+        if (HudLayout.part("hud", "thirst")) drawThirst(ms, s, x + 10, jy, dt, t, w - 20);
+    }
+
+    /** Card mic pentru o suma: eticheta mica sus, valoarea mare dedesubt, linie fina de accent in stanga. */
+    private static void card3(GuiGraphics ms, int x, int y, int w, String label, String value, int color, int mark) {
+        Gfx.rrect(ms, x, y, w, 28, 7f, 0xFF262C3A, 0xFF1E2330);
+        Gfx.rrect(ms, x + 1, y + 1, w - 2, 26, 6f, Gfx.fade(0xFF191F2B, 0.96f), Gfx.fade(0xFF121620, 0.98f));
+        Gfx.rrect(ms, x + 7, y + 7, 2, 4, 1f, mark);
+        Gfx.text(ms, label, x + 13, y + 11, 5.6f, 0xFF94A3B8, 0, true, 1.2f);
+        Gfx.text(ms, value, x + 8, y + 23, 8.6f, color, 0, true, 0f);
+    }
+
+    private static int chip3(GuiGraphics ms, String text, int x, int y, int color) {
+        int cw = Math.round(Gfx.width(text, 6.4f, false)) + 12;
+        Gfx.rrect(ms, x, y, cw, 12, 6f, 0xFF262C3A);
+        Gfx.rrect(ms, x + 1, y + 1, cw - 2, 10, 5f, 0xFF161B26);
+        Gfx.text(ms, text, x + 6, y + 9, 6.4f, color, 0, false, 0f);
+        return cw;
     }
 }

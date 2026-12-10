@@ -362,6 +362,14 @@ public final class HypeModule extends JsonModule implements Listener {
 
     // ------------------------------------------------------------------ stare / HUD
 
+    /** Factiunea afisata in HUD, din permisiunile existente (politie / SMURD); gol pentru civili si pentru operatori. */
+    private static String factionOf(Player p) {
+        if (p.isOp()) return "";
+        if (p.hasPermission("flowcity.mdt.use") || p.hasPermission("flowcity.mdt.admin")) return "POLITIE";
+        if (p.hasPermission("flowcity.ems.officer") || p.hasPermission("flowcity.medical.doctor") || p.hasPermission("flowcity.medical.staff")) return "SMURD";
+        return "";
+    }
+
     private String rankOf(Player p) {
         String raw = rankRaw(p);
         return raw == null ? rankFallback(p) : RankText.plain(raw);
@@ -419,6 +427,7 @@ public final class HypeModule extends JsonModule implements Listener {
         o.addProperty("nameFormat", cfg.getString("hud.luckperms.name-format", "{prefix}{name}{suffix}"));
         o.addProperty("defaultStyle", Math.max(1, Math.min(3, cfg.getInt("hud.default-style", 1))));
         o.addProperty("id", plugin.ids().idOf(u));
+        o.addProperty("faction", factionOf(p));
         o.addProperty("online", Bukkit.getOnlinePlayers().size());
         o.addProperty("playMin", p.getStatistic(Statistic.PLAY_ONE_MINUTE) / 1200);
         JobDef jd = d.job == null || !jobsOn() ? null : jobs.get(d.job);
