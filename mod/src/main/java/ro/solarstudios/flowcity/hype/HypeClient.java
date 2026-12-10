@@ -21,6 +21,10 @@ public final class HypeClient extends JsonClientModule {
             if (before > 0 && integer(d, "level", 0) > before) HypeState.levelUpAt = System.currentTimeMillis();
         });
         on("atm", this::onAtm);
+        on("atm_pin", d -> Minecraft.getInstance().execute(() -> {
+            HypeState.pin = d;
+            if (Minecraft.getInstance().screen instanceof ro.solarstudios.flowcity.bank.FlowBankScreen) ((ro.solarstudios.flowcity.bank.FlowBankScreen) Minecraft.getInstance().screen).onPin(d);
+        }));
         on("atm_lookup", d -> Minecraft.getInstance().execute(() -> ro.solarstudios.flowcity.bank.FlowBankScreen.onLookup(d)));
         on("jobs", d -> {
             HypeState.jobs = d;

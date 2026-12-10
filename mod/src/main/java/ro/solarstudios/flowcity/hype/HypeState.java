@@ -21,6 +21,8 @@ public final class HypeState {
 
     public static JsonObject state = new JsonObject();
     public static JsonObject atm = new JsonObject();
+    /** Starea PIN-ului ATM: set, unlocked, lock (secunde), tries, ok, msg. */
+    public static JsonObject pin = new JsonObject();
     public static JsonObject jobs = new JsonObject();
     public static boolean hudOn = true;
     /** Opacitatea fundalului HUD (0 = complet transparent, implicit). Se schimba cu /hud fundal. */
@@ -37,6 +39,7 @@ public final class HypeState {
     public static void reset() {
         state = new JsonObject();
         atm = new JsonObject();
+        pin = new JsonObject();
         jobs = new JsonObject();
         popups.clear();
         levelUpAt = 0;

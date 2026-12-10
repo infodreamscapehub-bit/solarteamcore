@@ -77,6 +77,7 @@ public final class FlowBankScreen extends FScreen {
     /** Cere datele pentru ambele surse (cont/card prin Hype, credit/economii prin Banca). */
     public static void requestData() {
         HypeClient.request("atm_info", new JsonObject());
+        HypeClient.request("pin_state", new JsonObject());
         BankClient.refresh();
     }
 
@@ -152,6 +153,12 @@ public final class FlowBankScreen extends FScreen {
     }
 
     private void send(String action, JsonObject o) {
+        if (action.equals("atm_withdraw") || action.equals("atm_deposit") || action.equals("atm_transfer")) {
+            procRef = HypeState.atm;
+            procAt = System.currentTimeMillis();
+            procState = 1;
+            procMsg = "";
+        }
         pendingRef = HypeState.atm;
         pendingUntil = System.currentTimeMillis() + 2500;
         HypeClient.request(action, o);
@@ -235,6 +242,8 @@ public final class FlowBankScreen extends FScreen {
         iconBtn(g, "x-close", "close", W - 32, 12, 18, false, mx, my, this::onClose);
         if (pageT < 1f) Gfx.rrect(g, SB, 0, W - SB, H, 0, FTheme.alpha(FTheme.BG, (int) ((1f - e) * 120)));
         drawModal(g, modalTitle, modalText, modalOk, "Anulează", false, mx, my);
+        procOverlay(g);
+        pinOverlay(g, mx, my);
     }
 
     private String modalTitle = "";
@@ -793,6 +802,13 @@ public final class FlowBankScreen extends FScreen {
         double fp = JsonClientModule.num(d, "feePercent", 0);
         double fmin = JsonClientModule.num(d, "feeMin", 0);
         t(g, "Transfer: " + fp + "% (min " + fmin + " lei). Retragerea și depunerea nu au taxă.", rx + 14, y + 196, 6.6f, FTheme.MUTED);
+
+        boolean has = JsonClientModule.bool(HypeState.pin, "set", false);
+        FTheme.panel(g, x, y + 220, w, 56, 6f, FTheme.BG2, FTheme.LINE);
+        FTheme.caption(g, "PIN CARD", x + 14, y + 238, FTheme.FAINT);
+        t(g, has ? "PIN activ: cerut pentru retragere, depunere și transfer." : "Nu ai PIN. Setează unul din 4 cifre ca să-ți protejezi banii.", x + 14, y + 254, 6.8f, FTheme.MUTED);
+        btn(g, "pinset", has ? "Schimbă PIN" : "Setează PIN", "gear", x + w - 128, y + 232, 114, 28, FUi.SOFT, true, mx, my, () -> startSetPin());
+        if (has) btn(g, "pinlock", "Blochează", "x-close", x + w - 252, y + 232, 114, 28, FUi.SOFT, true, mx, my, () -> HypeClient.request("pin_lock", new JsonObject()));
     }
 
     private void pref(GuiGraphics g, String title, String sub, float x, float y, float w, boolean on, int mx, int my, Runnable r) {
@@ -879,6 +895,243 @@ public final class FlowBankScreen extends FScreen {
         qbtn(g, "so2", "5.000", rx + 14 + qw2 + 8, y0 + 138, qw2, savings >= 1, mx, my, () -> BankClient.saveOut(5000, false));
         qbtn(g, "so3", "Tot", rx + 14 + 2 * (qw2 + 8), y0 + 138, qw2, savings >= 1, mx, my, () -> BankClient.saveOut(0, true));
         FUi.message(g, FUi.MSG_INFO, "Economiile cresc în fiecare zi reală.", rx + 10, y0 + ch - 40, lw - 20);
+    }
+
+    // ------------------------------------------------------------------ PIN + feedback tranzactie
+
+    private final StringBuilder pinBuf = new StringBuilder();
+    private int pinMode; // 0 = doar verificare (daca e cazul), 2 = PIN nou, 3 = confirmare PIN nou
+    private String pinFirst = "";
+    private String pinMsg = "";
+    private boolean pinMsgOk;
+    private long shakeAt;
+    private long lockEnd;
+    private JsonObject procRef;
+    private long procAt;
+    private long procEnd;
+    private int procState; // 0 nimic, 1 se proceseaza, 2 reusit, 3 esuat
+    private String procMsg = "";
+
+    private boolean needVerify() {
+        return JsonClientModule.bool(HypeState.pin, "set", false) && !JsonClientModule.bool(HypeState.pin, "unlocked", false);
+    }
+
+    private boolean pinActive() {
+        return needVerify() || pinMode != 0;
+    }
+
+    private void startSetPin() {
+        pinMode = 2;
+        pinFirst = "";
+        pinBuf.setLength(0);
+        pinMsg = "";
+        blur();
+    }
+
+    /** Raspuns de la server pentru verificare / setare PIN. */
+    public void onPin(JsonObject d) {
+        boolean ok = JsonClientModule.bool(d, "ok", false);
+        String m = JsonClientModule.str(d, "msg", "");
+        int lock = (int) JsonClientModule.num(d, "lock", 0);
+        lockEnd = lock > 0 ? System.currentTimeMillis() + lock * 1000L : 0;
+        pinBuf.setLength(0);
+        if (!m.isEmpty()) {
+            pinMsg = m;
+            pinMsgOk = ok;
+            if (!ok) shakeAt = System.currentTimeMillis();
+        }
+        if (ok && pinMode != 0) {
+            pinMode = 0;
+            toast("PIN salvat.", false);
+        }
+    }
+
+    private void pinDigit(char c) {
+        if (!pinActive() || pinBuf.length() >= 4 || System.currentTimeMillis() < lockEnd) return;
+        pinBuf.append(c);
+        pinMsg = "";
+        if (pinBuf.length() < 4) return;
+        String v = pinBuf.toString();
+        if (pinMode == 2) {
+            pinFirst = v;
+            pinMode = 3;
+            pinBuf.setLength(0);
+        } else if (pinMode == 3) {
+            if (v.equals(pinFirst)) {
+                JsonObject o = new JsonObject();
+                o.addProperty("pin", v);
+                HypeClient.request("pin_set", o);
+            } else {
+                pinMode = 2;
+                pinFirst = "";
+                pinBuf.setLength(0);
+                pinMsg = "PIN-urile nu coincid. Reîncearcă.";
+                pinMsgOk = false;
+                shakeAt = System.currentTimeMillis();
+            }
+        } else {
+            JsonObject o = new JsonObject();
+            o.addProperty("pin", v);
+            HypeClient.request("pin_verify", o);
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (pinActive()) {
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE) {
+                if (pinBuf.length() > 0) pinBuf.setLength(pinBuf.length() - 1);
+                return true;
+            }
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+                if (pinMode != 0) {
+                    pinMode = 0;
+                    pinBuf.setLength(0);
+                    pinMsg = "";
+                    return true;
+                }
+                onClose();
+                return true;
+            }
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (pinActive()) {
+            if (c >= '0' && c <= '9') pinDigit(c);
+            return true;
+        }
+        return super.charTyped(c, mods);
+    }
+
+    private void pinOverlay(GuiGraphics g, int mx, int my) {
+        if (!pinActive() || !loaded()) return;
+        long now = System.currentTimeMillis();
+        hit(0, 0, W, H, () -> { });
+        Gfx.rrect(g, 0, 0, W, H, 0, 0xE6070A10);
+        float pw = 252;
+        float ph = 318;
+        float px = (W - pw) / 2f;
+        float py = (H - ph) / 2f;
+        long dt = now - shakeAt;
+        float sh = dt < 420 ? (float) Math.sin(dt * 0.07) * 9f * (1f - dt / 420f) : 0f;
+        FTheme.panel(g, px, py, pw, ph, 10f, FTheme.BG2, FTheme.LINE);
+        Gfx.rrect(g, px + 18, py, pw - 36, 2, 1, ORANGE);
+        String title = pinMode == 2 ? "PIN nou" : pinMode == 3 ? "Confirmă PIN-ul" : "Introdu PIN-ul";
+        String sub = pinMode == 2 ? "Alege 4 cifre (nu 1234 sau 0000)" : pinMode == 3 ? "Scrie din nou aceleași 4 cifre" : "Cardul tău e protejat";
+        tc(g, title, W / 2f, py + 30, 10f, FTheme.TEXT);
+        tc(g, sub, W / 2f, py + 46, 6.6f, FTheme.MUTED);
+        for (int i = 0; i < 4; i++) {
+            float dx = W / 2f - 33 + i * 22 + sh;
+            boolean on = i < pinBuf.length();
+            Gfx.disc(g, dx, py + 72, 6.5f, FTheme.LINE);
+            if (on) Gfx.disc(g, dx, py + 72, 5.2f, ORANGE);
+            else Gfx.disc(g, dx, py + 72, 4.2f, FTheme.BG2);
+        }
+        long left = lockEnd - now;
+        String m = pinMsg;
+        int mc = pinMsgOk ? FTheme.OK : FTheme.DANGER;
+        if (left > 0) {
+            m = "Prea multe încercări. Mai așteaptă " + ((left + 999) / 1000) + " s.";
+            mc = FTheme.DANGER;
+        }
+        if (m != null && !m.isEmpty()) tc(g, clip(m, pw - 20, 6.6f, false), W / 2f, py + 92, 6.6f, mc);
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<"};
+        float kw = 62;
+        float kh = 38;
+        float gap = 8;
+        float kx0 = px + (pw - (3 * kw + 2 * gap)) / 2f;
+        float ky0 = py + 104;
+        for (int i = 0; i < 12; i++) {
+            float kx = kx0 + (i % 3) * (kw + gap);
+            float ky = ky0 + (i / 3) * (kh + gap);
+            String k = keys[i];
+            boolean enabled = left <= 0;
+            boolean hov = enabled && mx >= kx && mx < kx + kw && my >= ky && my < ky + kh;
+            float ht = FUi.hot("pk" + k, hov);
+            int fill = FTheme.mix(FTheme.PANEL, FTheme.PANEL_HI, ht);
+            Gfx.rrect(g, kx, ky, kw, kh, 7f, FTheme.mix(FTheme.LINE, ORANGE, ht * 0.7f));
+            Gfx.rrect(g, kx + 1, ky + 1, kw - 2, kh - 2, 6f, fill);
+            String lab = k.equals("C") ? "Șterge" : k.equals("<") ? "←" : k;
+            tc(g, lab, kx + kw / 2f, ky + kh / 2f + 4f, k.length() == 1 && Character.isDigit(k.charAt(0)) ? 12f : 7.4f, enabled ? FTheme.TEXT : FTheme.FAINT);
+            final String fk = k;
+            hit((int) kx, (int) ky, (int) kw, (int) kh, () -> {
+                if (fk.equals("C")) pinBuf.setLength(0);
+                else if (fk.equals("<")) {
+                    if (pinBuf.length() > 0) pinBuf.setLength(pinBuf.length() - 1);
+                } else pinDigit(fk.charAt(0));
+            });
+        }
+        float by = ky0 + 4 * (kh + gap) - 2;
+        t(g, pinMode != 0 ? "Esc anulează" : "Poți scrie PIN-ul și de la tastatură.", px + 16, by + 9, 6.2f, FTheme.FAINT);
+        if (pinMode != 0) hit((int) (px + 8), (int) (by - 2), 120, 16, () -> {
+            pinMode = 0;
+            pinBuf.setLength(0);
+        });
+    }
+
+    /** Cartea de feedback dupa o operatiune: se proceseaza -> reusit / esuat. */
+    private void procOverlay(GuiGraphics g) {
+        if (procState == 0) return;
+        long now = System.currentTimeMillis();
+        if (procState == 1) {
+            boolean answered = HypeState.atm != procRef;
+            if (answered && now - procAt >= 650) {
+                boolean ok = JsonClientModule.bool(HypeState.atm, "ok", false);
+                procMsg = JsonClientModule.str(HypeState.atm, "message", ok ? "Operațiune reușită." : "Operațiune eșuată.");
+                procState = ok ? 2 : 3;
+                procEnd = now;
+            } else if (now - procAt > 5000) {
+                procMsg = "Serverul nu a răspuns.";
+                procState = 3;
+                procEnd = now;
+            }
+        } else if (now - procEnd > 1800) {
+            procState = 0;
+            return;
+        }
+        float a = procState == 1 ? Math.min(1f, (now - procAt) / 160f) : Math.max(0f, Math.min(1f, 1f - (now - procEnd - 1400) / 400f));
+        float cw = 230;
+        float ch = 118;
+        float cx = (W - cw) / 2f;
+        float cy = (H - ch) / 2f;
+        Gfx.rrect(g, 0, 0, W, H, 0, FTheme.fade(0xFF070A10, 0.55f * a));
+        Gfx.rrect(g, cx, cy, cw, ch, 10f, FTheme.fade(FTheme.LINE, a));
+        Gfx.rrect(g, cx + 1, cy + 1, cw - 2, ch - 2, 9f, FTheme.fade(FTheme.BG2, a));
+        float ix = W / 2f;
+        float iy = cy + 40;
+        if (procState == 1) {
+            float rot = (now % 1100) / 1100f * 360f;
+            Gfx.ring(g, ix, iy, 15f, 17f, FTheme.fade(FTheme.LINE, a), FTheme.fade(FTheme.LINE, a));
+            Gfx.sector(g, ix, iy, 15f, 17f, rot, rot + 100f, FTheme.fade(ORANGE, a), FTheme.fade(ORANGE, a));
+            tc(g, "Se procesează…", ix, cy + 82, 8f, FTheme.fade(FTheme.TEXT, a));
+        } else {
+            boolean ok = procState == 2;
+            int col = ok ? FTheme.OK : FTheme.DANGER;
+            float pop = Math.min(1f, (now - procEnd) / 260f);
+            float r = 17f * (0.6f + 0.4f * FTheme.ease(pop));
+            Gfx.disc(g, ix, iy, r, FTheme.fade(col, 0.18f * a));
+            Gfx.ring(g, ix, iy, r - 2f, r, FTheme.fade(col, a), FTheme.fade(col, a));
+            float k = FTheme.ease(Math.min(1f, (now - procEnd) / 340f));
+            if (ok) {
+                float x1 = ix - 7, y1 = iy;
+                float x2 = ix - 2, y2 = iy + 6;
+                float x3 = ix + 8, y3 = iy - 6;
+                float f1 = Math.min(1f, k * 2f);
+                float f2 = Math.max(0f, k * 2f - 1f);
+                Gfx.line(g, x1, y1, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1, 2.6f, FTheme.fade(col, a));
+                if (f2 > 0) Gfx.line(g, x2, y2, x2 + (x3 - x2) * f2, y2 + (y3 - y2) * f2, 2.6f, FTheme.fade(col, a));
+            } else {
+                float d = 6f * k;
+                Gfx.line(g, ix - d, iy - d, ix + d, iy + d, 2.6f, FTheme.fade(col, a));
+                Gfx.line(g, ix + d, iy - d, ix - d, iy + d, 2.6f, FTheme.fade(col, a));
+            }
+            tc(g, ok ? "Reușit" : "Eșuat", ix, cy + 76, 9f, FTheme.fade(FTheme.TEXT, a));
+            tc(g, clip(procMsg, cw - 24, 6.4f, false), ix, cy + 94, 6.4f, FTheme.fade(FTheme.MUTED, a));
+        }
     }
 
     @Override

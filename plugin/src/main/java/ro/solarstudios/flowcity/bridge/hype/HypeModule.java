@@ -161,6 +161,7 @@ public final class HypeModule extends JsonModule implements Listener {
             return;
         }
         atm = new AtmService(plugin, hdb, cfg);
+        pins = new AtmPins(plugin.getDataFolder());
         atm.loadBlocks();
         atm.setLookup(data::get);
         loadJobs();
@@ -191,6 +192,44 @@ public final class HypeModule extends JsonModule implements Listener {
             o.addProperty("name", found == null ? "" : found);
             o.addProperty("self", found != null && found.equalsIgnoreCase(p.getName()));
             send(p, "atm_lookup", o);
+        });
+        on("pin_state", (p, j) -> sendPin(p, null, true));
+        on("pin_lock", (p, j) -> {
+            pins.lock(p.getUniqueId());
+            sendPin(p, null, true);
+        });
+        on("pin_verify", (p, j) -> {
+            if (throttled(p)) return;
+            UUID u = p.getUniqueId();
+            if (!pins.has(u)) {
+                sendPin(p, null, true);
+                return;
+            }
+            if (pins.lockLeft(u) > 0) {
+                sendPin(p, "Prea multe incercari. Asteapta.", false);
+                return;
+            }
+            boolean ok = pins.verify(u, str(j, "pin", ""));
+            sendPin(p, ok ? "PIN corect." : (pins.lockLeft(u) > 0 ? "PIN gresit. Cardul e blocat temporar." : "PIN gresit."), ok);
+        });
+        on("pin_set", (p, j) -> {
+            if (throttled(p)) return;
+            UUID u = p.getUniqueId();
+            if (pins.has(u) && !pins.unlocked(u)) {
+                sendPin(p, "Deblocheaza mai intai cu PIN-ul actual.", false);
+                return;
+            }
+            String pin = str(j, "pin", "");
+            if (!AtmPinRules.valid(pin)) {
+                sendPin(p, "PIN-ul are 4 cifre.", false);
+                return;
+            }
+            if (AtmPinRules.weak(pin)) {
+                sendPin(p, "PIN prea simplu (0000, 1234...). Alege altul.", false);
+                return;
+            }
+            pins.set(u, pin);
+            sendPin(p, "PIN salvat.", true);
         });
         on("atm_deposit", (p, j) -> atmOp(p, "deposit", j));
         on("atm_withdraw", (p, j) -> atmOp(p, "withdraw", j));
@@ -343,6 +382,7 @@ public final class HypeModule extends JsonModule implements Listener {
         if (d != null && d.loaded) hdb.save(d);
         ready.remove(u);
         lastAction.remove(u);
+        pins.forget(u);
     }
 
     @Override
@@ -497,6 +537,8 @@ public final class HypeModule extends JsonModule implements Listener {
         }
     }
 
+    private AtmPins pins;
+
     private boolean throttled(Player p) {
         long now = System.currentTimeMillis();
         Long last = lastAction.get(p.getUniqueId());
@@ -519,9 +561,26 @@ public final class HypeModule extends JsonModule implements Listener {
         send(p, "atm", o);
     }
 
+    private void sendPin(Player p, String msg, boolean ok) {
+        UUID u = p.getUniqueId();
+        JsonObject o = new JsonObject();
+        o.addProperty("set", pins.has(u));
+        o.addProperty("unlocked", pins.unlocked(u));
+        o.addProperty("lock", pins.lockLeft(u));
+        o.addProperty("tries", pins.triesLeft(u));
+        o.addProperty("ok", ok);
+        o.addProperty("msg", msg == null ? "" : msg);
+        send(p, "atm_pin", o);
+    }
+
     private void atmOp(Player p, String kind, JsonObject j) {
         PlayerData d = dataOf(p);
         if (d == null || throttled(p)) return;
+        if (!pins.unlocked(p.getUniqueId())) {
+            sendAtm(p, new AtmService.Result(false, "Introdu PIN-ul cardului."), false);
+            sendPin(p, null, false);
+            return;
+        }
         double amount = num(j, "amount", -1);
         AtmService.Result r;
         if ("deposit".equals(kind)) r = atm.deposit(p, d, amount);
@@ -561,6 +620,10 @@ public final class HypeModule extends JsonModule implements Listener {
             return;
         }
         String sub = a[0].toLowerCase(Locale.ROOT);
+        if (!pins.unlocked(p.getUniqueId())) {
+            p.sendMessage("§cAi PIN pe card. Deblocheaz-o din ecranul ATM.");
+            return;
+        }
         try {
             AtmService.Result r = null;
             if (("deposit".equals(sub) || "withdraw".equals(sub)) && a.length >= 2) {
