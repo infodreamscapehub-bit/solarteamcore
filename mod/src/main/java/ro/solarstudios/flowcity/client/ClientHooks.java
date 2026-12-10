@@ -9,6 +9,10 @@ public final class ClientHooks {
         net.minecraft.client.Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.bank.FlowBankScreen(true));
     }
 
+    public static void openFlowPay() {
+        ro.solarstudios.flowcity.fpay.FlowPayClient.open();
+    }
+
     public static void openPhone() {
         net.minecraft.client.Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.phone.PhoneScreen());
     }

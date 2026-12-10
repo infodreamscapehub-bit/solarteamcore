@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/flowpay_terminal"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/flowpay_terminal",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/flowpay_terminal",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/flowpay_terminal",
+   "y": 270
+  }
+ }
+}

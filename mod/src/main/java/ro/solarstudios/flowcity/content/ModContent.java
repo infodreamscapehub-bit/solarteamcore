@@ -1,5 +1,6 @@
 package ro.solarstudios.flowcity.content;
 
+import ro.solarstudios.flowcity.client.ClientHooks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -78,6 +79,18 @@ public final class ModContent {
         BLOCK_ENTITIES.register("roata_norocului", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
             .of(ro.solarstudios.flowcity.wheel.WheelBlockEntity::new, WHEEL.get()).build(null));
     public static final RegistryObject<Item> PHONE = ITEMS.register("phone", PhoneItem::new);
+
+    // Props 3D de oras (modele JSON proprii, paleta comuna props_pal.png)
+    public static final RegistryObject<Block> FLOWPAY_TERMINAL = BLOCKS.register("flowpay_terminal", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{3, 0, 3.5, 13, 12, 13}, 0, true));
+    public static final RegistryObject<Item> FLOWPAY_TERMINAL_ITEM = ITEMS.register("flowpay_terminal", () -> new BlockItem(FLOWPAY_TERMINAL.get(), new Item.Properties()));
+    public static final RegistryObject<Block> SEMAFOR = BLOCKS.register("semafor", ro.solarstudios.flowcity.props.SemaforBlock::new);
+    public static final RegistryObject<Item> SEMAFOR_ITEM = ITEMS.register("semafor", () -> new BlockItem(SEMAFOR.get(), new Item.Properties()));
+    public static final RegistryObject<Block> CON_TRAFIC = BLOCKS.register("con_trafic", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{2.5, 0, 2.5, 13.5, 13.6, 13.5}, 0, false));
+    public static final RegistryObject<Item> CON_TRAFIC_ITEM = ITEMS.register("con_trafic", () -> new BlockItem(CON_TRAFIC.get(), new Item.Properties()));
+    public static final RegistryObject<Block> BARIERA = BLOCKS.register("bariera_drum", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{0, 0, 5, 16, 14, 11}, 0, false));
+    public static final RegistryObject<Item> BARIERA_ITEM = ITEMS.register("bariera_drum", () -> new BlockItem(BARIERA.get(), new Item.Properties()));
+    public static final RegistryObject<Block> POMPA = BLOCKS.register("pompa_benzina", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{2, 0, 3, 14, 16, 13}, 0, false));
+    public static final RegistryObject<Item> POMPA_ITEM = ITEMS.register("pompa_benzina", () -> new BlockItem(POMPA.get(), new Item.Properties()));
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("flowcity", () -> CreativeModeTab.builder()
         .title(Component.translatable("itemGroup.flowcity"))

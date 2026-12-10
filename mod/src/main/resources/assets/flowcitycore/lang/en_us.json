@@ -177,5 +177,10 @@
   "item.flowcitycore.flowpad_case": "FlowPad Case",
   "item.flowcitycore.flowpad_stand": "FlowPad Stand",
   "item.flowcitycore.flowpad_keyboard": "FlowPad Keyboard",
-  "item.flowcitycore.flowpad_stylus": "FlowPad Stylus"
+  "item.flowcitycore.flowpad_stylus": "FlowPad Stylus",
+  "block.flowcitycore.flowpay_terminal": "FlowPay Terminal",
+  "block.flowcitycore.semafor": "Traffic Light",
+  "block.flowcitycore.con_trafic": "Traffic Cone",
+  "block.flowcitycore.bariera_drum": "Road Barrier",
+  "block.flowcitycore.pompa_benzina": "Fuel Pump"
 }

@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,signal=red": {
+   "model": "flowcitycore:block/semafor_red"
+  },
+  "facing=north,signal=yellow": {
+   "model": "flowcitycore:block/semafor_yel"
+  },
+  "facing=north,signal=green": {
+   "model": "flowcitycore:block/semafor_grn"
+  },
+  "facing=east,signal=red": {
+   "model": "flowcitycore:block/semafor_red",
+   "y": 90
+  },
+  "facing=east,signal=yellow": {
+   "model": "flowcitycore:block/semafor_yel",
+   "y": 90
+  },
+  "facing=east,signal=green": {
+   "model": "flowcitycore:block/semafor_grn",
+   "y": 90
+  },
+  "facing=south,signal=red": {
+   "model": "flowcitycore:block/semafor_red",
+   "y": 180
+  },
+  "facing=south,signal=yellow": {
+   "model": "flowcitycore:block/semafor_yel",
+   "y": 180
+  },
+  "facing=south,signal=green": {
+   "model": "flowcitycore:block/semafor_grn",
+   "y": 180
+  },
+  "facing=west,signal=red": {
+   "model": "flowcitycore:block/semafor_red",
+   "y": 270
+  },
+  "facing=west,signal=yellow": {
+   "model": "flowcitycore:block/semafor_yel",
+   "y": 270
+  },
+  "facing=west,signal=green": {
+   "model": "flowcitycore:block/semafor_grn",
+   "y": 270
+  }
+ }
+}

@@ -177,5 +177,10 @@
   "item.flowcitycore.flowpad_case": "Husă FlowPad",
   "item.flowcitycore.flowpad_stand": "Stand FlowPad",
   "item.flowcitycore.flowpad_keyboard": "Tastatură FlowPad",
-  "item.flowcitycore.flowpad_stylus": "Stylus FlowPad"
+  "item.flowcitycore.flowpad_stylus": "Stylus FlowPad",
+  "block.flowcitycore.flowpay_terminal": "Terminal FlowPay",
+  "block.flowcitycore.semafor": "Semafor",
+  "block.flowcitycore.con_trafic": "Con de trafic",
+  "block.flowcitycore.bariera_drum": "Barieră rutieră",
+  "block.flowcitycore.pompa_benzina": "Pompă de benzină"
 }
