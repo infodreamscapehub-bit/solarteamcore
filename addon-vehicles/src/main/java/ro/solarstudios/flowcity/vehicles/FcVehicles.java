@@ -20,6 +20,11 @@ public final class FcVehicles {
 
     public static final RegistryObject<EntityType<SasVanEntity>> SAS_VAN = vehicle("sasvan", SasVanEntity::new, 1.7F, 2.0F);
 
+    public static final RegistryObject<EntityType<CityVehicleEntity>> AMBULANCE = vehicle("ambulance", CityVehicleEntity::new, 1.7F, 1.8F);
+    public static final RegistryObject<EntityType<CityVehicleEntity>> POLICE_CAR = vehicle("police_car", CityVehicleEntity::new, 1.6F, 1.5F);
+    public static final RegistryObject<EntityType<CityVehicleEntity>> TAXI = vehicle("taxi", CityVehicleEntity::new, 1.6F, 1.5F);
+    public static final RegistryObject<EntityType<CityVehicleEntity>> CITY_SEDAN = vehicle("city_sedan", CityVehicleEntity::new, 1.6F, 1.5F);
+    public static final RegistryObject<EntityType<CityVehicleEntity>> FIRE_TRUCK = vehicle("fire_truck", CityVehicleEntity::new, 1.8F, 2.1F);
 
     private static <T extends com.mrcrayfish.vehicle.entity.VehicleEntity> RegistryObject<EntityType<T>> vehicle(
         String name, EntityType.EntityFactory<T> factory, float w, float h) {

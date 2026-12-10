@@ -1,4 +1,9 @@
 {
   "entity.flowcityvehicles.loganpd": "Logan PD",
-  "entity.flowcityvehicles.sasvan": "S.A.S. Van"
+  "entity.flowcityvehicles.sasvan": "S.A.S. Van",
+  "entity.flowcityvehicles.ambulance": "SMURD Ambulance",
+  "entity.flowcityvehicles.police_car": "Police Car",
+  "entity.flowcityvehicles.taxi": "Taxi",
+  "entity.flowcityvehicles.city_sedan": "City Sedan",
+  "entity.flowcityvehicles.fire_truck": "Fire Truck"
 }
