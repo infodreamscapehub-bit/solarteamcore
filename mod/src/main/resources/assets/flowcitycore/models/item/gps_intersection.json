@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "flowcitycore:block/gps_intersection"
-  }
+ "parent": "flowcitycore:block/gps_intersection"
 }

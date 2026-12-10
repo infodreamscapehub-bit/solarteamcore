@@ -1,6 +1,3 @@
 {
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "flowcitycore:item/panou_poarta"
-  }
+ "parent": "flowcitycore:block/poarta_panou"
 }
