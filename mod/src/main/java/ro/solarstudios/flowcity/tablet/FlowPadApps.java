@@ -68,6 +68,10 @@ public final class FlowPadApps {
         ph("notify", "Notificari", "FlowCity", 0xFFF5C044, 0xFFC98A12, "notify");
         ph("social", "Social", "FlowCity", 0xFF34B9CB, 0xFF1D808F, "social");
         ext("spital", "Spital", "FlowCity", 0xFFE0645B, 0xFFA83A33, "", ro.solarstudios.flowcity.medical.MedicalClient::open);
+        ext("taxi", "Taxi", "Servicii", 0xFFF2C94C, 0xFFC4921A, "", ro.solarstudios.flowcity.taxi.TaxiClient::openFromDevice);
+        ext("city", "Servicii publice", "Servicii", 0xFF2E9C9A, 0xFF176463, "", ro.solarstudios.flowcity.city.CityClient::openTerminal);
+        ext("update", "Update", "General", 0xFF7A86A0, 0xFF48516A, "",
+            () -> Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.update.UpdateScreen(Minecraft.getInstance().screen)));
         ext("radio", "Radio", "Servicii", 0xFFEAA63C, 0xFFB5731A, "", ro.solarstudios.flowcity.radio.RadioClient::openDevice);
         ext("mdt", "MDT Politie", "Servicii", 0xFF3F72DA, 0xFF22449A, "police", ro.solarstudios.flowcity.mdt.MdtClient::requestOpen);
         ext("dispatch", "Medical Dispatch", "Servicii", 0xFFE0645B, 0xFF8E2A24, "smurd", () -> ro.solarstudios.flowcity.medical.MedicalClient.openTab("SMURD"));

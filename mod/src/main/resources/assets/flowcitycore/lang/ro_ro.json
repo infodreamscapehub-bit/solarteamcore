@@ -171,5 +171,9 @@
   "item.flowcitycore.flowphone14": "FlowPhone 14",
   "item.flowcitycore.flowphone14pro": "FlowPhone 14 Pro",
   "item.flowcitycore.flowphone15": "FlowPhone 15",
-  "item.flowcitycore.flowphone15pro": "FlowPhone 15 Pro"
+  "item.flowcitycore.flowphone15pro": "FlowPhone 15 Pro",
+  "item.flowcitycore.flowpad_case": "Husă FlowPad",
+  "item.flowcitycore.flowpad_stand": "Stand FlowPad",
+  "item.flowcitycore.flowpad_keyboard": "Tastatură FlowPad",
+  "item.flowcitycore.flowpad_stylus": "Stylus FlowPad"
 }

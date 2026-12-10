@@ -361,8 +361,9 @@ public final class FlowPadScreen extends FlowScreen {
         zone(bx + bw - 3, by + 54, 7, 18, () -> FlowSounds.volume = Math.max(0f, FlowSounds.volume - 0.25f));
         Gfx.rrect(ms, bx + 2, by + 4, bw, bh, r, 0x66000000);
         Gfx.rrect(ms, bx - 1, by - 1, bw + 2, bh + 2, r + 1, 0xFF0A0B0E);
-        Gfx.rrect(ms, bx, by, bw, bh, r, 0xFF6B7079, 0xFF30343B);
-        Gfx.rrect(ms, bx + 1.2f, by + 1.2f, bw - 2.4f, bh - 2.4f, r - 1.2f, 0xFF52575F, 0xFF262A30);
+        boolean cased = FlowPadAccessory.caseOn();
+        Gfx.rrect(ms, bx, by, bw, bh, r, cased ? 0xFF7656D8 : 0xFF6B7079, cased ? 0xFF2E2060 : 0xFF30343B);
+        Gfx.rrect(ms, bx + 1.2f, by + 1.2f, bw - 2.4f, bh - 2.4f, r - 1.2f, cased ? 0xFF5A40AE : 0xFF52575F, cased ? 0xFF241852 : 0xFF262A30);
         Gfx.rrect(ms, bx + r * 0.6f, by + 1.6f, bw - r * 1.2f, 1.1f, 0.55f, 0x4CFFFFFF);
         Gfx.rrect(ms, sx - 2, sy - 2, sw + 4, sh + 4, r * 0.55f, 0xFF050608);
         // camera frontala (centrul ramei de sus)
@@ -715,6 +716,24 @@ public final class FlowPadScreen extends FlowScreen {
             case "social":
                 Gfx.disc(ms, cx - 3.5f * k, cy, 6.4f * k, 0xCCFFFFFF);
                 Gfx.disc(ms, cx + 3.5f * k, cy, 6.4f * k, 0xAAFFFFFF);
+                break;
+            case "taxi":
+                Gfx.rrect(ms, cx - 9f * k, cy - 1f * k, 18f * k, 6.5f * k, 2.4f * k, w);
+                Gfx.rrect(ms, cx - 5.5f * k, cy - 6f * k, 11f * k, 6f * k, 2.4f * k, w);
+                Gfx.disc(ms, cx - 5f * k, cy + 6f * k, 2.4f * k, 0xFF20242C);
+                Gfx.disc(ms, cx + 5f * k, cy + 6f * k, 2.4f * k, 0xFF20242C);
+                Gfx.rrect(ms, cx - 2f * k, cy - 8.4f * k, 4f * k, 2.2f * k, 0.8f * k, 0xFF20242C);
+                break;
+            case "city":
+                Gfx.poly(ms, new float[] {cx - 9f * k, cy - 3f * k, cx, cy - 9f * k, cx + 9f * k, cy - 3f * k}, w);
+                for (int i = 0; i < 3; i++) Gfx.rrect(ms, cx - 7f * k + i * 5.4f * k, cy - 2f * k, 3.2f * k, 9f * k, 0.8f * k, w);
+                Gfx.rrect(ms, cx - 9f * k, cy + 8f * k, 18f * k, 2.2f * k, 0.8f * k, w);
+                break;
+            case "update":
+                Gfx.ring(ms, cx, cy, 6.5f * k, 8.2f * k, w, w);
+                Gfx.line(ms, cx, cy - 4f * k, cx, cy + 3f * k, 1.8f * k, w);
+                Gfx.line(ms, cx - 3.4f * k, cy, cx, cy + 3.6f * k, 1.8f * k, w);
+                Gfx.line(ms, cx + 3.4f * k, cy, cx, cy + 3.6f * k, 1.8f * k, w);
                 break;
             case "spital":
             case "smurd":

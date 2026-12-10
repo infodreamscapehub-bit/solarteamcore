@@ -48,6 +48,14 @@ public final class ModContent {
     public static final RegistryObject<Item> W_TEA = ITEMS.register("ceai_cald", ro.solarstudios.flowcity.winter.TeaItem::new);
     public static final RegistryObject<Item> W_GIFT = ITEMS.register("cadou_iarna", ro.solarstudios.flowcity.winter.GiftItem::new);
     public static final RegistryObject<Item> FLOW_TABLET = ITEMS.register("flowcity_tablet", ro.solarstudios.flowcity.tablet.TabletItem::new);
+    public static final RegistryObject<Item> FLOWPAD_CASE = ITEMS.register("flowpad_case",
+        () -> new ro.solarstudios.flowcity.tablet.FlowPadAccessory("Husa pentru FlowPad. Cat o ai in inventar, tableta are rama mov."));
+    public static final RegistryObject<Item> FLOWPAD_STAND = ITEMS.register("flowpad_stand",
+        () -> new ro.solarstudios.flowcity.tablet.FlowPadAccessory("Stand pentru FlowPad (accesoriu, fara efect inca)."));
+    public static final RegistryObject<Item> FLOWPAD_KEYBOARD = ITEMS.register("flowpad_keyboard",
+        () -> new ro.solarstudios.flowcity.tablet.FlowPadAccessory("Tastatura pentru FlowPad (accesoriu, fara efect inca)."));
+    public static final RegistryObject<Item> FLOWPAD_STYLUS = ITEMS.register("flowpad_stylus",
+        () -> new ro.solarstudios.flowcity.tablet.FlowPadAccessory("Stylus pentru FlowPad (accesoriu, fara efect inca)."));
     public static final RegistryObject<Item> ADMIN_TABLET = ITEMS.register("admin_tablet", AdminTabletItem::new);
     public static final RegistryObject<Item> CAR_KEY = ITEMS.register("cheie_masina", ro.solarstudios.flowcity.cars.CarKeyItem::new);
     public static final RegistryObject<Block> BANCOMAT = BLOCKS.register("bancomat", AtmBlock::new);

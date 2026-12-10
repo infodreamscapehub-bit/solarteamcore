@@ -92,6 +92,7 @@ public final class TaxiModule extends JsonModule {
         Commands.permission("flowcity.taxi.admin", "Taxi: deschide ecranul altui jucator", PermissionDefault.OP);
 
         on("refresh", (p, j) -> refresh(p));
+        on("open", (p, j) -> open(p));
         on("duty", (p, j) -> toggleDuty(p, bool(j, "on", !duty.contains(p.getUniqueId()))));
         on("call", (p, j) -> call(p, str(j, "msg", "")));
         on("cancel", (p, j) -> cancel(p));

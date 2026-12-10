@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "a": "flowcitycore:item/flowpad_case_a",
+  "b": "flowcitycore:item/flowpad_case_b",
+  "e": "flowcitycore:item/flowpad_case_e",
+  "particle": "flowcitycore:item/flowpad_case_a"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    6.4,
+    3
+   ],
+   "to": [
+    14.5,
+    8.4,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#a"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#e"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#e"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#e"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#e"
+    }
+   }
+  }
+ ]
+}

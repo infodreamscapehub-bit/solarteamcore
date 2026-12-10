@@ -43,6 +43,11 @@ public final class TaxiClient extends JsonClientModule {
         MinecraftForge.EVENT_BUS.register(new TaxiHud.Events());
     }
 
+    /** Cere serverului sa deschida ecranul de taxi (din aplicatia tabletei). */
+    public static void openFromDevice() {
+        act("open");
+    }
+
     static void act(String action, JsonObject o) {
         if (instance != null) instance.send(action, o);
     }
