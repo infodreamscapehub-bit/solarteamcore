@@ -25,10 +25,11 @@ public final class FcVehiclesClient {
     public static final ComponentModel SAS_LIGHTS_B = model("vehicle/sasvan/lights_b");
     public static final ComponentModel SAS_HEADLIGHTS = model("vehicle/sasvan/headlights");
 
-    public static final ComponentModel AMB_BODY = model("vehicle/ambulanta/body");
-    public static final ComponentModel AMB_LIGHTS_A = model("vehicle/ambulanta/lights_a");
-    public static final ComponentModel AMB_LIGHTS_B = model("vehicle/ambulanta/lights_b");
-    public static final ComponentModel AMB_HEADLIGHTS = model("vehicle/ambulanta/headlights");
+    public static final ComponentModel AMBULANCE_BODY = model("vehicle/ambulance/body");
+    public static final ComponentModel POLICE_BODY = model("vehicle/police_car/body");
+    public static final ComponentModel TAXI_BODY = model("vehicle/taxi/body");
+    public static final ComponentModel SEDAN_BODY = model("vehicle/city_sedan/body");
+    public static final ComponentModel FIRE_BODY = model("vehicle/fire_truck/body");
 
     public static void register(IEventBus bus) {
         bus.addListener(FcVehiclesClient::onModels);
@@ -38,12 +39,16 @@ public final class FcVehiclesClient {
     private static void onModels(ModelEvent.RegisterAdditional e) {
         for (ComponentModel m : new ComponentModel[] {LOGAN_BODY, LOGAN_LIGHTS_A, LOGAN_LIGHTS_B, LOGAN_HEADLIGHTS,
             SAS_BODY, SAS_LIGHTS_A, SAS_LIGHTS_B, SAS_HEADLIGHTS,
-            AMB_BODY, AMB_LIGHTS_A, AMB_LIGHTS_B, AMB_HEADLIGHTS}) e.register(m.getModelLocation());
+            AMBULANCE_BODY, POLICE_BODY, TAXI_BODY, SEDAN_BODY, FIRE_BODY}) e.register(m.getModelLocation());
     }
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers e) {
         com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.LOGAN_PD.get(), LoganPdRenderer::new);
         com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.SAS_VAN.get(), SasVanRenderer::new);
-        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.AMBULANTA.get(), AmbulantaRenderer::new);
+        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.AMBULANCE.get(), t -> new CityVehicleRenderer(t, AMBULANCE_BODY));
+        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.POLICE_CAR.get(), t -> new CityVehicleRenderer(t, POLICE_BODY));
+        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.TAXI.get(), t -> new CityVehicleRenderer(t, TAXI_BODY));
+        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.CITY_SEDAN.get(), t -> new CityVehicleRenderer(t, SEDAN_BODY));
+        com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.FIRE_TRUCK.get(), t -> new CityVehicleRenderer(t, FIRE_BODY));
     }
 }
