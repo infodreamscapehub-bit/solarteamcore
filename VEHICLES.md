@@ -38,5 +38,5 @@ Modele Blockbench primite de la proprietar (`addon-vehicles/blockbench/*.bbmodel
 - Proprietatile din pachet erau in schema veche (`general/axles/position`) si au fost rescrise in schema portului (`seats/wheels/extended`); pozitiile rotilor si locurilor vin din elementele modelului (`front_axle`/`rear_axle`, scaunele, bancheta).
 - Rotatii invalide corectate (vanilla accepta doar 0/±22.5/±45): ambulanta `hood_top` -10 -> 0, politie `a_pillar_*` -28 -> -22.5.
 - Scara corpului (`position.body.scale` 1.3 din schema veche) NU se aplica: modelele se randeaza la marimea din fisier.
-- Elicopterul (`addon-vehicles/pending-helicopter/`) nu e inregistrat: cere `HelicopterEntity` / `AbstractHelicopterRenderer`, care nu sunt in stub-urile de compilare si nu pot fi verificate.
+- Elicopterul din pachet a fost scos din repo (cere clase de elicopter ale modului `vehicle`, neverificabile); ramane doar in arhiva originala a proprietarului.
 - Neverificat in joc: valorile de putere/rezervor, inaltimea rotilor (y=3.5/4.5), pozitia locurilor si a mufei de combustibil/contact sunt estimari.
