@@ -169,9 +169,9 @@ final class GpsSidebar {
     private static final int SB_BG = 0xF4050608;
     private static final int SB_EDGE = 0xFF1C2028;
     private static final int ROW = 0xFF0F1216;
-    private static final int ROW_HI = 0xFF181C22;
-    private static final int BOX = 0xFF0B0D10;
-    private static final int BOX_EDGE = 0xFF2A2F38;
+    private static final int ROW_HI = 0xFF151B26;
+    private static final int BOX = 0xFF0B0D12;
+    private static final int BOX_EDGE = 0xFF222C42;
     private static final int ROW_TXT = 0xFFDCE1E8;
 
     private boolean serverOpen = true;

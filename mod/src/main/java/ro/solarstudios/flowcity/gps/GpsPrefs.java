@@ -46,9 +46,9 @@ public final class GpsPrefs {
     public static float opacity = 1f;
 
     /** Culorile de accent disponibile (violet, albastru, verde, chihlimbar). */
-    public static final int[] ACCENTS = {0xFFFF7A1A, 0xFFFFC53D, 0xFF38BDF8, 0xFF22C55E, 0xFF00D2FF};
-    /** Implicit: cyanul eMaps (ultimul din lista); jucatorii cu alegere salvata o pastreaza. */
-    public static int accentIdx = 4;
+    public static final int[] ACCENTS = {0xFFFF7A1A, 0xFFFFC53D, 0xFF38BDF8, 0xFF22C55E, 0xFF00D2FF, 0xFF8B5CF6};
+    /** Implicit: violetul FlowCity (ultimul din lista); jucatorii cu alegere salvata o pastreaza. */
+    public static int accentIdx = 5;
 
     /** Culorile traseului GPS pe harta (magenta, cyan, verde, chihlimbar, alb). */
     public static final int[] ROUTE_COLORS = {0xFFFF7A1A, 0xFFFF3FD0, 0xFF38BDF8, 0xFF22C55E, 0xFFE4ECFF};
@@ -129,7 +129,7 @@ public final class GpsPrefs {
         showDist = true;
         uiScale = 1f;
         opacity = 1f;
-        accentIdx = 4;
+        accentIdx = 5;
         routeIdx = 0;
         ro.solarstudios.flowcity.gps.MiniMapSettings.hiddenCats.clear();
         save();
