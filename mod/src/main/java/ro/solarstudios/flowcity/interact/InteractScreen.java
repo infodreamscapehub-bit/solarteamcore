@@ -579,7 +579,7 @@ public final class InteractScreen extends Screen {
                 Hit h = hits.get(i);
                 if (mx >= h.x && mx < h.x + h.w && my >= h.y && my < h.y + h.h) {
                     Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.2f, 0.6f));
+                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
                     h.run.run();
                     return true;
                 }
