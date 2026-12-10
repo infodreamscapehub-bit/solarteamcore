@@ -78,6 +78,7 @@ public final class GpsWps {
         loaded = true;
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof GpsScreen) ((GpsScreen) mc.screen).dataChanged();
+        if (mc.screen instanceof GpsHub) ((GpsHub) mc.screen).dataChanged();
     }
 
     public static void onErr(JsonObject d) {

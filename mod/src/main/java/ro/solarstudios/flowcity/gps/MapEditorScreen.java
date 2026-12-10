@@ -271,10 +271,10 @@ public final class MapEditorScreen extends FlowScreen {
 
     private void back() {
         if (road.dirty && modalText == null) {
-            confirm("Ai modificări nesalvate la drumuri. Ieși?", "DA, IEȘI", () -> Minecraft.getInstance().setScreen(new GpsScreen()));
+            confirm("Ai modificări nesalvate la drumuri. Ieși?", "DA, IEȘI", () -> Minecraft.getInstance().setScreen(new GpsHub()));
             return;
         }
-        Minecraft.getInstance().setScreen(new GpsScreen());
+        Minecraft.getInstance().setScreen(new GpsHub());
     }
 
     public void dataChanged() {

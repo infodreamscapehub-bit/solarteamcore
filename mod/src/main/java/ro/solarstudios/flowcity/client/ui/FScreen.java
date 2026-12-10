@@ -35,12 +35,28 @@ public abstract class FScreen extends FlowScreen {
         return false;
     }
 
+    /** true = ecranul ocupa toata fereastra (fara panou centrat, fara scalare si fara voal); ex. harta GPS. */
+    protected boolean fullscreen() {
+        return false;
+    }
+
     /** Deseneaza continutul in coordonate logice (0..W, 0..H), scalat sa incapa pe ecran. */
     protected abstract void paint(GuiGraphics g, int mx, int my);
 
     @Override
     protected final void draw(GuiGraphics g, int mx, int my) {
         FUi.frame(0.016f);
+        if (fullscreen()) {
+            sc = 1f;
+            ox = 0f;
+            oy = 0f;
+            px = 0;
+            py = 0;
+            pw = width;
+            ph = height;
+            paint(g, mx, my);
+            return;
+        }
         boolean dock = dockRight();
         if (!dock) Gfx.rrect(g, 0, 0, width, height, 0, FTheme.SCRIM);
         sc = Math.min(1f, Math.min((width - 8f) / baseW, (height - 8f) / baseH));

@@ -49,6 +49,7 @@ public final class GpsClient extends JsonClientModule {
             restoreLast();
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen instanceof GpsScreen) ((GpsScreen) mc.screen).dataChanged();
+            if (mc.screen instanceof GpsHub) ((GpsHub) mc.screen).dataChanged();
             if (mc.screen instanceof WorldMapScreen) ((WorldMapScreen) mc.screen).dataChanged();
             if (mc.screen instanceof MapEditorScreen) ((MapEditorScreen) mc.screen).dataChanged();
         });
@@ -56,6 +57,7 @@ public final class GpsClient extends JsonClientModule {
             Minecraft mc = Minecraft.getInstance();
             if ("tp".equals(str(d, "op", ""))) {
                 if (mc.screen instanceof GpsScreen) ((GpsScreen) mc.screen).say(str(d, "msg", ""));
+                if (mc.screen instanceof GpsHub) ((GpsHub) mc.screen).say(str(d, "msg", ""));
                 if (mc.screen instanceof WorldMapScreen) ((WorldMapScreen) mc.screen).say(str(d, "msg", ""));
                 if (bool(d, "ok", false)) mc.setScreen(null);
                 return;
@@ -193,7 +195,7 @@ public final class GpsClient extends JsonClientModule {
             if (e.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) return;
-            int budget = mc.screen instanceof GpsScreen || mc.screen instanceof WorldMapScreen ? 10 : (MiniMapSettings.lowPerf ? 1 : 2);
+            int budget = mc.screen instanceof GpsScreen || mc.screen instanceof GpsHub || mc.screen instanceof WorldMapScreen ? 10 : (MiniMapSettings.lowPerf ? 1 : 2);
             // mod performanta redusa: scanam harta doar la fiecare al doilea tick
             if (budget > 1 || (++lowTick & 1) == 0) GpsMap.tick(mc, budget);
             GpsShared.tick(mc);
@@ -205,7 +207,7 @@ public final class GpsClient extends JsonClientModule {
             }
             if (wantOpen && (mc.screen == null || mc.screen instanceof ChatScreen)) {
                 wantOpen = false;
-                mc.setScreen(new WorldMapScreen());
+                mc.setScreen(new GpsHub());
             }
         }
     }
