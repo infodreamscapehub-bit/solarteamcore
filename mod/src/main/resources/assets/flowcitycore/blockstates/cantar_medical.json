@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/cantar_medical"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/cantar_medical",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/cantar_medical",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/cantar_medical",
+   "y": 270
+  }
+ }
+}

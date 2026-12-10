@@ -92,6 +92,28 @@ public final class ModContent {
     public static final RegistryObject<Block> POMPA = BLOCKS.register("pompa_benzina", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{2, 0, 3, 14, 16, 13}, 0, false));
     public static final RegistryObject<Item> POMPA_ITEM = ITEMS.register("pompa_benzina", () -> new BlockItem(POMPA.get(), new Item.Properties()));
 
+    // Medical 3D: mobilier si aparate de spital / cabinet / ambulanta
+    public static final RegistryObject<Block> MED_DEFIBRILATOR_MASA = BLOCKS.register("defibrilator_masa", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{1, 0, 4, 15, 9, 12}, 2, false));
+    public static final RegistryObject<Item> MED_DEFIBRILATOR_MASA_ITEM = ITEMS.register("defibrilator_masa", () -> new BlockItem(MED_DEFIBRILATOR_MASA.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_TARGA_AMBULANTA = BLOCKS.register("targa_ambulanta", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{3, 0, 1, 13, 8.4, 15}, 0, false));
+    public static final RegistryObject<Item> MED_TARGA_AMBULANTA_ITEM = ITEMS.register("targa_ambulanta", () -> new BlockItem(MED_TARGA_AMBULANTA.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_MONITOR_PULS = BLOCKS.register("monitor_puls", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{3, 0, 4, 13, 15.4, 12}, 3, false));
+    public static final RegistryObject<Item> MED_MONITOR_PULS_ITEM = ITEMS.register("monitor_puls", () -> new BlockItem(MED_MONITOR_PULS.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_STATIV_PERFUZIE = BLOCKS.register("stativ_perfuzie", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{2.5, 0, 2.5, 13.5, 16, 13.5}, 0, false));
+    public static final RegistryObject<Item> MED_STATIV_PERFUZIE_ITEM = ITEMS.register("stativ_perfuzie", () -> new BlockItem(MED_STATIV_PERFUZIE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_SCAUN_ROTILE = BLOCKS.register("scaun_rotile", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{0.8, 0, 0.4, 15.2, 15.5, 14.6}, 0, false));
+    public static final RegistryObject<Item> MED_SCAUN_ROTILE_ITEM = ITEMS.register("scaun_rotile", () -> new BlockItem(MED_SCAUN_ROTILE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_LAMPA_OPERATIE = BLOCKS.register("lampa_operatie", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{2.6, 0, 0.1, 13.4, 14, 12}, 12, false));
+    public static final RegistryObject<Item> MED_LAMPA_OPERATIE_ITEM = ITEMS.register("lampa_operatie", () -> new BlockItem(MED_LAMPA_OPERATIE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_BIROU_MEDIC = BLOCKS.register("birou_medic", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{0, 0, 2, 16, 16, 14}, 0, false));
+    public static final RegistryObject<Item> MED_BIROU_MEDIC_ITEM = ITEMS.register("birou_medic", () -> new BlockItem(MED_BIROU_MEDIC.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_CANTAR_MEDICAL = BLOCKS.register("cantar_medical", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{3, 0, 3, 13, 15, 13}, 0, false));
+    public static final RegistryObject<Item> MED_CANTAR_MEDICAL_ITEM = ITEMS.register("cantar_medical", () -> new BlockItem(MED_CANTAR_MEDICAL.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_VITRINA_MEDICAMENTE = BLOCKS.register("vitrina_medicamente", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{1, 0, 3, 15, 16, 13}, 0, false));
+    public static final RegistryObject<Item> MED_VITRINA_MEDICAMENTE_ITEM = ITEMS.register("vitrina_medicamente", () -> new BlockItem(MED_VITRINA_MEDICAMENTE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> MED_RAFT_ANALIZE = BLOCKS.register("raft_analize", () -> new ro.solarstudios.flowcity.props.PropBlock(new double[]{1, 0, 4.5, 15, 16, 11.5}, 0, false));
+    public static final RegistryObject<Item> MED_RAFT_ANALIZE_ITEM = ITEMS.register("raft_analize", () -> new BlockItem(MED_RAFT_ANALIZE.get(), new Item.Properties()));
+
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("flowcity", () -> CreativeModeTab.builder()
         .title(Component.translatable("itemGroup.flowcity"))
         // daca serverul nu are modul, registry-ul clientului pierde itemele FlowCity: nu crapam, folosim o iconita de rezerva

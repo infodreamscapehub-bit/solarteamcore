@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/vitrina_medicamente"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/vitrina_medicamente",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/vitrina_medicamente",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/vitrina_medicamente",
+   "y": 270
+  }
+ }
+}

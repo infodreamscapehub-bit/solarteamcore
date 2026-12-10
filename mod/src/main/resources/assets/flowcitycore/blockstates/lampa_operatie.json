@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/lampa_operatie"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/lampa_operatie",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/lampa_operatie",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/lampa_operatie",
+   "y": 270
+  }
+ }
+}

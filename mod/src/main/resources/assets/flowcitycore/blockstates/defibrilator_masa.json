@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/defibrilator_masa"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/defibrilator_masa",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/defibrilator_masa",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/defibrilator_masa",
+   "y": 270
+  }
+ }
+}

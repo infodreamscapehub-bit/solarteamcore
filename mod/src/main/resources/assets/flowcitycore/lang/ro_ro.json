@@ -182,5 +182,15 @@
   "block.flowcitycore.semafor": "Semafor",
   "block.flowcitycore.con_trafic": "Con de trafic",
   "block.flowcitycore.bariera_drum": "Barieră rutieră",
-  "block.flowcitycore.pompa_benzina": "Pompă de benzină"
+  "block.flowcitycore.pompa_benzina": "Pompă de benzină",
+  "block.flowcitycore.defibrilator_masa": "Defibrilator de masă",
+  "block.flowcitycore.targa_ambulanta": "Targă de ambulanță",
+  "block.flowcitycore.monitor_puls": "Monitor de puls",
+  "block.flowcitycore.stativ_perfuzie": "Stativ cu perfuzie",
+  "block.flowcitycore.scaun_rotile": "Scaun cu rotile",
+  "block.flowcitycore.lampa_operatie": "Lampă de operație",
+  "block.flowcitycore.birou_medic": "Birou de cabinet medical",
+  "block.flowcitycore.cantar_medical": "Cântar medical",
+  "block.flowcitycore.vitrina_medicamente": "Vitrină cu medicamente",
+  "block.flowcitycore.raft_analize": "Raft cu analize"
 }

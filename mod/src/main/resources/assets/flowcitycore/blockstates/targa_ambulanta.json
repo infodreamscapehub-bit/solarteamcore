@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/targa_ambulanta"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/targa_ambulanta",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/targa_ambulanta",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/targa_ambulanta",
+   "y": 270
+  }
+ }
+}

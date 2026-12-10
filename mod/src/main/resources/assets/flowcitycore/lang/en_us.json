@@ -182,5 +182,15 @@
   "block.flowcitycore.semafor": "Traffic Light",
   "block.flowcitycore.con_trafic": "Traffic Cone",
   "block.flowcitycore.bariera_drum": "Road Barrier",
-  "block.flowcitycore.pompa_benzina": "Fuel Pump"
+  "block.flowcitycore.pompa_benzina": "Fuel Pump",
+  "block.flowcitycore.defibrilator_masa": "Tabletop Defibrillator",
+  "block.flowcitycore.targa_ambulanta": "Ambulance Stretcher",
+  "block.flowcitycore.monitor_puls": "Pulse Monitor",
+  "block.flowcitycore.stativ_perfuzie": "IV Drip Stand",
+  "block.flowcitycore.scaun_rotile": "Wheelchair",
+  "block.flowcitycore.lampa_operatie": "Surgical Lamp",
+  "block.flowcitycore.birou_medic": "Medical Office Desk",
+  "block.flowcitycore.cantar_medical": "Medical Scale",
+  "block.flowcitycore.vitrina_medicamente": "Medicine Cabinet",
+  "block.flowcitycore.raft_analize": "Lab Results Shelf"
 }

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "flowcitycore:block/monitor_puls"
+  },
+  "facing=east": {
+   "model": "flowcitycore:block/monitor_puls",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "flowcitycore:block/monitor_puls",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "flowcitycore:block/monitor_puls",
+   "y": 270
+  }
+ }
+}
