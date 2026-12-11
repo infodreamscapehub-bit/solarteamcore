@@ -126,7 +126,6 @@ public final class HudLayout {
         add("radio", "Stație");
         add("fjobs", "Tura job (card)");
         add("gps", "Navigare GPS");
-        add("minimap", "Minimap GPS");
         load();
     }
 

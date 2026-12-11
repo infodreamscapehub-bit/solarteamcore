@@ -17,6 +17,8 @@ public class FlowCity {
 
     public FlowCity() {
         ro.solarstudios.flowcity.content.ModContent.register();
+        // harta + GPS (portata din modul EGK)
+        ro.solarstudios.flowcity.maps.EMaps.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         // vehiculele (fostul addon FlowCityVehicles): doar cu modul "vehicle" instalat
         if (net.minecraftforge.fml.ModList.get().isLoaded("vehicle")) {
             ro.solarstudios.flowcity.vehicles.VehiclesInit.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
@@ -26,8 +28,6 @@ public class FlowCity {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.CarsServer.Events());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.FuelPumps.PumpEvents());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.Chargers.ChargerEvents());
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.content.GpsEvents());
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.content.CityMapScanner.Events());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.gates.GatesServer.GateEvents());
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> Bridge::init);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientInit::register);

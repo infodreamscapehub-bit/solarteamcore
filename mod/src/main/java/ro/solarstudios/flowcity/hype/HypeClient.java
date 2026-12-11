@@ -70,9 +70,6 @@ public final class HypeClient extends JsonClientModule {
         ClientModules.register(instance);
         MinecraftForge.EVENT_BUS.register(new HypeHud());
         MinecraftForge.EVENT_BUS.register(new StatusHud());
-        // minimap-ul lasa loc dedesubt randului compact de status (hook, ca sa nu legam gps de hype)
-        ro.solarstudios.flowcity.gps.MiniMapRenderer.statusStrip =
-            () -> StatusHud.compactActive() ? StatusHud.COMPACT_H : 0;
         HudLayout.register("hud", (sw, sh) -> {
             int st = HudLayout.styleOf();
             if (st == 1) return new float[] {sw - 244f, 3f, 244f, 110f};

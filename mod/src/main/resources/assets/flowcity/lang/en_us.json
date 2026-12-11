@@ -7,5 +7,6 @@
   "key.categories.flowcity": "FlowCity",
   "key.flowcity.interact.open": "Interact with player",
   "key.flowcity.interact.accept": "Interaction: accept request",
-  "key.flowcity.interact.decline": "Interaction: decline request"
+  "key.flowcity.interact.decline": "Interaction: decline request",
+  "key.flowcity.map.open": "Open map"
 }

@@ -74,7 +74,7 @@ public final class NotifyClient extends JsonClientModule {
                 ro.solarstudios.flowcity.fjobs.FJobsClient.open();
                 break;
             case "gps":
-                mc.setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen());
+                ro.solarstudios.flowcity.maps.MapsApi.openMap();
                 break;
             case "phone":
                 mc.setScreen(new ro.solarstudios.flowcity.phone.PhoneScreen());

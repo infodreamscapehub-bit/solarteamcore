@@ -48,14 +48,13 @@ public final class StatusHud {
         HudLayout.El m = HudLayout.get("minimap");
         HudLayout.El e = HudLayout.get(ID);
         return e != null && e.visible && HudLayout.part(ID, "compact")
-            && ro.solarstudios.flowcity.gps.MiniMapSettings.enabled && !ro.solarstudios.flowcity.gps.MiniMapSettings.tempHidden
             && m != null && m.visible;
     }
 
     /** Pozitia implicita a randului compact: imediat sub minimap (urmeaza minimap-ul si cand e mutat). */
     public static float[] compactRect(int sw, int sh, int n) {
         HudLayout.El m = HudLayout.get("minimap");
-        float[] r = m != null && HudLayout.live(m) ? HudLayout.rect("minimap") : ro.solarstudios.flowcity.gps.MiniMapRenderer.defaults(sw, sh);
+        float[] r = m != null && HudLayout.live(m) ? HudLayout.rect("minimap") : new float[] {sw - 130f, 6f, 124f, 124f};
         float w = Math.max(1, n) * CELL + Math.max(0, n - 1) * CGAP;
         float y = r[1] + r[3] + 3f;
         if (y + COMPACT_H > sh - 2f) y = sh - 2f - COMPACT_H;

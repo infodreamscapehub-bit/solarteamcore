@@ -31,6 +31,6 @@ public final class ClientHooks {
 
 
     public static void openMap() {
-        net.minecraft.client.Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.gps.GpsHub());
+        ro.solarstudios.flowcity.maps.MapsApi.openMap();
     }
 }

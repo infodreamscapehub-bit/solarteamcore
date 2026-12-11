@@ -55,7 +55,7 @@ public final class FlowPadApps {
         in("settings", "Setari", 0xFF8A93A3, 0xFF535B6A);
         ph("camera", "Camera", "General", 0xFF9AA3B2, 0xFF495064, "camera");
         ph("gallery", "Galerie", "General", 0xFFF5A623, 0xFFD0701C, "gallery");
-        ext("gps", "Harta", "FlowCity", 0xFF2CB7CC, 0xFF137A92, "", () -> Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen()));
+        ext("gps", "Harta", "FlowCity", 0xFF2CB7CC, 0xFF137A92, "", ro.solarstudios.flowcity.maps.MapsApi::openMap);
         ph("bank", "Banca", "FlowCity", 0xFF3376E8, 0xFF1A44A6, "bank");
         ph("pay", "FlowPay", "FlowCity", 0xFF8264F2, 0xFF5036BA, "pay");
         ph("ads", "Marketplace", "FlowCity", 0xFFF2A33A, 0xFFC0701C, "ads");

@@ -95,7 +95,6 @@ public final class FlowCityBridge extends JavaPlugin {
         Modules.register(this, new ro.solarstudios.flowcity.bridge.hudeditor.HudEditorModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.taxi.TaxiModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.garaje.GarajeModule());
-        Modules.register(this, new ro.solarstudios.flowcity.bridge.gps.GpsModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.cars.CarsModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.charger.ChargerModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.auto.AutoModule());

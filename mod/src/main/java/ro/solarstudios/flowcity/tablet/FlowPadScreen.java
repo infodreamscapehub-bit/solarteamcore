@@ -600,8 +600,8 @@ public final class FlowPadScreen extends FlowScreen {
         ry = todayRow(ms, x, ry, w, "Mesaje", PhoneState.unread + " necitite", 0xFF34C759, "messages", mx, my);
         if (ry + 16 < y3 + h3) ry = todayRow(ms, x, ry, w, "Apeluri", PhoneState.missed + " pierdute", 0xFFFF453A, "phone", mx, my);
         if (ry + 16 < y3 + h3) {
-            double d = ro.solarstudios.flowcity.gps.GpsNav.active ? ro.solarstudios.flowcity.gps.GpsNav.distance(mc) : -1;
-            todayRow(ms, x, ry, w, "GPS", d >= 0 ? ro.solarstudios.flowcity.gps.GpsNav.fmtDist(d) : "inactiv", 0xFF2CB7CC, "gps", mx, my);
+            double d = ro.solarstudios.flowcity.maps.MapsApi.active() ? ro.solarstudios.flowcity.maps.MapsApi.distance() : -1;
+            todayRow(ms, x, ry, w, "GPS", d >= 0 ? ro.solarstudios.flowcity.maps.MapsApi.fmtDist(d) : "inactiv", 0xFF2CB7CC, "gps", mx, my);
         }
     }
 
@@ -862,9 +862,9 @@ public final class FlowPadScreen extends FlowScreen {
         if (PhoneState.missed > 0) l.add(new Object[] {"Telefon", PhoneState.missed + " apeluri pierdute", 0xFFFF453A, "phone"});
         int nt = ro.solarstudios.flowcity.notify.NotifyState.unread;
         if (nt > 0) l.add(new Object[] {"Notificari", nt + " notificari noi", ACC, "notify"});
-        if (ro.solarstudios.flowcity.gps.GpsNav.active) {
-            double d = ro.solarstudios.flowcity.gps.GpsNav.distance(Minecraft.getInstance());
-            l.add(new Object[] {"Harta", "Navigare: " + ro.solarstudios.flowcity.gps.GpsNav.name + (d >= 0 ? "  " + ro.solarstudios.flowcity.gps.GpsNav.fmtDist(d) : ""), 0xFF2CB7CC, "gps"});
+        if (ro.solarstudios.flowcity.maps.MapsApi.active()) {
+            double d = ro.solarstudios.flowcity.maps.MapsApi.distance();
+            l.add(new Object[] {"Harta", "Navigare: " + ro.solarstudios.flowcity.maps.MapsApi.name() + (d >= 0 ? "  " + ro.solarstudios.flowcity.maps.MapsApi.fmtDist(d) : ""), 0xFF2CB7CC, "gps"});
         }
         return l;
     }

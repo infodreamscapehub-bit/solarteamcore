@@ -61,10 +61,6 @@ public final class ModContent {
     public static final RegistryObject<Item> CAR_KEY = ITEMS.register("cheie_masina", ro.solarstudios.flowcity.cars.CarKeyItem::new);
     public static final RegistryObject<Block> BANCOMAT = BLOCKS.register("bancomat", AtmBlock::new);
     public static final RegistryObject<Item> BANCOMAT_ITEM = ITEMS.register("bancomat", () -> new BlockItem(BANCOMAT.get(), new Item.Properties()));
-    public static final RegistryObject<Block> GPS_PATH = BLOCKS.register("gps_path", () -> new GpsBlock(GpsNetwork.PATH));
-    public static final RegistryObject<Block> GPS_INTERSECTION = BLOCKS.register("gps_intersection", () -> new GpsBlock(GpsNetwork.INTERSECTION));
-    public static final RegistryObject<Block> GPS_ONEWAY = BLOCKS.register("gps_oneway", () -> new GpsDirBlock(GpsNetwork.ONEWAY));
-    public static final RegistryObject<Block> GPS_TWOWAY = BLOCKS.register("gps_twoway", () -> new GpsDirBlock(GpsNetwork.TWOWAY));
     public static final RegistryObject<Block> DEALER = BLOCKS.register("dealer_auto", () -> new ro.solarstudios.flowcity.cars.CarsBlock(true));
     public static final RegistryObject<Item> DEALER_ITEM = ITEMS.register("dealer_auto", () -> new BlockItem(DEALER.get(), new Item.Properties()));
     public static final RegistryObject<Block> POARTA_BLOC = BLOCKS.register("poarta_bloc", ro.solarstudios.flowcity.gates.PoartaBlock::new);
@@ -198,9 +194,7 @@ public final class ModContent {
             ITEMS.register(ji[0], () -> new Item(props().stacksTo(stack)));
         }
         ITEMS.register("harta", MapItem::new);
-        ITEMS.register("gps_wrench", GpsWrench::new);
-        for (String b : new String[] {"gps_path", "gps_intersection", "gps_oneway", "gps_twoway"})
-            ITEMS.register(b, () -> new BlockItem(ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation(FlowCity.MODID, b)), new Item.Properties()));
+        // blocurile gps_* si cheia GPS sunt acum ale hartii (maps/registry)
         for (int i = 1; i <= 5; i++) ITEMS.register("phone" + i, PhoneItem::new);
         for (ro.solarstudios.flowcity.phone.PhoneModel pm : ro.solarstudios.flowcity.phone.PhoneModel.values()) ITEMS.register(pm.id, () -> new PhoneItem(pm));
         ITEMS.register("sim_card", () -> new Item(new Item.Properties().stacksTo(16)));

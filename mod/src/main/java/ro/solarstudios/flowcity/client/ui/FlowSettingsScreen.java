@@ -3,7 +3,6 @@ package ro.solarstudios.flowcity.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import ro.solarstudios.flowcity.gps.MiniMapSettingsScreen;
 import ro.solarstudios.flowcity.notify.NotifySettingsScreen;
 
 /**
@@ -111,8 +110,8 @@ public final class FlowSettingsScreen extends FScreen {
             () -> Minecraft.getInstance().setScreen(new HudEditorScreen()));
         row(g, "ntf", "Notificări", "Sunet, durată, mărime, grupuri.", x, y + 82, w, mx, my,
             () -> Minecraft.getInstance().setScreen(new NotifySettingsScreen(this)));
-        row(g, "map", "Minimap", "Mărime, formă, zoom, poziție.", x, y + 130, w, mx, my,
-            () -> Minecraft.getInstance().setScreen(new MiniMapSettingsScreen()));
+        row(g, "map", "Hartă și minimap", "Deschide harta (M); minimapa se pornește/oprește din hartă.", x, y + 130, w, mx, my,
+            ro.solarstudios.flowcity.maps.MapsApi::openMap);
         row(g, "prf", "Profil jucător", "ID, rank, bani, job și facțiune.", x, y + 178, w, mx, my,
             () -> Minecraft.getInstance().setScreen(new ProfileScreen(this)));
         btn(g, "reset", "Resetează animațiile", null, x + 16, y + 226, 150, 24, FUi.SOFT, true, mx, my, () -> {

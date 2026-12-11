@@ -369,8 +369,8 @@ public final class MedicalScreen extends FlowScreen {
             button(ms, "ACCEPTA", dx, y + 58, 92, 20, mx, my, !s(c, "status").equals("inchis"), Theme.OK,
                 () -> MedicalClient.act("call_update", obj("id", id, "status", "alocat", "unit", selUnit, "report", "")));
             button(ms, "PE HARTA", dx + 96, y + 58, 92, 20, mx, my, true, Theme.ACCENT, () -> {
-                ro.solarstudios.flowcity.gps.GpsNav.set("apel" + id, "Apel #" + id, cx, cz, "minecraft:overworld", 0xFFE0645B);
-                net.minecraft.client.Minecraft.getInstance().setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen());
+                ro.solarstudios.flowcity.maps.MapsApi.navigate("Apel #" + id, cx, cz);
+                ro.solarstudios.flowcity.maps.MapsApi.openMap();
             });
             for (int i = 2; i < FLOW.length; i++) {
                 final String st = FLOW[i];

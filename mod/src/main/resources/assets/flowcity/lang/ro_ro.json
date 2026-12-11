@@ -7,5 +7,6 @@
   "key.categories.flowcity": "FlowCity",
   "key.flowcity.interact.open": "Interacțiune cu jucătorul",
   "key.flowcity.interact.accept": "Interacțiune: acceptă cererea",
-  "key.flowcity.interact.decline": "Interacțiune: refuză cererea"
+  "key.flowcity.interact.decline": "Interacțiune: refuză cererea",
+  "key.flowcity.map.open": "Hartă (deschide)"
 }

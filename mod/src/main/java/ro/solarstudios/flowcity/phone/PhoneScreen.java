@@ -537,7 +537,7 @@ public final class PhoneScreen extends FlowScreen {
             mode = 2;
             tw = Math.min(sw - 34f, Math.max(76f, Gfx.width(islandMsg, 6.4f, false) + 36f));
             th = 17f;
-        } else if (M.liveIsland && ro.solarstudios.flowcity.gps.GpsNav.active) {
+        } else if (M.liveIsland && ro.solarstudios.flowcity.maps.MapsApi.active()) {
             mode = 4;
             tw = Math.min(sw - 26f, 96f);
             th = 12f;
@@ -560,15 +560,15 @@ public final class PhoneScreen extends FlowScreen {
         float my2 = iy + islH / 2f;
         if (M.activeDots && call == null) {
             // indicatoare de activitate, ca pe modelele Pro: navigare activa (albastru)
-            if (ro.solarstudios.flowcity.gps.GpsNav.active && mode != 4) Gfx.disc(ms, ix + islW + 4f, my2, 1.6f, 0xFF3BA7FF);
+            if (ro.solarstudios.flowcity.maps.MapsApi.active() && mode != 4) Gfx.disc(ms, ix + islW + 4f, my2, 1.6f, 0xFF3BA7FF);
         }
         if (M.activeDots && call != null && call.active) Gfx.disc(ms, ix - 4f, my2, 1.6f, 0xFF34C759);
         switch (mode) {
             case 4: {
                 float ax = ix + 9f;
                 Gfx.poly(ms, new float[] {ax, my2 - 3.4f, ax + 3.2f, my2 + 3f, ax - 3.2f, my2 + 3f}, 0xFF3BA7FF);
-                double dd = ro.solarstudios.flowcity.gps.GpsNav.distance(Minecraft.getInstance());
-                Gfx.text(ms, dd >= 0 ? ro.solarstudios.flowcity.gps.GpsNav.fmtDist(dd) : "GPS", ix + islW - 9f, my2 + 2.4f, 6.8f, Sk.WHITE, 2, true, 0.2f);
+                double dd = ro.solarstudios.flowcity.maps.MapsApi.distance();
+                Gfx.text(ms, dd >= 0 ? ro.solarstudios.flowcity.maps.MapsApi.fmtDist(dd) : "GPS", ix + islW - 9f, my2 + 2.4f, 6.8f, Sk.WHITE, 2, true, 0.2f);
                 break;
             }
             case 3: {
@@ -805,9 +805,9 @@ public final class PhoneScreen extends FlowScreen {
         if (PhoneState.missed > 0) l.add(new Object[] {"Telefon", PhoneState.missed + " apeluri pierdute", 0xFFFF453A, "phone"});
         int nt = ro.solarstudios.flowcity.notify.NotifyState.unread;
         if (nt > 0) l.add(new Object[] {"Notificari", nt + " notificari noi", M.accent, "notify"});
-        if (ro.solarstudios.flowcity.gps.GpsNav.active) {
-            double d = ro.solarstudios.flowcity.gps.GpsNav.distance(Minecraft.getInstance());
-            l.add(new Object[] {"Harta", "Navigare: " + ro.solarstudios.flowcity.gps.GpsNav.name + (d >= 0 ? "  " + ro.solarstudios.flowcity.gps.GpsNav.fmtDist(d) : ""), 0xFF27B3C9, "gps"});
+        if (ro.solarstudios.flowcity.maps.MapsApi.active()) {
+            double d = ro.solarstudios.flowcity.maps.MapsApi.distance();
+            l.add(new Object[] {"Harta", "Navigare: " + ro.solarstudios.flowcity.maps.MapsApi.name() + (d >= 0 ? "  " + ro.solarstudios.flowcity.maps.MapsApi.fmtDist(d) : ""), 0xFF27B3C9, "gps"});
         }
         return l;
     }
@@ -1533,7 +1533,7 @@ public final class PhoneScreen extends FlowScreen {
             case "jobs": ro.solarstudios.flowcity.fjobs.FJobsClient.open(); break;
             case "wallet": ro.solarstudios.flowcity.city.CityClient.openWallet(); break;
             case "wheel": WheelClient.requestInfo(); mc.setScreen(new WheelScreen()); break;
-            case "gps": mc.setScreen(new ro.solarstudios.flowcity.gps.WorldMapScreen()); break;
+            case "gps": ro.solarstudios.flowcity.maps.MapsApi.openMap(); break;
             case "ads":
                 ro.solarstudios.flowcity.news.AdsClient.requestInfo();
                 ro.solarstudios.flowcity.news.AdsClient.requestList();

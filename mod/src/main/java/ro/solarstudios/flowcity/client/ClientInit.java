@@ -51,7 +51,6 @@ public final class ClientInit {
         ro.solarstudios.flowcity.mdt.MdtClient.register();
         ro.solarstudios.flowcity.hype.HypeClient.register();
         ro.solarstudios.flowcity.phone.PhoneClient.register();
-        ro.solarstudios.flowcity.gps.GpsClient.register();
         ro.solarstudios.flowcity.items.ItemFxClient.register();
         ro.solarstudios.flowcity.radio.RadioClient.register();
         ro.solarstudios.flowcity.fjobs.FJobsClient.register();
@@ -96,7 +95,6 @@ public final class ClientInit {
         event.register(openProfile);
         ro.solarstudios.flowcity.mdt.MdtClient.registerKeys(event);
         ro.solarstudios.flowcity.phone.PhoneClient.registerKeys(event);
-        ro.solarstudios.flowcity.gps.GpsClient.registerKeys(event);
         ro.solarstudios.flowcity.radio.RadioClient.registerKeys(event);
         ro.solarstudios.flowcity.fjobs.FJobsClient.registerKeys(event);
         ro.solarstudios.flowcity.cars.client.GaragesClient.registerKeys(event);
