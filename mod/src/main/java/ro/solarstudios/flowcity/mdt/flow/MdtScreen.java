@@ -140,8 +140,6 @@ extends Screen {
 
     protected void init() {
         int i;
-        int idx;
-        int index;
         int i2;
         super.init();
         this.textCache.clear();
@@ -183,7 +181,7 @@ extends Screen {
         this.addRenderableWidget(this.searchBox);
         int listStartY = this.panelY + 54;
         for (i2 = 0; i2 < 10; ++i2) {
-            index = i2;
+            final int index = i2;
             this.citizenButtons[i2] = new ModernButton(this.panelX + 8, listStartY + i2 * 22, 120, 18, (Component)Component.literal((String)""), b -> {
                 if (index < this.filteredCitizens.size()) {
                     this.selectCitizen(this.filteredCitizens.get((int)index).uuid);
@@ -257,19 +255,19 @@ extends Screen {
         this.addRenderableWidget(this.propertyScrollUp);
         this.addRenderableWidget(this.propertyScrollDown);
         for (i2 = 0; i2 < 6; ++i2) {
-            idx = i2;
+            final int idx = i2;
             this.recordDeleteBtns[i2] = new ModernButton(this.panelX + 468, this.panelY + 92 + i2 * 16, 16, 13, (Component)Component.literal((String)"X"), b -> this.deleteRecordIndex(idx), 586105924, -1096636, -1096636);
             this.addRenderableWidget(this.recordDeleteBtns[i2]);
         }
         for (i2 = 0; i2 < 6; ++i2) {
-            idx = i2;
+            final int idx = i2;
             this.fineDeleteBtns[i2] = new ModernButton(this.panelX + 448, this.panelY + 92 + i2 * 16, 16, 13, (Component)Component.literal((String)"X"), b -> this.deleteFineIndex(idx), 586105924, -1096636, -1096636);
             this.finePayBtns[i2] = new ModernButton(this.panelX + 468, this.panelY + 92 + i2 * 16, 16, 13, (Component)Component.literal((String)"P"), b -> this.payFineIndex(idx), 571521409, -15681151, -15681151);
             this.addRenderableWidget(this.fineDeleteBtns[i2]);
             this.addRenderableWidget(this.finePayBtns[i2]);
         }
         for (i2 = 0; i2 < 6; ++i2) {
-            idx = i2;
+            final int idx = i2;
             this.propertyDeleteBtns[i2] = new ModernButton(this.panelX + 468, this.panelY + 92 + i2 * 16, 16, 13, (Component)Component.literal((String)"X"), b -> this.deletePropertyIndex(idx), 586105924, -1096636, -1096636);
             this.addRenderableWidget(this.propertyDeleteBtns[i2]);
         }
@@ -291,12 +289,12 @@ extends Screen {
         this.addRenderableWidget(this.setAvailableBtn);
         this.addRenderableWidget(this.setBusyBtn);
         for (i2 = 0; i2 < 4; ++i2) {
-            idx = i2;
+            final int idx = i2;
             this.unitJoinBtns[i2] = new ModernButton(this.panelX + 425, this.panelY + 44 + i2 * 44, 78, 16, (Component)Component.literal((String)"ALATURA-TE"), b -> this.joinPatrolUnit(idx), 574325494, -12877066, -12877066);
             this.addRenderableWidget(this.unitJoinBtns[i2]);
         }
         for (i2 = 0; i2 < 6; ++i2) {
-            idx = i2;
+            final int idx = i2;
             this.boloViewBtns[i2] = new ModernButton(this.panelX + 418, this.panelY + 38 + i2 * 42, 74, 16, (Component)Component.literal((String)"VEZI PROFIL"), b -> this.viewBoloCitizen(idx), 574325494, -12877066, -12877066);
             this.boloViewBtns[i2].setFontScale(0.55f);
             this.addRenderableWidget(this.boloViewBtns[i2]);
@@ -321,7 +319,7 @@ extends Screen {
         this.addRenderableWidget(this.bkCode3Btn);
         this.addRenderableWidget(this.bkPanicBtn);
         for (i2 = 0; i2 < 3; ++i2) {
-            index = i2;
+            final int index = i2;
             this.resolveBackupBtns[i2] = new ModernButton(this.panelX + 440, this.panelY + 160 + i2 * 28, 60, 14, (Component)Component.literal((String)"REZOLVA"), b -> {
                 List<MdtDatabase.BackupRequest> activeBackups = ClientDatabase.getBackupRequests();
                 if (index < activeBackups.size()) {
@@ -1519,7 +1517,7 @@ extends Screen {
                 this.drawScaledString(g, officer, this.panelX + 272, rowY + 10, 0.62f, -1);
                 int barX = this.panelX + 272 + nameWidth + 8;
                 g.fill(barX, rowY + 4, barX + 1, rowY + 24, 0x33FFFFFF);
-                String string = req.code == 1 ? "BK 1" : (req.code == 2 ? "BK 2" : (reqText = req.code == 3 ? "BK 3" : "COD 99"));
+                reqText = req.code == 1 ? "BK 1" : (req.code == 2 ? "BK 2" : (req.code == 3 ? "BK 3" : "COD 99"));
                 int reqCol = req.code == 1 ? -12877066 : (req.code == 2 ? -2525434 : -1096636);
                 this.drawScaledString(g, reqText, barX + 8, rowY + 10, 0.62f, reqCol);
                 this.resolveBackupBtns[i].setPosition(this.panelX + 440, rowY + 7);
