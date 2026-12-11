@@ -19,6 +19,11 @@ public final class PermissionHelper {
         return false;
     }
 
+    /** Doar permisiunea (fara OP), ca in EGK. */
+    public static boolean hasRawPermission(ServerPlayer player, String node) {
+        return player != null && bukkit(player, node);
+    }
+
     private static boolean bukkit(ServerPlayer player, String node) {
         try {
             Method m = player.getClass().getMethod("getBukkitEntity");
