@@ -97,7 +97,6 @@ public class PacketOpenCratesGui {
                 buf.writeInt(reward.getStock());
                 buf.writeItem(reward.getItemStack());
             }
-            break;
         }
     }
 
