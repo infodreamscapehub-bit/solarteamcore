@@ -58,7 +58,7 @@ public final class EgkInit {
 
     private static void serverStarted(net.minecraftforge.event.server.ServerStartedEvent e) {
         ro.solarstudios.flowcity.egk.utility.ecoinshop.ECoinShopRepository.initialize().whenComplete((v, err) -> {
-            if (err != null) ro.solarstudios.flowcity.egk.utility.EUtility.LOGGER.error("E-Coin: initializarea bazei de date a esuat", err);
+            if (err != null) ro.solarstudios.flowcity.egk.utility.EUtility.LOGGER.error("E-Coin: initializarea bazei de date a esuat: " + (err.getCause() != null && err.getCause().getCause() != null ? err.getCause().getCause().getMessage() : err.getMessage()));
         });
     }
 

@@ -56,12 +56,12 @@ public final class DatabaseManager {
                 }
             }
             Files.createDirectories(f.getParent());
-            try {
-                Class.forName("org.sqlite.JDBC");
-            } catch (ClassNotFoundException e) {
-                LOG.error("Driverul SQLite (org.sqlite.JDBC) lipseste: sistemele EGK cu baza de date nu vor merge pe acest server.");
+            java.sql.Driver drv = sqliteDriver();
+            if (drv == null) {
+                throw new SQLException("Driverul SQLite (org.sqlite.JDBC) lipseste: sistemele EGK cu baza de date nu vor merge pe acest server (pe Arclight exista implicit).");
             }
-            conn = DriverManager.getConnection("jdbc:sqlite:" + f.toAbsolutePath());
+            // conectare direct prin driver: DriverManager refuza driverele incarcate de alt classloader (Bukkit/Arclight)
+            conn = drv.connect("jdbc:sqlite:" + f.toAbsolutePath(), new java.util.Properties());
             try (var st = conn.createStatement()) {
                 st.execute("PRAGMA journal_mode=WAL");
                 st.execute("PRAGMA foreign_keys=ON");
@@ -74,6 +74,35 @@ public final class DatabaseManager {
         } catch (Exception e) {
             throw new IllegalStateException("Nu pot deschide baza de date EGK", e);
         }
+    }
+
+    private static java.sql.Driver driver;
+
+    /** Cauta driverul SQLite in toate classloaderele posibile (mod, fir, sistem, Bukkit). */
+    private static java.sql.Driver sqliteDriver() {
+        if (driver != null) return driver;
+        java.util.List<ClassLoader> loaders = new java.util.ArrayList<>();
+        loaders.add(DatabaseManager.class.getClassLoader());
+        loaders.add(Thread.currentThread().getContextClassLoader());
+        loaders.add(ClassLoader.getSystemClassLoader());
+        try {
+            Class<?> bukkit = Class.forName("org.bukkit.Bukkit");
+            loaders.add(bukkit.getClassLoader());
+            Object server = bukkit.getMethod("getServer").invoke(null);
+            if (server != null) loaders.add(server.getClass().getClassLoader());
+        } catch (Throwable ignored) {
+            // nu e Arclight
+        }
+        for (ClassLoader cl : loaders) {
+            if (cl == null) continue;
+            try {
+                driver = (java.sql.Driver) Class.forName("org.sqlite.JDBC", true, cl).getDeclaredConstructor().newInstance();
+                return driver;
+            } catch (Throwable ignored) {
+                // incercam urmatorul
+            }
+        }
+        return null;
     }
 
     public static <T> CompletableFuture<T> queryAsync(Function<Connection, T> action) {
