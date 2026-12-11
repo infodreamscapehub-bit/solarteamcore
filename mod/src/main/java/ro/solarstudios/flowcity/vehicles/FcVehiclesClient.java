@@ -12,7 +12,7 @@ public final class FcVehiclesClient {
     private FcVehiclesClient() {}
 
     private static ComponentModel model(String path) {
-        return new ComponentModel(new ResourceLocation(FlowCityVehicles.MODID, path));
+        return new ComponentModel(new ResourceLocation(VehiclesInit.NS, path));
     }
 
     public static final ComponentModel LOGAN_BODY = model("vehicle/loganpd/body");

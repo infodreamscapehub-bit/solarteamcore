@@ -14,7 +14,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class FcVehicles {
     private FcVehicles() {}
 
-    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FlowCityVehicles.MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, VehiclesInit.NS);
 
     public static final RegistryObject<EntityType<LoganPdEntity>> LOGAN_PD = vehicle("loganpd", LoganPdEntity::new, 1.5F, 1.3F);
 
@@ -35,7 +35,7 @@ public final class FcVehicles {
 
     private static <T extends com.mrcrayfish.vehicle.entity.VehicleEntity> RegistryObject<EntityType<T>> vehicle(
         String name, EntityType.EntityFactory<T> factory, float w, float h) {
-        ResourceLocation id = new ResourceLocation(FlowCityVehicles.MODID, name);
+        ResourceLocation id = new ResourceLocation(VehiclesInit.NS, name);
         RegistryObject<EntityType<T>> ro = ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
             .sized(w, h).setTrackingRange(256).setUpdateInterval(1).fireImmune().setShouldReceiveVelocityUpdates(true).build(id.toString()));
         // le spunem modului "vehicle" ca exista (proprietati, catalog); entitatea o ia din registrul nostru

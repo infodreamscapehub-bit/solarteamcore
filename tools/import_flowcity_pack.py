@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Importa pachetul "flowcity-vehicles" (modele Blockbench pentru MrCrayfish Vehicle) in addonul FlowCityVehicles.
+"""Importa pachetul "flowcity-vehicles" (modele Blockbench pentru MrCrayfish Vehicle) in FlowCityCore (pachetul vehicles, namespace flowcityvehicles).
 - copiaza modelele body in assets/flowcityvehicles/models/vehicle/<id>/body.json si corecteaza rotatiile invalide
   (vanilla accepta doar -45/-22.5/0/22.5/45; altfel modelul nu se incarca);
 - genereaza proprietatile in schema portului (seats / wheels / extended), cu pozitiile luate din elementele modelului
@@ -7,10 +7,10 @@
 Rulare: python3 tools/import_flowcity_pack.py [calea/flowcity-vehicles]"""
 import json, os, shutil, sys
 PACK = sys.argv[1] if len(sys.argv) > 1 else '/tmp/fv/flowcity-vehicles'
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addon-vehicles', 'src', 'main', 'resources')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mod', 'src', 'main', 'resources')
 MODELS = ROOT + '/assets/flowcityvehicles/models/vehicle'
 PROPS = ROOT + '/data/flowcityvehicles/vehicles/properties'
-BB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addon-vehicles', 'blockbench')
+BB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vehicles-blockbench')
 # id: (nume sursa, textura caroseriei, motor, putere, rezervor, camera, scara roata, raza roata (pt y))
 VEH = {
   'ambulance':  ('ambulance',  'white_body',     'vehicle:large_motor', 13.0, 30000.0, 5.5, 1.4, 3.5, False),

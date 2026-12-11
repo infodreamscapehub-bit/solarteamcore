@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Importa masinile RYL (modele Blockbench JSON + texturi) in addonul FlowCityVehicles.
+"""Importa masinile RYL (modele Blockbench JSON + texturi) in FlowCityCore (pachetul vehicles, namespace flowcityvehicles).
 
 Rulare: python3 tools/import_ryl.py <folder-modele> <folder-texturi>
 
@@ -19,8 +19,8 @@ import glob, json, os, re, shutil, sys, unicodedata, collections
 MODELS = sys.argv[1] if len(sys.argv) > 1 else '/tmp/vrar/x'
 TEX = sys.argv[2] if len(sys.argv) > 2 else '/tmp/vrar/t2'
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, '..', 'addon-vehicles', 'src', 'main', 'resources')
-JAVA = os.path.join(HERE, '..', 'addon-vehicles', 'src', 'main', 'java', 'ro', 'solarstudios', 'flowcity', 'vehicles')
+RES = os.path.join(HERE, '..', 'mod', 'src', 'main', 'resources')
+JAVA = os.path.join(HERE, '..', 'mod', 'src', 'main', 'java', 'ro', 'solarstudios', 'flowcity', 'vehicles')
 NS = 'flowcityvehicles'
 OUT_MODELS = f'{RES}/assets/{NS}/models/vehicle/ryl'
 OUT_TEX = f'{RES}/assets/{NS}/textures/vehicle/ryl'

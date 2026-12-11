@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Genereaza modelul ORIGINAL "Duba S.A.S." (furgon de interventie, cuburi procedurale + textura de paleta + text S.A.S).
 Fara asset-uri din alte moduri, fara sigle de marca (grila e generica). Referinta: plansa cu 6 vederi trimisa de proprietar.
-Rulare: python3 tools/gen_sasvan.py   (scrie in addon-vehicles/src/main/resources/assets/flowcityvehicles/...)"""
+Rulare: python3 tools/gen_sasvan.py   (scrie in mod/src/main/resources/assets/flowcityvehicles/...)"""
 import json, os
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "addon-vehicles", "src", "main", "resources", "assets", "flowcityvehicles")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "mod", "src", "main", "resources", "assets", "flowcityvehicles")
 MODELS = os.path.join(ROOT, "models", "vehicle", "sasvan")
 TEX = os.path.join(ROOT, "textures", "vehicle")
 os.makedirs(MODELS, exist_ok=True); os.makedirs(TEX, exist_ok=True)
