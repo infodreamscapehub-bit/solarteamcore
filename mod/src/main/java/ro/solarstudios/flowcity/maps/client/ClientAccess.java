@@ -146,9 +146,25 @@ public class ClientAccess {
         }
     }
 
+    /** Puncte puse doar pe client (ex. backup / panica din FlowMDT); raman si dupa sincronizarea de la server. */
+    public static final java.util.Map<Integer, S2C_SyncWaypointsPacket.WaypointEntry> extraWaypoints = new java.util.LinkedHashMap<>();
+
+    public static void setExtraWaypoint(int id, S2C_SyncWaypointsPacket.WaypointEntry entry) {
+        waypoints.removeIf(w -> w.id() == id);
+        if (entry == null) {
+            extraWaypoints.remove(id);
+            if (activeGPSWaypoint != null && activeGPSWaypoint.id() == id) setGPSWaypoint(null);
+        } else {
+            extraWaypoints.put(id, entry);
+            waypoints.add(entry);
+        }
+        ++waypointsVersion;
+    }
+
     public static void updateWaypoints(List<S2C_SyncWaypointsPacket.WaypointEntry> newEntries) {
         waypoints.clear();
         waypoints.addAll(newEntries);
+        waypoints.addAll(extraWaypoints.values());
         ++waypointsVersion;
         if (activeGPSWaypoint != null) {
             boolean stillExists = false;

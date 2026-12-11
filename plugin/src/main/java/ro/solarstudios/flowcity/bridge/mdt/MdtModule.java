@@ -574,7 +574,9 @@ public final class MdtModule extends JsonModule implements Listener {
         lastBackup.remove(p.getUniqueId());
         lastPanic.remove(p.getUniqueId());
         boolean changed = unitLeave(p, false);
-        if (backups.remove(p.getUniqueId()) != null || changed) pushAll();
+        boolean had = backups.remove(p.getUniqueId()) != null;
+        if (had) alertEnd(p.getUniqueId());
+        if (had || changed) pushAll();
     }
 
     // ------------------------------------------------------------------ construire JSON
@@ -1460,7 +1462,10 @@ public final class MdtModule extends JsonModule implements Listener {
         n.addProperty("name", p.getName());
         n.addProperty("code", code);
         n.addProperty("x", b.x);
+        n.addProperty("y", b.y);
         n.addProperty("z", b.z);
+        n.addProperty("id", p.getUniqueId().toString());
+        n.addProperty("ttl", BACKUP_TTL / 1000);
         for (Player o : Bukkit.getOnlinePlayers()) if (access(o) && !o.getUniqueId().equals(p.getUniqueId())) send(o, "alert", n);
         tell(p, panic ? "Semnal de panica trimis." : "Cerere de backup trimisa.", false);
         pushAll();
@@ -1471,13 +1476,24 @@ public final class MdtModule extends JsonModule implements Listener {
         Backup b = backups.get(id);
         if (b == null) return;
         backups.remove(id);
+        alertEnd(id);
         Player o = Bukkit.getPlayer(id);
         if (o != null && !o.getUniqueId().equals(p.getUniqueId())) o.sendMessage("§a[MDT] §fCererea ta de backup a fost rezolvata de §e" + p.getName() + "§f.");
         pushAll();
     }
 
+    /** Scoate de pe harta politistilor semnalul de backup / panica al jucatorului. */
+    private void alertEnd(UUID id) {
+        JsonObject n = new JsonObject();
+        n.addProperty("id", id.toString());
+        for (Player o : Bukkit.getOnlinePlayers()) if (access(o)) send(o, "alert_end", n);
+    }
+
     private void expireBackups() {
         long now = System.currentTimeMillis();
+        List<UUID> gone = new ArrayList<>();
+        for (Map.Entry<UUID, Backup> e : backups.entrySet()) if (now - e.getValue().ts > BACKUP_TTL) gone.add(e.getKey());
+        for (UUID g : gone) alertEnd(g);
         boolean changed = backups.values().removeIf(b -> now - b.ts > BACKUP_TTL);
         if (changed) pushAll();
     }

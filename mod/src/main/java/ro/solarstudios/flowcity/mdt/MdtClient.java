@@ -57,7 +57,36 @@ public final class MdtClient extends JsonClientModule {
             MdtState.lastAlertName = str(d, "name", "");
             MdtState.lastAlertX = num(d, "x", 0);
             MdtState.lastAlertZ = num(d, "z", 0);
+            // ca in MDT-ul original: semnalul apare ca punct pe harta / GPS
+            String id = str(d, "id", str(d, "name", "?"));
+            int wid = markId(id);
+            String label = code == 99 ? "\u00a7c\u00a7l[PANICA COD 99] " : "\u00a7e\u00a7l[BK " + code + "] ";
+            ro.solarstudios.flowcity.maps.client.ClientAccess.setExtraWaypoint(wid,
+                new ro.solarstudios.flowcity.maps.network.packet.S2C_SyncWaypointsPacket.WaypointEntry(wid, label + str(d, "name", "?"),
+                    num(d, "x", 0), num(d, "y", mc().player != null ? mc().player.getY() : 64), num(d, "z", 0), 2));
+            MARKS.put(wid, System.currentTimeMillis() + (long) (num(d, "ttl", 600) * 1000));
         });
+        on("alert_end", d -> {
+            int wid = markId(str(d, "id", ""));
+            MARKS.remove(wid);
+            ro.solarstudios.flowcity.maps.client.ClientAccess.setExtraWaypoint(wid, null);
+        });
+    }
+
+    /** Punctele de backup / panica de pe harta: id punct -> cand expira. */
+    private static final java.util.Map<Integer, Long> MARKS = new java.util.HashMap<>();
+
+    private static int markId(String key) {
+        return -100000 - Math.floorMod(key.hashCode(), 1_000_000);
+    }
+
+    private static Minecraft mc() {
+        return Minecraft.getInstance();
+    }
+
+    private static void clearMarks() {
+        for (Integer id : new java.util.ArrayList<>(MARKS.keySet())) ro.solarstudios.flowcity.maps.client.ClientAccess.setExtraWaypoint(id, null);
+        MARKS.clear();
     }
 
     /** FlowMDT (interfata EGK): reconstruieste datele si redeseneaza ecranul deschis. */
@@ -82,6 +111,7 @@ public final class MdtClient extends JsonClientModule {
     @Override
     public void onLogout() {
         MdtState.reset();
+        clearMarks();
     }
 
     public static void register() {
@@ -125,7 +155,17 @@ public final class MdtClient extends JsonClientModule {
     public static final class Events {
         @SubscribeEvent
         public void onTick(TickEvent.ClientTickEvent e) {
-            if (e.phase != TickEvent.Phase.END || !MdtState.officer) return;
+            if (e.phase != TickEvent.Phase.END) return;
+            if (!MARKS.isEmpty()) {
+                long now = System.currentTimeMillis();
+                for (Integer id : new java.util.ArrayList<>(MARKS.keySet())) {
+                    if (MARKS.get(id) < now) {
+                        MARKS.remove(id);
+                        ro.solarstudios.flowcity.maps.client.ClientAccess.setExtraWaypoint(id, null);
+                    }
+                }
+            }
+            if (!MdtState.officer) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.screen != null) return;
             if (bk1 != null && bk1.consumeClick()) act("backup", "code", 1);
