@@ -41,7 +41,7 @@ public record C2S_ECoinAdminAction(Action action, long target, long secondary, b
                 return;
             }
             String actor = p.getGameProfile().getName();
-            CompletableFuture<Object> future = switch (this.action) {
+            CompletableFuture<?> future = switch (this.action) {
                 default -> throw new IncompatibleClassChangeError();
                 case CREATE_CATEGORY -> ECoinShopRepository.createCategory(this.text, (int)Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, this.target)), actor);
                 case DELETE_CATEGORY -> ECoinShopRepository.deleteCategory(this.target, this.secondary, actor, this.text);

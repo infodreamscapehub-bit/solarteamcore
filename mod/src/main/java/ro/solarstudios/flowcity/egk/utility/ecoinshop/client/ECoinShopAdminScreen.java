@@ -910,7 +910,7 @@ extends Screen {
                 this.rebuildInputs();
                 return true;
             }
-            cy = 112;
+            int cy = 112;
             for (ECoinShopModels.Category c : this.snapshot.categories()) {
                 if (ECoinShopAdminScreen.hit(mx, my, 175, cy - 3, 350, 18)) {
                     this.selectedCategory = c.id();
@@ -945,7 +945,7 @@ extends Screen {
                 }
                 return true;
             }
-            cy = 155;
+            int cy = 155;
             for (ECoinShopModels.TopUpPackage p4 : this.snapshot.topUps()) {
                 if (ECoinShopAdminScreen.hit(mx, my, 175, cy - 4, 410, 20)) {
                     this.selectedTopUp = p4.id();
@@ -1113,10 +1113,10 @@ extends Screen {
     private static String bentoLabel(ECoinShopModels.BentoSize size) {
         return switch (size) {
             default -> throw new IncompatibleClassChangeError();
-            case ECoinShopModels.BentoSize.STANDARD -> "1x1";
-            case ECoinShopModels.BentoSize.MEDIUM -> "2x1";
-            case ECoinShopModels.BentoSize.TALL -> "1x2";
-            case ECoinShopModels.BentoSize.HERO -> "2x2";
+            case STANDARD -> "1x1";
+            case MEDIUM -> "2x1";
+            case TALL -> "1x2";
+            case HERO -> "2x2";
         };
     }
 

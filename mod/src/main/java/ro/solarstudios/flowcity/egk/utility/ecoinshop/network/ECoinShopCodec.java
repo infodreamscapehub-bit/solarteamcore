@@ -256,7 +256,7 @@ public final class ECoinShopCodec {
         }
         b.writeVarInt(list.size());
         for (T value : list) {
-            writer.accept(b, (FriendlyByteBuf)value);
+            writer.accept(b, value);
         }
     }
 

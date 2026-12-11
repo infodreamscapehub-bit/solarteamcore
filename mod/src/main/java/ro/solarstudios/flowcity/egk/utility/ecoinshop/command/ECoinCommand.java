@@ -25,22 +25,22 @@ public final class ECoinCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"ecoins").then(((LiteralArgumentBuilder)Commands.literal((String)"balance").executes(c -> {
+        d.register(((((Commands.literal("ecoins").then((Commands.literal("balance").executes(c -> {
             ServerPlayer self = ((CommandSourceStack)c.getSource()).getPlayerOrException();
             ECoinCommand.showBalance((CommandSourceStack)c.getSource(), self);
             return 1;
-        })).then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(ECoinCommand::canManage)).executes(c -> {
-            ECoinCommand.showBalance((CommandSourceStack)c.getSource(), EntityArgument.getPlayer((CommandContext)c, (String)"player"));
+        })).then((Commands.argument("player", EntityArgument.player()).requires(ECoinCommand::canManage)).executes(c -> {
+            ECoinCommand.showBalance((CommandSourceStack)c.getSource(), EntityArgument.getPlayer(c, "player"));
             return 1;
-        })))).then(ECoinCommand.mutation("give", ECoinShopRepository::give))).then(ECoinCommand.mutation("take", ECoinShopRepository::take))).then(ECoinCommand.mutation("set", ECoinShopRepository::set))).then(((LiteralArgumentBuilder)Commands.literal((String)"history").requires(ECoinCommand::canManage)).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(c -> {
-            ServerPlayer target = EntityArgument.getPlayer((CommandContext)c, (String)"player");
+        })))).then(ECoinCommand.mutation("give", ECoinShopRepository::give))).then(ECoinCommand.mutation("take", ECoinShopRepository::take))).then(ECoinCommand.mutation("set", ECoinShopRepository::set))).then((Commands.literal("history").requires(ECoinCommand::canManage)).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+            ServerPlayer target = EntityArgument.getPlayer(c, "player");
             ECoinShopRepository.history(target.getUUID(), 10).whenComplete((entries, error) -> ((CommandSourceStack)c.getSource()).getServer().execute(() -> {
                 if (error != null) {
-                    ((CommandSourceStack)c.getSource()).sendFailure((Component)Component.literal((String)"Istoricul nu a putut fi incarcat."));
+                    ((CommandSourceStack)c.getSource()).sendFailure((Component)Component.literal("Istoricul nu a putut fi incarcat."));
                 } else {
-                    ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal((String)("Ultimele operatii E-Coin pentru " + target.getGameProfile().getName() + ":")), false);
+                    ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(("Ultimele operatii E-Coin pentru " + target.getGameProfile().getName() + ":")), false);
                     for (ECoinShopModels.LedgerEntry e : entries) {
-                        ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal((String)("#" + e.id() + " " + (e.delta() >= 0L ? "+" : "") + e.delta() + " => " + e.resultingBalance() + " [" + e.source() + "] " + e.reason())), false);
+                        ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(("#" + e.id() + " " + (e.delta() >= 0L ? "+" : "") + e.delta() + " => " + e.resultingBalance() + " [" + e.source() + "] " + e.reason())), false);
                     }
                 }
             }));
@@ -49,9 +49,9 @@ public final class ECoinCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> mutation(String name, Mutation op) {
-        RequiredArgumentBuilder amount = Commands.argument((String)"amount", (ArgumentType)LongArgumentType.longArg((long)0L));
-        RequiredArgumentBuilder player = (RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(((RequiredArgumentBuilder)amount.executes(c -> ECoinCommand.runMutation((CommandSourceStack)c.getSource(), EntityArgument.getPlayer((CommandContext)c, (String)"player"), LongArgumentType.getLong((CommandContext)c, (String)"amount"), "", op))).then(Commands.argument((String)"reason", (ArgumentType)StringArgumentType.greedyString()).executes(c -> ECoinCommand.runMutation((CommandSourceStack)c.getSource(), EntityArgument.getPlayer((CommandContext)c, (String)"player"), LongArgumentType.getLong((CommandContext)c, (String)"amount"), StringArgumentType.getString((CommandContext)c, (String)"reason"), op))));
-        return (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)name).requires(ECoinCommand::canManage)).then((ArgumentBuilder)player);
+        RequiredArgumentBuilder amount = Commands.argument("amount", LongArgumentType.longArg((long)0L));
+        RequiredArgumentBuilder player = Commands.argument("player", EntityArgument.player()).then((amount.executes(c -> ECoinCommand.runMutation((CommandSourceStack)c.getSource(), EntityArgument.getPlayer(c, "player"), LongArgumentType.getLong(c, "amount"), "", op))).then(Commands.argument("reason", StringArgumentType.greedyString()).executes(c -> ECoinCommand.runMutation((CommandSourceStack)c.getSource(), EntityArgument.getPlayer(c, "player"), LongArgumentType.getLong(c, "amount"), StringArgumentType.getString(c, "reason"), op))));
+        return (Commands.literal(name).requires(ECoinCommand::canManage)).then((ArgumentBuilder)player);
     }
 
     private static int runMutation(CommandSourceStack source, ServerPlayer target, long amount, String reason, Mutation op) {
@@ -59,9 +59,9 @@ public final class ECoinCommand {
         String why = reason.isBlank() ? "No reason supplied" : reason;
         op.apply(target.getUUID(), amount, actor, why).whenComplete((balance, error) -> source.getServer().execute(() -> {
             if (error != null) {
-                source.sendFailure((Component)Component.literal((String)("Operatia a esuat: " + ECoinCommand.root(error).getMessage())));
+                source.sendFailure((Component)Component.literal(("Operatia a esuat: " + ECoinCommand.root(error).getMessage())));
             } else {
-                source.sendSuccess(() -> Component.literal((String)(target.getGameProfile().getName() + " are acum " + balance + " EC.")), true);
+                source.sendSuccess(() -> Component.literal((target.getGameProfile().getName() + " are acum " + balance + " EC.")), true);
             }
         }));
         return 1;
@@ -70,9 +70,9 @@ public final class ECoinCommand {
     private static void showBalance(CommandSourceStack source, ServerPlayer target) {
         ECoinShopRepository.balance(target.getUUID()).whenComplete((balance, error) -> source.getServer().execute(() -> {
             if (error != null) {
-                source.sendFailure((Component)Component.literal((String)"Sold indisponibil."));
+                source.sendFailure((Component)Component.literal("Sold indisponibil."));
             } else {
-                source.sendSuccess(() -> Component.literal((String)(target.getGameProfile().getName() + ": " + balance + " EC")), false);
+                source.sendSuccess(() -> Component.literal((target.getGameProfile().getName() + ": " + balance + " EC")), false);
             }
         }));
     }

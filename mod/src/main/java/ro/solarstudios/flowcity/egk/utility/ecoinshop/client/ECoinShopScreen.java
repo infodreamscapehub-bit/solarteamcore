@@ -882,10 +882,10 @@ extends Screen {
     private static String bentoLabel(ECoinShopModels.BentoSize size) {
         return switch (size) {
             default -> throw new IncompatibleClassChangeError();
-            case ECoinShopModels.BentoSize.STANDARD -> "1x1";
-            case ECoinShopModels.BentoSize.MEDIUM -> "2x1";
-            case ECoinShopModels.BentoSize.TALL -> "1x2";
-            case ECoinShopModels.BentoSize.HERO -> "2x2";
+            case STANDARD -> "1x1";
+            case MEDIUM -> "2x1";
+            case TALL -> "1x2";
+            case HERO -> "2x2";
         };
     }
 
@@ -916,8 +916,8 @@ extends Screen {
 
     private int stateColor(ECoinShopModels.PurchaseState s) {
         return switch (s) {
-            case ECoinShopModels.PurchaseState.DONE -> -13315175;
-            case ECoinShopModels.PurchaseState.FAILED, ECoinShopModels.PurchaseState.FAILED_REFUNDED -> -495247;
+            case DONE -> -13315175;
+            case FAILED, FAILED_REFUNDED -> -495247;
             default -> -406669;
         };
     }

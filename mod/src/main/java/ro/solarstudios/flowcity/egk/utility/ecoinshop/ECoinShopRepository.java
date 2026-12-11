@@ -134,9 +134,9 @@ public final class ECoinShopRepository {
     public static CompletableFuture<ECoinShopModels.PurchaseResult> purchase(UUID player, UUID request, long productId, long revision) {
         return DatabaseManager.queryAsync(conn -> {
             Object object = PURCHASE_LOCK;
-            synchronized (object) {
-                return ECoinShopRepository.inTransaction(conn, c -> ECoinShopRepository.purchaseSync(c, player, request, productId, revision));
-            }
+            // MONITORENTER : object
+            // MONITOREXIT : object
+            return ECoinShopRepository.inTransaction(conn, c -> ECoinShopRepository.purchaseSync(c, player, request, productId, revision));
         });
     }
 
@@ -225,28 +225,16 @@ public final class ECoinShopRepository {
                 ECoinShopRepository.requireOne(ps.executeUpdate(), "Concurrent refund");
             }
             if (row.stockDebited) {
-                ps = c.prepareStatement("UPDATE ecoin_products SET stock=stock+1,revision=revision+1 WHERE id=? AND stock_mode<>'INFINITE'");
-                try {
+                try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_products SET stock=stock+1,revision=revision+1 WHERE id=? AND stock_mode<>'INFINITE'")) {
                     ps.setLong(1, row.productId);
                     ps.executeUpdate();
                 }
-                finally {
-                    if (ps != null) {
-                        ps.close();
-                    }
-                }
             }
-            ps = c.prepareStatement("UPDATE ecoin_purchases SET state='FAILED_REFUNDED',refunded=1,error=?,updated_at=? WHERE id=? AND state='PENDING_DELIVERY'");
-            try {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_purchases SET state='FAILED_REFUNDED',refunded=1,error=?,updated_at=? WHERE id=? AND state='PENDING_DELIVERY'")) {
                 ps.setString(1, ECoinShopRepository.clean(error, 512));
                 ps.setLong(2, now);
                 ps.setLong(3, purchaseId);
                 ECoinShopRepository.requireOne(ps.executeUpdate(), "Purchase changed during refund");
-            }
-            finally {
-                if (ps != null) {
-                    ps.close();
-                }
             }
             ECoinShopRepository.insertLedger(c, player, row.paid, next, "AUTO_REFUND", "SYSTEM", "Vehicle delivery failed for purchase #" + purchaseId, now);
             return true;
@@ -255,80 +243,44 @@ public final class ECoinShopRepository {
 
     public static CompletableFuture<Void> markVehicleDelivered(long purchaseId) {
         return DatabaseManager.queryAsync(conn -> {
-            Void void_;
-            block8: {
+            try {
                 long rewards = ECoinShopRepository.scalar(conn, "SELECT COUNT(*) FROM ecoin_purchase_rewards WHERE purchase_id=?", purchaseId);
-                PreparedStatement ps = conn.prepareStatement("UPDATE ecoin_purchases SET state=?,error='',updated_at=? WHERE id=? AND state='PENDING_DELIVERY'");
-                try {
+                try (PreparedStatement ps = conn.prepareStatement("UPDATE ecoin_purchases SET state=?,error='',updated_at=? WHERE id=? AND state='PENDING_DELIVERY'");){
                     ps.setString(1, rewards == 0L ? "DONE" : "READY");
                     ps.setLong(2, System.currentTimeMillis());
                     ps.setLong(3, purchaseId);
                     ps.executeUpdate();
-                    void_ = null;
-                    if (ps == null) break block8;
+                    Void void_ = null;
+                    return void_;
                 }
-                catch (Throwable throwable) {
-                    try {
-                        if (ps != null) {
-                            try {
-                                ps.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        throw ECoinShopRepository.failure(e);
-                    }
-                }
-                ps.close();
             }
-            return void_;
+            catch (SQLException e) {
+                throw ECoinShopRepository.failure(e);
+            }
         });
     }
 
     public static CompletableFuture<Optional<VehicleTemplate>> vehicleTemplate(long productId) {
         return DatabaseManager.queryAsync(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement("SELECT entity_type,vehicle_nbt FROM ecoin_vehicle_templates WHERE product_id=?");){
-                Optional<VehicleTemplate> optional;
-                block18: {
-                    ResultSet rs;
-                    block16: {
-                        Optional optional2;
-                        block17: {
-                            ps.setLong(1, productId);
-                            rs = ps.executeQuery();
-                            try {
-                                if (rs.next()) break block16;
-                                optional2 = Optional.empty();
-                                if (rs == null) break block17;
-                            }
-                            catch (Throwable throwable) {
-                                if (rs != null) {
-                                    try {
-                                        rs.close();
-                                    }
-                                    catch (Throwable throwable2) {
-                                        throwable.addSuppressed(throwable2);
-                                    }
-                                }
-                                throw throwable;
-                            }
-                            rs.close();
-                        }
-                        return optional2;
-                    }
-                    optional = Optional.of(new VehicleTemplate(rs.getString(1), ECoinShopRepository.readTag(rs.getBytes(2))));
-                    if (rs == null) break block18;
-                    rs.close();
-                }
-                return optional;
-            }
-            catch (Exception e) {
-                throw ECoinShopRepository.failure(e);
-            }
+            /*
+             * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+             * 
+             * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [1[TRYBLOCK]], but top level block is 8[CATCHBLOCK]
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+             *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+             *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1050)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+             *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+             *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+             *     at org.benf.cfr.reader.Main.main(Main.java:54)
+             */
+            throw new IllegalStateException("Decompilation failed");
         });
     }
 
@@ -360,40 +312,21 @@ public final class ECoinShopRepository {
     public static CompletableFuture<List<ECoinShopModels.LedgerEntry>> history(UUID player, int limit) {
         int safe = Math.max(1, Math.min(100, limit));
         return DatabaseManager.queryAsync(conn -> {
-            ArrayList<ECoinShopModels.LedgerEntry> arrayList;
-            block16: {
-                ArrayList<ECoinShopModels.LedgerEntry> out = new ArrayList<ECoinShopModels.LedgerEntry>();
-                PreparedStatement ps = conn.prepareStatement("SELECT id,delta,resulting_balance,source,actor,reason,created_at FROM ecoin_ledger WHERE player_uuid=? ORDER BY id DESC LIMIT ?");
-                try {
-                    ps.setString(1, player.toString());
-                    ps.setInt(2, safe);
-                    try (ResultSet rs = ps.executeQuery();){
-                        while (rs.next()) {
-                            out.add(new ECoinShopModels.LedgerEntry(rs.getLong(1), player, rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getLong(7)));
-                        }
-                    }
-                    arrayList = out;
-                    if (ps == null) break block16;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (ps != null) {
-                            try {
-                                ps.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        throw ECoinShopRepository.failure(e);
+            ArrayList<ECoinShopModels.LedgerEntry> out = new ArrayList<ECoinShopModels.LedgerEntry>();
+            try (PreparedStatement ps = conn.prepareStatement("SELECT id,delta,resulting_balance,source,actor,reason,created_at FROM ecoin_ledger WHERE player_uuid=? ORDER BY id DESC LIMIT ?");){
+                ps.setString(1, player.toString());
+                ps.setInt(2, safe);
+                try (ResultSet rs = ps.executeQuery();){
+                    while (rs.next()) {
+                        out.add(new ECoinShopModels.LedgerEntry(rs.getLong(1), player, rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getLong(7)));
                     }
                 }
-                ps.close();
+                ArrayList<ECoinShopModels.LedgerEntry> arrayList = out;
+                return arrayList;
             }
-            return arrayList;
+            catch (SQLException e) {
+                throw ECoinShopRepository.failure(e);
+            }
         });
     }
 
@@ -402,45 +335,26 @@ public final class ECoinShopRepository {
         int offset = Math.max(0, page) * safeSize;
         String sql = switch (type) {
             default -> throw new IncompatibleClassChangeError();
-            case ECoinShopModels.Leaderboard.BALANCE -> "SELECT player_uuid,balance AS value FROM ecoin_accounts ORDER BY value DESC LIMIT ? OFFSET ?";
-            case ECoinShopModels.Leaderboard.SPENT -> "SELECT player_uuid,COALESCE(SUM(-delta),0) AS value FROM ecoin_ledger WHERE delta<0 GROUP BY player_uuid ORDER BY value DESC LIMIT ? OFFSET ?";
-            case ECoinShopModels.Leaderboard.RECEIVED -> "SELECT player_uuid,COALESCE(SUM(delta),0) AS value FROM ecoin_ledger WHERE delta>0 GROUP BY player_uuid ORDER BY value DESC LIMIT ? OFFSET ?";
+            case BALANCE -> "SELECT player_uuid,balance AS value FROM ecoin_accounts ORDER BY value DESC LIMIT ? OFFSET ?";
+            case SPENT -> "SELECT player_uuid,COALESCE(SUM(-delta),0) AS value FROM ecoin_ledger WHERE delta<0 GROUP BY player_uuid ORDER BY value DESC LIMIT ? OFFSET ?";
+            case RECEIVED -> "SELECT player_uuid,COALESCE(SUM(delta),0) AS value FROM ecoin_ledger WHERE delta>0 GROUP BY player_uuid ORDER BY value DESC LIMIT ? OFFSET ?";
         };
         return DatabaseManager.queryAsync(conn -> {
-            ArrayList<ECoinShopModels.LeaderboardEntry> arrayList;
-            block16: {
-                ArrayList<ECoinShopModels.LeaderboardEntry> out = new ArrayList<ECoinShopModels.LeaderboardEntry>();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                try {
-                    ps.setInt(1, safeSize);
-                    ps.setInt(2, offset);
-                    try (ResultSet rs = ps.executeQuery();){
-                        while (rs.next()) {
-                            out.add(new ECoinShopModels.LeaderboardEntry(UUID.fromString(rs.getString(1)), rs.getLong(2)));
-                        }
-                    }
-                    arrayList = out;
-                    if (ps == null) break block16;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (ps != null) {
-                            try {
-                                ps.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        throw ECoinShopRepository.failure(e);
+            ArrayList<ECoinShopModels.LeaderboardEntry> out = new ArrayList<ECoinShopModels.LeaderboardEntry>();
+            try (PreparedStatement ps = conn.prepareStatement(sql);){
+                ps.setInt(1, safeSize);
+                ps.setInt(2, offset);
+                try (ResultSet rs = ps.executeQuery();){
+                    while (rs.next()) {
+                        out.add(new ECoinShopModels.LeaderboardEntry(UUID.fromString(rs.getString(1)), rs.getLong(2)));
                     }
                 }
-                ps.close();
+                ArrayList<ECoinShopModels.LeaderboardEntry> arrayList = out;
+                return arrayList;
             }
-            return arrayList;
+            catch (SQLException e) {
+                throw ECoinShopRepository.failure(e);
+            }
         });
     }
 
@@ -508,113 +422,89 @@ public final class ECoinShopRepository {
         if (d.price() < 0L || d.purchaseLimit() < 0 || d.stock() < 0L || d.stockCapacity() < 0L || d.restockIntervalMillis() < 0L) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("Negative product value"));
         }
-        if (stacks.size() > 32 || d.commands().size() > 32) {
-            return CompletableFuture.failedFuture(new IllegalArgumentException("Too many rewards"));
-        }
-        return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
-            int i;
-            PreparedStatement ps;
-            String sql;
-            long now = System.currentTimeMillis();
-            long id = d.id();
-            String name = ECoinShopRepository.required(d.name(), 80);
-            String description = ECoinShopRepository.clean(d.description(), 512);
-            String icon = ECoinShopRepository.required(d.icon(), 128);
-            if (id <= 0L) {
-                sql = "INSERT INTO ecoin_products(category_id,name,description,price,icon,rarity,bento_size,sort_order,featured,enabled,available_from,available_until,purchase_limit,stock_mode,stock,stock_capacity,restock_interval,next_restock_at,revision,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)";
-                ps = c.prepareStatement(sql, 1);
-                try {
-                    ECoinShopRepository.bindProduct(ps, d, name, description, icon, now, false);
-                    ECoinShopRepository.requireOne(ps.executeUpdate(), "Product not created");
-                    id = ECoinShopRepository.generatedId(ps);
-                }
-                finally {
-                    if (ps != null) {
-                        ps.close();
+        if (stacks.size() <= 32 && d.commands().size() <= 32) {
+            return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
+                int i;
+                PreparedStatement ps;
+                String sql;
+                long now = System.currentTimeMillis();
+                long id = d.id();
+                String name = ECoinShopRepository.required(d.name(), 80);
+                String description = ECoinShopRepository.clean(d.description(), 512);
+                String icon = ECoinShopRepository.required(d.icon(), 128);
+                if (id <= 0L) {
+                    sql = "INSERT INTO ecoin_products(category_id,name,description,price,icon,rarity,bento_size,sort_order,featured,enabled,available_from,available_until,purchase_limit,stock_mode,stock,stock_capacity,restock_interval,next_restock_at,revision,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)";
+                    try (PreparedStatement ps = c.prepareStatement(sql, 1)) {
+                        ECoinShopRepository.bindProduct(ps, d, name, description, icon, now, false);
+                        ECoinShopRepository.requireOne(ps.executeUpdate(), "Product not created");
+                        id = ECoinShopRepository.generatedId(ps);
                     }
                 }
-            }
-            sql = "UPDATE ecoin_products SET category_id=?,name=?,description=?,price=?,icon=?,rarity=?,bento_size=?,sort_order=?,featured=?,enabled=?,available_from=?,available_until=?,purchase_limit=?,stock_mode=?,stock=?,stock_capacity=?,restock_interval=?,next_restock_at=?,revision=revision+1 WHERE id=? AND archived=0";
-            ps = c.prepareStatement(sql);
-            try {
-                ECoinShopRepository.bindProduct(ps, d, name, description, icon, now, true);
-                ECoinShopRepository.requireOne(ps.executeUpdate(), "Product not found");
-            }
-            finally {
-                if (ps != null) {
-                    ps.close();
+                sql = "UPDATE ecoin_products SET category_id=?,name=?,description=?,price=?,icon=?,rarity=?,bento_size=?,sort_order=?,featured=?,enabled=?,available_from=?,available_until=?,purchase_limit=?,stock_mode=?,stock=?,stock_capacity=?,restock_interval=?,next_restock_at=?,revision=revision+1 WHERE id=? AND archived=0";
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ECoinShopRepository.bindProduct(ps, d, name, description, icon, now, true);
+                    ECoinShopRepository.requireOne(ps.executeUpdate(), "Product not found");
                 }
-            }
-            try (PreparedStatement a = c.prepareStatement("DELETE FROM ecoin_item_rewards WHERE product_id=?");){
-                a.setLong(1, id);
-                a.executeUpdate();
-            }
-            a = c.prepareStatement("DELETE FROM ecoin_command_rewards WHERE product_id=?");
-            try {
-                a.setLong(1, id);
-                a.executeUpdate();
-            }
-            finally {
-                if (a != null) {
-                    a.close();
-                }
-            }
-            if (d.vehicleAction() == 1 || d.vehicleAction() == 2) {
-                a = c.prepareStatement("DELETE FROM ecoin_vehicle_templates WHERE product_id=?");
-                try {
+                try (PreparedStatement a = c.prepareStatement("DELETE FROM ecoin_item_rewards WHERE product_id=?");){
                     a.setLong(1, id);
                     a.executeUpdate();
                 }
-                finally {
-                    if (a != null) {
-                        a.close();
+                try (PreparedStatement a = c.prepareStatement("DELETE FROM ecoin_command_rewards WHERE product_id=?")) {
+                    a.setLong(1, id);
+                    a.executeUpdate();
+                }
+                if (d.vehicleAction() == 1 || d.vehicleAction() == 2) {
+                    try (PreparedStatement a = c.prepareStatement("DELETE FROM ecoin_vehicle_templates WHERE product_id=?")) {
+                        a.setLong(1, id);
+                        a.executeUpdate();
                     }
                 }
-            }
-            for (i = 0; i < stacks.size(); ++i) {
-                int quantity;
-                ItemStack stack = ((ItemStack)stacks.get(i)).copy();
-                int n = quantity = i < d.itemQuantities().size() ? d.itemQuantities().get(i).intValue() : stack.getCount();
-                if (stack.isEmpty() || quantity <= 0 || quantity > 4096) {
-                    throw new IllegalArgumentException("Invalid item reward");
+                for (i = 0; i < stacks.size(); ++i) {
+                    int quantity;
+                    ItemStack stack = ((ItemStack)stacks.get(i)).copy();
+                    int n = quantity = i < d.itemQuantities().size() ? d.itemQuantities().get(i).intValue() : stack.getCount();
+                    if (stack.isEmpty() || quantity <= 0 || quantity > 4096) {
+                        throw new IllegalArgumentException("Invalid item reward");
+                    }
+                    stack.setCount(1);
+                    CompoundTag tag = new CompoundTag();
+                    stack.save(tag);
+                    try (PreparedStatement ps2 = c.prepareStatement("INSERT INTO ecoin_item_rewards(product_id,sort_order,stack_nbt,quantity) VALUES(?,?,?,?)");){
+                        ps2.setLong(1, id);
+                        ps2.setInt(2, i);
+                        ps2.setBytes(3, ECoinShopRepository.writeTag(tag));
+                        ps2.setInt(4, quantity);
+                        ps2.executeUpdate();
+                        continue;
+                    }
                 }
-                stack.setCount(1);
-                CompoundTag tag = new CompoundTag();
-                stack.save(tag);
-                try (PreparedStatement ps2 = c.prepareStatement("INSERT INTO ecoin_item_rewards(product_id,sort_order,stack_nbt,quantity) VALUES(?,?,?,?)");){
-                    ps2.setLong(1, id);
-                    ps2.setInt(2, i);
-                    ps2.setBytes(3, ECoinShopRepository.writeTag(tag));
-                    ps2.setInt(4, quantity);
-                    ps2.executeUpdate();
-                    continue;
+                for (i = 0; i < d.commands().size(); ++i) {
+                    String command = ECoinShopRepository.required(d.commands().get(i), 512);
+                    while (command.startsWith("/")) {
+                        command = command.substring(1);
+                    }
+                    try (PreparedStatement ps3 = c.prepareStatement("INSERT INTO ecoin_command_rewards(product_id,sort_order,command_text) VALUES(?,?,?)");){
+                        ps3.setLong(1, id);
+                        ps3.setInt(2, i);
+                        ps3.setString(3, command);
+                        ps3.executeUpdate();
+                        continue;
+                    }
                 }
-            }
-            for (i = 0; i < d.commands().size(); ++i) {
-                String command = ECoinShopRepository.required(d.commands().get(i), 512);
-                while (command.startsWith("/")) {
-                    command = command.substring(1);
+                if (vehicle != null) {
+                    try (PreparedStatement ps4 = c.prepareStatement("INSERT INTO ecoin_vehicle_templates(product_id,entity_type,vehicle_nbt,captured_at) VALUES(?,?,?,?)");){
+                        ps4.setLong(1, id);
+                        ps4.setString(2, ECoinShopRepository.required(vehicle.entityType(), 128));
+                        ps4.setBytes(3, ECoinShopRepository.writeTag(vehicle.tag()));
+                        ps4.setLong(4, now);
+                        ps4.executeUpdate();
+                    }
                 }
-                try (PreparedStatement ps3 = c.prepareStatement("INSERT INTO ecoin_command_rewards(product_id,sort_order,command_text) VALUES(?,?,?)");){
-                    ps3.setLong(1, id);
-                    ps3.setInt(2, i);
-                    ps3.setString(3, command);
-                    ps3.executeUpdate();
-                    continue;
-                }
-            }
-            if (vehicle != null) {
-                try (PreparedStatement ps4 = c.prepareStatement("INSERT INTO ecoin_vehicle_templates(product_id,entity_type,vehicle_nbt,captured_at) VALUES(?,?,?,?)");){
-                    ps4.setLong(1, id);
-                    ps4.setString(2, ECoinShopRepository.required(vehicle.entityType(), 128));
-                    ps4.setBytes(3, ECoinShopRepository.writeTag(vehicle.tag()));
-                    ps4.setLong(4, now);
-                    ps4.executeUpdate();
-                }
-            }
-            ECoinShopRepository.audit(c, actor, d.id() <= 0L ? "CREATE_PRODUCT" : "UPDATE_PRODUCT", Long.toString(id), "", name);
-            return id;
-        }));
+                ECoinShopRepository.audit(c, actor, d.id() <= 0L ? "CREATE_PRODUCT" : "UPDATE_PRODUCT", Long.toString(id), "", name);
+                return id;
+            }));
+        }
+        return CompletableFuture.failedFuture(new IllegalArgumentException("Too many rewards"));
     }
 
     private static void bindProduct(PreparedStatement ps, ECoinShopModels.ProductDraft d, String name, String description, String icon, long now, boolean update) throws SQLException {
@@ -651,8 +541,7 @@ public final class ECoinShopRepository {
                 ps.setLong(2, categoryId);
                 ps.executeUpdate();
             }
-            ps = c.prepareStatement("DELETE FROM ecoin_categories WHERE id=?");
-            try {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM ecoin_categories WHERE id=?")) {
                 boolean changed;
                 ps.setLong(1, categoryId);
                 boolean bl = changed = ps.executeUpdate() == 1;
@@ -662,29 +551,20 @@ public final class ECoinShopRepository {
                 Boolean bl2 = changed;
                 return bl2;
             }
-            finally {
-                if (ps != null) {
-                    ps.close();
-                }
-            }
         }));
     }
 
     public static CompletableFuture<Void> moveProduct(long productId, int direction, String actor) {
         return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
             int targetIdx;
-            long categoryId;
-            block34: {
-                categoryId = 0L;
-                try (PreparedStatement ps = c.prepareStatement("SELECT category_id FROM ecoin_products WHERE id=?");){
-                    ps.setLong(1, productId);
-                    try (ResultSet rs = ps.executeQuery();){
-                        if (rs.next()) {
-                            categoryId = rs.getLong(1);
-                            break block34;
-                        }
+            long categoryId = 0L;
+            try (PreparedStatement ps = c.prepareStatement("SELECT category_id FROM ecoin_products WHERE id=?");){
+                ps.setLong(1, productId);
+                try (ResultSet rs = ps.executeQuery();){
+                    if (!rs.next()) {
                         throw new SQLException("Product not found");
                     }
+                    categoryId = rs.getLong(1);
                 }
             }
             ArrayList<Long> productIds = new ArrayList<Long>();
@@ -714,26 +594,26 @@ public final class ECoinShopRepository {
     }
 
     public static CompletableFuture<Long> saveTopUp(ECoinShopModels.TopUpPackage p, String actor) {
-        if (p.coins() <= 0L || p.bonus() < 0L || !p.httpsUrl().startsWith("https://")) {
-            return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid top-up package"));
-        }
-        return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
-            long id = p.id();
-            if (id <= 0L) {
-                try (PreparedStatement ps = c.prepareStatement("INSERT INTO ecoin_topups(name,coins,bonus,fiat_price,https_url,featured,sort_order,enabled,color) VALUES(?,?,?,?,?,?,?,?,?)", 1);){
-                    ECoinShopRepository.bindTopUp(ps, p);
-                    ps.executeUpdate();
-                    id = ECoinShopRepository.generatedId(ps);
+        if (p.coins() > 0L && p.bonus() >= 0L && p.httpsUrl().startsWith("https://")) {
+            return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
+                long id = p.id();
+                if (id <= 0L) {
+                    try (PreparedStatement ps = c.prepareStatement("INSERT INTO ecoin_topups(name,coins,bonus,fiat_price,https_url,featured,sort_order,enabled,color) VALUES(?,?,?,?,?,?,?,?,?)", 1);){
+                        ECoinShopRepository.bindTopUp(ps, p);
+                        ps.executeUpdate();
+                        id = ECoinShopRepository.generatedId(ps);
+                    }
                 }
-            }
-            try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_topups SET name=?,coins=?,bonus=?,fiat_price=?,https_url=?,featured=?,sort_order=?,enabled=?,color=? WHERE id=?");){
-                ECoinShopRepository.bindTopUp(ps, p);
-                ps.setLong(10, id);
-                ECoinShopRepository.requireOne(ps.executeUpdate(), "Top-up not found");
-            }
-            ECoinShopRepository.audit(c, actor, "SAVE_TOPUP", Long.toString(id), "", p.name());
-            return id;
-        }));
+                try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_topups SET name=?,coins=?,bonus=?,fiat_price=?,https_url=?,featured=?,sort_order=?,enabled=?,color=? WHERE id=?");){
+                    ECoinShopRepository.bindTopUp(ps, p);
+                    ps.setLong(10, id);
+                    ECoinShopRepository.requireOne(ps.executeUpdate(), "Top-up not found");
+                }
+                ECoinShopRepository.audit(c, actor, "SAVE_TOPUP", Long.toString(id), "", p.name());
+                return id;
+            }));
+        }
+        return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid top-up package"));
     }
 
     private static void bindTopUp(PreparedStatement ps, ECoinShopModels.TopUpPackage p) throws SQLException {
@@ -750,132 +630,58 @@ public final class ECoinShopRepository {
 
     public static CompletableFuture<Boolean> refundEligible(long purchaseId, String actor, String reason) {
         return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
-            try (PreparedStatement q = c.prepareStatement("SELECT player_uuid,product_id,paid,state,stock_debited FROM ecoin_purchases WHERE id=?");){
-                Boolean bl;
-                block42: {
-                    boolean stock;
-                    long paid;
-                    long product;
-                    UUID player;
-                    ResultSet rs;
-                    block37: {
-                        Boolean bl2;
-                        block38: {
-                            block35: {
-                                Boolean bl3;
-                                block36: {
-                                    q.setLong(1, purchaseId);
-                                    rs = q.executeQuery();
-                                    try {
-                                        if (rs.next()) break block35;
-                                        bl3 = false;
-                                        if (rs == null) break block36;
-                                    }
-                                    catch (Throwable throwable) {
-                                        if (rs != null) {
-                                            try {
-                                                rs.close();
-                                            }
-                                            catch (Throwable throwable2) {
-                                                throwable.addSuppressed(throwable2);
-                                            }
-                                        }
-                                        throw throwable;
-                                    }
-                                    rs.close();
-                                }
-                                return bl3;
-                            }
-                            player = UUID.fromString(rs.getString(1));
-                            product = rs.getLong(2);
-                            paid = rs.getLong(3);
-                            stock = rs.getBoolean(5);
-                            if (!ECoinShopRepository.anyRewardDone(c, purchaseId) && !"REFUNDED".equals(rs.getString(4)) && !"FAILED_REFUNDED".equals(rs.getString(4))) break block37;
-                            bl2 = false;
-                            if (rs == null) break block38;
-                            rs.close();
-                        }
-                        return bl2;
-                    }
-                    long now = System.currentTimeMillis();
-                    ECoinShopRepository.ensureAccount(c, player, now);
-                    long old = ECoinShopRepository.readBalance(c, player);
-                    long next = Math.addExact(old, paid);
-                    try (PreparedStatement up = c.prepareStatement("UPDATE ecoin_accounts SET balance=?,updated_at=? WHERE player_uuid=? AND balance=?");){
-                        up.setLong(1, next);
-                        up.setLong(2, now);
-                        up.setString(3, player.toString());
-                        up.setLong(4, old);
-                        ECoinShopRepository.requireOne(up.executeUpdate(), "Concurrent refund");
-                    }
-                    if (stock) {
-                        up = c.prepareStatement("UPDATE ecoin_products SET stock=stock+1,revision=revision+1 WHERE id=? AND stock_mode<>'INFINITE'");
-                        try {
-                            up.setLong(1, product);
-                            up.executeUpdate();
-                        }
-                        finally {
-                            if (up != null) {
-                                up.close();
-                            }
-                        }
-                    }
-                    up = c.prepareStatement("UPDATE ecoin_purchases SET state='REFUNDED',refunded=1,updated_at=? WHERE id=?");
-                    try {
-                        up.setLong(1, now);
-                        up.setLong(2, purchaseId);
-                        up.executeUpdate();
-                    }
-                    finally {
-                        if (up != null) {
-                            up.close();
-                        }
-                    }
-                    ECoinShopRepository.insertLedger(c, player, paid, next, "ADMIN_REFUND", actor, ECoinShopRepository.clean(reason, 256), now);
-                    ECoinShopRepository.audit(c, actor, "REFUND", Long.toString(purchaseId), ECoinShopRepository.clean(reason, 256), "");
-                    bl = true;
-                    if (rs == null) break block42;
-                    rs.close();
-                }
-                return bl;
-            }
+            /*
+             * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+             * 
+             * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 21[CATCHBLOCK]
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+             *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+             *     at org.benf.cfr.reader.entities.Method.getAnalysis(Method.java:520)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.op4rewriters.LambdaRewriter.rewriteDynamicExpression(LambdaRewriter.java:351)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.op4rewriters.LambdaRewriter.rewriteDynamicExpression(LambdaRewriter.java:167)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.op4rewriters.LambdaRewriter.rewriteExpression(LambdaRewriter.java:105)
+             *     at org.benf.cfr.reader.bytecode.analysis.parse.rewriters.ExpressionRewriterHelper.applyForwards(ExpressionRewriterHelper.java:12)
+             *     at org.benf.cfr.reader.bytecode.analysis.parse.expression.StaticFunctionInvokation.applyExpressionRewriterToArgs(StaticFunctionInvokation.java:103)
+             *     at org.benf.cfr.reader.bytecode.analysis.parse.expression.StaticFunctionInvokation.applyExpressionRewriter(StaticFunctionInvokation.java:90)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.op4rewriters.LambdaRewriter.rewriteExpression(LambdaRewriter.java:103)
+             *     at org.benf.cfr.reader.bytecode.analysis.structured.statement.StructuredReturn.rewriteExpressions(StructuredReturn.java:99)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.op4rewriters.LambdaRewriter.rewrite(LambdaRewriter.java:88)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.rewriteLambdas(Op04StructuredStatement.java:1137)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:912)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+             *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+             *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1050)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+             *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+             *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+             *     at org.benf.cfr.reader.Main.main(Main.java:54)
+             */
+            throw new IllegalStateException("Decompilation failed");
         }));
     }
 
     public static CompletableFuture<Void> updateReward(long rewardId, ECoinShopModels.RewardState expected, ECoinShopModels.RewardState next, String result) {
         return DatabaseManager.queryAsync(conn -> {
-            Void void_;
-            block8: {
-                PreparedStatement ps = conn.prepareStatement("UPDATE ecoin_purchase_rewards SET state=?,result_text=?,updated_at=? WHERE id=? AND state=?");
-                try {
-                    ps.setString(1, next.name());
-                    ps.setString(2, ECoinShopRepository.clean(result, 512));
-                    ps.setLong(3, System.currentTimeMillis());
-                    ps.setLong(4, rewardId);
-                    ps.setString(5, expected.name());
-                    ECoinShopRepository.requireOne(ps.executeUpdate(), "Reward state changed");
-                    void_ = null;
-                    if (ps == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (ps != null) {
-                            try {
-                                ps.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        throw ECoinShopRepository.failure(e);
-                    }
-                }
-                ps.close();
+            try (PreparedStatement ps = conn.prepareStatement("UPDATE ecoin_purchase_rewards SET state=?,result_text=?,updated_at=? WHERE id=? AND state=?");){
+                ps.setString(1, next.name());
+                ps.setString(2, ECoinShopRepository.clean(result, 512));
+                ps.setLong(3, System.currentTimeMillis());
+                ps.setLong(4, rewardId);
+                ps.setString(5, expected.name());
+                ECoinShopRepository.requireOne(ps.executeUpdate(), "Reward state changed");
+                Void void_ = null;
+                return void_;
             }
-            return void_;
+            catch (SQLException e) {
+                throw ECoinShopRepository.failure(e);
+            }
         });
     }
 
@@ -901,68 +707,47 @@ public final class ECoinShopRepository {
 
     public static CompletableFuture<Optional<ECoinShopModels.PurchaseSummary>> purchaseForClaim(UUID player, long purchaseId) {
         return DatabaseManager.queryAsync(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement("SELECT p.id,p.request_id,p.product_id,p.product_name,p.paid,p.state,p.created_at,p.error,COALESCE(pn.username, ?) FROM ecoin_purchases p LEFT JOIN eadmin_player_names pn ON p.player_uuid=pn.uuid WHERE p.id=? AND p.player_uuid=? AND p.state NOT IN ('FAILED_REFUNDED','REFUNDED','PENDING_DELIVERY')");){
-                Optional<ECoinShopModels.PurchaseSummary> optional;
-                block18: {
-                    ResultSet rs;
-                    block16: {
-                        Optional optional2;
-                        block17: {
-                            ps.setString(1, player.toString());
-                            ps.setLong(2, purchaseId);
-                            ps.setString(3, player.toString());
-                            rs = ps.executeQuery();
-                            try {
-                                if (rs.next()) break block16;
-                                optional2 = Optional.empty();
-                                if (rs == null) break block17;
-                            }
-                            catch (Throwable throwable) {
-                                if (rs != null) {
-                                    try {
-                                        rs.close();
-                                    }
-                                    catch (Throwable throwable2) {
-                                        throwable.addSuppressed(throwable2);
-                                    }
-                                }
-                                throw throwable;
-                            }
-                            rs.close();
-                        }
-                        return optional2;
-                    }
-                    optional = Optional.of(new ECoinShopModels.PurchaseSummary(rs.getLong(1), UUID.fromString(rs.getString(2)), rs.getLong(3), rs.getString(4), rs.getLong(5), ECoinShopRepository.enumValue(ECoinShopModels.PurchaseState.class, rs.getString(6), ECoinShopModels.PurchaseState.PARTIAL), rs.getLong(7), ECoinShopRepository.loadPurchaseItems(conn, purchaseId), ECoinShopRepository.loadPurchaseCommands(conn, purchaseId), rs.getString(8), rs.getString(9)));
-                    if (rs == null) break block18;
-                    rs.close();
-                }
-                return optional;
-            }
-            catch (Exception e) {
-                throw ECoinShopRepository.failure(e);
-            }
+            /*
+             * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+             * 
+             * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [1[TRYBLOCK]], but top level block is 8[CATCHBLOCK]
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+             *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+             *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+             *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+             *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1050)
+             *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+             *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+             *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+             *     at org.benf.cfr.reader.Main.main(Main.java:54)
+             */
+            throw new IllegalStateException("Decompilation failed");
         });
     }
 
     public static CompletableFuture<Boolean> beginRewards(long purchaseId, List<Long> rewardIds) {
-        if (rewardIds.isEmpty() || rewardIds.size() > 32) {
-            return CompletableFuture.completedFuture(false);
-        }
-        return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
-            long now = System.currentTimeMillis();
-            try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_purchase_rewards SET state='EXECUTING',updated_at=? WHERE id=? AND purchase_id=? AND state='PENDING'");){
-                Iterator iterator = rewardIds.iterator();
-                while (iterator.hasNext()) {
-                    long id = (Long)iterator.next();
-                    ps.setLong(1, now);
-                    ps.setLong(2, id);
-                    ps.setLong(3, purchaseId);
-                    if (ps.executeUpdate() == 1) continue;
-                    throw new SQLException("Reward is no longer pending: " + id);
+        if (!rewardIds.isEmpty() && rewardIds.size() <= 32) {
+            return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
+                long now = System.currentTimeMillis();
+                try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_purchase_rewards SET state='EXECUTING',updated_at=? WHERE id=? AND purchase_id=? AND state='PENDING'");){
+                    Iterator iterator = rewardIds.iterator();
+                    while (iterator.hasNext()) {
+                        long id = (Long)iterator.next();
+                        ps.setLong(1, now);
+                        ps.setLong(2, id);
+                        ps.setLong(3, purchaseId);
+                        if (ps.executeUpdate() == 1) continue;
+                        throw new SQLException("Reward is no longer pending: " + id);
+                    }
                 }
-            }
-            return true;
-        }));
+                return true;
+            }));
+        }
+        return CompletableFuture.completedFuture(false);
     }
 
     private static List<ECoinShopModels.Category> loadCategories(Connection c) throws SQLException {
@@ -994,40 +779,28 @@ public final class ECoinShopRepository {
     }
 
     /*
-     * Enabled aggressive exception aggregation
+     * Exception decompiling
      */
     private static ECoinShopModels.Product loadProduct(Connection c, long id, boolean rewards) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT p.*,c.name AS category_name, v.entity_type AS vehicle_type, v.vehicle_nbt AS vehicle_nbt FROM ecoin_products p JOIN ecoin_categories c ON c.id=p.category_id LEFT JOIN ecoin_vehicle_templates v ON v.product_id=p.id WHERE p.id=?");){
-            ECoinShopModels.Product product;
-            block15: {
-                ps.setLong(1, id);
-                ResultSet rs = ps.executeQuery();
-                try {
-                    ECoinShopModels.Product product2 = product = rs.next() ? ECoinShopRepository.readProduct(c, rs, rewards) : null;
-                    if (rs == null) break block15;
-                }
-                catch (Throwable throwable) {
-                    if (rs != null) {
-                        try {
-                            rs.close();
-                        }
-                        catch (Throwable throwable2) {
-                            throwable.addSuppressed(throwable2);
-                        }
-                    }
-                    throw throwable;
-                }
-                rs.close();
-            }
-            return product;
-        }
-        catch (Exception e) {
-            if (e instanceof SQLException) {
-                SQLException se = (SQLException)e;
-                throw se;
-            }
-            throw new SQLException(e);
-        }
+        /*
+         * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+         * 
+         * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [1[TRYBLOCK]], but top level block is 6[CATCHBLOCK]
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+         *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+         *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1055)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+         *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+         *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+         *     at org.benf.cfr.reader.Main.main(Main.java:54)
+         */
+        throw new IllegalStateException("Decompilation failed");
     }
 
     private static ECoinShopModels.Product readProduct(Connection c, ResultSet rs, boolean rewards) throws Exception {
@@ -1114,8 +887,7 @@ public final class ECoinShopRepository {
                         }
                     }
                 }
-                ps = conn.prepareStatement("SELECT p.id, p.request_id, p.product_id, p.product_name, p.paid, p.state, p.created_at, p.error, COALESCE(pn.username, 'Unknown') " + baseSql + whereSql + " ORDER BY p.id DESC LIMIT ? OFFSET ?");
-                try {
+                try (PreparedStatement ps = conn.prepareStatement("SELECT p.id, p.request_id, p.product_id, p.product_name, p.paid, p.state, p.created_at, p.error, COALESCE(pn.username, 'Unknown') " + baseSql + whereSql + " ORDER BY p.id DESC LIMIT ? OFFSET ?")) {
                     int idx = 1;
                     for (Object e : params) {
                         ps.setObject(idx++, e);
@@ -1127,11 +899,6 @@ public final class ECoinShopRepository {
                             long l = rs.getLong(1);
                             purchases.add(new ECoinShopModels.PurchaseSummary(l, UUID.fromString(rs.getString(2)), rs.getLong(3), rs.getString(4), rs.getLong(5), ECoinShopRepository.enumValue(ECoinShopModels.PurchaseState.class, rs.getString(6), ECoinShopModels.PurchaseState.PARTIAL), rs.getLong(7), ECoinShopRepository.loadPurchaseItems(conn, l), ECoinShopRepository.loadPurchaseCommands(conn, l), rs.getString(8), rs.getString(9)));
                         }
-                    }
-                }
-                finally {
-                    if (ps != null) {
-                        ps.close();
                     }
                 }
                 int totalPages = (int)Math.max(1.0, Math.ceil((double)totalCount / (double)limit));
@@ -1178,17 +945,11 @@ public final class ECoinShopRepository {
             ps.setLong(3, productId);
             ps.executeUpdate();
         }
-        ps = c.prepareStatement("INSERT INTO ecoin_purchase_rewards(purchase_id,reward_kind,template_id,sort_order,command_text,state,updated_at) SELECT ?, 'COMMAND', id, sort_order,command_text,'PENDING', ? FROM ecoin_command_rewards WHERE product_id=?");
-        try {
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO ecoin_purchase_rewards(purchase_id,reward_kind,template_id,sort_order,command_text,state,updated_at) SELECT ?, 'COMMAND', id, sort_order,command_text,'PENDING', ? FROM ecoin_command_rewards WHERE product_id=?")) {
             ps.setLong(1, purchaseId);
             ps.setLong(2, now);
             ps.setLong(3, productId);
             ps.executeUpdate();
-        }
-        finally {
-            if (ps != null) {
-                ps.close();
-            }
         }
     }
 
@@ -1239,156 +1000,103 @@ public final class ECoinShopRepository {
         }
     }
 
+    /*
+     * Exception decompiling
+     */
     private static ECoinShopModels.PurchaseResult findPurchaseResult(Connection c, UUID request, UUID player) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT id,player_uuid,product_id,paid,state FROM ecoin_purchases WHERE request_id=?");){
-            ECoinShopModels.PurchaseResult purchaseResult;
-            block20: {
-                UUID owner;
-                ResultSet rs;
-                block18: {
-                    ECoinShopModels.PurchaseResult purchaseResult2;
-                    block19: {
-                        block16: {
-                            ECoinShopModels.PurchaseResult purchaseResult3;
-                            block17: {
-                                ps.setString(1, request.toString());
-                                rs = ps.executeQuery();
-                                try {
-                                    if (rs.next()) break block16;
-                                    purchaseResult3 = null;
-                                    if (rs == null) break block17;
-                                }
-                                catch (Throwable throwable) {
-                                    if (rs != null) {
-                                        try {
-                                            rs.close();
-                                        }
-                                        catch (Throwable throwable2) {
-                                            throwable.addSuppressed(throwable2);
-                                        }
-                                    }
-                                    throw throwable;
-                                }
-                                rs.close();
-                            }
-                            return purchaseResult3;
-                        }
-                        owner = UUID.fromString(rs.getString(2));
-                        if (owner.equals(player)) break block18;
-                        purchaseResult2 = ECoinShopRepository.rejected(request, "REQUEST_CONFLICT", "Request UUID apartine altei achizitii", rs.getLong(3), 0L);
-                        if (rs == null) break block19;
-                        rs.close();
-                    }
-                    return purchaseResult2;
-                }
-                long balance = ECoinShopRepository.readBalance(c, owner);
-                String state = rs.getString("state");
-                String code = "PENDING_DELIVERY".equals(state) ? "REPLAY" : "REPLAY_DELIVERED";
-                purchaseResult = new ECoinShopModels.PurchaseResult(request, true, code, "Rezultat idempotent", rs.getLong(1), balance, rs.getLong(3), 0L);
-                if (rs == null) break block20;
-                rs.close();
-            }
-            return purchaseResult;
-        }
+        /*
+         * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+         * 
+         * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 9[CATCHBLOCK]
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+         *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+         *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1055)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+         *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+         *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+         *     at org.benf.cfr.reader.Main.main(Main.java:54)
+         */
+        throw new IllegalStateException("Decompilation failed");
     }
 
     private static ECoinShopModels.PurchaseResult rejected(UUID request, String code, String message, long product, long revision) {
         return new ECoinShopModels.PurchaseResult(request, false, code, message, 0L, 0L, product, revision);
     }
 
+    /*
+     * Exception decompiling
+     */
     private static int completedPurchaseCount(Connection c, UUID player, long product) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM ecoin_purchases WHERE player_uuid=? AND product_id=? AND refunded=0 AND state<>'FAILED_REFUNDED'");){
-            int n;
-            block12: {
-                ps.setString(1, player.toString());
-                ps.setLong(2, product);
-                ResultSet rs = ps.executeQuery();
-                try {
-                    int n2 = n = rs.next() ? rs.getInt(1) : 0;
-                    if (rs == null) break block12;
-                }
-                catch (Throwable throwable) {
-                    if (rs != null) {
-                        try {
-                            rs.close();
-                        }
-                        catch (Throwable throwable2) {
-                            throwable.addSuppressed(throwable2);
-                        }
-                    }
-                    throw throwable;
-                }
-                rs.close();
-            }
-            return n;
-        }
+        /*
+         * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+         * 
+         * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 5[CATCHBLOCK]
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+         *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+         *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1055)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+         *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+         *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+         *     at org.benf.cfr.reader.Main.main(Main.java:54)
+         */
+        throw new IllegalStateException("Decompilation failed");
     }
 
     private static boolean anyRewardDone(Connection c, long purchase) throws SQLException {
         return ECoinShopRepository.scalar(c, "SELECT COUNT(*) FROM ecoin_purchase_rewards WHERE purchase_id=? AND state='DONE'", purchase) > 0L;
     }
 
+    /*
+     * Exception decompiling
+     */
     private static PurchaseRow purchaseRow(Connection c, long id, UUID player) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT product_id,paid,state,stock_debited FROM ecoin_purchases WHERE id=? AND player_uuid=?");){
-            PurchaseRow purchaseRow;
-            block12: {
-                ps.setLong(1, id);
-                ps.setString(2, player.toString());
-                ResultSet rs = ps.executeQuery();
-                try {
-                    PurchaseRow purchaseRow2 = purchaseRow = rs.next() ? new PurchaseRow(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getBoolean(4)) : null;
-                    if (rs == null) break block12;
-                }
-                catch (Throwable throwable) {
-                    if (rs != null) {
-                        try {
-                            rs.close();
-                        }
-                        catch (Throwable throwable2) {
-                            throwable.addSuppressed(throwable2);
-                        }
-                    }
-                    throw throwable;
-                }
-                rs.close();
-            }
-            return purchaseRow;
-        }
+        /*
+         * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+         * 
+         * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 5[CATCHBLOCK]
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+         *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+         *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1055)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+         *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+         *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+         *     at org.benf.cfr.reader.Main.main(Main.java:54)
+         */
+        throw new IllegalStateException("Decompilation failed");
     }
 
     private static CompletableFuture<Void> updatePurchaseState(long id, String state, String error) {
         return DatabaseManager.queryAsync(c -> {
-            Void void_;
-            block8: {
-                PreparedStatement ps = c.prepareStatement("UPDATE ecoin_purchases SET state=?,error=?,updated_at=? WHERE id=?");
-                try {
-                    ps.setString(1, state);
-                    ps.setString(2, ECoinShopRepository.clean(error, 512));
-                    ps.setLong(3, System.currentTimeMillis());
-                    ps.setLong(4, id);
-                    ps.executeUpdate();
-                    void_ = null;
-                    if (ps == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (ps != null) {
-                            try {
-                                ps.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        throw ECoinShopRepository.failure(e);
-                    }
-                }
-                ps.close();
+            try (PreparedStatement ps = c.prepareStatement("UPDATE ecoin_purchases SET state=?,error=?,updated_at=? WHERE id=?");){
+                ps.setString(1, state);
+                ps.setString(2, ECoinShopRepository.clean(error, 512));
+                ps.setLong(3, System.currentTimeMillis());
+                ps.setLong(4, id);
+                ps.executeUpdate();
+                Void void_ = null;
+                return void_;
             }
-            return void_;
+            catch (SQLException e) {
+                throw ECoinShopRepository.failure(e);
+            }
         });
     }
 
@@ -1438,33 +1146,29 @@ public final class ECoinShopRepository {
         }
     }
 
+    /*
+     * Exception decompiling
+     */
     private static long scalar(Connection c, String sql, Long argument) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement(sql);){
-            long l;
-            block13: {
-                if (argument != null) {
-                    ps.setLong(1, argument);
-                }
-                ResultSet rs = ps.executeQuery();
-                try {
-                    long l2 = l = rs.next() ? rs.getLong(1) : 0L;
-                    if (rs == null) break block13;
-                }
-                catch (Throwable throwable) {
-                    if (rs != null) {
-                        try {
-                            rs.close();
-                        }
-                        catch (Throwable throwable2) {
-                            throwable.addSuppressed(throwable2);
-                        }
-                    }
-                    throw throwable;
-                }
-                rs.close();
-            }
-            return l;
-        }
+        /*
+         * This method has failed to decompile.  When submitting a bug report, please provide this stack trace, and (if you hold appropriate legal rights) the relevant class file.
+         * 
+         * org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 5[CATCHBLOCK]
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.processEndingBlocks(Op04StructuredStatement.java:435)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op04StructuredStatement.buildNestedBlocks(Op04StructuredStatement.java:484)
+         *     at org.benf.cfr.reader.bytecode.analysis.opgraph.Op03SimpleStatement.createInitialStructuredBlock(Op03SimpleStatement.java:736)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisInner(CodeAnalyser.java:850)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysisOrWrapFail(CodeAnalyser.java:278)
+         *     at org.benf.cfr.reader.bytecode.CodeAnalyser.getAnalysis(CodeAnalyser.java:201)
+         *     at org.benf.cfr.reader.entities.attributes.AttributeCode.analyse(AttributeCode.java:94)
+         *     at org.benf.cfr.reader.entities.Method.analyse(Method.java:531)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseMid(ClassFile.java:1055)
+         *     at org.benf.cfr.reader.entities.ClassFile.analyseTop(ClassFile.java:942)
+         *     at org.benf.cfr.reader.Driver.doClass(Driver.java:84)
+         *     at org.benf.cfr.reader.CfrDriverImpl.analyse(CfrDriverImpl.java:78)
+         *     at org.benf.cfr.reader.Main.main(Main.java:54)
+         */
+        throw new IllegalStateException("Decompilation failed");
     }
 
     private static long generatedId(PreparedStatement ps) throws SQLException {
@@ -1537,13 +1241,13 @@ public final class ECoinShopRepository {
             }
             throw ECoinShopRepository.failure(e);
         }
+        return t;
         finally {
             try {
                 c.setAutoCommit(old);
             }
             catch (SQLException sQLException) {}
         }
-        return t;
     }
 
     public static byte[] writeTag(CompoundTag tag) {
