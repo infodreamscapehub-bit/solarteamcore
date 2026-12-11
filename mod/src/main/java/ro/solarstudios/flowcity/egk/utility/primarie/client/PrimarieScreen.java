@@ -869,7 +869,7 @@ extends Screen {
             }
             boolean hovered = this.isHoveredOrFocused();
             boolean bl = active = PrimarieScreen.this.currentTab == this.tabIndex;
-            int n = active ? -680437 : (outlineColor = hovered ? 0x66FFFFFF : 0x1AFFFFFF);
+            outlineColor = active ? -680437 : (hovered ? 0x66FFFFFF : 0x1AFFFFFF);
             int textColor = active ? -680437 : (hovered ? -1 : -7035976);
             PrimarieScreen.this.fillRounded(g, this.getX(), this.getY(), this.width, this.height, active ? 586522123 : (hovered ? 0x1AFFFFFF : 0x5FFFFFF));
             PrimarieScreen.this.renderRoundedOutline(g, this.getX(), this.getY(), this.width, this.height, outlineColor);
