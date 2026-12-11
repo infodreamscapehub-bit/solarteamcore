@@ -278,19 +278,7 @@ public final class GaragesClient {
                 }
             }
         }
-        if (inVehicle) {
-            for (S st : stations) {
-                if (!st.dim.equals(d)) continue;
-                double dist = root.position().distanceTo(new Vec3(st.x, st.y, st.z));
-                if (dist <= st.r && dist < best) {
-                    best = dist;
-                    final S fs = st;
-                    final Entity veh = root;
-                    prompt = "Alimenteaza (" + st.name + ")";
-                    action = () -> CarsNet.send("fuelopen", veh.getId(), fs.id);
-                }
-            }
-        }
+        // meniul de alimentare FlowCity a fost scos: benzina se pune de la pompa din modul de vehicule
         if (prompt == null && !inVehicle && police()) {
             HitResult hr = mc.hitResult;
             EntityHitResult eh = hr instanceof EntityHitResult ? (EntityHitResult) hr : null;

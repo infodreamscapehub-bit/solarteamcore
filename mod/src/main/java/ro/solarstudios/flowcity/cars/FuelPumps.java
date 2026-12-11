@@ -34,6 +34,9 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 public final class FuelPumps {
     private FuelPumps() {}
 
+    /** Meniul FlowCity de alimentare (cu plata) e dezactivat: se foloseste pompa din modul de vehicule. */
+    private static final boolean MENU_ENABLED = false;
+
     /** Cat timp ramane valabila o oferta deschisa din meniu (ms). */
     private static final long OFFER_MS = 120_000L;
     /** Distanta maxima intre jucator si vehicul in timpul alimentarii. */
@@ -135,6 +138,7 @@ public final class FuelPumps {
 
     /** Deschide meniul de alimentare pentru jucator (oferta + pachet catre client). Intoarce motivul refuzului sau null. */
     public static String open(ServerPlayer p, String pump, String name, int wantedId) {
+        if (!MENU_ENABLED) return null; // meniul FlowCity de alimentare e scos
         if (sessions.containsKey(p.getUUID())) return "Alimentezi deja la o pompa.";
         UUID who = busy.get(pump);
         if (who != null && !who.equals(p.getUUID())) return "Pompa este ocupata de alt jucator.";
