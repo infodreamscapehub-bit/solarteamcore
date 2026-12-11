@@ -36,6 +36,7 @@ public final class FcVehiclesClient {
 
     static {
         for (RylCatalog.Entry e : RylCatalog.CARS) RYL_BODIES.put(e.id, model("vehicle/ryl/" + e.id));
+        for (RylCatalog.Entry e : EgkCatalog.CARS) RYL_BODIES.put(e.id, model("vehicle/egk/" + e.id));
     }
 
     public static void register(IEventBus bus) {

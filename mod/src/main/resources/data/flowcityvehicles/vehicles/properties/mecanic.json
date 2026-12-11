@@ -1,0 +1,129 @@
+{
+  "offsetToGround": -1.0,
+  "bodyTransform": {
+    "scale": 1.7
+  },
+  "camera": {
+    "distance": 5.8
+  },
+  "canBePainted": true,
+  "canChangeWheels": true,
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        -4.35,
+        0.5,
+        1.1
+      ]
+    },
+    {
+      "position": [
+        4.0,
+        0.5,
+        1.1
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "axle": "front",
+      "offset": [
+        6.7,
+        -0.9,
+        14.8
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "front",
+      "offset": [
+        6.7,
+        -0.9,
+        14.8
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ],
+      "side": "right",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        6.7,
+        -0.9,
+        -15.4
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        6.7,
+        -0.9,
+        -15.4
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ],
+  "extended": {
+    "vehicle:powered": {
+      "energyCapacity": 25000.0,
+      "enginePower": 12.0,
+      "engineSound": "vehicle:entity.sports_car.engine",
+      "engineType": "vehicle:large_motor",
+      "frontAxleOffset": 14.8,
+      "rearAxleOffset": -15.4,
+      "maxEnginePitch": 1.4,
+      "minEnginePitch": 0.85,
+      "renderEngine": false,
+      "fuelFillerTransform": {
+        "translate": [
+          -10.0,
+          4.0,
+          -5.2
+        ],
+        "rotation": [
+          0.0,
+          -90.0,
+          0.0
+        ],
+        "scale": 0.2
+      },
+      "ignitionTransform": {
+        "translate": [
+          0.5,
+          2.7,
+          8.25
+        ],
+        "rotation": [
+          -90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.5
+      }
+    }
+  }
+}

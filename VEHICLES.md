@@ -62,3 +62,12 @@ Caroseria se randează cu centrul modelului (8,8,8) în originea vehiculului, ia
 **offset x/z = coordonata din model − 8**, **y roată = y-ul centrului roții în model**. Importul vechi al pachetului „flowcity-vehicles”
 folosea z din model direct (roți și locuri cu 8 px prea în față); corectat.
 `assets/minecraft/atlases/blocks.json` adaugă `textures/vehicle/` în atlasul de blocuri (altfel texturile Logan PD / S.A.S. / RYL lipsesc).
+
+## Mașinile din pachetul EGK (24)
+Assets dintr-un mod MrCrayfish modificat (EGK), importate cu `python3 tools/import_egk.py <folder vehicle>`; au proprietățile
+ORIGINALE (schema veche 1.16), rescrise în schema portului: roțile, locurile, scara caroseriei și mufele sunt cele din pachet.
+Id-uri: `duster`, `duster_police`, `duster_jandarmerie`, `dacia_logan`, `dacia_logan_pd`, `golf3`, `golf3_police`, `gclass`,
+`gclass_offroad`, `jeep`, `mecanic`, `mini_cooper`, `police_classic`, `ravex`, `salvora`, `amazon`, `beti`, `bmw_m8`, `bmwm3`,
+`brabus`, `duba_police`, `duba_primarie`, `fiat`, `formula1`. Texturile mutate din namespace-ul `vehicle` în `flowcityvehicles:vehicle/egk/`.
+Neimportabile din pachet: Audi, Mercedes AMG, Porsche, Bugatti, VW Polo, camioanele, van-urile (au doar textură + proprietăți, fără model),
+plus vehiculele de bază MrCrayfish (ATV, karturi etc., există deja în modul `vehicle`). Formula 1 avea roți proprii: cu roțile modului ies foarte mici.

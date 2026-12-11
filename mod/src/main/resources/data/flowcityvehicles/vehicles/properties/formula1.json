@@ -1,0 +1,122 @@
+{
+  "offsetToGround": -1.0,
+  "bodyTransform": {
+    "scale": 1.7
+  },
+  "camera": {
+    "distance": 5.8
+  },
+  "canBePainted": true,
+  "canChangeWheels": true,
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        0.0,
+        -3.5,
+        -8.0
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "axle": "front",
+      "offset": [
+        7.5,
+        1.55,
+        11.0
+      ],
+      "scale": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "front",
+      "offset": [
+        7.5,
+        1.55,
+        11.0
+      ],
+      "scale": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "side": "right",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        7.5,
+        1.55,
+        -21.0
+      ],
+      "scale": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        7.5,
+        1.55,
+        -21.0
+      ],
+      "scale": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ],
+  "extended": {
+    "vehicle:powered": {
+      "energyCapacity": 25000.0,
+      "enginePower": 30.0,
+      "engineSound": "vehicle:entity.sports_car.engine",
+      "engineType": "vehicle:large_motor",
+      "frontAxleOffset": 11.0,
+      "rearAxleOffset": -21.0,
+      "maxEnginePitch": 1.4,
+      "minEnginePitch": 0.85,
+      "renderEngine": false,
+      "fuelFillerTransform": {
+        "translate": [
+          0.0,
+          2.2,
+          -14.5
+        ],
+        "rotation": [
+          65.0,
+          180.0,
+          0.0
+        ],
+        "scale": 0.25
+      },
+      "ignitionTransform": {
+        "translate": [
+          -2.0,
+          0.8,
+          4.0
+        ],
+        "rotation": [
+          -90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.5
+      }
+    }
+  }
+}
