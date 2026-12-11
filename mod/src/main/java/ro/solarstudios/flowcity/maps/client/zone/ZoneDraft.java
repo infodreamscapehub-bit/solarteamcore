@@ -181,12 +181,12 @@ public final class ZoneDraft {
         visited.set(start);
         int count = 0;
         while (head < tail) {
-            int localX;
-            int worldX;
-            int packed;
+            int packed = queue[head++];
+            int localX = packed % 2048;
             int localZ = packed / 2048;
+            int worldX = localX + -1024;
             int worldZ = localZ + -1024;
-            if (this.current.getAreaId(worldX = (localX = (packed = queue[head++]) % 2048) + -1024, worldZ) != target) continue;
+            if (this.current.getAreaId(worldX, worldZ) != target) continue;
             ++count;
             if (mutate) {
                 this.dirtyTiles.add(ZoneSnapshot.tileKey(localX >> 4, localZ >> 4));
