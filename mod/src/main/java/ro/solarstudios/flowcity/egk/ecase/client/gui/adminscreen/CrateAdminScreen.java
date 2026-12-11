@@ -270,7 +270,6 @@ extends Screen {
      * WARNING - void declaration
      */
     public void runSimulation() {
-        void var4_6;
         this.simulationResults.clear();
         if (this.activeCrate == null || this.activeCrate.getRewards().isEmpty()) {
             return;
@@ -283,7 +282,7 @@ extends Screen {
         for (CrateReward r : this.activeCrate.getRewards()) {
             counts.put(r, 0);
         }
-        boolean iterator = false;
+        int var4_6 = 0;
         while (var4_6 < 1000) {
             CrateReward rolled = CrateManager.rollReward(this.activeCrate);
             if (rolled != null) {

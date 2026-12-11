@@ -70,7 +70,7 @@ public class CrateDatabase {
     }
 
     public static CompletableFuture<List<Crate>> loadCrates() {
-        return DatabaseManager.queryAsync(CrateDatabase::lambda$loadCrates$1);
+        return DatabaseManager.queryAsync(CrateDatabase::loadCratesSync);
     }
 
     public static CompletableFuture<Void> saveCrate(Crate crate) {
@@ -245,107 +245,46 @@ public class CrateDatabase {
         });
     }
 
-    /*
-     * Unable to fully structure code
-     */
-    private static /* synthetic */ List lambda$loadCrates$1(Connection conn) {
-        crates = new ArrayList<Crate>();
-        sqlCrates = "SELECT id, display_name, key_item, particles, enabled, animation_type FROM ecase_crates";
-        try {
-            stmt = conn.createStatement();
-            try {
-                rs = stmt.executeQuery(sqlCrates);
+    /** Rescris (CFR nu a putut reconstrui codul): cutiile cu recompensele lor. */
+    private static List<Crate> loadCratesSync(Connection conn) {
+        ArrayList<Crate> crates = new ArrayList<Crate>();
+        try (java.sql.Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT id, display_name, key_item, particles, enabled, animation_type FROM ecase_crates")) {
+            while (rs.next()) {
+                String animationType = "CHEST_3D";
                 try {
+                    String a = rs.getString("animation_type");
+                    if (a != null) animationType = a;
+                } catch (Exception ignored) {
+                    // coloana veche
+                }
+                Crate crate = new Crate(rs.getString("id"), rs.getString("display_name"), rs.getString("key_item"), rs.getString("particles"), rs.getInt("enabled") != 0);
+                crate.setAnimationType(animationType);
+                crates.add(crate);
+            }
+        } catch (SQLException e) {
+            ECase.LOGGER.error("Failed to load crates from DB", (Throwable) e);
+        }
+        for (Crate crate : crates) {
+            try (PreparedStatement pstmt = conn.prepareStatement("SELECT id, item_nbt, weight, rarity, height_offset, scale, win_command, stock FROM ecase_rewards WHERE crate_id = ?")) {
+                pstmt.setString(1, crate.getId());
+                try (ResultSet rs = pstmt.executeQuery()) {
                     while (rs.next()) {
-                        id = rs.getString("id");
-                        displayName = rs.getString("display_name");
-                        keyItem = rs.getString("key_item");
-                        particles = rs.getString("particles");
-                        enabled = rs.getInt("enabled") != 0;
-                        animationType = "CHEST_3D";
+                        String nbtStr = rs.getString("item_nbt");
                         try {
-                            animationType = rs.getString("animation_type");
-                            if (animationType == null) {
-                                animationType = "CHEST_3D";
-                            }
+                            ItemStack itemStack = ItemStack.of(TagParser.parseTag(nbtStr));
+                            if (itemStack.isEmpty()) continue;
+                            crate.addReward(new CrateReward(rs.getInt("id"), itemStack, rs.getDouble("weight"), rs.getString("rarity"),
+                                rs.getDouble("height_offset"), rs.getDouble("scale"), rs.getString("win_command"), rs.getInt("stock")));
+                        } catch (Exception e) {
+                            ECase.LOGGER.error("Failed to parse item NBT for reward: " + nbtStr, (Throwable) e);
                         }
-                        catch (Exception var11_26) {
-                            // empty catch block
-                        }
-                        crate = new Crate(id, displayName, keyItem, particles, enabled);
-                        crate.setAnimationType(animationType);
-                        crates.add(crate);
                     }
                 }
-                finally {
-                    if (rs != null) {
-                        rs.close();
-                    }
-                }
-            }
-            finally {
-                if (stmt != null) {
-                    stmt.close();
-                }
+            } catch (SQLException e) {
+                ECase.LOGGER.error("Failed to load rewards for crate: " + crate.getId(), (Throwable) e);
             }
         }
-        catch (SQLException e) {
-            ECase.LOGGER.error("Failed to load crates from DB", (Throwable)e);
-        }
-        var3_3 = crates.iterator();
-        block29: while (true) {
-            if (!var3_3.hasNext()) {
-                return crates;
-            }
-            crate = (Crate)var3_3.next();
-            sqlRewards = "SELECT id, item_nbt, weight, rarity, height_offset, scale, win_command, stock FROM ecase_rewards WHERE crate_id = ?";
-            try {
-                pstmt = conn.prepareStatement(sqlRewards);
-                try {
-                    pstmt.setString(1, crate.getId());
-                    rs = pstmt.executeQuery();
-                    while (true) lbl-1000:
-                    // 4 sources
-
-                    {
-                        if (!rs.next()) continue block29;
-                        id = rs.getInt("id");
-                        nbtStr = rs.getString("item_nbt");
-                        weight = rs.getDouble("weight");
-                        rarity = rs.getString("rarity");
-                        heightOffset = rs.getDouble("height_offset");
-                        scale = rs.getDouble("scale");
-                        winCommand = rs.getString("win_command");
-                        stock = rs.getInt("stock");
-                        try {
-                            tag = TagParser.parseTag((String)nbtStr);
-                            itemStack = ItemStack.of((CompoundTag)tag);
-                            if (itemStack.isEmpty()) ** GOTO lbl-1000
-                            crate.addReward(new CrateReward(id, itemStack, weight, rarity, heightOffset, scale, winCommand, stock));
-                        }
-                        catch (Exception e) {
-                            ECase.LOGGER.error("Failed to parse item NBT for reward: " + nbtStr, (Throwable)e);
-                            continue;
-                        }
-                        break;
-                    }
-                    ** GOTO lbl-1000
-                    finally {
-                        if (rs == null) continue;
-                        rs.close();
-                        continue;
-                    }
-                }
-                finally {
-                    if (pstmt == null) continue;
-                    pstmt.close();
-                }
-            }
-            catch (SQLException e) {
-                ECase.LOGGER.error("Failed to load rewards for crate: " + crate.getId(), (Throwable)e);
-                continue;
-            }
-            break;
-        }
+        return crates;
     }
 }
