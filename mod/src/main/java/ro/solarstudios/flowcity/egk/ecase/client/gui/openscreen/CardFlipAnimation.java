@@ -262,6 +262,8 @@ implements CrateAnimation {
         graphics.pose().scale(scale, scale, 1.0f);
         graphics.pose().mulPose(Axis.ZP.rotationDegrees(angle));
         float angleY = 0.0f;
+        long elapsed;
+        float t;
         if (card.isSelected && "REVEALING".equals(this.animState)) {
             elapsed = System.currentTimeMillis() - this.revealStartTime;
             angleY = elapsed < 1000L ? ((t = (float)elapsed / 1000.0f) < 0.5f ? t * 2.0f * 90.0f : 90.0f - (t - 0.5f) * 2.0f * 90.0f) : 0.0f;

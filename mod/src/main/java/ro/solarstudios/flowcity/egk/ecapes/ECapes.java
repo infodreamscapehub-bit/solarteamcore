@@ -53,7 +53,7 @@ public class ECapes {
         Player player = event.getEntity();
         if (player instanceof ServerPlayer) {
             ServerPlayer player2 = (ServerPlayer)player;
-            ModDatabase.getAllActiveCapes().thenAccept(capes -> player.server.execute(() -> ModNetwork.sendToPlayer(new S2C_SyncCapesPacket((Map<UUID, String>)capes, true), player2)));
+            ModDatabase.getAllActiveCapes().thenAccept(capes -> player2.server.execute(() -> ModNetwork.sendToPlayer(new S2C_SyncCapesPacket((Map<UUID, String>)capes, true), player2)));
         }
     }
 

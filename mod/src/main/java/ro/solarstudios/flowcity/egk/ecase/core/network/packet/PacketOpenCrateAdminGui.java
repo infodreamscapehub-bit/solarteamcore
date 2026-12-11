@@ -83,7 +83,7 @@ public class PacketOpenCrateAdminGui {
             }
         }
         buf.writeInt(this.savedItems.size());
-        Iterator<Object> iterator = this.savedItems.iterator();
+        Iterator<SavedItem> iterator = this.savedItems.iterator();
         while (iterator.hasNext()) {
             SavedItem saved = (SavedItem)iterator.next();
             buf.writeInt(saved.getId());

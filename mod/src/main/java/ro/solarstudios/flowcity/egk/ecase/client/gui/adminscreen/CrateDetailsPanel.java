@@ -173,7 +173,7 @@ public class CrateDetailsPanel {
             equalWeight = (double)Math.round(equalWeight * 10.0) / 10.0;
             for (int i = 0; i < rewards.size(); ++i) {
                 CrateReward r = rewards.get(i);
-                updated = new CrateReward(r.getId(), r.getItemStack().copy(), equalWeight, r.getRarity(), r.getHeightOffset(), r.getScale(), r.getWinCommand(), r.getStock());
+                CrateReward updated = new CrateReward(r.getId(), r.getItemStack().copy(), equalWeight, r.getRarity(), r.getHeightOffset(), r.getScale(), r.getWinCommand(), r.getStock());
                 rewards.set(i, updated);
             }
         } else {
@@ -184,7 +184,7 @@ public class CrateDetailsPanel {
                 if ((normWeight = (double)Math.round(normWeight * 10.0) / 10.0) <= 0.0) {
                     normWeight = 0.1;
                 }
-                updated = new CrateReward(r.getId(), r.getItemStack().copy(), normWeight, r.getRarity(), r.getHeightOffset(), r.getScale(), r.getWinCommand(), r.getStock());
+                CrateReward updated = new CrateReward(r.getId(), r.getItemStack().copy(), normWeight, r.getRarity(), r.getHeightOffset(), r.getScale(), r.getWinCommand(), r.getStock());
                 rewards.set(i, updated);
             }
         }

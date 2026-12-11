@@ -105,7 +105,7 @@ public class PacketUpdateCrate {
                 }
             }
             CrateManager.registerCrate(this.crate);
-            Iterator<CrateReward> iterator = player.server.getPlayerList().getPlayers().iterator();
+            Iterator<ServerPlayer> iterator = player.server.getPlayerList().getPlayers().iterator();
             while (iterator.hasNext()) {
                 ServerPlayer serverPlayer = (ServerPlayer)iterator.next();
                 PacketOpenCratesGui syncPacket = new PacketOpenCratesGui(new ArrayList<Crate>(CrateManager.getCrates()), "", serverPlayer.hasPermissions(2));
