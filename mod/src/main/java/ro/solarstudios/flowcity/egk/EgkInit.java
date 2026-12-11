@@ -42,6 +42,8 @@ public final class EgkInit {
 
     public static void init(IEventBus modBus) {
         GarageDoorItems.register(modBus);
+        ro.solarstudios.flowcity.egk.ecapes.ECapes.init(modBus);
+        ro.solarstudios.flowcity.egk.ecase.ECase.init(modBus);
         MinecraftForge.EVENT_BUS.register(GarageDoorEvents.class);
         modBus.addListener(EgkInit::setup);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);

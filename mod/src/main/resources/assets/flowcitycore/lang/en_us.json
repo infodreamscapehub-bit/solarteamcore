@@ -194,5 +194,6 @@
   "item.flowcitycore.vest_civil_utility": "Utility Vest",
   "item.flowcitycore.vest_civil_outdoor": "Outdoor Vest",
   "item.flowcitycore.telecomanda": "Garage Door Remote",
-  "item.flowcitycore.primarie_tablet": "City Hall Tablet"
+  "item.flowcitycore.primarie_tablet": "City Hall Tablet",
+  "block.flowcitycore.crate_block": "Reward Crate"
 }
