@@ -201,9 +201,9 @@ public class ClientMapCache {
     }
 
     private static int getHeightIgnoringGPS(ClientLevel level, int x, int z) {
-        int y;
+        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
-        for (y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > level.getMinBuildHeight(); --y) {
+        for (; y > level.getMinBuildHeight(); --y) {
             pos.setY(y - 1);
             BlockState state = level.getBlockState((BlockPos)pos);
             if (!(state.getBlock() instanceof GPSBaseBlock) && !(state.getBlock() instanceof GPSDirectionalBlock)) break;
