@@ -1,0 +1,140 @@
+{
+  "bodyTransform": {
+    "scale": 1.4
+  },
+  "camera": {
+    "distance": 6.0
+  },
+  "canBePainted": true,
+  "canChangeWheels": true,
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        -2.3,
+        -4.45
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -2.3,
+        -4.45
+      ]
+    },
+    {
+      "position": [
+        4.4,
+        -2.3,
+        -12.95
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -2.3,
+        -12.95
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "axle": "front",
+      "offset": [
+        5.56,
+        -0.5,
+        9.5
+      ],
+      "scale": [
+        1.0,
+        0.7,
+        0.7
+      ],
+      "side": "left"
+    },
+    {
+      "axle": "front",
+      "offset": [
+        5.56,
+        -0.5,
+        9.5
+      ],
+      "scale": [
+        1.0,
+        0.7,
+        0.7
+      ],
+      "side": "right"
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        5.56,
+        -0.5,
+        -13
+      ],
+      "scale": [
+        1.0,
+        0.7,
+        0.7
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        5.56,
+        -0.5,
+        -13
+      ],
+      "scale": [
+        1.0,
+        0.7,
+        0.7
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ],
+  "extended": {
+    "vehicle:powered": {
+      "energyCapacity": 20000.0,
+      "enginePower": 11.0,
+      "engineSound": "vehicle:entity.sports_car.engine",
+      "engineType": "vehicle:small_motor",
+      "frontAxleOffset": 9.5,
+      "rearAxleOffset": -13,
+      "maxEnginePitch": 1.4,
+      "minEnginePitch": 0.85,
+      "renderEngine": false,
+      "fuelFillerTransform": {
+        "rotation": [
+          0.0,
+          -90.0,
+          0.0
+        ],
+        "scale": 0.4,
+        "translate": [
+          -9.5,
+          -4.2,
+          -8.2
+        ]
+      },
+      "ignitionTransform": {
+        "rotation": [
+          -45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.4,
+        "translate": [
+          -2.9,
+          -4.3,
+          1.6
+        ]
+      }
+    }
+  }
+}

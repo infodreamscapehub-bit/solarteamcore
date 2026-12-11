@@ -1,0 +1,140 @@
+{
+  "bodyTransform": {
+    "scale": 1.4
+  },
+  "camera": {
+    "distance": 6.0
+  },
+  "canBePainted": false,
+  "canChangeWheels": true,
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        -1.78,
+        -3.36
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.78,
+        -3.36
+      ]
+    },
+    {
+      "position": [
+        4.4,
+        -1.78,
+        -11.86
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.78,
+        -11.86
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "axle": "front",
+      "offset": [
+        6.49,
+        0,
+        14
+      ],
+      "scale": [
+        1.0,
+        0.775,
+        0.775
+      ],
+      "side": "left"
+    },
+    {
+      "axle": "front",
+      "offset": [
+        6.49,
+        0,
+        14
+      ],
+      "scale": [
+        1.0,
+        0.775,
+        0.775
+      ],
+      "side": "right"
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        6.49,
+        0,
+        -14
+      ],
+      "scale": [
+        1.0,
+        0.775,
+        0.775
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "axle": "rear",
+      "offset": [
+        6.49,
+        0,
+        -14
+      ],
+      "scale": [
+        1.0,
+        0.775,
+        0.775
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ],
+  "extended": {
+    "vehicle:powered": {
+      "energyCapacity": 25000.0,
+      "enginePower": 16.0,
+      "engineSound": "vehicle:entity.sports_car.engine",
+      "engineType": "vehicle:large_motor",
+      "frontAxleOffset": 14,
+      "rearAxleOffset": -14,
+      "maxEnginePitch": 1.4,
+      "minEnginePitch": 0.85,
+      "renderEngine": false,
+      "fuelFillerTransform": {
+        "rotation": [
+          0.0,
+          -90.0,
+          0.0
+        ],
+        "scale": 0.4,
+        "translate": [
+          -10.4,
+          -3.4,
+          -8.9
+        ]
+      },
+      "ignitionTransform": {
+        "rotation": [
+          -45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.4,
+        "translate": [
+          -2.9,
+          -3.8,
+          2.6
+        ]
+      }
+    }
+  }
+}

@@ -40,3 +40,24 @@ Modele Blockbench primite de la proprietar (`addon-vehicles/blockbench/*.bbmodel
 - Scara corpului (`position.body.scale` 1.3 din schema veche) NU se aplica: modelele se randeaza la marimea din fisier.
 - Elicopterul din pachet a fost scos din repo (cere clase de elicopter ale modului `vehicle`, neverificabile); ramane doar in arhiva originala a proprietarului.
 - Neverificat in joc: valorile de putere/rezervor, inaltimea rotilor (y=3.5/4.5), pozitia locurilor si a mufei de combustibil/contact sunt estimari.
+
+## Mașinile RYL (25 de modele)
+Modele Blockbench + texturi primite de la proprietar (co-fondator RYL), importate cu
+`python3 tools/import_ryl.py <folder-modele> <folder-texturi>` (sursele nu sunt în repo, doar rezultatul).
+Id-uri (`/summon flowcityvehicles:<id>`): `supramk4`, `rs7`, `w140`, `sclass`, `bmwe36`, `bmwm2`, `bmwm2pd`, `challenger`,
+`dacia1310`, `golf`, `gtrr34`, `nissan_gtr`, `silvia`, `lexuspd`, `loganpd_r`, `taxi_r`, `mrbean`, `trawk`, `riot`, `police`,
+`sport`, `mysterymachine`, `roaderd`, `roaderp`, `roaders`.
+- Caroseria se unește cu ușile, capota și portbagajul într-un singur model (`models/vehicle/ryl/<id>.json`); varianta `_2_body`
+  (capotă și uși deschise) nu se folosește. Ușile nu se deschid.
+- Texturile sunt redenumite în căi valide (fără spații/majuscule) în `textures/vehicle/ryl/...`; fețele `#missing` din Blockbench
+  primesc textura vecină din același cub.
+- `bodyTransform.scale` = 1.4 (≈1.6 blocuri lățime, ≈3.8 lungime). Vopsibile (spray) unde modelul are `tintindex`.
+- Roțile sunt roțile modului `vehicle`, puse în arcadele citite de pe vederea laterală (`WHEELS` în script); la bmwe36, challenger,
+  lexuspd, loganpd_r, taxi_r, mrbean arcadele nu se văd în model și pozițiile sunt estimate.
+- Neimportate: motocicletele (zx6r, surron, kukirin), barca, hovercraft-ul și căruța (alte tipuri de vehicul, nu sunt în stub-uri).
+
+## Convenția de coordonate (verificată în sursa portului)
+Caroseria se randează cu centrul modelului (8,8,8) în originea vehiculului, iar roțile/locurile sunt în același cadru:
+**offset x/z = coordonata din model − 8**, **y roată = y-ul centrului roții în model**. Importul vechi al pachetului „flowcity-vehicles”
+folosea z din model direct (roți și locuri cu 8 px prea în față); corectat.
+`assets/minecraft/atlases/blocks.json` adaugă `textures/vehicle/` în atlasul de blocuri (altfel texturile Logan PD / S.A.S. / RYL lipsesc).

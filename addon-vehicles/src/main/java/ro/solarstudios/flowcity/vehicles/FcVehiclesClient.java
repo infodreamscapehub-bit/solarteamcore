@@ -31,6 +31,13 @@ public final class FcVehiclesClient {
     public static final ComponentModel SEDAN_BODY = model("vehicle/city_sedan/body");
     public static final ComponentModel FIRE_BODY = model("vehicle/fire_truck/body");
 
+    /** Caroseriile masinilor RYL: un singur model unit (caroserie + usi + capota + portbagaj). */
+    public static final java.util.Map<String, ComponentModel> RYL_BODIES = new java.util.LinkedHashMap<>();
+
+    static {
+        for (RylCatalog.Entry e : RylCatalog.CARS) RYL_BODIES.put(e.id, model("vehicle/ryl/" + e.id));
+    }
+
     public static void register(IEventBus bus) {
         bus.addListener(FcVehiclesClient::onModels);
         bus.addListener(FcVehiclesClient::onRenderers);
@@ -40,6 +47,7 @@ public final class FcVehiclesClient {
         for (ComponentModel m : new ComponentModel[] {LOGAN_BODY, LOGAN_LIGHTS_A, LOGAN_LIGHTS_B, LOGAN_HEADLIGHTS,
             SAS_BODY, SAS_LIGHTS_A, SAS_LIGHTS_B, SAS_HEADLIGHTS,
             AMBULANCE_BODY, POLICE_BODY, TAXI_BODY, SEDAN_BODY, FIRE_BODY}) e.register(m.getModelLocation());
+        for (ComponentModel m : RYL_BODIES.values()) e.register(m.getModelLocation());
     }
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers e) {
@@ -50,5 +58,9 @@ public final class FcVehiclesClient {
         com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.TAXI.get(), t -> new CityVehicleRenderer(t, TAXI_BODY));
         com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.CITY_SEDAN.get(), t -> new CityVehicleRenderer(t, SEDAN_BODY));
         com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, FcVehicles.FIRE_TRUCK.get(), t -> new CityVehicleRenderer(t, FIRE_BODY));
+        FcVehicles.RYL.forEach((id, type) -> {
+            ComponentModel body = RYL_BODIES.get(id);
+            com.mrcrayfish.vehicle.util.VehicleUtil.registerVehicleRenderer(e, type.get(), t -> new CityVehicleRenderer(t, body));
+        });
     }
 }

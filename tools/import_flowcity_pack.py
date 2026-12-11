@@ -42,13 +42,13 @@ def make(vid, src, bodytex, engine, power, tank, cam, wscale, wy, paint):
     wx = round(hw + 1.0, 1)
     wheels = []
     for side in ('left', 'right'):
-        wheels.append({'axle': 'front', 'offset': [wx, wy, round(fz, 2)], 'scale': [1.0, wscale, wscale], 'side': side})
+        wheels.append({'axle': 'front', 'offset': [wx, wy, round(fz - 8, 2)], 'scale': [1.0, wscale, wscale], 'side': side})
     for side in ('left', 'right'):
-        wheels.append({'axle': 'rear', 'offset': [wx, wy, round(rz, 2)], 'particles': True, 'scale': [1.0, wscale, wscale], 'side': side})
+        wheels.append({'axle': 'rear', 'offset': [wx, wy, round(rz - 8, 2)], 'particles': True, 'scale': [1.0, wscale, wscale], 'side': side})
     seats = []
     def seat(e, dx=None, dz=None, driver=False):
         x = (center(e, 0) - 8) if dx is None else dx
-        z = center(e, 2) if dz is None else dz
+        z = (center(e, 2) if dz is None else dz) - 8  # coordonatele locurilor/rotilor: model - 8 (centrul modelului)
         s = {'position': [round(x, 2), round(e['from'][1] + 1.8 - 5, 2), round(z, 2)]}
         if driver: s = {'driver': True, **s}
         seats.append(s)
@@ -62,15 +62,15 @@ def make(vid, src, bodytex, engine, power, tank, cam, wscale, wy, paint):
         l = by.get('front_seat_base_left') or by['front_seat_left']; r = by.get('front_seat_base_right') or by['front_seat_right']
         seat(l, driver=True); seat(r)
         b = by['rear_bench']; seat(b, dx=(b['from'][0] - 8) + 4.2); seat(b, dx=(b['to'][0] - 8) - 4.2)
-        seats[-2]['position'][2] = seats[-1]['position'][2] = round(center(b, 2), 2)
+        seats[-2]['position'][2] = seats[-1]['position'][2] = round(center(b, 2) - 8, 2)
     dash = by.get('dashboard'); dz = center(dash, 2) if dash else fz + 4; dy = (dash['to'][1] if dash else 9) + 1
     props = {
         'camera': {'distance': cam}, 'canBePainted': paint, 'canChangeWheels': True, 'seats': seats, 'wheels': wheels,
         'extended': {'vehicle:powered': {
             'energyCapacity': tank, 'enginePower': power, 'engineSound': 'vehicle:entity.sports_car.engine', 'engineType': engine,
-            'frontAxleOffset': round(fz, 2), 'rearAxleOffset': round(rz, 2), 'maxEnginePitch': 1.3, 'minEnginePitch': 0.8, 'renderEngine': False,
-            'fuelFillerTransform': {'rotation': [0.0, -90.0, 0.0], 'scale': 0.5, 'translate': [-(round(hw) + 5.0), 12.0, round(rz - 10, 1)]},
-            'ignitionTransform': {'rotation': [0.0, 0.0, 90.0], 'scale': 0.3, 'translate': [-6.0, round(dy, 1), round(dz, 1)]}}}}
+            'frontAxleOffset': round(fz - 8, 2), 'rearAxleOffset': round(rz - 8, 2), 'maxEnginePitch': 1.3, 'minEnginePitch': 0.8, 'renderEngine': False,
+            'fuelFillerTransform': {'rotation': [0.0, -90.0, 0.0], 'scale': 0.5, 'translate': [-(round(hw) + 5.0), 12.0, round(rz - 18, 1)]},
+            'ignitionTransform': {'rotation': [0.0, 0.0, 90.0], 'scale': 0.3, 'translate': [-6.0, round(dy, 1), round(dz - 8, 1)]}}}}
     os.makedirs(PROPS, exist_ok=True)
     json.dump(props, open(f'{PROPS}/{vid}.json', 'w'), indent=2)
     print(vid, 'elemente', len(els), 'roti x', wx, 'z', round(fz, 1), round(rz, 1), 'locuri', len(seats), 'rotatii corectate', fixed)

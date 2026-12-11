@@ -26,6 +26,13 @@ public final class FcVehicles {
     public static final RegistryObject<EntityType<CityVehicleEntity>> CITY_SEDAN = vehicle("city_sedan", CityVehicleEntity::new, 1.6F, 1.5F);
     public static final RegistryObject<EntityType<CityVehicleEntity>> FIRE_TRUCK = vehicle("fire_truck", CityVehicleEntity::new, 1.8F, 2.1F);
 
+    /** Masinile RYL (tools/import_ryl.py): id -> tip de entitate, toate cu CityVehicleEntity. */
+    public static final java.util.Map<String, RegistryObject<EntityType<CityVehicleEntity>>> RYL = new java.util.LinkedHashMap<>();
+
+    static {
+        for (RylCatalog.Entry e : RylCatalog.CARS) RYL.put(e.id, vehicle(e.id, CityVehicleEntity::new, e.width, e.height));
+    }
+
     private static <T extends com.mrcrayfish.vehicle.entity.VehicleEntity> RegistryObject<EntityType<T>> vehicle(
         String name, EntityType.EntityFactory<T> factory, float w, float h) {
         ResourceLocation id = new ResourceLocation(FlowCityVehicles.MODID, name);

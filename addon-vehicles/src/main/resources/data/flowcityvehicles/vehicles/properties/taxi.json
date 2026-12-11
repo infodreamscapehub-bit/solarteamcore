@@ -10,28 +10,28 @@
       "position": [
         3.85,
         0.0,
-        11.6
+        3.6
       ]
     },
     {
       "position": [
         -3.85,
         0.0,
-        11.6
+        3.6
       ]
     },
     {
       "position": [
         -5.0,
         0.0,
-        0.0
+        -8.0
       ]
     },
     {
       "position": [
         5.0,
         0.0,
-        0.0
+        -8.0
       ]
     }
   ],
@@ -41,7 +41,7 @@
       "offset": [
         11.2,
         3.5,
-        18.0
+        10.0
       ],
       "scale": [
         1.0,
@@ -55,7 +55,7 @@
       "offset": [
         11.2,
         3.5,
-        18.0
+        10.0
       ],
       "scale": [
         1.0,
@@ -69,7 +69,7 @@
       "offset": [
         11.2,
         3.5,
-        -2.0
+        -10.0
       ],
       "particles": true,
       "scale": [
@@ -84,7 +84,7 @@
       "offset": [
         11.2,
         3.5,
-        -2.0
+        -10.0
       ],
       "particles": true,
       "scale": [
@@ -101,8 +101,8 @@
       "enginePower": 13.0,
       "engineSound": "vehicle:entity.sports_car.engine",
       "engineType": "vehicle:small_motor",
-      "frontAxleOffset": 18.0,
-      "rearAxleOffset": -2.0,
+      "frontAxleOffset": 10.0,
+      "rearAxleOffset": -10.0,
       "maxEnginePitch": 1.3,
       "minEnginePitch": 0.8,
       "renderEngine": false,
@@ -116,7 +116,7 @@
         "translate": [
           -15.0,
           12.0,
-          -12.0
+          -20.0
         ]
       },
       "ignitionTransform": {
@@ -129,7 +129,7 @@
         "translate": [
           -6.0,
           10.2,
-          17.4
+          9.4
         ]
       }
     }
