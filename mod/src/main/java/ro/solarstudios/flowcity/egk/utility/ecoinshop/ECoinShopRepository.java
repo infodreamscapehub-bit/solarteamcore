@@ -425,7 +425,6 @@ public final class ECoinShopRepository {
         if (stacks.size() <= 32 && d.commands().size() <= 32) {
             return DatabaseManager.queryAsync(conn -> ECoinShopRepository.inTransaction(conn, c -> {
                 int i;
-                PreparedStatement ps;
                 String sql;
                 long now = System.currentTimeMillis();
                 long id = d.id();
@@ -872,10 +871,10 @@ public final class ECoinShopRepository {
                 int totalCount = 0;
                 String baseSql = "FROM ecoin_purchases p LEFT JOIN eadmin_player_names pn ON p.player_uuid = pn.uuid";
                 String whereSql = "";
-                ArrayList<CallSite> params = new ArrayList<CallSite>();
+                ArrayList<Object> params = new ArrayList<Object>();
                 if (searchPlayerName != null && !searchPlayerName.isBlank()) {
                     whereSql = " WHERE pn.username LIKE ?";
-                    params.add((CallSite)(("%" + searchPlayerName.trim() + "%")));
+                    params.add("%" + searchPlayerName.trim() + "%");
                 }
                 try (PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) " + baseSql + whereSql);){
                     for (int i = 0; i < params.size(); ++i) {

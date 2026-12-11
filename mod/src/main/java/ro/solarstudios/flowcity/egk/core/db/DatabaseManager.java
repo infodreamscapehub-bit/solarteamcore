@@ -66,6 +66,8 @@ public final class DatabaseManager {
                 st.execute("PRAGMA journal_mode=WAL");
                 st.execute("PRAGMA foreign_keys=ON");
                 st.execute("PRAGMA busy_timeout=5000");
+                // numele jucatorilor (cautare in panourile admin), completat la intrarea pe server
+                st.execute("CREATE TABLE IF NOT EXISTS eadmin_player_names (uuid TEXT PRIMARY KEY, username TEXT NOT NULL)");
             }
             openedFor = f;
             return conn;
@@ -76,6 +78,20 @@ public final class DatabaseManager {
 
     public static <T> CompletableFuture<T> queryAsync(Function<Connection, T> action) {
         return CompletableFuture.supplyAsync(() -> action.apply(getConnection()), EXEC);
+    }
+
+    /** Tine minte numele jucatorului (pentru cautarile din panourile admin). */
+    public static void rememberName(java.util.UUID uuid, String name) {
+        queryAsync(c -> {
+            try (var ps = c.prepareStatement("INSERT INTO eadmin_player_names(uuid,username) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET username=excluded.username")) {
+                ps.setString(1, uuid.toString());
+                ps.setString(2, name);
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                LOG.warn("Nu am putut salva numele jucatorului: " + e.getMessage());
+            }
+            return null;
+        });
     }
 
     public static ExecutorService getExecutor() {

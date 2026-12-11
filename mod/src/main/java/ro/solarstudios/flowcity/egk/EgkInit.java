@@ -47,6 +47,8 @@ public final class EgkInit {
         MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::serverStarted);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::serverStopped);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) ->
+            ro.solarstudios.flowcity.egk.core.db.DatabaseManager.rememberName(e.getEntity().getUUID(), e.getEntity().getGameProfile().getName()));
     }
 
     private static void commands(net.minecraftforge.event.RegisterCommandsEvent e) {
