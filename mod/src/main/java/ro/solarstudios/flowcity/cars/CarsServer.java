@@ -154,8 +154,8 @@ public final class CarsServer {
                 j.addProperty("lx", (int) live.getX());
                 j.addProperty("lz", (int) live.getZ());
             }
-            j.addProperty("fuel", nbt.getFloat("CurrentFuel"));
-            j.addProperty("fuelCap", nbt.getFloat("FuelCapacity"));
+            j.addProperty("fuel", VehicleParts.fuel(nbt));
+            j.addProperty("fuelCap", VehicleParts.fuelCap(nbt));
             j.addProperty("needsFuel", nbt.getBoolean("RequiresFuel"));
             j.addProperty("health", nbt.getFloat("Health"));
             j.addProperty("maxHealth", nbt.getFloat("MaxHealth"));
@@ -263,7 +263,7 @@ public final class CarsServer {
             if (curWheels.equals("-") || !WHEELS.contains(wheels)) return fail(c, "Roti invalide pentru aceasta masina.");
         }
         int rgb = IntegerArgumentType.getInteger(c, "color");
-        car.nbt.put("Color", new IntArrayTag(new int[] {(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255}));
+        VehicleParts.color(car.nbt, rgb);
         VehicleParts.apply(car.nbt, engine.equals(curEngine) ? null : engine, wheels.equals(curWheels) ? null : wheels);
         data.setDirty();
         p.displayClientMessage(Component.literal(car.name + " (" + car.plate + ") a fost tunata."), false);
@@ -347,8 +347,16 @@ public final class CarsServer {
             if (fam == null) return;
             String eng = null;
             String whl = null;
-            if (!c.nbt.getBoolean("HasEngine")) eng = resolveEngine("vehicle:iron_" + fam + "_engine");
-            if (!c.nbt.getBoolean("HasWheels")) whl = "vehicle:standard_wheel";
+            if (!VehicleParts.hasEngine(c.nbt)) {
+                String old = VehicleParts.engine(level, c.type, c.nbt);
+                eng = resolveEngine(old.equals("-") ? "vehicle:iron_" + fam + "_engine" : old);
+            }
+            if (!VehicleParts.hasWheels(c.nbt)) {
+                String old = VehicleParts.wheels(c.nbt);
+                whl = old.equals("-") ? "vehicle:standard_wheel" : old;
+            }
+            if (!c.nbt.contains("color") && c.nbt.getIntArray("Color").length == 3) VehicleParts.color(c.nbt, color(c.nbt));
+            if (!c.nbt.contains("currentFuel") && c.nbt.contains("CurrentFuel")) c.nbt.putFloat("currentFuel", c.nbt.getFloat("CurrentFuel"));
             if (eng != null || whl != null) {
                 VehicleParts.apply(c.nbt, eng, whl);
                 LOG.info("Masina {} ({}): am completat motorul/rotile lipsa", c.id, c.type);
@@ -819,7 +827,8 @@ public final class CarsServer {
     }
 
     private static int color(CompoundTag nbt) {
-        int[] c = nbt.getIntArray("Color");
+        int[] c = nbt.getIntArray("color");
+        if (c.length != 3) c = nbt.getIntArray("Color");
         if (c.length == 3) return ((c[0] & 255) << 16) | ((c[1] & 255) << 8) | (c[2] & 255);
         return 0xFFFFFF;
     }
@@ -1771,14 +1780,16 @@ public final class CarsServer {
         Entity e = t.create(server.overworld());
         if (e == null) return null;
         CompoundTag init = e.saveWithoutId(new CompoundTag());
-        init.put("Color", new IntArrayTag(new int[] {(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255}));
+        VehicleParts.color(init, rgb);
         VehicleParts.apply(init, engine, wheels);
         e.load(init);
         CompoundTag nbt = strip(e.saveWithoutId(new CompoundTag()));
-        if (!engine.equals("-") && !nbt.getBoolean("HasEngine")) {
+        if (!engine.equals("-") && !VehicleParts.hasEngine(nbt)) {
             LOG.warn("give {}: motorul {} nu a fost preluat de vehicul; il pun direct in date", type, engine);
         }
         VehicleParts.apply(nbt, engine, wheels);
+        VehicleParts.color(nbt, rgb);
+        if (nbt.contains("fuelCapacity")) nbt.putFloat("currentFuel", nbt.getFloat("fuelCapacity") * 0.5f);
         if (nbt.contains("FuelCapacity")) nbt.putFloat("CurrentFuel", nbt.getFloat("FuelCapacity") * 0.5f);
         e.discard();
         return GarageData.get(server).add(owner, faction, type, name, plate, nbt);

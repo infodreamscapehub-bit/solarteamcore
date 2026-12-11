@@ -30,6 +30,8 @@ public final class VehicleParts {
     public static void apply(CompoundTag nbt, String engine, String wheels) {
         if (engine != null && !engine.isEmpty() && !engine.equals("-")) {
             nbt.put("EngineStack", stack(engine));
+            nbt.put("engineStack", stack(engine)); // formatul modului de vehicule 1.20.1
+            nbt.putBoolean("hasEngine", true);
             String path = new ResourceLocation(engine).getPath();
             int tier = 0;
             for (int i = 0; i < TIERS.length; i++) if (path.startsWith(TIERS[i] + "_")) tier = i;
@@ -38,6 +40,7 @@ public final class VehicleParts {
         }
         if (wheels != null && !wheels.isEmpty() && !wheels.equals("-")) {
             nbt.put("WheelStack", stack(wheels));
+            nbt.put("wheelStack", stack(wheels)); // formatul modului de vehicule 1.20.1 (fara el masina apare fara roti)
             String path = new ResourceLocation(wheels).getPath();
             for (int i = 0; i < WHEELS.length; i++) {
                 if (path.equals(WHEELS[i] + "_wheel")) {
@@ -46,6 +49,34 @@ public final class VehicleParts {
                 }
             }
         }
+    }
+
+    /** True daca vehiculul are roti montate in formatul pe care il citeste modul 1.20.1. */
+    public static boolean hasWheels(CompoundTag nbt) {
+        return nbt.contains("wheelStack", 10) && !nbt.getCompound("wheelStack").getString("id").isEmpty()
+            && !nbt.getCompound("wheelStack").getString("id").equals("minecraft:air");
+    }
+
+    /** True daca vehiculul are motor montat in formatul pe care il citeste modul 1.20.1. */
+    public static boolean hasEngine(CompoundTag nbt) {
+        return nbt.contains("engineStack", 10) && !nbt.getCompound("engineStack").getString("id").isEmpty()
+            && !nbt.getCompound("engineStack").getString("id").equals("minecraft:air");
+    }
+
+    /** Culoarea in ambele formate (vechi "Color", nou "color"). */
+    public static void color(CompoundTag nbt, int rgb) {
+        int[] c = {(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255};
+        nbt.put("Color", new net.minecraft.nbt.IntArrayTag(c));
+        nbt.put("color", new net.minecraft.nbt.IntArrayTag(c.clone()));
+    }
+
+    /** Benzina: cheile noi ("currentFuel"/"fuelCapacity"), cu rezerva pe cele vechi. */
+    public static float fuel(CompoundTag nbt) {
+        return nbt.contains("currentFuel") ? nbt.getFloat("currentFuel") : nbt.getFloat("CurrentFuel");
+    }
+
+    public static float fuelCap(CompoundTag nbt) {
+        return nbt.contains("fuelCapacity") ? nbt.getFloat("fuelCapacity") : nbt.getFloat("FuelCapacity");
     }
 
     /** Familia motorului vehiculului (small/large/electric) prin getEngineType(); null daca vehiculul nu are motor. */
@@ -72,6 +103,10 @@ public final class VehicleParts {
 
     /** Id-ul motorului montat ("-" daca nu are). */
     public static String engine(Level w, String type, CompoundTag nbt) {
+        if (nbt.contains("engineStack", 10) && !nbt.getCompound("engineStack").getString("id").isEmpty()
+            && !nbt.getCompound("engineStack").getString("id").equals("minecraft:air")) {
+            return nbt.getCompound("engineStack").getString("id");
+        }
         if (nbt.contains("EngineStack", 10) && !nbt.getCompound("EngineStack").getString("id").isEmpty()) {
             return nbt.getCompound("EngineStack").getString("id");
         }
@@ -84,6 +119,10 @@ public final class VehicleParts {
 
     /** Id-ul rotilor montate ("-" daca nu are). */
     public static String wheels(CompoundTag nbt) {
+        if (nbt.contains("wheelStack", 10) && !nbt.getCompound("wheelStack").getString("id").isEmpty()
+            && !nbt.getCompound("wheelStack").getString("id").equals("minecraft:air")) {
+            return nbt.getCompound("wheelStack").getString("id");
+        }
         if (nbt.contains("WheelStack", 10) && !nbt.getCompound("WheelStack").getString("id").isEmpty()) {
             return nbt.getCompound("WheelStack").getString("id");
         }
