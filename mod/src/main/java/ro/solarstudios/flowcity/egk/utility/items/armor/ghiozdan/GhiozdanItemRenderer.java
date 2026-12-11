@@ -18,6 +18,6 @@ extends GeoItemRenderer<GhiozdanItem> {
             int color = animatable.getColor(this.currentItemStack) & 0xFFFFFF;
             return Color.ofOpaque((int)color);
         }
-        return super.getRenderColor((GeoAnimatable)animatable, partialTick, packedLight);
+        return super.getRenderColor(animatable, partialTick, packedLight);
     }
 }

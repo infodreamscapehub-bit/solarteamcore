@@ -53,9 +53,9 @@ public final class BackpackVisualSync {
         Player player = event.getEntity();
         if (player instanceof ServerPlayer) {
             ServerPlayer receiver = (ServerPlayer)player;
-            player = event.getTarget();
-            if (player instanceof ServerPlayer) {
-                ServerPlayer trackedPlayer = (ServerPlayer)player;
+            net.minecraft.world.entity.Entity target = event.getTarget();
+            if (target instanceof ServerPlayer) {
+                ServerPlayer trackedPlayer = (ServerPlayer)target;
                 EgkNet.sendToPlayer(Visual.from(trackedPlayer).toPacket(trackedPlayer.getId()), receiver);
             }
         }

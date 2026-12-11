@@ -33,7 +33,7 @@ extends AbstractContainerScreen<GhiozdanMenu> {
     private float renderedRightAnimProgress = 0.0f;
 
     public GhiozdanScreen(GhiozdanMenu menu, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)menu, playerInventory, title);
+        super(menu, playerInventory, title);
         this.tier = menu.getTier() != null ? menu.getTier() : GhiozdanTier.LARGE;
         this.imageWidth = this.tier.getScreenWidth();
         this.imageHeight = this.tier.guiHeight;
