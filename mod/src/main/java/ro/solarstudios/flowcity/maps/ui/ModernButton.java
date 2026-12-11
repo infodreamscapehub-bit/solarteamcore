@@ -55,15 +55,15 @@ extends AbstractButton {
         int w = this.width;
         int h = this.height;
         int baseBg = this.customNormalBg != null ? this.customNormalBg : -1440866770;
-        int hoverBg = this.customHoverBg != null ? this.customHoverBg : RenderUtils.withAlpha(this.accentColor, 0.4f);
-        int currentBg = RenderUtils.interpolateColor(baseBg, hoverBg, this.hoverAnimation);
+        int hoverBg = this.customHoverBg != null ? this.customHoverBg : DsRenderUtils.withAlpha(this.accentColor, 0.4f);
+        int currentBg = DsRenderUtils.interpolateColor(baseBg, hoverBg, this.hoverAnimation);
         int baseBorder = 0x33FFFFFF;
         int hoverBorder = this.accentColor;
-        int currentBorder = RenderUtils.interpolateColor(baseBorder, hoverBorder, this.hoverAnimation);
-        RenderUtils.drawGlassPanel(graphics, x, y, w, h, currentBg, currentBorder);
+        int currentBorder = DsRenderUtils.interpolateColor(baseBorder, hoverBorder, this.hoverAnimation);
+        DsRenderUtils.drawGlassPanel(graphics, x, y, w, h, currentBg, currentBorder);
         if (h > 14 && this.hoverAnimation > 0.01f) {
             int glowH = Math.max(1, (int)(2.0f * this.hoverAnimation));
-            int glowColor = RenderUtils.withAlpha(this.accentColor, this.hoverAnimation * 0.8f);
+            int glowColor = DsRenderUtils.withAlpha(this.accentColor, this.hoverAnimation * 0.8f);
             graphics.fill(x + 2, y + h - glowH - 1, x + w - 2, y + h - 1, glowColor);
         }
         Font font = Minecraft.getInstance().font;
@@ -94,7 +94,7 @@ extends AbstractButton {
                     graphics.pose().popPose();
                     continue;
                 }
-                RenderUtils.drawCenteredString(graphics, font, line, x + w / 2, Math.round(lineY), textColor);
+                DsRenderUtils.drawCenteredString(graphics, font, line, x + w / 2, Math.round(lineY), textColor);
             }
         } else {
             float scaleW;
@@ -116,7 +116,7 @@ extends AbstractButton {
                 graphics.drawString(font, text, tx - textW / 2, ty, textColor, true);
                 graphics.pose().popPose();
             } else {
-                RenderUtils.drawCenteredString(graphics, font, text, x + w / 2, y + (h - 8) / 2, textColor);
+                DsRenderUtils.drawCenteredString(graphics, font, text, x + w / 2, y + (h - 8) / 2, textColor);
             }
         }
     }

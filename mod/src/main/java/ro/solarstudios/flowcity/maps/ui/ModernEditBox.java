@@ -88,12 +88,12 @@ extends EditBox {
         float target = focused ? 1.0f : 0.0f;
         this.focusAnimation += (target - this.focusAnimation) * 0.2f;
         this.focusAnimation = Math.max(0.0f, Math.min(1.0f, this.focusAnimation));
-        int currentBorderColor = RenderUtils.interpolateColor(this.borderNormalColor, this.accentColor, this.focusAnimation);
-        RenderUtils.drawGlassPanel(graphics, this.getOuterX(), this.getOuterY(), this.getOuterW(), this.getOuterH(), this.bgColor, currentBorderColor);
+        int currentBorderColor = DsRenderUtils.interpolateColor(this.borderNormalColor, this.accentColor, this.focusAnimation);
+        DsRenderUtils.drawGlassPanel(graphics, this.getOuterX(), this.getOuterY(), this.getOuterW(), this.getOuterH(), this.bgColor, currentBorderColor);
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         if (this.getValue().isEmpty() && !focused && this.placeholder != null) {
             Font font = Minecraft.getInstance().font;
-            RenderUtils.drawScaledString(graphics, font, this.placeholder.getString(), this.getX(), this.getY(), -11180425, 0.85f, false);
+            DsRenderUtils.drawScaledString(graphics, font, this.placeholder.getString(), this.getX(), this.getY(), -11180425, 0.85f, false);
         }
     }
 }

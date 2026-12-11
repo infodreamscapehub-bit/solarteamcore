@@ -176,13 +176,13 @@ extends Screen {
         this.nameInput.setMaxLength(32);
         this.nameInput.setValue(oldText);
         this.nameInput.setVisible(this.showEditDialog);
-        this.addRenderableWidget((GuiEventListener)this.nameInput);
+        this.addRenderableWidget(this.nameInput);
         String oldSearch = this.searchInput != null ? this.searchInput.getValue() : "";
         this.searchInput = new ModernEditBox(this.font, 8, 34, 79, 12, " Cauta...", 110.0f);
         this.searchInput.setMaxLength(16);
         this.searchInput.setValue(oldSearch);
         this.searchInput.setVisible(!this.showEditDialog);
-        this.addRenderableWidget((GuiEventListener)this.searchInput);
+        this.addRenderableWidget(this.searchInput);
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -437,7 +437,7 @@ extends Screen {
             this.drawRadialGlow(guiGraphics, (float)cardX + (float)cardW / 2.0f, (float)cardY + (float)cardH / 2.0f, (float)cardW * 0.6f, FullMapScreen.applyAlpha(352375551, alphaProgress));
             int bgTop = FullMapScreen.applyAlpha(-435351273, alphaProgress);
             int borderColor = FullMapScreen.applyAlpha(0x25FFFFFF, alphaProgress);
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)cardX, (int)cardY, (int)cardW, (int)cardH, (int)bgTop, (int)borderColor);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)cardX, (int)cardY, (int)cardW, (int)cardH, (int)bgTop, (int)borderColor);
             guiGraphics.fill(cardX + 8, cardY + 15, cardX + cardW - 8, cardY + 16, FullMapScreen.applyAlpha(nameColor, alphaProgress * 0.5f));
             guiGraphics.drawString(this.font, displayName, cardX + 8, cardY + 6, FullMapScreen.applyAlpha(nameColor, alphaProgress), false);
             String coordsText = "Coords: " + (int)this.lastTooltipWaypoint.x() + ", " + (int)this.lastTooltipWaypoint.z();
@@ -477,7 +477,7 @@ extends Screen {
             this.drawRadialGlow(guiGraphics, (float)menuW / 2.0f, (float)menuH / 2.0f, (float)menuW * 0.7f, (int)(21.0f * progress) << 24 | 0xD2FF);
             int bgTop = (int)(230.0f * progress) << 24 | 0xD1117;
             int borderColor = (int)(37.0f * progress) << 24 | 0xFFFFFF;
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)0, (int)0, (int)menuW, (int)menuH, (int)bgTop, (int)borderColor);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)0, (int)0, (int)menuW, (int)menuH, (int)bgTop, (int)borderColor);
             int mxLocal = (int)((float)(mouseX - x1) / scaleVal);
             int myLocal = (int)((float)(mouseY - y1) / scaleVal);
             for (int i = 0; i < numOptions; ++i) {
@@ -492,7 +492,7 @@ extends Screen {
                 int optBg = this.blendColors(0, 855692031, this.popupHoverProgress[i]);
                 int optBorder = this.blendColors(0, 1711330047, this.popupHoverProgress[i]);
                 int optText = this.blendColors(0xDDDDDD, -1, this.popupHoverProgress[i]);
-                RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)optX1, (int)optY1, (int)(optX2 - optX1), (int)18, (int)optBg, (int)optBorder);
+                ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)optX1, (int)optY1, (int)(optX2 - optX1), (int)18, (int)optBg, (int)optBorder);
                 String label = options.get(i);
                 ResourceLocation icon = this.getOptionIcon(label);
                 if (icon != null) {
@@ -542,7 +542,7 @@ extends Screen {
             float dialogPulse = (float)Math.sin((double)(System.currentTimeMillis() - this.dialogOpenTime) / 1000.0 * Math.PI) * 0.5f + 0.5f;
             this.drawRadialGlow(guiGraphics, (float)dialogW / 2.0f, (float)dialogH / 2.0f, (float)dialogW * 0.6f, FullMapScreen.applyAlpha(activeColor, 0.08f + dialogPulse * 0.06f));
             int borderColor = FullMapScreen.applyAlpha(activeColor, 0.2f + dialogPulse * 0.15f);
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)0, (int)0, (int)dialogW, (int)dialogH, (int)bgTop, (int)borderColor);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)0, (int)0, (int)dialogW, (int)dialogH, (int)bgTop, (int)borderColor);
             String title = this.editingWaypoint != null ? "Editeaza Waypoint" : "Creeaza Waypoint";
             guiGraphics.drawString(this.font, title, 15, 12, 54015, false);
             guiGraphics.fill(15, 23, 15 + this.font.width(title), 24, activeColor);
@@ -715,7 +715,7 @@ extends Screen {
                         if (sy + slotSize > pickerY + pickerH - 10) break;
                         boolean isHovered = mxLocal >= sx && mxLocal <= sx + slotSize && myLocal >= sy && myLocal <= sy + slotSize;
                         ItemStack stack = this.playerInventoryItems.get(k);
-                        boolean bl = isSelectedThis = this.selectedIconIndex == -2 && !this.selectedCustomItem.isEmpty() && BuiltInRegistries.ITEM.getKey((Object)stack.getItem()).toString().equals(this.selectedCustomItem);
+                        boolean bl = isSelectedThis = this.selectedIconIndex == -2 && !this.selectedCustomItem.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(this.selectedCustomItem);
                         int slotBg = isSelectedThis ? -14527164 : (isHovered ? -14013910 : -15461356);
                         guiGraphics.fill(sx, sy, sx + slotSize, sy + slotSize, slotBg);
                         int slotBorder = isSelectedThis ? -16711732 : (isHovered ? -1 : 0x33FFFFFF);
@@ -745,7 +745,7 @@ extends Screen {
             int saveBg = this.blendColors(536924927, 1610666751, this.saveHoverProgress);
             int saveBorder = this.blendColors(0x40FFFFFF, -16723201, this.saveHoverProgress);
             int saveText = this.blendColors(0xCCCCCC, -1, this.saveHoverProgress);
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnSaveX, (int)btnSaveY, (int)btnW, (int)btnH, (int)saveBg, (int)saveBorder);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnSaveX, (int)btnSaveY, (int)btnW, (int)btnH, (int)saveBg, (int)saveBorder);
             guiGraphics.drawString(this.font, "Salveaza", btnSaveX + (btnW - this.font.width("Salveaza")) / 2, btnSaveY + 4, saveText, false);
             int btnCancelX = dialogW - 95;
             int btnCancelY = dialogH - 25;
@@ -754,7 +754,7 @@ extends Screen {
             int cancelBg = this.blendColors(553595699, 1627337523, this.cancelHoverProgress);
             int cancelBorder = this.blendColors(0x40FFFFFF, -52429, this.cancelHoverProgress);
             int cancelText = this.blendColors(0xCCCCCC, -1, this.cancelHoverProgress);
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnCancelX, (int)btnCancelY, (int)btnW, (int)btnH, (int)cancelBg, (int)cancelBorder);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnCancelX, (int)btnCancelY, (int)btnW, (int)btnH, (int)cancelBg, (int)cancelBorder);
             guiGraphics.drawString(this.font, "Renunta", btnCancelX + (btnW - this.font.width("Renunta")) / 2, btnCancelY + 4, cancelText, false);
             guiGraphics.pose().popPose();
             guiGraphics.flush();
@@ -770,7 +770,7 @@ extends Screen {
         int titleY = 12;
         int titleW = 79;
         int titleH = 18;
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)titleX, (int)titleY, (int)titleW, (int)titleH, (int)352375551, (int)1073795839);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)titleX, (int)titleY, (int)titleW, (int)titleH, (int)352375551, (int)1073795839);
         guiGraphics.drawCenteredString(this.font, "eMaps", titleX + titleW / 2, titleY + 5, 0xFFFFFF);
         if (this.searchInput != null) {
             this.searchInput.setX(8);
@@ -848,7 +848,7 @@ extends Screen {
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(0.0f, -progress, 0.0f);
                 int actualW = boxW - (scrollbarVisible ? 4 : 0);
-                RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)8, (int)cardY, (int)actualW, (int)14, (int)bgColor, (int)borderColor);
+                ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)8, (int)cardY, (int)actualW, (int)14, (int)bgColor, (int)borderColor);
                 int wpColor = FullMapScreen.getWaypointColor(entry);
                 guiGraphics.fill(10, cardY + 2, 12, cardY + 12, wpColor);
                 Object name = entry.cleanName();
@@ -881,7 +881,7 @@ extends Screen {
         int frameY = settingsY;
         int frameW = 79;
         int frameH = 14;
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)frameX, (int)frameY, (int)frameW, (int)frameH, (int)0x15FFFFFF, (int)0x33FFFFFF);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)frameX, (int)frameY, (int)frameW, (int)frameH, (int)0x15FFFFFF, (int)0x33FFFFFF);
         guiGraphics.fill(frameX + 22, frameY, frameX + 23, frameY + frameH, 0x33FFFFFF);
         guiGraphics.fill(frameX + frameW - 22, frameY, frameX + frameW - 21, frameY + frameH, 0x33FFFFFF);
         boolean hoverMinus = mouseX >= frameX && mouseX <= frameX + 22 && mouseY >= frameY && mouseY <= frameY + frameH && !this.showEditDialog && !this.showPopup;
@@ -911,7 +911,7 @@ extends Screen {
             btnLimitBorder = this.blendColors(0x15FFFFFF, 0x40FFFFFF, this.hideWpsHoverProgress);
             btnLimitText = this.blendColors(-1996488705, -570425345, this.hideWpsHoverProgress);
         }
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnLimitX, (int)btnLimitY, (int)btnW, (int)btnH, (int)btnLimitBg, (int)btnLimitBorder);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnLimitX, (int)btnLimitY, (int)btnW, (int)btnH, (int)btnLimitBg, (int)btnLimitBorder);
         String limitLabel = MinimapOverlay.hideOutsideWaypoints ? "Limita: ON" : "Limita: OFF";
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)btnLimitX + (float)btnW / 2.0f, (float)btnLimitY + 2.5f, 0.0f);
@@ -932,7 +932,7 @@ extends Screen {
             btnHartaBorder = this.blendColors(0x15FFFFFF, 0x40FFFFFF, this.hideFullMapHoverProgress);
             btnHartaText = this.blendColors(-1996488705, -570425345, this.hideFullMapHoverProgress);
         }
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnHartaX, (int)btnHartaY, (int)btnW, (int)btnH, (int)btnHartaBg, (int)btnHartaBorder);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnHartaX, (int)btnHartaY, (int)btnW, (int)btnH, (int)btnHartaBg, (int)btnHartaBorder);
         String hartaLabel = isHartaVisible ? "Harta: ON" : "Harta: OFF";
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)btnHartaX + (float)btnW / 2.0f, (float)btnHartaY + 2.5f, 0.0f);
@@ -953,7 +953,7 @@ extends Screen {
             btnMiniBorder = this.blendColors(0x15FFFFFF, 0x40FFFFFF, this.hideMinimapHoverProgress);
             btnMiniText = this.blendColors(-1996488705, -570425345, this.hideMinimapHoverProgress);
         }
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnMiniX, (int)btnMiniY, (int)btnW, (int)btnH, (int)btnMiniBg, (int)btnMiniBorder);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)btnMiniX, (int)btnMiniY, (int)btnW, (int)btnH, (int)btnMiniBg, (int)btnMiniBorder);
         String miniLabel = isMiniVisible ? "Mini: ON" : "Mini: OFF";
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)btnMiniX + (float)btnW / 2.0f, (float)btnMiniY + 2.5f, 0.0f);
@@ -983,21 +983,21 @@ extends Screen {
         boolean visible = ClientZoneCache.zonesVisible();
         boolean bl = toggleHover = mouseX >= x && mouseX <= x + buttonW && mouseY >= toggleY && mouseY <= toggleY + buttonH;
         int toggleBorder = toggleHover ? -11149313 : (visible ? -1439445522 : 1434093460);
-        RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)toggleY, (int)buttonW, (int)buttonH, (int)(visible ? -1340856784 : -1341123558), (int)toggleBorder);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)toggleY, (int)buttonW, (int)buttonH, (int)(visible ? -1340856784 : -1341123558), (int)toggleBorder);
         graphics.drawCenteredString(this.font, visible ? "ZONE: ON" : "ZONE: OFF", x + buttonW / 2, toggleY + 4, visible ? -9050369 : -6641736);
         int top = toggleY;
         if (ClientZoneCache.canEdit()) {
             int editY = toggleY - buttonH - 4;
             boolean editHover = mouseX >= x && mouseX <= x + buttonW && mouseY >= editY && mouseY <= editY + buttonH;
-            RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)editY, (int)buttonW, (int)buttonH, (int)-1340599259, (int)(editHover ? -18611 : -1432654885));
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)editY, (int)buttonW, (int)buttonH, (int)-1340599259, (int)(editHover ? -18611 : -1432654885));
             graphics.drawCenteredString(this.font, "ADMIN EDIT", x + buttonW / 2, editY + 4, editHover ? -11638 : -1914369);
             top = editY;
         }
         if (visible) {
-            List types = ClientZoneCache.visibleTypes().stream().limit(6L).toList();
+            List<ZoneSnapshot.ZoneType> types = ClientZoneCache.visibleTypes().stream().limit(6L).toList();
             int legendH = 8 + types.size() * 11;
             int legendY = top - legendH - 5;
-            RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)legendY, (int)buttonW, (int)legendH, (int)-1341649900, (int)1429458414);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)x, (int)legendY, (int)buttonW, (int)legendH, (int)-1341649900, (int)1429458414);
             int lineY = legendY + 5;
             for (ZoneSnapshot.ZoneType type : types) {
                 graphics.fill(x + 5, lineY, x + 11, lineY + 6, 0xFF000000 | type.rgb());
@@ -1010,16 +1010,16 @@ extends Screen {
         ZoneSnapshot.ZoneType hoveredType = ClientZoneCache.hoveredType();
         if (visible && hoveredArea != null && hoveredType != null && mouseX > 95 && mouseY < top - 4 && !hasHoveredWaypoint) {
             int maxTextWidth = 188;
-            List areaLines = this.font.split((FormattedText)Component.literal((String)hoveredArea.name()), maxTextWidth);
-            List typeLines = this.font.split((FormattedText)Component.literal((String)hoveredType.name()), maxTextWidth);
-            List ruleLines = this.font.split((FormattedText)Component.literal((String)hoveredType.rule()), maxTextWidth);
-            List descLines = this.font.split((FormattedText)Component.literal((String)hoveredType.description()), maxTextWidth);
+            List<FormattedCharSequence> areaLines = this.font.split((FormattedText)Component.literal((String)hoveredArea.name()), maxTextWidth);
+            List<FormattedCharSequence> typeLines = this.font.split((FormattedText)Component.literal((String)hoveredType.name()), maxTextWidth);
+            List<FormattedCharSequence> ruleLines = this.font.split((FormattedText)Component.literal((String)hoveredType.rule()), maxTextWidth);
+            List<FormattedCharSequence> descLines = this.font.split((FormattedText)Component.literal((String)hoveredType.description()), maxTextWidth);
             int totalLines = areaLines.size() + typeLines.size() + ruleLines.size() + descLines.size();
             int tooltipW = 200;
             int tooltipH = 8 + totalLines * 10;
             int tooltipX = Math.min(w - tooltipW - 4, mouseX + 10);
             int tooltipY = Math.min(h - tooltipH - 4, mouseY + 10);
-            RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)tooltipX, (int)tooltipY, (int)tooltipW, (int)tooltipH, (int)-301462508, (int)-1426063361);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)tooltipX, (int)tooltipY, (int)tooltipW, (int)tooltipH, (int)-301462508, (int)-1426063361);
             int currentY = tooltipY + 4;
             for (FormattedCharSequence line : areaLines) {
                 graphics.drawString(this.font, line, tooltipX + 6, currentY, -1, false);
@@ -1493,7 +1493,7 @@ extends Screen {
                         if (sy + slotSize > pickerY + pickerH - 10) break;
                         if (!(mouseX >= (double)sx) || !(mouseX <= (double)(sx + slotSize)) || !(mouseY >= (double)sy) || !(mouseY <= (double)(sy + slotSize))) continue;
                         ItemStack stack = this.playerInventoryItems.get(k);
-                        this.selectedCustomItem = BuiltInRegistries.ITEM.getKey((Object)stack.getItem()).toString();
+                        this.selectedCustomItem = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
                         this.selectedIconIndex = -2;
                         this.playClickSound();
                         return true;
@@ -2245,7 +2245,7 @@ extends Screen {
             int g = (int)((float)g1 + (float)(g2 - g1) * this.focusProgress);
             int b = (int)((float)b1 + (float)(b2 - b1) * this.focusProgress);
             int borderColor = a << 24 | r << 16 | g << 8 | b;
-            RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)x, (int)y, (int)w, (int)h, (int)bgColor, (int)borderColor);
+            ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)x, (int)y, (int)w, (int)h, (int)bgColor, (int)borderColor);
             String text = this.getValue();
             if (text.isEmpty() && !this.isFocused()) {
                 guiGraphics.drawString(this.font, this.placeholder, x + 4, y + (h - 8) / 2, 0x66FFFFFF, false);

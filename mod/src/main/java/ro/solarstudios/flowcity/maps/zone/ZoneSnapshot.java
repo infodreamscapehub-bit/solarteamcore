@@ -166,14 +166,14 @@ public final class ZoneSnapshot {
             if (entry.getKey().intValue() == entry.getValue().id()) continue;
             throw new IllegalArgumentException("Type key mismatch");
         }
-        for (Map.Entry<Integer, Record> entry : candidateAreas.entrySet()) {
+        for (Map.Entry<Integer, ZoneArea> entry : candidateAreas.entrySet()) {
             if (entry.getKey().intValue() == ((ZoneArea)entry.getValue()).id() && candidateTypes.containsKey(((ZoneArea)entry.getValue()).typeId())) continue;
             throw new IllegalArgumentException("Invalid area definition");
         }
-        Iterator<Map.Entry<Integer, Record>> iterator = candidateTiles.values().iterator();
+        Iterator<short[]> iterator = candidateTiles.values().iterator();
         while (iterator.hasNext()) {
             short[] sArray;
-            for (short value : sArray = (short[])iterator.next()) {
+            for (short value : sArray = iterator.next()) {
                 int areaId = Short.toUnsignedInt(value);
                 if (areaId == 0 || candidateAreas.containsKey(areaId)) continue;
                 throw new IllegalArgumentException("Tile references unknown area");

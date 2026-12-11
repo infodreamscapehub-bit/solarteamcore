@@ -168,7 +168,7 @@ public final class ZoneManager {
         }
         catch (Exception e) {
             ModNetwork.sendToPlayer(new S2C_ZoneCommitResultPacket(false, "Modificarile zonelor sunt invalide.", current.revision()), player);
-            EMaps.LOGGER.warn("[eMaps] Commit de zone respins pentru {}: {}", (Object)player.getGameProfile().getName(), (Object)e.getMessage());
+            EMaps.LOGGER.warn("[eMaps] Commit de zone respins pentru {}: {}", player.getGameProfile().getName(), e.getMessage());
         }
         finally {
             if (!scheduled) {
@@ -215,7 +215,7 @@ public final class ZoneManager {
             return ZoneCodec.decodeSnapshot(Files.readAllBytes(file));
         }
         catch (Exception e) {
-            EMaps.LOGGER.error("[eMaps] Fisier de zone corupt sau incompatibil: {}", (Object)file, (Object)e);
+            EMaps.LOGGER.error("[eMaps] Fisier de zone corupt sau incompatibil: {}", file, e);
             return ZoneSnapshot.emptyWithDefaults();
         }
     }
@@ -247,11 +247,11 @@ public final class ZoneManager {
     }
 
     private static CompletableFuture<Void> queueSave(ServerLevel level, ZoneSnapshot snapshot) {
-        ResourceKey key = level.dimension();
+        ResourceKey<Level> key = level.dimension();
         Path file = ZoneManager.zoneFile(level);
-        CompletableFuture<Object> prior = PENDING_SAVES.getOrDefault(key, CompletableFuture.completedFuture(null));
-        CompletionStage next = ((CompletableFuture)prior.handle((ignored, failure) -> null)).thenRunAsync(() -> ZoneManager.save(file, snapshot), IO);
-        PENDING_SAVES.put((ResourceKey<Level>)key, (CompletableFuture<Void>)next);
+        CompletableFuture<Void> prior = PENDING_SAVES.getOrDefault(key, CompletableFuture.completedFuture(null));
+        CompletableFuture<Void> next = prior.handle((ignored, failure) -> (Void) null).thenRunAsync(() -> ZoneManager.save(file, snapshot), IO);
+        PENDING_SAVES.put(key, next);
         return next;
     }
 

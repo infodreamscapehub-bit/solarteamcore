@@ -114,7 +114,7 @@ extends Screen {
         this.hexColor = this.field(x, y += 17, 75, "#RRGGBB", 7);
         this.hexColor.setResponder(text -> this.updateActiveMetadataRealtime());
         this.opacity = new OpacitySlider(x + 96, y, 75, 15, 35, this::updateActiveMetadataRealtime);
-        this.addRenderableWidget((GuiEventListener)this.opacity);
+        this.addRenderableWidget(this.opacity);
         this.addModernButton(x, y += 21, 52, bh, "< Zona", -16337196, () -> this.cycleArea(-1));
         this.addModernButton(x + 57, y, 57, bh, "Zona noua", -21760, this::newArea);
         this.addModernButton(x + 119, y, 52, bh, "Zona >", -16337196, () -> this.cycleArea(1));
@@ -190,7 +190,7 @@ extends Screen {
         this.hexColor = this.field(rightX, ry += 16, half - 15, "#RRGGBB", 7);
         this.hexColor.setResponder(text -> this.updateActiveMetadataRealtime());
         this.opacity = new OpacitySlider(rightX + half + gap, ry, half, 15, 35, this::updateActiveMetadataRealtime);
-        this.addRenderableWidget((GuiEventListener)this.opacity);
+        this.addRenderableWidget(this.opacity);
         this.areaName = this.field(rightX, ry += 17, columnWidth, "Nume zona", 48);
         this.areaName.setResponder(text -> this.updateActiveMetadataRealtime());
         this.addModernButton(rightX, ry += 17, columnWidth, bh, "Aplica detalii", -39424, this::applyMetadata);
@@ -201,7 +201,7 @@ extends Screen {
     private ModernEditBox field(int x, int y, int width, String hint, int maxLength) {
         ModernEditBox box = new ModernEditBox(this.font, x, y, width, 15, (Component)Component.literal((String)hint)).withAccentColor(-39424).withBgColor(-871233018).withBorderNormalColor(0x33FFFFFF).withPlaceholder((Component)Component.literal((String)hint));
         box.setMaxLength(maxLength);
-        this.addRenderableWidget((GuiEventListener)box);
+        this.addRenderableWidget(box);
         return box;
     }
 
@@ -212,7 +212,7 @@ extends Screen {
 
     private ModernButton addModernButton(int x, int y, int width, int height, String label, int accentColor, Runnable action) {
         ModernButton button = new ModernButton(x, y, width, height, (Component)Component.literal((String)label), ignored -> action.run()).withAccentColor(accentColor).withTextScale(height <= 14 ? 0.68f : 0.78f);
-        this.addRenderableWidget((GuiEventListener)button);
+        this.addRenderableWidget(button);
         return button;
     }
 
@@ -244,15 +244,15 @@ extends Screen {
             float pulse = isColoring ? 0.48f : (float)(Math.sin((double)System.currentTimeMillis() / 200.0) * 0.22 + 0.48);
             ClientZoneCache.render(graphics, (int)Math.round(mapX), (int)Math.round(mapZ), drawSize, drawSize, pulse);
         }
-        RenderUtils.drawGradientBox((GuiGraphics)graphics, (int)0, (int)0, (int)mapLeft, (int)this.height, (int)-99875068, (int)-99218169);
-        RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)3, (int)3, (int)(mapLeft - 7), (int)(this.height - 6), (int)-300544761, (int)0x33FFFFFF);
+        DsRenderUtils.drawGradientBox((GuiGraphics)graphics, (int)0, (int)0, (int)mapLeft, (int)this.height, (int)-99875068, (int)-99218169);
+        DsRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)3, (int)3, (int)(mapLeft - 7), (int)(this.height - 6), (int)-300544761, (int)0x33FFFFFF);
         graphics.fill(mapLeft - 2, 4, mapLeft - 1, this.height - 4, -39424);
-        RenderUtils.drawScaledString((GuiGraphics)graphics, (Font)this.font, (String)"EGK MAPS - EDITOR ZONE", (int)7, (int)8, (int)-39424, (float)0.82f, (boolean)false);
+        DsRenderUtils.drawScaledString((GuiGraphics)graphics, (Font)this.font, (String)"EGK MAPS - EDITOR ZONE", (int)7, (int)8, (int)-39424, (float)0.82f, (boolean)false);
         if (this.height >= 330) {
             String activeToolStr = this.toolName().toUpperCase();
             float toolScale = 0.7f;
             int toolWidth = (int)((float)this.font.width(activeToolStr) * toolScale);
-            RenderUtils.drawScaledString((GuiGraphics)graphics, (Font)this.font, (String)activeToolStr, (int)(mapLeft - 10 - toolWidth), (int)9, (int)-16337196, (float)toolScale, (boolean)false);
+            DsRenderUtils.drawScaledString((GuiGraphics)graphics, (Font)this.font, (String)activeToolStr, (int)(mapLeft - 10 - toolWidth), (int)9, (int)-16337196, (float)toolScale, (boolean)false);
         }
         if (mouseX >= mapLeft) {
             int worldX = this.screenToWorldX(mouseX, mapLeft, mapWidth);
@@ -675,10 +675,10 @@ extends Screen {
     private String toolName() {
         return switch (this.tool) {
             default -> throw new IncompatibleClassChangeError();
-            case Tool.BRUSH -> "Pensula";
-            case Tool.ERASER -> "Radiera";
-            case Tool.RECTANGLE -> "Dreptunghi";
-            case Tool.SELECT -> "Selectie";
+            case BRUSH -> "Pensula";
+            case ERASER -> "Radiera";
+            case RECTANGLE -> "Dreptunghi";
+            case SELECT -> "Selectie";
         };
     }
 
@@ -818,9 +818,9 @@ extends Screen {
 
         public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             int border = this.isHoveredOrFocused() ? -39424 : 0x33FFFFFF;
-            RenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)this.getX(), (int)this.getY(), (int)this.width, (int)this.height, (int)-871233018, (int)border);
-            RenderUtils.drawProgressBar((GuiGraphics)graphics, (int)(this.getX() + 4), (int)(this.getY() + this.height - 5), (int)(this.width - 8), (int)2, (float)((float)this.value), (int)0x55000000, (int)-39424, (int)-21760);
-            RenderUtils.drawCenteredScaledString((GuiGraphics)graphics, (Font)Minecraft.getInstance().font, (String)this.getMessage().getString(), (int)(this.getX() + this.width / 2), (int)(this.getY() + 2), (int)-1, (float)0.68f);
+            DsRenderUtils.drawGlassPanel((GuiGraphics)graphics, (int)this.getX(), (int)this.getY(), (int)this.width, (int)this.height, (int)-871233018, (int)border);
+            DsRenderUtils.drawProgressBar((GuiGraphics)graphics, (int)(this.getX() + 4), (int)(this.getY() + this.height - 5), (int)(this.width - 8), (int)2, (float)((float)this.value), (int)0x55000000, (int)-39424, (int)-21760);
+            DsRenderUtils.drawCenteredScaledString((GuiGraphics)graphics, (Font)Minecraft.getInstance().font, (String)this.getMessage().getString(), (int)(this.getX() + this.width / 2), (int)(this.getY() + 2), (int)-1, (float)0.68f);
         }
     }
 }

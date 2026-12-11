@@ -91,7 +91,7 @@ public class ServerMapManager {
             if (isFinished) {
                 UUID playerUuid = player.getUUID();
                 MinecraftServer server = player.server;
-                HashMap mapCopy = new HashMap(masterMap);
+                HashMap<ChunkPos, int[]> mapCopy = new HashMap<ChunkPos, int[]>(masterMap);
                 CompletableFuture.runAsync(() -> {
                     try {
                         File file = ServerMapManager.getMapFile(mapHash);
@@ -99,7 +99,7 @@ public class ServerMapManager {
                         try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tempFile)));){
                             dos.writeInt(1);
                             dos.writeInt(mapCopy.size());
-                            for (Map.Entry entry : mapCopy.entrySet()) {
+                            for (Map.Entry<ChunkPos, int[]> entry : mapCopy.entrySet()) {
                                 dos.writeInt(((ChunkPos)entry.getKey()).x);
                                 dos.writeInt(((ChunkPos)entry.getKey()).z);
                                 for (int color : (int[])entry.getValue()) {

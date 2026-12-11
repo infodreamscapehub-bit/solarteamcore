@@ -51,10 +51,10 @@ public class StreetGraphManager {
                 FILE.getParentFile().mkdirs();
                 try (BufferedReader reader = Files.newBufferedReader(FILE.toPath(), StandardCharsets.UTF_8);){
                     Type type = new TypeToken<Map<String, StreetNode>>(){}.getType();
-                    Map loaded = (Map)GSON.fromJson((Reader)reader, type);
+                    Map<String, StreetNode> loaded = GSON.fromJson((Reader)reader, type);
                     nodes = new ConcurrentHashMap<String, StreetNode>();
                     if (loaded == null) break block15;
-                    for (Map.Entry entry : loaded.entrySet()) {
+                    for (Map.Entry<String, StreetNode> entry : loaded.entrySet()) {
                         String correctKey;
                         StreetNode node = (StreetNode)entry.getValue();
                         if (node.dimension == null) {
@@ -106,7 +106,7 @@ public class StreetGraphManager {
                     FILE.getParentFile().mkdirs();
                     File tempFile = new File(FILE.getParent(), FILE.getName() + ".tmp");
                     try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8, new OpenOption[0]);){
-                        GSON.toJson((Object)nodesCopy, (Appendable)writer);
+                        GSON.toJson(nodesCopy, (Appendable)writer);
                     }
                     if (tempFile.exists()) {
                         if (FILE.exists()) {

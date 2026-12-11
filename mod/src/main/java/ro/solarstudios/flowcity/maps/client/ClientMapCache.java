@@ -171,7 +171,7 @@ public class ClientMapCache {
     }
 
     private static int getFallbackBlockColor(BlockState state) {
-        ResourceLocation key = ForgeRegistries.BLOCKS.getKey((Object)state.getBlock());
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         if (key == null) {
             return -1;
         }

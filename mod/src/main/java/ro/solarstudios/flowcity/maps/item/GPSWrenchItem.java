@@ -67,7 +67,7 @@ extends Item {
             tag.remove("startX");
             tag.remove("startY");
             tag.remove("startZ");
-            if (startPos.equals((Object)pos)) {
+            if (startPos.equals(pos)) {
                 player.sendSystemMessage((Component)Component.literal((String)"\u00a7cConexiune anulata."));
                 return InteractionResult.SUCCESS;
             }
@@ -99,7 +99,7 @@ extends Item {
             String modeStr = !currentMode ? "Sens Unic" : "Dublu Sens";
             player.sendSystemMessage((Component)Component.literal((String)("\u00a7e[eMaps] Mod conexiune setat la: " + (!currentMode ? "\u00a7b" : "\u00a7d") + modeStr)));
         }
-        return InteractionResultHolder.sidedSuccess((Object)stack, (boolean)level.isClientSide());
+        return InteractionResultHolder.sidedSuccess(stack, (boolean)level.isClientSide());
     }
 
     private boolean isGpsBlock(BlockState state) {

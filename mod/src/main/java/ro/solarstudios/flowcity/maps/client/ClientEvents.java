@@ -72,7 +72,7 @@ public class ClientEvents {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.player != null && mc.level != null) {
                         ChunkPos currentChunk = new ChunkPos(mc.player.blockPosition());
-                        if (lastScannedChunk == null || !lastScannedChunk.equals((Object)currentChunk)) {
+                        if (lastScannedChunk == null || !lastScannedChunk.equals(currentChunk)) {
                             ClientMapCache.forceRescanAround(mc.level, mc.player.blockPosition(), 3);
                             lastScannedChunk = currentChunk;
                         }

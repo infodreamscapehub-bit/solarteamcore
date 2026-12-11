@@ -103,7 +103,7 @@ public class MinimapOverlay {
         double targetZoom = 1.65;
         Entity vehicle = player.getVehicle();
         boolean inVehicle = false;
-        if (vehicle != null && (typeKey = ForgeRegistries.ENTITY_TYPES.getKey((Object)vehicle.getType())) != null && typeKey.getNamespace().equals("vehicle")) {
+        if (vehicle != null && (typeKey = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType())) != null && typeKey.getNamespace().equals("vehicle")) {
             inVehicle = true;
         }
         if (inVehicle) {
@@ -245,8 +245,8 @@ public class MinimapOverlay {
             MinimapOverlay.drawWaypointIconOrPin(guiGraphics, ClientAccess.activeGPSWaypoint, tx, tz, -6749953, 1.6f);
         }
         guiGraphics.disableScissor();
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)(mapX - 1), (int)(mapY - 1), (int)(mapW + 2), (int)(mapH + 2), (int)0, (int)-12303292);
-        RenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)(mapX - 2), (int)(mapY - 2), (int)(mapW + 4), (int)(mapH + 4), (int)0, (int)-12303292);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)(mapX - 1), (int)(mapY - 1), (int)(mapW + 2), (int)(mapH + 2), (int)0, (int)-12303292);
+        ShopRenderUtils.drawGlassPanel((GuiGraphics)guiGraphics, (int)(mapX - 2), (int)(mapY - 2), (int)(mapW + 4), (int)(mapH + 4), (int)0, (int)-12303292);
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)centerX, (float)centerY, 0.0f);
         float yRot = Mth.rotLerp((float)partialTick, (float)player.yRotO, (float)player.getYRot());
