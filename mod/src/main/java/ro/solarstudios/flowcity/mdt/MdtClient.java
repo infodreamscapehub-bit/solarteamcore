@@ -95,6 +95,8 @@ public final class MdtClient extends JsonClientModule {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof ro.solarstudios.flowcity.mdt.flow.MdtScreen) {
             ((ro.solarstudios.flowcity.mdt.flow.MdtScreen) mc.screen).refreshData();
+        } else if (mc.screen instanceof ro.solarstudios.flowcity.egk.utility.primarie.client.PrimarieScreen) {
+            ((ro.solarstudios.flowcity.egk.utility.primarie.client.PrimarieScreen) mc.screen).citizenDataChanged();
         }
     }
 

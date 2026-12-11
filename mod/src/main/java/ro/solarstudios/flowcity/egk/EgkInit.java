@@ -54,9 +54,11 @@ public final class EgkInit {
     private static void commands(net.minecraftforge.event.RegisterCommandsEvent e) {
         ro.solarstudios.flowcity.egk.utility.ecoinshop.command.ECoinCommand.register(e.getDispatcher());
         ro.solarstudios.flowcity.egk.utility.ecoinshop.command.ECoinShopCommand.register(e.getDispatcher());
+        ro.solarstudios.flowcity.egk.utility.primarie.command.PrimarieCommand.register(e.getDispatcher());
     }
 
     private static void serverStarted(net.minecraftforge.event.server.ServerStartedEvent e) {
+        ro.solarstudios.flowcity.egk.utility.primarie.PrimarieDatabase.init();
         ro.solarstudios.flowcity.egk.utility.ecoinshop.ECoinShopRepository.initialize().whenComplete((v, err) -> {
             if (err != null) ro.solarstudios.flowcity.egk.utility.EUtility.LOGGER.error("E-Coin: initializarea bazei de date a esuat: " + (err.getCause() != null && err.getCause().getCause() != null ? err.getCause().getCause().getMessage() : err.getMessage()));
         });
@@ -71,6 +73,11 @@ public final class EgkInit {
     }
 
     private static void packets() {
+        // Primaria
+        EgkNet.toServer(ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket.class, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::new, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::handle);
+        EgkNet.toServer(ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket.class, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::new, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::handle);
+        EgkNet.toServer(ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_UpdateConfigPacket.class, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_UpdateConfigPacket::new, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_UpdateConfigPacket::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_UpdateConfigPacket::handle);
+        EgkNet.toClient(ro.solarstudios.flowcity.egk.utility.primarie.network.S2C_OpenPrimarieScreen.class, ro.solarstudios.flowcity.egk.utility.primarie.network.S2C_OpenPrimarieScreen::new, ro.solarstudios.flowcity.egk.utility.primarie.network.S2C_OpenPrimarieScreen::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.S2C_OpenPrimarieScreen::handle);
         EgkNet.toClient(PacketShowNotification.class, PacketShowNotification::new, PacketShowNotification::toBytes, PacketShowNotification::handle);
         // E-Coin shop
         EgkNet.toServer(C2S_RequestECoinSnapshot.class, C2S_RequestECoinSnapshot::new, C2S_RequestECoinSnapshot::encode, C2S_RequestECoinSnapshot::handle);

@@ -38,6 +38,21 @@ public final class Bank {
         return Math.round(v * 100.0) / 100.0;
     }
 
+    /** Suma tuturor conturilor din banca (bugetul orasului, afisat la Primarie). */
+    public double total() {
+        try {
+            return db.async(c -> {
+                try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(SUM(balance),0) FROM core_bank");
+                     ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getDouble(1) : 0.0;
+                }
+            }).get(3, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            plugin.getLogger().warning("Bank: suma totala esuata: " + e);
+            return 0;
+        }
+    }
+
     public double balance(UUID u) {
         Double cached = cache.get(u);
         if (cached != null) return cached;

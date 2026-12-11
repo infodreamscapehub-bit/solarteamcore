@@ -12,6 +12,9 @@ public class GarageDoorItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create((IForgeRegistry)ForgeRegistries.ITEMS, (String)"flowcitycore");
     public static final RegistryObject<Item> TELECOMANDA = ITEMS.register("telecomanda", () -> new RemoteControlItem(new Item.Properties().stacksTo(1)));
 
+    /** Tableta Primariei (portata din EGK): deschide panoul primarului. */
+    public static final RegistryObject<Item> PRIMARIE_TABLET = ITEMS.register("primarie_tablet", () -> new ro.solarstudios.flowcity.egk.utility.primarie.PrimarieTabletItem(new Item.Properties().stacksTo(1)));
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }
