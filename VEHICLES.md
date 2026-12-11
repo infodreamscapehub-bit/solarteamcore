@@ -8,7 +8,7 @@ Vehiculele sunt **în FlowCityCore** (pachetul `ro.solarstudios.flowcity.vehicle
 - Entitate: `extends LandVehicleEntity` (ctor `(EntityType, Level)`); tip înregistrat în registrul NOSTRU (`flowcityvehicles:<nume>`), `sized`, tracking 256, interval 1, velocity updates.
 - Proprietăți (fizică, roți, locuri, motor, sunet): `data/flowcityvehicles/vehicles/properties/<nume>.json`, cheia = id-ul entității.
 - Client: `VehicleUtil.registerVehicleRenderer(event, type, Function)` cu un renderer care extinde `AbstractLandVehicleRenderer`; modelele = `ComponentModel(ResourceLocation)` înregistrate prin `ModelEvent.RegisterAdditional`; modele JSON standard (cuburi).
-- Compilare: `compileOnly` contra jar-ului real al portului (curse maven, vezi `mod/build.gradle`); la rulare clasele vin din jar-ul `vehicle`.
+- Compilare: set de surse separat `mod/src/vehicles/java` (vezi `mod/build.gradle`), compilat contra stub-urilor de semnături ale portului `26w46a-1.20.1-theKeyUpdate` din `mod/src/vehicles/java/com/mrcrayfish` (excluse din jar). Jar-ul CurseForge din `compileOnly`/JIJ e altă versiune a portului, cu alt API.
 
 ## Structură
 `vehicles/` : `VehiclesInit` (pornire condiționată), `FcVehicles` (registru), `FcVehiclesClient` (modele+randare), `<Nume>Entity`, `<Nume>Renderer`.
