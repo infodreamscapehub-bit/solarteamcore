@@ -1,0 +1,69 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "egk:item/hat/hat_274",
+		"1": "egk:item/hat/hat_274",
+		"particle": "egk:item/hat/hat_274"
+	},
+	"elements": [
+		{
+			"from": [7.5, 0, 6],
+			"to": [8.5, 1, 10],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7.5, -2, 10]},
+			"faces": {
+				"north": {"uv": [0, 0, 1, 1], "texture": "#0"},
+				"east": {"uv": [4, 0, 0, 1], "texture": "#0"},
+				"south": {"uv": [4, 0, 5, 1], "texture": "#0"},
+				"west": {"uv": [0, 0, 4, 1], "texture": "#0"},
+				"up": {"uv": [0, 0, 4, 1], "rotation": 90, "texture": "#0"},
+				"down": {"uv": [0, 0, 4, 1], "rotation": 270, "texture": "#0"}
+			}
+		},
+		{
+			"from": [8, 1, 5],
+			"to": [8, 9, 8],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7.5, -2, 12]},
+			"faces": {
+				"east": {"uv": [6, 0, 0, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 6, 16], "texture": "#1"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [67.5, -22.5, 0],
+			"translation": [-4, 7, 18.25]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [67.5, -22.5, 0],
+			"translation": [-4, 7, 18.25]
+		},
+		"firstperson_righthand": {
+			"rotation": [10, -25, 5],
+			"translation": [-6, 11.75, 7]
+		},
+		"firstperson_lefthand": {
+			"rotation": [10, -25, 5],
+			"translation": [-6, 11.75, 7]
+		},
+		"ground": {
+			"translation": [0, 5.5, 0]
+		},
+		"gui": {
+			"rotation": [35, 135, 0],
+			"translation": [0.25, 8.75, 0],
+			"scale": [1.6, 1.6, 1.6]
+		},
+		"head": {
+			"rotation": [0, -22.5, 0],
+			"translation": [3, 7, -9],
+			"scale": [1.6, 1.6, 1.6]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"translation": [0, 0, -14],
+			"scale": [2, 2, 2]
+		}
+	}
+}

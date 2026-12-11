@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/zeta_9_vest"
+                 },
+    "parent":  "minecraft:item/generated"
+}

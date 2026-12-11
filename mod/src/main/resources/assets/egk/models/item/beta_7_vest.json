@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/beta_7_vest"
+                 },
+    "parent":  "minecraft:item/generated"
+}

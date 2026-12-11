@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "eutility:item/1176891afb1b00287f652ce0b6ab95aa8e097a9e"
+  }
+}

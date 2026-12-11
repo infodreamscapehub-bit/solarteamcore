@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/e11_pants"
+                 },
+    "parent":  "minecraft:item/generated"
+}

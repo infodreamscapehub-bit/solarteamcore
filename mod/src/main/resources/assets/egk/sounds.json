@@ -1,0 +1,14 @@
+{
+  "ghiozdan.open": {
+    "subtitle": "subtitles.item.ghiozdan.open",
+    "sounds": [
+      "egk:item/ghiozdan/fermoar_open"
+    ]
+  },
+  "ghiozdan.close": {
+    "subtitle": "subtitles.item.ghiozdan.close",
+    "sounds": [
+      "egk:item/ghiozdan/fermoar_close"
+    ]
+  }
+}

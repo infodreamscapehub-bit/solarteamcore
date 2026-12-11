@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/hazmat_suit_2"
+                 },
+    "parent":  "minecraft:item/generated"
+}

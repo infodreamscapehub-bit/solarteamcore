@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/chem_corp_uniform"
+                 },
+    "parent":  "minecraft:item/generated"
+}

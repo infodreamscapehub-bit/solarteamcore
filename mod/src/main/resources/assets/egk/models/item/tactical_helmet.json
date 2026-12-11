@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/tactical_helmet"
+                 },
+    "parent":  "minecraft:item/generated"
+}

@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/hard_hat"
+                 },
+    "parent":  "minecraft:item/generated"
+}

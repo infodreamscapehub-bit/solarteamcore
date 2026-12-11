@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "egk:item/rpg_armor/spy_leggings"
+  }
+}

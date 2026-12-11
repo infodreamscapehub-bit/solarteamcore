@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/utility_belt_2"
+                 },
+    "parent":  "minecraft:item/generated"
+}

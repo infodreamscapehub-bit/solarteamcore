@@ -44,6 +44,10 @@ public final class EgkInit {
         GarageDoorItems.register(modBus);
         ro.solarstudios.flowcity.egk.ecapes.ECapes.init(modBus);
         ro.solarstudios.flowcity.egk.ecase.ECase.init(modBus);
+        ro.solarstudios.flowcity.egk.utility.items.EgkItemsInit.register(modBus);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            ro.solarstudios.flowcity.egk.utility.items.EgkItemsClient.init(modBus);
+        }
         MinecraftForge.EVENT_BUS.register(GarageDoorEvents.class);
         modBus.addListener(EgkInit::setup);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);
@@ -75,6 +79,7 @@ public final class EgkInit {
     }
 
     private static void packets() {
+        EgkNet.toClient(ro.solarstudios.flowcity.egk.utility.network.packet.S2C_SyncBackpackVisual.class, ro.solarstudios.flowcity.egk.utility.network.packet.S2C_SyncBackpackVisual::decode, ro.solarstudios.flowcity.egk.utility.network.packet.S2C_SyncBackpackVisual::encode, ro.solarstudios.flowcity.egk.utility.network.packet.S2C_SyncBackpackVisual::handle);
         // Primaria
         EgkNet.toServer(ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket.class, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::new, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_AddFirmPacket::handle);
         EgkNet.toServer(ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket.class, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::new, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::toBytes, ro.solarstudios.flowcity.egk.utility.primarie.network.C2S_ModifyFirmPacket::handle);

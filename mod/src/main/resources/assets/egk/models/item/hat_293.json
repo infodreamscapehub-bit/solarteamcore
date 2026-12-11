@@ -1,0 +1,63 @@
+{
+	"textures": {
+		"0": "egk:item/hat/hat_293",
+		"particle": "egk:item/hat/hat_293"
+	},
+	"elements": [
+		{
+			"from": [12, -3, 4],
+			"to": [4, 1, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 9, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 8, 4], "texture": "#0"},
+				"east": {"uv": [16, 0, 8, 4], "texture": "#0"},
+				"west": {"uv": [8, 0, 16, 4], "texture": "#0"}
+			}
+		},
+		{
+			"from": [4, -3, 4],
+			"to": [12, 1, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 9, 8]},
+			"faces": {
+				"north": {"uv": [0, 0, 8, 4], "texture": "#0"},
+				"east": {"uv": [16, 0, 8, 4], "texture": "#0"},
+				"west": {"uv": [8, 0, 16, 4], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [15, 30, 0],
+			"translation": [1.25, 8, -0.75]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [15, 30, 0],
+			"translation": [1.25, 8, -0.75]
+		},
+		"firstperson_righthand": {
+			"rotation": [-30, 10, -12.5],
+			"translation": [2, 6, -4.75]
+		},
+		"firstperson_lefthand": {
+			"rotation": [-30, 10, -12.5],
+			"translation": [2, 6, -4.75]
+		},
+		"ground": {
+			"translation": [0, 9.75, 0]
+		},
+		"gui": {
+			"rotation": [35, 135, 0],
+			"translation": [0.5, 8.75, 0],
+			"scale": [1.1, 1.1, 1.1]
+		},
+		"head": {
+			"translation": [0, 15.75, 0],
+			"scale": [1.75, 1.75, 1.75]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"translation": [0, 0, -18],
+			"scale": [2, 2, 2]
+		}
+	}
+}

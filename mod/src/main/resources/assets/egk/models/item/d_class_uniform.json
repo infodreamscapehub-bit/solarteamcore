@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/d_class_uniform"
+                 },
+    "parent":  "minecraft:item/generated"
+}

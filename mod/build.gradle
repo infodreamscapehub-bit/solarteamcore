@@ -47,6 +47,11 @@ minecraft {
 
 repositories {
     mavenCentral()
+    // GeckoLib (ghiozdanele si armurile tactice EGK, modele animate)
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup 'software.bernie.geckolib' }
+    }
     // portul MrCrayfish's Vehicle (Forge 1.20.1) si Framework, doar pentru compilare (bordul masinilor)
     maven {
         url = 'https://cursemaven.com'
@@ -63,6 +68,7 @@ dependencies {
     // vehiculele MrCrayfish (port neoficial 1.20.1) - optionale la rulare: codul care le foloseste porneste doar daca modul "vehicle" e instalat
     compileOnly fg.deobf('curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233')
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
+    compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
 }
 
 // ---- Jar-in-Jar: varianta "-JIJ" a modului, cu Vehicle + Framework incluse in META-INF/jarjar (se instaleaza un singur fisier).

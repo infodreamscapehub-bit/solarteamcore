@@ -1,0 +1,79 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "egk:item/hat/hat_296",
+		"particle": "egk:item/hat/hat_296"
+	},
+	"elements": [
+		{
+			"from": [4, 1, 4],
+			"to": [12, 9, 5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12, 13, 12]},
+			"faces": {
+				"north": {"uv": [0, 0, 4, 4], "texture": "#0"},
+				"east": {"uv": [4.5, 0, 4, 4], "texture": "#0"},
+				"west": {"uv": [4, 0, 4.5, 4], "texture": "#0"},
+				"up": {"uv": [0, 4.5, 4, 5], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [0, 4, 4, 4.5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [4.25, 1.25, 4.25],
+			"to": [11.75, 8.75, 4.25],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12.25, 13.25, 12.25]},
+			"faces": {
+				"north": {"uv": [4.5, 0, 8.5, 4], "texture": "#0"},
+				"south": {"uv": [4.5, 0, 8.5, 4], "texture": "#0"}
+			}
+		},
+		{
+			"from": [4, 1, 5],
+			"to": [12, 9, 4],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12, 13, 13]},
+			"faces": {
+				"east": {"uv": [4.5, 0, 4, 4], "texture": "#0"},
+				"south": {"uv": [0, 0, 4, 4], "texture": "#0"},
+				"west": {"uv": [4, 0, 4.5, 4], "texture": "#0"},
+				"up": {"uv": [0, 4.5, 4, 5], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [0, 4, 4, 4.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [80, 7.5, -25],
+			"translation": [0.5, -4.5, 0.75]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [80, 7.5, -25],
+			"translation": [0.5, -4.5, 0.75]
+		},
+		"firstperson_righthand": {
+			"rotation": [30, -10, -5],
+			"translation": [0.5, -1.5, 2.25]
+		},
+		"firstperson_lefthand": {
+			"rotation": [30, -10, -5],
+			"translation": [0.5, -1.5, 2.25]
+		},
+		"ground": {
+			"rotation": [90, 0, 0],
+			"translation": [0, -4.5, 3]
+		},
+		"gui": {
+			"rotation": [35, 135, 0],
+			"translation": [3, 4.5, 0],
+			"scale": [1.2, 1.2, 1.2]
+		},
+		"head": {
+			"translation": [0, 5.8, 0],
+			"scale": [1.9, 1.9, 1.9]
+		},
+		"fixed": {
+			"translation": [0, 6, 7.99],
+			"scale": [2, 2, 2]
+		}
+	}
+}

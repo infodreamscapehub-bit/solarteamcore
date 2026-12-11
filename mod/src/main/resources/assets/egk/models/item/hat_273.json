@@ -1,0 +1,11 @@
+{
+	"parent": "item/generated",
+	"textures": {
+		"layer0": "egk:item/hat/hat_273"
+	},
+	"display": {
+		"gui": {
+			"translation": [0, 0, 0.1]
+		}
+	}
+}

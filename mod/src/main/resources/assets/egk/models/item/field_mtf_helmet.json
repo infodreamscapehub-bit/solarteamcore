@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "egk:item/armor/field_mtf_helmet"
+                 },
+    "parent":  "minecraft:item/generated"
+}

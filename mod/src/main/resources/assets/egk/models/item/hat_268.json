@@ -1,0 +1,81 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "egk:item/hat/hat_268",
+		"particle": "egk:item/hat/hat_268"
+	},
+	"elements": [
+		{
+			"from": [3, 5, 3],
+			"to": [13, 7, 13],
+			"rotation": {"angle": 0, "axis": "y", "origin": [9, 13, 9]},
+			"faces": {
+				"north": {"uv": [0, 7.5, 5, 8.5], "texture": "#0"},
+				"east": {"uv": [10, 7.5, 5, 8.5], "texture": "#0"},
+				"south": {"uv": [0, 8.5, 5, 9.5], "texture": "#0"},
+				"west": {"uv": [5, 7.5, 10, 8.5], "texture": "#0"},
+				"down": {"uv": [5, 2.5, 0, 7.5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [13, 5, 3],
+			"to": [3, 7, 13],
+			"rotation": {"angle": 0, "axis": "y", "origin": [23, 13, 9]},
+			"faces": {
+				"north": {"uv": [5, 7.5, 0, 8.5], "texture": "#0"},
+				"east": {"uv": [10, 7.5, 5, 8.5], "texture": "#0"},
+				"south": {"uv": [5, 8.5, 0, 9.5], "texture": "#0"},
+				"west": {"uv": [5, 7.5, 10, 8.5], "texture": "#0"},
+				"down": {"uv": [0, 2.5, 5, 7.5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [4, 5, 4],
+			"to": [12, 10, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12, 13, 12]},
+			"faces": {
+				"north": {"uv": [0, 0, 4, 2.5], "texture": "#0"},
+				"east": {"uv": [8, 0, 4, 2.5], "texture": "#0"},
+				"south": {"uv": [8, 0, 12, 2.5], "texture": "#0"},
+				"west": {"uv": [4, 0, 8, 2.5], "texture": "#0"},
+				"up": {"uv": [7, 2.5, 11, 6.5], "rotation": 180, "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [20, -30, -10],
+			"translation": [-4, 1.75, -0.25]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [20, -30, -10],
+			"translation": [-4, 1.75, -0.25]
+		},
+		"firstperson_righthand": {
+			"rotation": [-20, -160, -5],
+			"translation": [-0.5, 0.25, -3]
+		},
+		"firstperson_lefthand": {
+			"rotation": [-20, -160, -5],
+			"translation": [-0.5, 0.25, -3]
+		},
+		"ground": {
+			"translation": [0, 2, 0]
+		},
+		"gui": {
+			"rotation": [35, 135, 0],
+			"translation": [0, 0.75, 0]
+		},
+		"head": {
+			"translation": [0, 7.35, 0],
+			"scale": [1.9, 1.9, 1.9]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"translation": [0, 0, -4.01],
+			"scale": [2, 2, 2]
+		}
+	}
+}

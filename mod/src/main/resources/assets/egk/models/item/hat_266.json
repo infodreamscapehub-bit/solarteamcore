@@ -1,0 +1,80 @@
+{
+	"textures": {
+		"particle": "egk:item/hat/hat_266"
+	},
+	"elements": [
+		{
+			"from": [4, 3, 7],
+			"to": [12, 8, 9],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 14, 8]},
+			"faces": {
+				"east": {"uv": [0, 11, 2, 16], "texture": "#particle"},
+				"west": {"uv": [0, 11, 2, 16], "texture": "#particle"},
+				"up": {"uv": [0, 11, 8, 9], "texture": "#particle"}
+			}
+		},
+		{
+			"from": [12, 3, 7],
+			"to": [4, 8, 9],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 14, 8]},
+			"faces": {
+				"east": {"uv": [2, 11, 0, 16], "texture": "#particle"},
+				"west": {"uv": [2, 11, 0, 16], "texture": "#particle"},
+				"up": {"uv": [8, 11, 0, 9], "texture": "#particle"}
+			}
+		},
+		{
+			"from": [-4, 7, 8],
+			"to": [5, 15, 8],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 5, 0]},
+			"faces": {
+				"north": {"uv": [0, 0, 9, 8], "texture": "#particle"},
+				"south": {"uv": [9, 0, 0, 8], "texture": "#particle"}
+			}
+		},
+		{
+			"from": [11, 7, 8],
+			"to": [20, 15, 8],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 5, 0]},
+			"faces": {
+				"north": {"uv": [9, 0, 0, 8], "texture": "#particle"},
+				"south": {"uv": [0, 0, 9, 8], "texture": "#particle"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [40, -175, 0],
+			"translation": [0, -0.5, 1.25]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [40, -175, 0],
+			"translation": [0, -0.5, 1.25]
+		},
+		"firstperson_righthand": {
+			"rotation": [-15, 10, -12.5],
+			"translation": [2, -1.25, -1.75]
+		},
+		"firstperson_lefthand": {
+			"rotation": [-15, 10, -12.5],
+			"translation": [2, -1.25, -1.75]
+		},
+		"ground": {
+			"rotation": [90, 0, 0],
+			"translation": [0, 1, -1.5]
+		},
+		"gui": {
+			"rotation": [35, 135, 0],
+			"translation": [0, -1.75, 0],
+			"scale": [0.75, 0.75, 0.75]
+		},
+		"head": {
+			"translation": [0, 6.44, 0],
+			"scale": [1.61, 1.61, 1.61]
+		},
+		"fixed": {
+			"translation": [0, 0, -0.01],
+			"scale": [2, 2, 2]
+		}
+	}
+}
