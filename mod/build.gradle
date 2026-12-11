@@ -69,6 +69,8 @@ dependencies {
     compileOnly fg.deobf('curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233')
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
     compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
+    // doar pentru serverul de test (runServer); in jar nu intra
+    runtimeOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
 }
 
 // ---- Jar-in-Jar: varianta "-JIJ" a modului, cu Vehicle + Framework incluse in META-INF/jarjar (se instaleaza un singur fisier).
