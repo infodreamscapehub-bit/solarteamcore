@@ -291,17 +291,8 @@ public final class FuelPumps {
     // ------------------------------------------------------------------ evenimente
 
     public static final class PumpEvents {
-        @SubscribeEvent
-        public void onRightClick(PlayerInteractEvent.RightClickBlock e) {
-            if (e.getLevel().isClientSide() || !(e.getEntity() instanceof ServerPlayer)) return;
-            ServerPlayer p = (ServerPlayer) e.getEntity();
-            if (!isPump(e.getLevel(), e.getPos())) return;
-            BlockPos b = e.getPos();
-            String err = open(p, b.getX() + ":" + b.getY() + ":" + b.getZ(), "Benzinarie", 0);
-            if (err != null) CarsServer.tell(p, err);
-            e.setCanceled(true);
-            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-        }
+        // Click dreapta pe pompa NU mai deschide meniul FlowCity: pompa merge ca in modul de vehicule (furtunul).
+        // Meniul ramane doar in zonele de benzinarie facute de admin (tasta de interactiune, din masina).
 
         @SubscribeEvent
         public void onTick(TickEvent.ServerTickEvent e) {
