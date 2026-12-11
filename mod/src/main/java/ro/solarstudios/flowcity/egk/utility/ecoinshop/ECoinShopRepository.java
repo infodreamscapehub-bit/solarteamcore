@@ -1223,30 +1223,30 @@ public final class ECoinShopRepository {
     }
 
     private static <T> T inTransaction(Connection c, SqlWork<T> work) {
-        T t;
         boolean old = true;
         try {
             old = c.getAutoCommit();
             c.setAutoCommit(false);
             T out = work.run(c);
             c.commit();
-            t = out;
+            return out;
         }
         catch (Exception e) {
             try {
                 c.rollback();
             }
-            catch (SQLException sQLException) {
-                // empty catch block
+            catch (SQLException ignored) {
+                // nimic de facut
             }
             throw ECoinShopRepository.failure(e);
         }
-        return t;
         finally {
             try {
                 c.setAutoCommit(old);
             }
-            catch (SQLException sQLException) {}
+            catch (SQLException ignored) {
+                // nimic de facut
+            }
         }
     }
 
