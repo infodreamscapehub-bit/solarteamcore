@@ -213,9 +213,8 @@ implements CrateAnimation {
                 return false;
             }
             while (iterator.hasNext()) {
-                FannedCard card;
                 FannedCard otherCard = iterator.next();
-                if (otherCard == card) continue;
+                if (otherCard == this.selectedCard) continue;
                 if (!otherAssigned) {
                     otherCard.reward = other1;
                     otherAssigned = true;
