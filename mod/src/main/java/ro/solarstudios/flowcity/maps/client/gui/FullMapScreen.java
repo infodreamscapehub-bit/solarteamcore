@@ -1316,7 +1316,7 @@ extends Screen {
             } else {
                 ModNetwork.sendToServer(new C2S_AddWaypointPacket(finalName, this.clickedWorldX, y, this.clickedWorldZ, this.editType));
             }
-            Minecraft.getInstance().getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.NOTE_BLOCK_CHIME, (float)1.2f));
+            Minecraft.getInstance().getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.NOTE_BLOCK_PLING, (float)1.2f));
         }
         this.showEditDialog = false;
         this.nameInput.setVisible(false);
@@ -1889,10 +1889,10 @@ extends Screen {
     public void tick() {
         super.tick();
         if (this.nameInput != null) {
-            this.nameInput.moveCursorToEnd();
+            this.nameInput.tick();
         }
         if (this.searchInput != null) {
-            this.searchInput.moveCursorToEnd();
+            this.searchInput.tick();
         }
         if (this.errorShakeTicks > 0) {
             --this.errorShakeTicks;

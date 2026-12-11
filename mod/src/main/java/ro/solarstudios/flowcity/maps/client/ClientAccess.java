@@ -173,7 +173,7 @@ public class ClientAccess {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             if (entry != null) {
-                mc.getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.NOTE_BLOCK_PLING, (float)1.2f));
+                mc.getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.NOTE_BLOCK_CHIME, (float)1.2f));
             } else {
                 mc.getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((Holder)SoundEvents.NOTE_BLOCK_BASS, (float)0.6f));
             }

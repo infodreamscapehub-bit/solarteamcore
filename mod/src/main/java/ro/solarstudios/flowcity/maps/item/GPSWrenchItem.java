@@ -117,7 +117,7 @@ extends Item {
             double px = (double)p1.getX() + 0.5 + dX * ratio;
             double py = (double)p1.getY() + 0.15 + dY * ratio;
             double pz = (double)p1.getZ() + 0.5 + dZ * ratio;
-            level.sendParticles((ParticleOptions)ParticleTypes.END_ROD, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
+            level.sendParticles((ParticleOptions)ParticleTypes.HAPPY_VILLAGER, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
             ++i;
         }
     }
@@ -133,7 +133,7 @@ extends Item {
             double px = (double)p1.getX() + 0.5 + dX * ratio;
             double py = (double)p1.getY() + 0.15 + dY * ratio;
             double pz = (double)p1.getZ() + 0.5 + dZ * ratio;
-            level.sendParticles((ParticleOptions)ParticleTypes.HAPPY_VILLAGER, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
+            level.sendParticles((ParticleOptions)ParticleTypes.FLAME, px, py, pz, 1, 0.0, 0.0, 0.0, 0.0);
             ++i;
         }
     }
@@ -142,7 +142,7 @@ extends Item {
         double px = (double)pos.getX() + 0.5;
         double py = (double)pos.getY() + 0.2;
         double pz = (double)pos.getZ() + 0.5;
-        level.sendParticles((ParticleOptions)ParticleTypes.HAPPY_VILLAGER, px, py, pz, 15, 0.3, 0.0, 0.3, 0.05);
+        level.sendParticles((ParticleOptions)ParticleTypes.FLAME, px, py, pz, 15, 0.3, 0.0, 0.3, 0.05);
     }
 
     private void syncToAllPlayers(MinecraftServer server) {
