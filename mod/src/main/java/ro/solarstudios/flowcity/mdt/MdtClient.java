@@ -17,6 +17,8 @@ import ro.solarstudios.flowcity.notify.NotifyToasts;
 /** Modulul client "mdt": terminalul de politie. Datele vin ca JSON de la server si sunt tinute in {@link MdtState}. */
 public final class MdtClient extends JsonClientModule {
     private static MdtClient instance;
+    /** Trecem din FlowMDT in setarile avansate: nu inchidem sesiunea MDT pe server. */
+    public static boolean advancedOpening;
     private static KeyMapping bk1;
     private static KeyMapping bk2;
     private static KeyMapping bk3;
@@ -27,12 +29,24 @@ public final class MdtClient extends JsonClientModule {
             MdtState.state = d;
             MdtState.officer = true;
             Minecraft mc = Minecraft.getInstance();
-            if (bool(d, "open", false) && !(mc.screen instanceof MdtScreen)) mc.setScreen(new MdtScreen());
+            if (bool(d, "open", false)) {
+                ro.solarstudios.flowcity.mdt.flow.ClientDatabase.clear();
+                MdtState.citizen = null;
+                MdtState.found = new JsonArray();
+            }
+            refreshFlow();
+            if (bool(d, "open", false) && !(mc.screen instanceof ro.solarstudios.flowcity.mdt.flow.MdtScreen)) {
+                mc.setScreen(new ro.solarstudios.flowcity.mdt.flow.MdtScreen());
+            }
         });
-        on("citizen", d -> MdtState.citizen = d);
+        on("citizen", d -> {
+            MdtState.citizen = d;
+            refreshFlow();
+        });
         on("found", d -> {
             MdtState.found = d.has("items") && d.get("items").isJsonArray() ? d.getAsJsonArray("items") : new JsonArray();
             MdtState.foundQuery = str(d, "q", "");
+            refreshFlow();
         });
         on("plate", d -> MdtState.plate = d);
         on("alert", d -> {
@@ -44,6 +58,20 @@ public final class MdtClient extends JsonClientModule {
             MdtState.lastAlertX = num(d, "x", 0);
             MdtState.lastAlertZ = num(d, "z", 0);
         });
+    }
+
+    /** FlowMDT (interfata EGK): reconstruieste datele si redeseneaza ecranul deschis. */
+    private static void refreshFlow() {
+        ro.solarstudios.flowcity.mdt.flow.ClientDatabase.rebuild();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof ro.solarstudios.flowcity.mdt.flow.MdtScreen) {
+            ((ro.solarstudios.flowcity.mdt.flow.MdtScreen) mc.screen).refreshData();
+        }
+    }
+
+    /** Deschide MDT-ul vechi FlowCity (activitate pe saptamani, grade cu salariu/ore, cautare dupa numar). */
+    public static void openAdvanced() {
+        Minecraft.getInstance().setScreen(new MdtScreen());
     }
 
     @Override
