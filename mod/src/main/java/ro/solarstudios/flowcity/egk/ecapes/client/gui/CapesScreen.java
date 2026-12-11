@@ -197,8 +197,8 @@ extends Screen {
         int unH = 18;
         boolean hasCape = !equippedCapeId.equals("none");
         boolean bl = hoverUn = hasCape && mx >= unX && mx <= unX + unW && my >= unY && my <= unY + unH;
-        int n = hasCape ? (hoverUn ? 1090468656 : 452934448) : (unBg = 0x5FFFFFF);
-        int n2 = hasCape ? (hoverUn ? -50384 : 1090468656) : (unBorder = 0x10FFFFFF);
+        unBg = hasCape ? (hoverUn ? 1090468656 : 452934448) : (0x5FFFFFF);
+        unBorder = hasCape ? (hoverUn ? -50384 : 1090468656) : (0x10FFFFFF);
         int unTextCol = hasCape ? (hoverUn ? -47814 : -855685830) : 0x33FFFFFF;
         g.fill(unX, unY, unX + unW, unY + unH, unBg);
         this.renderThinBorder(g, unX, unY, unW, unH, unBorder);
@@ -295,7 +295,7 @@ extends Screen {
             boolean selected = this.selectedCapeId != null && this.selectedCapeId.equals(cape.id);
             boolean hover = (float)mx >= cx && (float)mx <= cx + (float)cardW && my >= sliderY && my <= sliderY + cardH;
             int n3 = offset = hover ? -2 : 0;
-            int n4 = selected ? -434626506 : (bg = hover ? -1290265300 : 1712329500);
+            bg = selected ? -434626506 : (hover ? -1290265300 : 1712329500);
             int border = selected ? cape.color : (hover ? Integer.MIN_VALUE | cape.colorRGB & 0xFFFFFF : 0xDFFFFFF);
             g.fill((int)cx, sliderY + offset, (int)cx + cardW, sliderY + cardH + offset, bg);
             this.renderThinBorder(g, (int)cx, sliderY + offset, cardW, cardH, border);
@@ -397,8 +397,8 @@ extends Screen {
                 int eqBtnY = detY + detH - eqBtnH - 8;
                 boolean isEquipped = equippedCapeId.equals(selectedCape.id);
                 boolean bl = hoverEq = mx >= eqBtnX && mx <= eqBtnX + eqBtnW && my >= eqBtnY && my <= eqBtnY + eqBtnH;
-                int n5 = isEquipped ? (hoverEq ? 1090468656 : 369048368) : (eqBg = hoverEq ? -16711681 : 436273151);
-                int n6 = isEquipped ? (hoverEq ? -50384 : 1090468656) : (eqBorder = hoverEq ? -16711681 : 0x4000FFFF);
+                eqBg = isEquipped ? (hoverEq ? 1090468656 : 369048368) : (hoverEq ? -16711681 : 436273151);
+                eqBorder = isEquipped ? (hoverEq ? -50384 : 1090468656) : (hoverEq ? -16711681 : 0x4000FFFF);
                 int eqTextCol = isEquipped ? (hoverEq ? -47814 : -855685830) : (hoverEq ? -16777216 : -16711681);
                 g.fill(eqBtnX, eqBtnY, eqBtnX + eqBtnW, eqBtnY + eqBtnH, eqBg & 0x77FFFFFF);
                 this.renderThinBorder(g, eqBtnX, eqBtnY, eqBtnW, eqBtnH, eqBorder);

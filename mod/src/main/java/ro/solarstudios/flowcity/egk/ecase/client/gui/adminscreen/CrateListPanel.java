@@ -63,7 +63,7 @@ public class CrateListPanel {
             Crate crate = sortedCrates.get(i);
             boolean active = this.parent.activeCrate == crate;
             boolean bl = hover = mx >= startX && mx <= startX + activeListW && my >= drawY && my <= drawY + itemH;
-            int n = active ? -22016 : (hover ? -13487041 : (bg = crate.isEnabled() ? -15198178 : -15921903));
+            bg = active ? -22016 : (hover ? -13487041 : (crate.isEnabled() ? -15198178 : -15921903));
             int textCol = active ? -16777216 : (crate.isEnabled() ? -1 : -9539718);
             graphics.fill(startX, drawY, startX + activeListW, drawY + itemH, bg);
             this.parent.renderOutline(graphics, startX, drawY, activeListW, itemH, active ? -1 : (crate.isEnabled() ? -13882059 : -15000798));
