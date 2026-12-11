@@ -4,6 +4,18 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import ro.solarstudios.flowcity.egk.net.EgkNet;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_RequestECoinSnapshot;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.S2C_ECoinSnapshot;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_PurchaseECoinProduct;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.S2C_ECoinPurchaseResult;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_ClaimECoinPurchase;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.S2C_ECoinMessage;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_ECoinAdminAction;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_SaveECoinProduct;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.S2C_ECoinDashboard;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_SaveECoinTopUp;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.C2S_RequestAdminPurchases;
+import ro.solarstudios.flowcity.egk.utility.ecoinshop.network.S2C_SendAdminPurchases;
 import ro.solarstudios.flowcity.egk.net.PacketShowNotification;
 import ro.solarstudios.flowcity.egk.utility.usigaraj.GarageDoorItems;
 import ro.solarstudios.flowcity.egk.utility.usigaraj.event.GarageDoorEvents;
@@ -23,7 +35,7 @@ import ro.solarstudios.flowcity.egk.utility.usigaraj.network.packet.ServerboundT
 import ro.solarstudios.flowcity.egk.utility.usigaraj.network.packet.ServerboundVerifyPinPacket;
 
 /**
- * Sistemele portate din EGK core in FlowCityCore. Etapa 1: usile de garaj (usigaraj). Pornit din {@code FlowCity}.
+ * Sistemele portate din EGK core in FlowCityCore: usile de garaj (usigaraj), E-Coin shop. Pornit din {@code FlowCity}.
  */
 public final class EgkInit {
     private EgkInit() {}
@@ -32,6 +44,24 @@ public final class EgkInit {
         GarageDoorItems.register(modBus);
         MinecraftForge.EVENT_BUS.register(GarageDoorEvents.class);
         modBus.addListener(EgkInit::setup);
+        MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);
+        MinecraftForge.EVENT_BUS.addListener(EgkInit::serverStarted);
+        MinecraftForge.EVENT_BUS.addListener(EgkInit::serverStopped);
+    }
+
+    private static void commands(net.minecraftforge.event.RegisterCommandsEvent e) {
+        ro.solarstudios.flowcity.egk.utility.ecoinshop.command.ECoinCommand.register(e.getDispatcher());
+        ro.solarstudios.flowcity.egk.utility.ecoinshop.command.ECoinShopCommand.register(e.getDispatcher());
+    }
+
+    private static void serverStarted(net.minecraftforge.event.server.ServerStartedEvent e) {
+        ro.solarstudios.flowcity.egk.utility.ecoinshop.ECoinShopRepository.initialize().whenComplete((v, err) -> {
+            if (err != null) ro.solarstudios.flowcity.egk.utility.EUtility.LOGGER.error("E-Coin: initializarea bazei de date a esuat", err);
+        });
+    }
+
+    private static void serverStopped(net.minecraftforge.event.server.ServerStoppedEvent e) {
+        ro.solarstudios.flowcity.egk.core.db.DatabaseManager.shutdown();
     }
 
     private static void setup(FMLCommonSetupEvent e) {
@@ -40,6 +70,19 @@ public final class EgkInit {
 
     private static void packets() {
         EgkNet.toClient(PacketShowNotification.class, PacketShowNotification::new, PacketShowNotification::toBytes, PacketShowNotification::handle);
+        // E-Coin shop
+        EgkNet.toServer(C2S_RequestECoinSnapshot.class, C2S_RequestECoinSnapshot::new, C2S_RequestECoinSnapshot::encode, C2S_RequestECoinSnapshot::handle);
+        EgkNet.toClient(S2C_ECoinSnapshot.class, S2C_ECoinSnapshot::new, S2C_ECoinSnapshot::encode, S2C_ECoinSnapshot::handle);
+        EgkNet.toServer(C2S_PurchaseECoinProduct.class, C2S_PurchaseECoinProduct::new, C2S_PurchaseECoinProduct::encode, C2S_PurchaseECoinProduct::handle);
+        EgkNet.toClient(S2C_ECoinPurchaseResult.class, S2C_ECoinPurchaseResult::new, S2C_ECoinPurchaseResult::encode, S2C_ECoinPurchaseResult::handle);
+        EgkNet.toServer(C2S_ClaimECoinPurchase.class, C2S_ClaimECoinPurchase::new, C2S_ClaimECoinPurchase::encode, C2S_ClaimECoinPurchase::handle);
+        EgkNet.toClient(S2C_ECoinMessage.class, S2C_ECoinMessage::new, S2C_ECoinMessage::encode, S2C_ECoinMessage::handle);
+        EgkNet.toServer(C2S_ECoinAdminAction.class, C2S_ECoinAdminAction::new, C2S_ECoinAdminAction::encode, C2S_ECoinAdminAction::handle);
+        EgkNet.toServer(C2S_SaveECoinProduct.class, C2S_SaveECoinProduct::new, C2S_SaveECoinProduct::encode, C2S_SaveECoinProduct::handle);
+        EgkNet.toClient(S2C_ECoinDashboard.class, S2C_ECoinDashboard::new, S2C_ECoinDashboard::encode, S2C_ECoinDashboard::handle);
+        EgkNet.toServer(C2S_SaveECoinTopUp.class, C2S_SaveECoinTopUp::new, C2S_SaveECoinTopUp::encode, C2S_SaveECoinTopUp::handle);
+        EgkNet.toServer(C2S_RequestAdminPurchases.class, C2S_RequestAdminPurchases::new, C2S_RequestAdminPurchases::encode, C2S_RequestAdminPurchases::handle);
+        EgkNet.toClient(S2C_SendAdminPurchases.class, S2C_SendAdminPurchases::new, S2C_SendAdminPurchases::encode, S2C_SendAdminPurchases::handle);
         // usi de garaj
         EgkNet.toClient(ClientboundOpenControlGuiPacket.class, ClientboundOpenControlGuiPacket::new, ClientboundOpenControlGuiPacket::encode, ClientboundOpenControlGuiPacket::handle);
         EgkNet.toClient(ClientboundOpenPinGuiPacket.class, ClientboundOpenPinGuiPacket::new, ClientboundOpenPinGuiPacket::encode, ClientboundOpenPinGuiPacket::handle);
