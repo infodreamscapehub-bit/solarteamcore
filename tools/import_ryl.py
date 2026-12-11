@@ -198,6 +198,14 @@ def has_tint(model):
 
 def props_for(cid, model, kind):
     fz, rz, cy, r = WHEELS[cid]
+    # garda la sol minima (~0.16 blocuri): daca caroseria ar sta prea jos, rotile cresc in jos (varful rotii ramane
+    # in arcada), iar masina se ridica odata cu ele (modul pune partea de jos a rotilor pe sol)
+    ys = sorted(e['from'][1] for e in model['elements'] if not e.get('rotation', {}).get('angle', 0))
+    low = ys[int(len(ys) * 0.03)]
+    lack = 0.16 * 16 / SCALE - (low - (cy - r))
+    if lack > 0:
+        r += lack / 2
+        cy -= lack / 2
     power, tank, engine, sound, nseats = KIND[kind]
     hw = half_width(model)
     s = round(r / 4.0, 3)          # diametrul rotii de baza = 8 px
