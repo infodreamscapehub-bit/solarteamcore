@@ -42,19 +42,19 @@ extends Screen {
         this.nameField.setValue(existingText);
         this.nameField.setBordered(false);
         this.nameField.setTextColor(-16711779);
-        this.addWidget((GuiEventListener)this.nameField);
+        this.addWidget(this.nameField);
         this.btnAdd = new ModernButton(cardX + 76, cardY + 34, 33, 12, (Component)Component.literal((String)"Ofera"), button -> {
             String name = this.nameField.getValue().trim();
             if (!name.isEmpty()) {
                 EgkNet.sendToServer(new ServerboundShareKeyPacket(this.doorId, name, true, this.fromRemote));
             }
         }).withAccentColor(-16711779).withTextScale(0.65f);
-        this.addRenderableWidget((GuiEventListener)this.btnAdd);
+        this.addRenderableWidget(this.btnAdd);
         this.btnBack = new ModernButton(cardX + 32, cardY + 128, 50, 9, (Component)Component.literal((String)"< Inapoi"), button -> {
             EgkNet.sendToServer(new ServerboundRequestControlGuiPacket(this.doorId, this.fromRemote));
             this.onClose();
         }).withAccentColor(-16715521);
-        this.addRenderableWidget((GuiEventListener)this.btnBack);
+        this.addRenderableWidget(this.btnBack);
     }
 
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -76,33 +76,33 @@ extends Screen {
             this.btnBack.setY(currentCardY + 128);
         }
         g.fill(0, 0, this.width, this.height, 0x20000000);
-        RenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
+        ShopRenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
         g.fill(cardX + 25, currentCardY + 2, cardX + cardW - 25, currentCardY + 4, -15459285);
         g.fill(cardX + 2, currentCardY + 13, cardX + cardW - 2, currentCardY + 14, -16715521);
         g.fill(cardX + 6, currentCardY + 5, cardX + 9, currentCardY + 8, -16711779);
-        RenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
-        RenderUtils.drawScaledString(g, this.font, "PARTAJARE", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
-        RenderUtils.drawScaledString(g, this.font, "Ofera cheie", cardX + 6, currentCardY + 28, -7820613, 0.6f, false);
-        RenderUtils.drawScaledString(g, this.font, "Autorizati (" + this.sharedPlayers.size() + "):", cardX + 6, currentCardY + 54, -7820613, 0.6f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "PARTAJARE", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "Ofera cheie", cardX + 6, currentCardY + 28, -7820613, 0.6f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "Autorizati (" + this.sharedPlayers.size() + "):", cardX + 6, currentCardY + 54, -7820613, 0.6f, false);
         int listY = currentCardY + 62;
         if (this.sharedPlayers.isEmpty()) {
-            RenderUtils.drawScaledString(g, this.font, "Nimeni inca.", cardX + 6, listY + 6, -11180425, 0.6f, false);
+            ShopRenderUtils.drawScaledString(g, this.font, "Nimeni inca.", cardX + 6, listY + 6, -11180425, 0.6f, false);
         } else {
             int maxDisplay = Math.min(this.sharedPlayers.size(), 4);
             for (int i = 0; i < maxDisplay; ++i) {
                 String name = this.sharedPlayers.get(i);
                 int itemY = listY + i * 14;
-                RenderUtils.drawScaledString(g, this.font, "> " + name, cardX + 6, itemY + 4, -1, 0.6f, false);
+                ShopRenderUtils.drawScaledString(g, this.font, "> " + name, cardX + 6, itemY + 4, -1, 0.6f, false);
                 int removeBtnX = cardX + 95;
                 int removeBtnY = itemY + 2;
                 boolean isHovered = mouseX >= removeBtnX && mouseX <= removeBtnX + 10 && mouseY >= removeBtnY && mouseY <= removeBtnY + 10;
                 int btnColor = isHovered ? -1426118049 : 1442785887;
                 int txtColor = isHovered ? -1 : -54689;
                 g.fill(removeBtnX, removeBtnY, removeBtnX + 10, removeBtnY + 10, btnColor);
-                RenderUtils.drawScaledString(g, this.font, "X", removeBtnX + 3, removeBtnY + 3, txtColor, 0.5f, false);
+                ShopRenderUtils.drawScaledString(g, this.font, "X", removeBtnX + 3, removeBtnY + 3, txtColor, 0.5f, false);
             }
             if (this.sharedPlayers.size() > 4) {
-                RenderUtils.drawScaledString(g, this.font, "+ inca " + (this.sharedPlayers.size() - 4), cardX + 6, listY + 56 + 2, -11180425, 0.55f, false);
+                ShopRenderUtils.drawScaledString(g, this.font, "+ inca " + (this.sharedPlayers.size() - 4), cardX + 6, listY + 56 + 2, -11180425, 0.55f, false);
             }
         }
         int lineY = currentCardY + 124;
@@ -115,7 +115,7 @@ extends Screen {
         g.fill(spkCenterX + 4, spkY, spkCenterX + 6, spkY + 1, -14735043);
         super.render(g, mouseX, mouseY, partialTick);
         if (this.nameField != null) {
-            RenderUtils.drawGlassPanel(g, cardX + 6, currentCardY + 34, 68, 12, -2012276950, 0x5500F0FF);
+            ShopRenderUtils.drawGlassPanel(g, cardX + 6, currentCardY + 34, 68, 12, -2012276950, 0x5500F0FF);
             this.nameField.render(g, mouseX, mouseY, partialTick);
         }
     }

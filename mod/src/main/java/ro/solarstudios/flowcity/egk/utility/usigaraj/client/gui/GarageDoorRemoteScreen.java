@@ -53,9 +53,9 @@ extends Screen {
                 EgkNet.sendToServer(new ServerboundRequestRemoteMenuPacket());
             }
         }).withAccentColor(-16715521);
-        this.addRenderableWidget((GuiEventListener)this.btnTabGates);
+        this.addRenderableWidget(this.btnTabGates);
         this.btnTabHide = new ModernButton(cardX + 60, cardY + 128, 40, 9, (Component)Component.literal((String)"Off"), btn -> this.onClose()).withAccentColor(-54689);
-        this.addRenderableWidget((GuiEventListener)this.btnTabHide);
+        this.addRenderableWidget(this.btnTabHide);
         int startY = cardY + 23;
         for (int i = 0; i < this.doors.size(); ++i) {
             ClientboundOpenRemoteScreenPacket.DoorInfo door = this.doors.get(i);
@@ -67,8 +67,8 @@ extends Screen {
             ModernButton btnSetari = new ModernButton(cardX + 64, startY + 20, 38, 8, (Component)Component.literal((String)"Optiuni"), btn -> EgkNet.sendToServer(new ServerboundRequestControlGuiPacket(door.id, true)), -1441982684, -16715521);
             this.btnToggleList.add(btnToggle);
             this.btnSetariList.add(btnSetari);
-            this.addRenderableWidget((GuiEventListener)btnToggle);
-            this.addRenderableWidget((GuiEventListener)btnSetari);
+            this.addRenderableWidget(btnToggle);
+            this.addRenderableWidget(btnSetari);
         }
         this.updateTabVisibility();
     }
@@ -165,12 +165,12 @@ extends Screen {
             this.btnSetariList.get(i).setY(rowY + 20);
         }
         g.fill(0, 0, this.width, this.height, 0x20000000);
-        RenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
+        ShopRenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
         g.fill(cardX + 25, currentCardY + 2, cardX + cardW - 25, currentCardY + 4, -15459285);
         g.fill(cardX + 2, currentCardY + 13, cardX + cardW - 2, currentCardY + 14, -16715521);
         g.fill(cardX + 6, currentCardY + 5, cardX + 9, currentCardY + 8, -16711779);
-        RenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
-        RenderUtils.drawScaledString(g, this.font, "PORTI (" + this.doors.size() + ")", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "PORTI (" + this.doors.size() + ")", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
         g.enableScissor(cardX + 4, currentCardY + 22, cardX + cardW - 4, currentCardY + 122);
         for (i = 0; i < this.doors.size(); ++i) {
             floatIndex = (float)i - this.smoothScrollOffset;
@@ -178,11 +178,11 @@ extends Screen {
             if (rowY < startY - 33 || rowY > startY + 105) continue;
             ClientboundOpenRemoteScreenPacket.DoorInfo door = this.doors.get(i);
             boolean isOpen = Boolean.TRUE.equals(this.localStates.get(door.id));
-            RenderUtils.drawGlassPanel(g, cardX + 6, rowY, cardW - 12, 31, -871954162, isOpen ? 1610678173 : 1075718459);
-            String displayTitle = RenderUtils.trimToWidth(this.font, door.id, 60);
-            RenderUtils.drawScaledString(g, this.font, displayTitle, cardX + 10, rowY + 3, -1, 0.7f, false);
+            ShopRenderUtils.drawGlassPanel(g, cardX + 6, rowY, cardW - 12, 31, -871954162, isOpen ? 1610678173 : 1075718459);
+            String displayTitle = ShopRenderUtils.trimToWidth(this.font, door.id, 60);
+            ShopRenderUtils.drawScaledString(g, this.font, displayTitle, cardX + 10, rowY + 3, -1, 0.7f, false);
             String distText = "Dist: ~" + door.distance + "m";
-            RenderUtils.drawScaledString(g, this.font, distText, cardX + 10, rowY + 12, -10193781, 0.6f, false);
+            ShopRenderUtils.drawScaledString(g, this.font, distText, cardX + 10, rowY + 12, -10193781, 0.6f, false);
         }
         g.disableScissor();
         if (this.doors.size() > 3) {

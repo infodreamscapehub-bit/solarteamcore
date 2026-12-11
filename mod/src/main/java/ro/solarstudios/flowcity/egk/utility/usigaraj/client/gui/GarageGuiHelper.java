@@ -13,7 +13,7 @@ public class GarageGuiHelper {
 
     public static void drawModernBackground(Screen screen, GuiGraphics g, int mouseX, int mouseY, int cardX, int cardY, int cardW, int cardH, String title, String subtitle) {
         g.fill(0, 0, screen.width, screen.height, 0x45000000);
-        RenderUtils.drawGlassPanel(g, cardX, cardY, cardW, cardH, -301133285, -16711800);
+        ShopRenderUtils.drawGlassPanel(g, cardX, cardY, cardW, cardH, -301133285, -16711800);
         g.fill(cardX + 2, cardY + 2, cardX + cardW - 2, cardY + 24, -15459285);
         g.fill(cardX + 2, cardY + 23, cardX + cardW - 2, cardY + 24, -16711800);
         Font font = screen.getMinecraft().font;

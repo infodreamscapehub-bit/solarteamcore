@@ -37,12 +37,12 @@ extends Screen {
         this.pinField.setValue(existingText);
         this.pinField.setBordered(false);
         this.pinField.setTextColor(-16711779);
-        this.addWidget((GuiEventListener)this.pinField);
+        this.addWidget(this.pinField);
         this.setInitialFocus((GuiEventListener)this.pinField);
         this.btnSubmit = new ModernButton(cardX + 15, cardY + 70, 85, 12, (Component)Component.literal((String)"Verifica PIN"), button -> this.submitPin()).withAccentColor(-16711779).withTextScale(0.65f);
-        this.addRenderableWidget((GuiEventListener)this.btnSubmit);
+        this.addRenderableWidget(this.btnSubmit);
         this.btnBack = new ModernButton(cardX + 32, cardY + 128, 50, 9, (Component)Component.literal((String)"< Inapoi"), button -> this.onClose()).withAccentColor(-16715521);
-        this.addRenderableWidget((GuiEventListener)this.btnBack);
+        this.addRenderableWidget(this.btnBack);
     }
 
     private void submitPin() {
@@ -77,15 +77,15 @@ extends Screen {
             this.btnBack.setY(currentCardY + 128);
         }
         g.fill(0, 0, this.width, this.height, 0x20000000);
-        RenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
+        ShopRenderUtils.drawGlassPanel(g, cardX, currentCardY, cardW, cardH, -301331180, -14735043);
         g.fill(cardX + 25, currentCardY + 2, cardX + cardW - 25, currentCardY + 4, -15459285);
         g.fill(cardX + 2, currentCardY + 13, cardX + cardW - 2, currentCardY + 14, -16715521);
         g.fill(cardX + 6, currentCardY + 5, cardX + 9, currentCardY + 8, -16711779);
-        RenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
-        RenderUtils.drawScaledString(g, this.font, "ACCES SECURIZAT", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
-        RenderUtils.drawScaledString(g, this.font, "Introdu codul PIN:", cardX + 15, currentCardY + 38, -7820613, 0.6f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "eRemote", cardX + 12, currentCardY + 3, -16715521, 0.75f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "ACCES SECURIZAT", cardX + 6, currentCardY + 16, -7035976, 0.65f, false);
+        ShopRenderUtils.drawScaledString(g, this.font, "Introdu codul PIN:", cardX + 15, currentCardY + 38, -7820613, 0.6f, false);
         if (this.errorMessage != null) {
-            RenderUtils.drawCenteredScaledString(g, this.font, this.errorMessage, cardX + cardW / 2, currentCardY + 95, -54689, 0.65f);
+            ShopRenderUtils.drawCenteredScaledString(g, this.font, this.errorMessage, cardX + cardW / 2, currentCardY + 95, -54689, 0.65f);
         }
         int lineY = currentCardY + 124;
         g.fill(cardX + 12, lineY, cardX + cardW - 12, lineY + 1, 0x4000F0FF);
@@ -103,7 +103,7 @@ extends Screen {
             int glassH = 12;
             boolean isFocused = this.pinField.isFocused();
             int borderColor = isFocused ? -16711779 : 0x5500F0FF;
-            RenderUtils.drawGlassPanel(g, glassX, glassY, glassW, glassH, -2012276950, borderColor);
+            ShopRenderUtils.drawGlassPanel(g, glassX, glassY, glassW, glassH, -2012276950, borderColor);
             String text = this.pinField.getValue();
             boolean showHint = text.isEmpty() && !isFocused;
             String displayText = showHint ? "PIN" : text;
@@ -114,7 +114,7 @@ extends Screen {
             int textX = centerX - visualTextW / 2;
             int textY = glassY + 4;
             int textColor = showHint ? -11180425 : -16711779;
-            RenderUtils.drawScaledString(g, this.font, displayText, textX, textY, textColor, scale, false);
+            ShopRenderUtils.drawScaledString(g, this.font, displayText, textX, textY, textColor, scale, false);
             if (isFocused && System.currentTimeMillis() % 1000L < 500L) {
                 int cursorX = showHint ? centerX : textX + visualTextW + 1;
                 g.fill(cursorX, textY, cursorX + (int)(4.0f * scale), textY + (int)(8.0f * scale), -16711779);
