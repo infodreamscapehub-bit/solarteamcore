@@ -280,7 +280,7 @@ public final class MedicalTransport {
 
     static boolean isLiftingToStretcher(ServerPlayer medic, ServerPlayer patient) {
         ServerLevel level;
-        Object object = medic != null ? medic.serverLevel() : (level = patient != null ? patient.serverLevel() : null);
+        level = medic != null ? medic.serverLevel() : (patient != null ? patient.serverLevel() : null);
         if (level == null) {
             return false;
         }
