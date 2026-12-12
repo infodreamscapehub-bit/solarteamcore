@@ -54,7 +54,7 @@ public class C2S_ZoneActionPacket {
                 ModNetwork.sendToPlayer(new S2C_ShowNotificationPacket("Zona '" + n + "' a fost stearsa.", false), p);
             }
             // lista se trimite dupa ce baza de date a terminat (create/delete sunt asincrone)
-            MechanicManager.afterZonesChanged((() -> ModNetwork.sendToPlayer(new S2C_ZonesPacket(MechanicManager.getZones()), p));
+            MechanicManager.afterZonesChanged(() -> ModNetwork.sendToPlayer(new S2C_ZonesPacket(MechanicManager.getZones()), p));
         });
         ctx.setPacketHandled(true);
         return true;
