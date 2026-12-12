@@ -173,7 +173,7 @@ public final class TuningScreen extends FlowScreen {
     // ------------------------------------------------------------------ preturi
 
     private static String family(String e) {
-        return e.replaceFirst("^vehicle:(wood_|stone_|iron_|gold_|diamond_)", "vehicle:");
+        return e.replaceFirst("^fvehicle:(wood_|stone_|iron_|gold_|diamond_)", "fvehicle:");
     }
 
     private static int tierOf(String e) {
@@ -186,7 +186,7 @@ public final class TuningScreen extends FlowScreen {
     }
 
     private String engineId(int tier) {
-        return "vehicle:" + TIERS[tier] + "_" + family(fromEngine).substring(8);
+        return "fvehicle:" + TIERS[tier] + "_" + family(fromEngine).substring(8);
     }
 
     private static double tierPrice(int tier) {
@@ -439,7 +439,7 @@ public final class TuningScreen extends FlowScreen {
         for (JsonElement e : wheelList()) {
             if (e.isJsonObject() && id.equals(JsonClientModule.str(e.getAsJsonObject(), "id", ""))) return JsonClientModule.str(e.getAsJsonObject(), "name", id);
         }
-        return "-".equals(id) ? "fără roți" : id.replace("vehicle:", "");
+        return "-".equals(id) ? "fără roți" : id.replace("fvehicle:", "");
     }
 
     private float line(GuiGraphics ms, String name, boolean ch, double cost, float y) {
@@ -619,7 +619,7 @@ public final class TuningScreen extends FlowScreen {
         String key = carType + "|" + color + "|" + engine + "|" + wheels;
         if (!key.equals(previewKey) || preview == null) {
             previewKey = key;
-            preview = EntityType.byString(carType).map(t -> t.create(mc.level)).orElse(null);
+            preview = EntityType.byString(ro.solarstudios.flowcity.cars.VehicleIds.migrate(carType)).map(t -> t.create(mc.level)).orElse(null);
             if (preview != null) {
                 try {
                     CompoundTag t = preview.saveWithoutId(new CompoundTag());

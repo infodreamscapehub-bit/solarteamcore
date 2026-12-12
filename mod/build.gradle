@@ -10,20 +10,6 @@ base { archivesName = 'FlowCityCore-1.20.1' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// ---- Vehiculele (fostul addon FlowCityVehicles): set de surse separat, compilat contra stub-urilor de semnaturi ale portului
-// MrCrayfish Vehicle "26w46a-1.20.1-theKeyUpdate" (src/vehicles/java/com/mrcrayfish, excluse din jar), NU contra jar-ului
-// de pe CurseForge folosit de restul modului (alta versiune a portului, cu alt API). Clasele intra in acelasi jar FlowCityCore.
-sourceSets {
-    vehicles {
-        java { srcDirs = ['src/vehicles/java'] }
-        resources { srcDirs = [] }
-    }
-    main {
-        compileClasspath += vehicles.output
-        runtimeClasspath += vehicles.output
-    }
-}
-
 minecraft {
     mappings channel: 'official', version: '1.20.1'
     // fVehicle (din eVehicle/MrCrayfish) are nevoie de cateva campuri/metode vanilla publice
@@ -76,7 +62,6 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
     // vehiculele MrCrayfish (port neoficial 1.20.1) - optionale la rulare: codul care le foloseste porneste doar daca modul "vehicle" e instalat
-    compileOnly fg.deobf('curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233')
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
     runtimeOnly fg.deobf('curse.maven:framework-549225:6531428')
     compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
@@ -84,57 +69,7 @@ dependencies {
     runtimeOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
 }
 
-// ---- Jar-in-Jar: varianta "-JIJ" a modului, cu Vehicle + Framework incluse in META-INF/jarjar (se instaleaza un singur fisier).
-// Jar-ul normal ramane neschimbat. Versiunile sunt cele din dependintele de mai sus.
-configurations {
-    jij {
-        transitive = false
-        canBeConsumed = false
-    }
-}
-dependencies {
-    jij 'curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233'
-    jij 'curse.maven:framework-549225:6531428'
-}
-
-def jijMetaDir = layout.buildDirectory.dir('jij-meta')
-tasks.register('jijMeta') {
-    outputs.dir(jijMetaDir)
-    doLast {
-        def jars = []
-        configurations.jij.resolvedConfiguration.resolvedArtifacts.each { a ->
-            def id = a.moduleVersion.id
-            jars << [identifier : [group: id.group, artifact: id.name],
-                     version    : [range: "[${id.version},)".toString(), artifactVersion: id.version],
-                     path       : "META-INF/jarjar/${a.file.name}".toString(),
-                     isObfuscated: false]
-        }
-        def dir = jijMetaDir.get().dir('META-INF/jarjar').asFile
-        dir.mkdirs()
-        new File(dir, 'metadata.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: jars]))
-    }
-}
-
-tasks.register('jarJij', Jar) {
-    group = 'build'
-    description = 'FlowCityCore + Vehicle/Framework incluse (Jar-in-Jar)'
-    dependsOn 'reobfJar', 'jijMeta'
-    archiveBaseName = 'FlowCityCore-1.20.1'
-    archiveClassifier = 'JIJ'
-    from({ zipTree(tasks.named('jar', Jar).get().archiveFile) })
-    from(configurations.jij) { into 'META-INF/jarjar' }
-    from(jijMetaDir)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-tasks.named('build').configure { dependsOn 'jarJij' }
-
-configurations {
-    vehiclesImplementation.extendsFrom(minecraft)
-}
-
 tasks.named('jar', Jar).configure {
-    from sourceSets.vehicles.output
-    exclude 'com/mrcrayfish/**'
     manifest {
         attributes([
             "Specification-Title"     : "flowcitycore",

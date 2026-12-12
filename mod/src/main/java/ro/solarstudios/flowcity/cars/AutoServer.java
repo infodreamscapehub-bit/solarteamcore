@@ -227,7 +227,7 @@ public final class AutoServer {
         String type = s(in, "type");
         String vuuid = s(in, "vuuid");
         if (byVuuid(server, vuuid) != null) return fail("Vehiculul exista deja (duplicat).");
-        EntityType<?> t = EntityType.byString(type).orElse(null);
+        EntityType<?> t = EntityType.byString(VehicleIds.migrate(type)).orElse(null);
         if (t == null) return fail("Vehicul necunoscut: " + type);
         ServerLevel level = server.overworld();
         Entity e = t.create(level);
@@ -293,7 +293,7 @@ public final class AutoServer {
         }
         if (p == null) return fail("Jucatorul nu e online.");
         if (TESTS.containsKey(p.getUUID())) return fail("Ai deja un test drive.");
-        EntityType<?> t = EntityType.byString(s(in, "type")).orElse(null);
+        EntityType<?> t = EntityType.byString(VehicleIds.migrate(s(in, "type"))).orElse(null);
         if (t == null) return fail("Vehicul necunoscut.");
         ServerLevel level = p.serverLevel();
         Entity e = t.create(level);

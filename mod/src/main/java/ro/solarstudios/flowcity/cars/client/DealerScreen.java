@@ -76,7 +76,7 @@ public final class DealerScreen extends FScreen {
     }
 
     private static boolean exists(String id) {
-        return EntityType.byString(id).isPresent();
+        return EntityType.byString(ro.solarstudios.flowcity.cars.VehicleIds.migrate(id)).isPresent();
     }
 
     private static float easeOut(float t) {
@@ -332,7 +332,7 @@ public final class DealerScreen extends FScreen {
             previewType = id;
             previewColor = color;
             previewOpts = opts;
-            preview = EntityType.byString(id).map(t -> t.create(mc.level)).orElse(null);
+            preview = EntityType.byString(ro.solarstudios.flowcity.cars.VehicleIds.migrate(id)).map(t -> t.create(mc.level)).orElse(null);
             if (preview != null) {
                 try {
                     CompoundTag t = preview.saveWithoutId(new CompoundTag());

@@ -211,7 +211,7 @@ public final class CarsServer {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^vehicle:(?:[a-z]+_)?(small|large|electric)_engine$").matcher(id);
         if (m.matches()) {
             for (String t : new String[] {"iron_", "gold_", "diamond_", "stone_", "wood_", "netherite_", ""}) {
-                String cand = "vehicle:" + t + m.group(1) + "_engine";
+                String cand = "fvehicle:" + t + m.group(1) + "_engine";
                 if (itemExists(cand)) {
                     LOG.warn("Motorul {} nu exista in modul de vehicule; folosesc {}", id, cand);
                     return cand;
@@ -224,11 +224,11 @@ public final class CarsServer {
 
     private static final java.util.regex.Pattern TIER = java.util.regex.Pattern.compile("^vehicle:(wood_|stone_|iron_|gold_|diamond_)?(small|large|electric)_engine$");
     private static final java.util.Set<String> WHEELS = new java.util.HashSet<>(java.util.Arrays.asList(
-        "vehicle:plastic_wheel", "vehicle:standard_wheel", "vehicle:sports_wheel", "vehicle:racing_wheel",
-        "vehicle:off_road_wheel", "vehicle:all_terrain_wheel", "vehicle:snow_wheel"));
+        "fvehicle:plastic_wheel", "fvehicle:standard_wheel", "fvehicle:sports_wheel", "fvehicle:racing_wheel",
+        "fvehicle:off_road_wheel", "fvehicle:all_terrain_wheel", "fvehicle:snow_wheel"));
 
     private static String family(String engineId) {
-        return engineId.replaceFirst("^vehicle:(wood_|stone_|iron_|gold_|diamond_)", "vehicle:");
+        return engineId.replaceFirst("^fvehicle:(wood_|stone_|iron_|gold_|diamond_)", "fvehicle:");
     }
 
     /**
@@ -342,6 +342,8 @@ public final class CarsServer {
     /** Pune vehiculul pe primul loc de parcare liber (sau langa marker, daca nu sunt locuri setate). */
     /** Masinile create inainte de fix pot sa nu aiba motor/roti in date: le completam (motor fier, roti standard) ca sa porneasca. */
     private static void heal(ServerLevel level, GarageData.Car c) {
+        // masinile salvate pe vremea MrCrayfish: id-urile de motor/roti trec pe fVehicle
+        VehicleIds.migrateNbt(c.nbt);
         try {
             String fam = VehicleParts.family(level, c.type);
             if (fam == null) return;
@@ -349,11 +351,11 @@ public final class CarsServer {
             String whl = null;
             if (!VehicleParts.hasEngine(c.nbt)) {
                 String old = VehicleParts.engine(level, c.type, c.nbt);
-                eng = resolveEngine(old.equals("-") ? "vehicle:iron_" + fam + "_engine" : old);
+                eng = resolveEngine(old.equals("-") ? "fvehicle:iron_" + fam + "_engine" : old);
             }
             if (!VehicleParts.hasWheels(c.nbt)) {
                 String old = VehicleParts.wheels(c.nbt);
-                whl = old.equals("-") ? "vehicle:standard_wheel" : old;
+                whl = old.equals("-") ? "fvehicle:standard_wheel" : old;
             }
             if (!c.nbt.contains("color") && c.nbt.getIntArray("Color").length == 3) VehicleParts.color(c.nbt, color(c.nbt));
             if (!c.nbt.contains("currentFuel") && c.nbt.contains("CurrentFuel")) c.nbt.putFloat("currentFuel", c.nbt.getFloat("CurrentFuel"));
@@ -379,7 +381,7 @@ public final class CarsServer {
     private static Entity spawn(ServerLevel level, GarageData.Garage g, GarageData.Car c) {
         lastSpawnError = null;
         try {
-            EntityType<?> type = EntityType.byString(c.type).orElse(null);
+            EntityType<?> type = EntityType.byString(VehicleIds.migrate(c.type)).orElse(null);
             if (type == null) {
                 lastSpawnError = "tip de vehicul necunoscut: " + c.type + " (modul de vehicule lipseste?)";
                 LOG.warn("Spawn masina {}: {}", c.id, lastSpawnError);
@@ -633,7 +635,7 @@ public final class CarsServer {
         if (!poweredChecked) {
             poweredChecked = true;
             try {
-                poweredClass = Class.forName("com.mrcrayfish.vehicle.entity.PoweredVehicleEntity");
+                poweredClass = Class.forName("ro.solarstudios.flowcity.fvehicle.entity.vehentity.PoweredVehicleEntity");
             } catch (ClassNotFoundException | LinkageError e) {
                 poweredClass = null;
             }
@@ -1774,7 +1776,7 @@ public final class CarsServer {
 
     /** Creeaza o masina noua (personala sau de factiune): culoare, motor, roti, rezervor pe jumatate. */
     static GarageData.Car give(MinecraftServer server, UUID owner, String faction, String type, int rgb, String engine, String wheels, String plate, String name) {
-        EntityType<?> t = EntityType.byString(type).orElse(null);
+        EntityType<?> t = EntityType.byString(VehicleIds.migrate(type)).orElse(null);
         if (t == null) return null;
         engine = resolveEngine(engine);
         Entity e = t.create(server.overworld());

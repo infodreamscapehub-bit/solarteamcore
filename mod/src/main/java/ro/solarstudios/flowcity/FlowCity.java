@@ -23,10 +23,6 @@ public class FlowCity {
         ro.solarstudios.flowcity.egk.EgkInit.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         // fVehicle: modul de vehicule al FlowCity (din eVehicle / MrCrayfish Vehicle, GPL v3)
         ro.solarstudios.flowcity.fvehicle.eVehicle.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
-        // vehiculele (fostul addon FlowCityVehicles): doar cu modul "vehicle" instalat
-        if (net.minecraftforge.fml.ModList.get().isLoaded("vehicle")) {
-            ro.solarstudios.flowcity.vehicles.VehiclesInit.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
-        }
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ro.solarstudios.flowcity.gear.TacConfig.SPEC, "flowcity-vests.toml");
         ro.solarstudios.flowcity.cars.CarsNet.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ro.solarstudios.flowcity.cars.CarsServer.Events());
