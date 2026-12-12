@@ -19,9 +19,23 @@ import ro.solarstudios.flowcity.egk.jobs.core.logic.JobConfigManager;
 import ro.solarstudios.flowcity.egk.jobs.core.model.Job;
 import ro.solarstudios.flowcity.egk.jobs.core.network.ModNetwork;
 import ro.solarstudios.flowcity.egk.jobs.core.network.packet.PacketShowNotification;
+import ro.solarstudios.flowcity.egk.jobs.courier.logic.CourierRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.courier.logic.CourierVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.electrician.logic.ElectricianDeliveryListener;
+import ro.solarstudios.flowcity.egk.jobs.electrician.logic.ElectricianRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.electrician.logic.ElectricianVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerStatSyncManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerTeamManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.gunoier.logic.GunoierRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.gunoier.logic.GunoierVehicleManager;
 import ro.solarstudios.flowcity.egk.jobs.hoteon.EonJobHelper;
 import ro.solarstudios.flowcity.egk.jobs.miner.logic.MinerRouteManager;
 import ro.solarstudios.flowcity.egk.jobs.padurar.logic.PadurarRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.pizzachef.logic.PizzaChefRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.pizzachef.logic.PizzaChefVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.tirist.logic.TiristRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.tirist.logic.TiristVehicleManager;
 import ro.solarstudios.flowcity.maps.network.packet.S2C_SetGPSRoutePacket;
 
 public class PacketRequestJobAction {
@@ -124,11 +138,27 @@ public class PacketRequestJobAction {
                             }
                         }
                         if ("courier".equalsIgnoreCase((String)activeJob)) {
+                            CourierRouteManager.endRoute(uuid);
+                            CourierVehicleManager.despawnVanEntity(uuid, targetPlayer2.serverLevel());
+                            CourierRouteManager.syncCourierData(targetPlayer2);
                         } else if ("electrician".equalsIgnoreCase((String)activeJob)) {
+                            ElectricianRouteManager.endRoute(uuid);
+                            ElectricianVehicleManager.despawnVehicleEntity(uuid, targetPlayer2.serverLevel());
+                            ElectricianDeliveryListener.clearJobItems((Player)targetPlayer2);
+                            ElectricianRouteManager.syncElectricianData(targetPlayer2);
                         } else if ("gunoier".equalsIgnoreCase((String)activeJob)) {
+                            GunoierRouteManager.endRoute(uuid);
+                            GunoierVehicleManager.despawnVehicleEntity(uuid, targetPlayer2.serverLevel());
+                            GunoierRouteManager.syncGunoierData(targetPlayer2);
                         } else if ("pizzachef".equalsIgnoreCase((String)activeJob)) {
+                            PizzaChefRouteManager.endRoute(uuid);
+                            PizzaChefVehicleManager.despawnMopedEntity(uuid, targetPlayer2.serverLevel());
+                            PizzaChefRouteManager.syncPizzaChefData(targetPlayer2);
                         } else if ("sudor".equalsIgnoreCase((String)activeJob)) {
                         } else if ("tirist".equalsIgnoreCase((String)activeJob)) {
+                            TiristRouteManager.endRoute(uuid);
+                            TiristVehicleManager.despawnTruckEntity(uuid, targetPlayer2.serverLevel());
+                            TiristRouteManager.syncTiristData(targetPlayer2);
                         } else if ("padurar".equalsIgnoreCase((String)activeJob)) {
                             PadurarRouteManager.endDuty(uuid);
                             PadurarRouteManager.syncPadurarData(targetPlayer2);
@@ -136,6 +166,10 @@ public class PacketRequestJobAction {
                             MinerRouteManager.endDuty(uuid);
                             MinerRouteManager.syncMinerData(targetPlayer2);
                         } else if ("fermier".equalsIgnoreCase((String)activeJob)) {
+                            FarmerStatSyncManager.syncPlayerToDatabase(uuid);
+                            FarmerTeamManager.leaveTeam(uuid, server);
+                            FarmerVehicleManager.despawnAll(uuid, targetPlayer2.serverLevel());
+                            FarmerVehicleManager.syncVehicleStatesToPlayer(targetPlayer2);
                         } else if ("facut_cocaina".equalsIgnoreCase((String)activeJob)) {
                         } else if ("constructor".equalsIgnoreCase((String)activeJob)) {
                         } else if (EonJobHelper.isHoteonJob(activeJob)) {

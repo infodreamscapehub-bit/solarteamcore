@@ -287,7 +287,8 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
         }
     }
 
-    private static final java.util.Set<String> REPLACED_BY_EGK = new java.util.HashSet<String>(java.util.Arrays.asList("miner", "lumberjack", "fisher"));
+    private static final java.util.Set<String> REPLACED_BY_EGK = new java.util.HashSet<String>(java.util.Arrays.asList("miner", "lumberjack", "fisher",
+        "farmer", "garbage", "electrician", "courier", "food_delivery", "trucker"));
 
     /** Recalculeaza daca activitatea proprie a jobului are tot ce-i trebuie (puncte setate). */
     private void recheck(FJobDef j) {

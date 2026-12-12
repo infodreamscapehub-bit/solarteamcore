@@ -29,8 +29,25 @@ import ro.solarstudios.flowcity.egk.jobs.padurar.logic.PadurarZoneManager;
 import ro.solarstudios.flowcity.egk.jobs.pescar.logic.PescarRouteManager;
 import ro.solarstudios.flowcity.egk.jobs.pescar.logic.PescarZoneManager;
 
+import ro.solarstudios.flowcity.egk.jobs.courier.logic.CourierRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.electrician.logic.ElectricianRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.electrician.logic.ElectricianVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerLandManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerSafetyManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerSafetyZoneManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerStatSyncManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerTeamManager;
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.FarmerVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.gunoier.logic.GunoierRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.gunoier.logic.GunoierVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.pizzachef.logic.PizzaChefRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.pizzachef.logic.PizzaChefVehicleManager;
+import ro.solarstudios.flowcity.egk.jobs.tirist.logic.TiristRouteManager;
+import ro.solarstudios.flowcity.egk.jobs.tirist.logic.TiristVehicleManager;
+import net.minecraftforge.event.TickEvent;
+
 /**
- * Joburile EGK (eJobs) in FlowCityCore. Etapa 1: baza comuna (meniul de joburi, nivele, plati) + miner, padurar,
+ * Joburile EGK (eJobs) in FlowCityCore. Etapele 1-2 (+ fermier, curier, tirist, pizza, electrician, gunoier). Etapa 1: baza comuna (meniul de joburi, nivele, plati) + miner, padurar,
  * pescar, hot de antene (hoteon) si groparul (cavou). Pornit din {@code EgkInit}.
  */
 public final class EJobs {
@@ -56,6 +73,7 @@ public final class EJobs {
         ro.solarstudios.flowcity.egk.jobs.cavou.ModEntities.register(modEventBus);
         MinecraftForge.EVENT_BUS.addListener(EJobs::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(EJobs::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(EJobs::onServerTick);
     }
 
     private static void setup(FMLCommonSetupEvent event) {
@@ -72,6 +90,13 @@ public final class EJobs {
         try {
             JobDatabase.init().thenRunAsync(() -> {
                 JobConfigManager.load();
+                FarmerLandManager.init();
+                FarmerSafetyZoneManager.init();
+                CourierRouteManager.init();
+                TiristRouteManager.init();
+                PizzaChefRouteManager.init();
+                ElectricianRouteManager.init();
+                GunoierRouteManager.init();
                 PadurarZoneManager.init();
                 PadurarRouteManager.init();
                 MinerZoneManager.init();
@@ -85,8 +110,47 @@ public final class EJobs {
         }
     }
 
+    private static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.getServer() == null) {
+            return;
+        }
+        long tick = event.getServer().getTickCount();
+        try {
+            if (tick % 20L == 0L) {
+                FarmerSafetyManager.tickSafety(event.getServer());
+            }
+            if (tick % 100L == 0L) {
+                FarmerStatSyncManager.syncAllToDatabase();
+            }
+            if (tick % 1200L == 0L) {
+                FarmerVehicleManager.validateEntities(event.getServer());
+            }
+        } catch (Exception e) {
+            LOGGER.error("[Joburi] Eroare in tick", e);
+        }
+    }
+
     private static void onServerStopping(ServerStoppingEvent event) {
         try {
+            FarmerStatSyncManager.flushAllPendingStats();
+        } catch (Exception e) {
+            LOGGER.error("[Joburi] Nu s-au putut salva statisticile fermierilor", e);
+        }
+        try {
+            FarmerTeamManager.clearAll();
+            FarmerLandManager.clearAll();
+            FarmerSafetyManager.clearAll();
+            FarmerSafetyZoneManager.clearAll();
+            CourierRouteManager.clearActiveRoutes();
+            FarmerVehicleManager.clearActiveVehicles();
+            TiristRouteManager.clearActiveRoutes();
+            TiristVehicleManager.clearActiveVehicles();
+            PizzaChefRouteManager.clearActiveRoutes();
+            PizzaChefVehicleManager.clearActiveVehicles();
+            ElectricianRouteManager.clearActiveRoutes();
+            ElectricianVehicleManager.clearActiveVehicles();
+            GunoierRouteManager.clearActiveRoutes();
+            GunoierVehicleManager.clearActiveVehicles();
             PadurarRouteManager.clearActiveRoutes();
             PadurarZoneManager.clearAll();
             MinerRouteManager.clearActiveRoutes();

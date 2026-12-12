@@ -24,6 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import ro.solarstudios.flowcity.egk.jobs.core.registries.ModItems;
+import ro.solarstudios.flowcity.egk.jobs.courier.logic.CourierDeliveryListener;
 
 public class PostBoxBlock
 extends HorizontalDirectionalBlock {
@@ -53,7 +54,8 @@ extends HorizontalDirectionalBlock {
         if (stack.getItem() == ModItems.COURIER_PACKAGE.get()) {
             if (!level.isClientSide) {
                 ServerPlayer serverPlayer = (ServerPlayer)player;
-                if (false) {
+                boolean delivered = CourierDeliveryListener.tryDeliverPackage(serverPlayer, stack, (double)pos.getX() + 0.5, (double)pos.getY() + 0.5, (double)pos.getZ() + 0.5);
+                if (delivered) {
                     stack.shrink(1);
                     return InteractionResult.SUCCESS;
                 }

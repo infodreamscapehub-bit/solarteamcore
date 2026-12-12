@@ -18,6 +18,7 @@ import ro.solarstudios.flowcity.egk.jobs.core.client.ClientAccess;
 import ro.solarstudios.flowcity.egk.jobs.core.client.NotificationManager;
 import ro.solarstudios.flowcity.egk.jobs.core.registries.ElectricityRegistry;
 import ro.solarstudios.flowcity.egk.jobs.core.registries.ModItems;
+import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianTaskScreen;
 
 @Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
 public class ClientForgeEvents {
@@ -268,6 +269,7 @@ public class ClientForgeEvents {
         ItemStack held = player.getMainHandItem();
         if (held.is((Item)ElectricityRegistry.WEATHER_TABLET.get())) {
             if (ClientAccess.electricianOnDuty) {
+                Minecraft.getInstance().setScreen((Screen)new ElectricianTaskScreen());
             }
         } else if (held.is((Item)ModItems.WELDER_TABLET.get()) && ClientAccess.sudorOnDuty) {
         }
