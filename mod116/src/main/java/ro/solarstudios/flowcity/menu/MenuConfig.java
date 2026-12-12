@@ -13,9 +13,9 @@ import net.minecraftforge.fml.loading.FMLPaths;
 /** config/flowcity-menu.json: adresa serverului, link Discord, titlu. Se creeaza singur la prima pornire. */
 public final class MenuConfig {
     public String serverName = "FlowCity";
-    public static final String DEFAULT_IP = "node1.capitalrp.ro:25571";
+    public static final String DEFAULT_IP = "solarcityplugins.falixsrv.me";
     /** Adrese vechi: cine le are salvate in config primeste automat adresa noua. */
-    private static final String[] OLD_IPS = {"91.200.220.147:25579", "node1.capitalrp.ro:25579", "node1.capitalrp.ro:25572"};
+    private static final String[] OLD_IPS = {"91.200.220.147:25579", "node1.capitalrp.ro:25579", "node1.capitalrp.ro:25572", "node1.capitalrp.ro:25571"};
     public String serverIp = DEFAULT_IP;  // gol = foloseste adresa implicita FlowCity (oglinda serverului activ)
     /** Lista de servere editabila din meniu (SERVERE). Serverul activ e cel la care se conecteaza JOACA. */
     public java.util.List<Entry> servers = new java.util.ArrayList<>();

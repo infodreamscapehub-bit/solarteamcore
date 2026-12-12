@@ -219,7 +219,7 @@ public final class ServersScreen extends Screen {
         boolean isNew = editing >= cfg.servers.size();
         Gfx.text(g, isNew ? "SERVER NOU" : "EDITEAZĂ SERVERUL", wx + 16, wy + 62, 7f, MenuUi.ORANGE, 0, true, 1.2f);
         field(g, "NUME", fName, wx + 16, wy + 74, ww - 32, focus == 0, "ex: FlowCity");
-        field(g, "ADRESĂ (IP SAU DOMENIU : PORT)", fIp, wx + 16, wy + 118, ww - 32, focus == 1, "ex: node1.capitalrp.ro:25571");
+        field(g, "ADRESĂ (IP SAU DOMENIU : PORT)", fIp, wx + 16, wy + 118, ww - 32, focus == 1, "ex: solarcityplugins.falixsrv.me");
         if (!error.isEmpty()) Gfx.text(g, MenuUi.clip(error, 6f, false, ww - 32), wx + 16, wy + 168, 6f, MenuUi.WARN, 0);
         float by = wy + wh - 40;
         float bw = (ww - 24 - 6) / 2f;
