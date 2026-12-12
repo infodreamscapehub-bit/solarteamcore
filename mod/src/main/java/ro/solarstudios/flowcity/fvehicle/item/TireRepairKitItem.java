@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
@@ -36,8 +38,8 @@ extends Item {
      * Unable to fully structure code
      */
     public InteractionResult useOn(UseOnContext context) {
-        level = context.getLevel();
-        player = context.getPlayer();
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
         if (player == null) {
             return InteractionResult.PASS;
         }
@@ -47,49 +49,41 @@ extends Item {
         if (!(player instanceof ServerPlayer)) {
             return InteractionResult.PASS;
         }
-        serverPlayer = (ServerPlayer)player;
-        hit = context.getClickLocation();
-        targetVehicle = null;
-        targetWheel = -1;
-        bestDistSq = 1.7976931348623157E308;
-        eye = player.getEyePosition();
-        rayEnd = WheeledVehicleEntity.serviceRayEnd(player);
+        ServerPlayer serverPlayer = (ServerPlayer)player;
+        Vec3 hit = context.getClickLocation();
+        WheeledVehicleEntity targetVehicle = null;
+        int targetWheel = -1;
+        double bestDistSq = 1.7976931348623157E308;
+        Vec3 eye = player.getEyePosition();
+        Vec3 rayEnd = WheeledVehicleEntity.serviceRayEnd(player);
+        WheeledVehicleEntity.WheelHit rayHit;
         for (WheeledVehicleEntity vehicle : level.getEntitiesOfClass(WheeledVehicleEntity.class, new AABB(hit, hit).inflate(6.0))) {
             if (!vehicle.isAlive() || vehicle.isRemoved() || !vehicle.hasServiceableWheels() || (rayHit = vehicle.traceWheel(eye, rayEnd, true)) == null || !(rayHit.distanceSquared() < bestDistSq)) continue;
             bestDistSq = rayHit.distanceSquared();
             targetVehicle = vehicle;
             targetWheel = rayHit.slot();
         }
-        if (targetVehicle != null && targetWheel >= 0) ** GOTO lbl-1000
-        bestDistSq = 5.76;
-        var12_11 = level.getEntitiesOfClass(WheeledVehicleEntity.class, new AABB(hit, hit).inflate(5.5)).iterator();
-        while (true) {
-            if (var12_11.hasNext()) {
-                vehicle = (WheeledVehicleEntity)var12_11.next();
+        if (targetVehicle == null || targetWheel < 0) {
+            // rezerva: cea mai apropiata roata sparta de punctul apasat
+            bestDistSq = 5.76;
+            for (WheeledVehicleEntity vehicle : level.getEntitiesOfClass(WheeledVehicleEntity.class, new AABB(hit, hit).inflate(5.5))) {
                 if (!vehicle.isAlive() || vehicle.isRemoved() || !vehicle.hasServiceableWheels()) continue;
-            } else lbl-1000:
-            // 2 sources
-
-            {
-                if (targetVehicle == null || targetWheel < 0) {
-                    serverPlayer.displayClientMessage((Component)Component.literal((String)"[Kit Roti] Da click dreapta pe o roata sparta (sau langa ea) pentru a incepe reparatia.").withStyle(ChatFormatting.YELLOW), true);
-                    return InteractionResult.FAIL;
+                for (int i = 0; i < vehicle.wheelCount(); ++i) {
+                    double d2;
+                    if (vehicle.hasWheel(i) && vehicle.isWheelDamaged(i) && (d2 = vehicle.getWheelWorldPos(i).distanceToSqr(hit)) < bestDistSq) {
+                        bestDistSq = d2;
+                        targetVehicle = vehicle;
+                        targetWheel = i;
+                    }
                 }
-                started = TireRepairKitEntity.startRepairSequence(serverPlayer, context.getItemInHand(), targetVehicle, targetWheel, hit);
-                return started != false ? InteractionResult.CONSUME : InteractionResult.FAIL;
             }
-            i = 0;
-            while (true) {
-                if (i >= vehicle.wheelCount()) ** break;
-                if (vehicle.hasWheel(i) && vehicle.isWheelDamaged(i) && (d2 = vehicle.getWheelWorldPos(i).distanceToSqr(hit)) < bestDistSq) {
-                    bestDistSq = d2;
-                    targetVehicle = vehicle;
-                    targetWheel = i;
-                }
-                ++i;
-            }
-            break;
         }
+        if (targetVehicle == null || targetWheel < 0) {
+            serverPlayer.displayClientMessage((Component)Component.literal((String)"[Kit Roti] Da click dreapta pe o roata sparta (sau langa ea) pentru a incepe reparatia.").withStyle(ChatFormatting.YELLOW), true);
+            return InteractionResult.FAIL;
+        }
+        boolean started = TireRepairKitEntity.startRepairSequence(serverPlayer, context.getItemInHand(), targetVehicle, targetWheel, hit);
+        return started ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }
 
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {

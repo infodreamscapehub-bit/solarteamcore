@@ -316,8 +316,7 @@ implements IStorage {
             if (drop.isEmpty() || hasMainCrop && !this.isMainCropOrImportant(drop)) continue;
             i = 0;
             while (true) {
-                if (i < this.inventory.getContainerSize()) ** break;
-                continue block1;
+                if (i >= this.inventory.getContainerSize()) continue block1;
                 slot = this.inventory.getItem(i);
                 if (slot.isEmpty()) {
                     return true;

@@ -127,13 +127,11 @@ public class GeoParserUtils {
                     }
                     visited = new HashSet<String>();
                     var11_15 = rootBones.iterator();
-                    while (true) {
-                        if (var11_15.hasNext()) ** break;
-                        continue block8;
+                    while (var11_15.hasNext()) {
                         root = (BoneNode)var11_15.next();
                         GeoParserUtils.processBoneNode(root, rootMatrix, triangles, visited);
                     }
-                    break;
+                    continue block8;
                 }
             }
             finally {
