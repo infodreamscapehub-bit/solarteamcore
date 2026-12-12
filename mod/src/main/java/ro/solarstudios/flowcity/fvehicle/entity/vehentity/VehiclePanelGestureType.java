@@ -106,31 +106,31 @@ public enum VehiclePanelGestureType {
         double cz = (box.minZ + box.maxZ) * 0.5;
         switch (part) {
             case CAB_LEFT: {
-                Vec3 vec3 = new Vec3(box.maxX, Mth.lerp((double)0.55, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.22, (double)box.minZ, (double)box.maxZ));
+                base = new Vec3(box.maxX, Mth.lerp((double)0.55, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.22, (double)box.minZ, (double)box.maxZ));
                 break;
             }
             case CAB_RIGHT: {
-                Vec3 vec3 = new Vec3(box.minX, Mth.lerp((double)0.55, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.22, (double)box.minZ, (double)box.maxZ));
+                base = new Vec3(box.minX, Mth.lerp((double)0.55, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.22, (double)box.minZ, (double)box.maxZ));
                 break;
             }
             case SLIDER: {
-                Vec3 vec3 = new Vec3(box.minX, Mth.lerp((double)0.52, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.75, (double)box.minZ, (double)box.maxZ));
+                base = new Vec3(box.minX, Mth.lerp((double)0.52, (double)box.minY, (double)box.maxY), Mth.lerp((double)0.75, (double)box.minZ, (double)box.maxZ));
                 break;
             }
             case REAR_LEFT: {
-                Vec3 vec3 = new Vec3(Mth.lerp((double)0.18, (double)box.minX, (double)box.maxX), Mth.lerp((double)0.48, (double)box.minY, (double)box.maxY), box.minZ);
+                base = new Vec3(Mth.lerp((double)0.18, (double)box.minX, (double)box.maxX), Mth.lerp((double)0.48, (double)box.minY, (double)box.maxY), box.minZ);
                 break;
             }
             case REAR_RIGHT: {
-                Vec3 vec3 = new Vec3(Mth.lerp((double)0.82, (double)box.minX, (double)box.maxX), Mth.lerp((double)0.48, (double)box.minY, (double)box.maxY), box.minZ);
+                base = new Vec3(Mth.lerp((double)0.82, (double)box.minX, (double)box.maxX), Mth.lerp((double)0.48, (double)box.minY, (double)box.maxY), box.minZ);
                 break;
             }
             case HOOD: {
-                Vec3 vec3 = new Vec3(cx, cy, Mth.lerp((double)0.85, (double)box.minZ, (double)box.maxZ));
+                base = new Vec3(cx, cy, Mth.lerp((double)0.85, (double)box.minZ, (double)box.maxZ));
                 break;
             }
             default: {
-                Vec3 vec3 = base = new Vec3(cx, cy, cz);
+                base = new Vec3(cx, cy, cz);
             }
         }
         if (opening) {
