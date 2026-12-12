@@ -1,0 +1,14 @@
+{
+  "type": "fvehicle:workstation",
+  "materials": [
+    {
+      "count": 42,
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "count": 8,
+      "item": "fvehicle:panel"
+    }
+  ],
+  "vehicle": "fvehicle:seeder"
+}

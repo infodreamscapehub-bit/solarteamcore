@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:item/large_engine",
+	"textures": {
+		"large_engine": "fvehicle:model/cooper_large_engine"
+	}
+}

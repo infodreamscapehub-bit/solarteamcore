@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "fvehicle:block/yamaha_r1_painting_bl" },
+    "facing=east":  { "model": "fvehicle:block/yamaha_r1_painting_bl", "y": 90 },
+    "facing=south": { "model": "fvehicle:block/yamaha_r1_painting_bl", "y": 180 },
+    "facing=west":  { "model": "fvehicle:block/yamaha_r1_painting_bl", "y": 270 }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "fvehicle:workstation",
+  "materials": [
+    {
+      "count": 48,
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "count": 2,
+      "item": "fvehicle:panel"
+    }
+  ],
+  "vehicle": "fvehicle:vehicle_trailer"
+}

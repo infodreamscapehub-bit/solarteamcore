@@ -1,0 +1,83 @@
+{
+  "credit": "EGK Motor Sport Facade Sign Item (Mini 3D Preview)",
+  "textures": {
+    "sign": "fvehicle:block/egk_motorsport_sign",
+    "particle": "fvehicle:block/egk_motorsport_sign"
+  },
+  "elements": [
+    {
+      "name": "backing_frame",
+      "from": [0, 5, 7],
+      "to": [16, 11, 9.2],
+      "faces": {
+        "north": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"},
+        "east": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"},
+        "south": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"},
+        "west": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"},
+        "up": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"},
+        "down": {"uv": [0.125, 6.5, 1.875, 10.0], "texture": "#sign"}
+      }
+    },
+    {
+      "name": "red_bottom_trim",
+      "from": [0.2, 5.2, 6.5],
+      "to": [15.8, 5.9, 7.2],
+      "faces": {
+        "north": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"},
+        "east": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"},
+        "south": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"},
+        "west": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"},
+        "up": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"},
+        "down": {"uv": [4.0625, 6.375, 5.9375, 8.125], "texture": "#sign"}
+      }
+    },
+    {
+      "name": "banner_face",
+      "from": [0.4, 6.1, 6.6],
+      "to": [15.6, 10.1, 7.1],
+      "faces": {
+        "north": {"uv": [0, 0, 15.8125, 5.75], "texture": "#sign"},
+        "south": {"uv": [0, 0, 15.8125, 5.75], "texture": "#sign"},
+        "east": {"uv": [2.125, 6.5, 3.875, 10.0], "texture": "#sign"},
+        "west": {"uv": [2.125, 6.5, 3.875, 10.0], "texture": "#sign"},
+        "up": {"uv": [2.125, 6.5, 3.875, 10.0], "texture": "#sign"},
+        "down": {"uv": [2.125, 6.5, 3.875, 10.0], "texture": "#sign"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [60, 20, 0],
+      "translation": [0, 2, 1],
+      "scale": [0.42, 0.42, 0.42]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [60, 20, 0],
+      "translation": [0, 2, 1],
+      "scale": [0.42, 0.42, 0.42]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 145, 0],
+      "translation": [1, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 145, 0],
+      "translation": [1, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "gui": {
+      "rotation": [12, 165, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.95, 0.95, 0.95]
+    },
+    "ground": {
+      "translation": [0, 2, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "scale": [0.95, 0.95, 0.95]
+    }
+  }
+}

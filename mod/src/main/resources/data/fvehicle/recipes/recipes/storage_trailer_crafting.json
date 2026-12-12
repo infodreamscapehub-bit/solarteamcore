@@ -1,0 +1,18 @@
+{
+  "type": "fvehicle:workstation",
+  "materials": [
+    {
+      "count": 36,
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "count": 2,
+      "item": "fvehicle:panel"
+    },
+    {
+      "count": 1,
+      "item": "minecraft:chest"
+    }
+  ],
+  "vehicle": "fvehicle:storage_trailer"
+}

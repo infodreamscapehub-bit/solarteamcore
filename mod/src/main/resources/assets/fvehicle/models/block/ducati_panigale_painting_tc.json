@@ -1,0 +1,30 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "fvehicle:block/honda_cbr_painting_frame",
+    "frame": "fvehicle:block/honda_cbr_painting_frame",
+    "painting": "fvehicle:block/ducati_panigale_painting"
+  },
+  "elements": [
+    {
+      "name": "frame_top",
+      "from": [0.0, 15.0, 14.25],
+      "to": [16.0, 16.0, 16.0],
+      "faces": {
+        "north": { "uv": [0.0, 0.0, 16.0, 2.0], "texture": "#frame" },
+        "south": { "uv": [0.0, 0.0, 16.0, 2.0], "texture": "#frame" },
+        "up":    { "uv": [0.0, 0.0, 16.0, 3.0], "texture": "#frame" },
+        "down":  { "uv": [0.0, 0.0, 16.0, 3.0], "texture": "#frame" }
+      }
+    },
+    {
+      "name": "canvas_tc",
+      "from": [0.0, 0.0, 15.0],
+      "to": [16.0, 15.0, 16.0],
+      "faces": {
+        "north": { "uv": [5.2174, 0.0, 10.7826, 8.0], "texture": "#painting" },
+        "south": { "uv": [0.0, 0.0, 16.0, 15.0],      "texture": "#frame" }
+      }
+    }
+  ]
+}

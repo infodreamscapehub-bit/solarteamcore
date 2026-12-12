@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.egk_motorsport_sign.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "tachometer_needle": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -45
+            ],
+            "0.7": [
+              0,
+              0,
+              35
+            ],
+            "1.2": [
+              0,
+              0,
+              72
+            ],
+            "1.8": [
+              0,
+              0,
+              48
+            ],
+            "2.3": [
+              0,
+              0,
+              76
+            ],
+            "3.1": [
+              0,
+              0,
+              12
+            ],
+            "4.0": [
+              0,
+              0,
+              -45
+            ]
+          }
+        }
+      }
+    }
+  }
+}

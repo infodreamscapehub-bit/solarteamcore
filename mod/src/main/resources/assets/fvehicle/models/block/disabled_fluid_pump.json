@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:block/fluid_pump",
+	"textures": {
+		"fluid_pump": "fvehicle:model/disabled_fluid_pump"
+	}
+}

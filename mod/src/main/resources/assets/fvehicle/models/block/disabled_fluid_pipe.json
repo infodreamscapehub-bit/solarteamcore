@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:block/fluid_pipe",
+	"textures": {
+		"fluid_pipe": "fvehicle:model/disabled_fluid_pipe"
+	}
+}

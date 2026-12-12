@@ -1,0 +1,18 @@
+{
+  "type": "fvehicle:workstation",
+  "materials": [
+    {
+      "count": 32,
+      "tag": "forge:ingots/iron"
+    },
+    {
+      "count": 2,
+      "item": "fvehicle:panel"
+    },
+    {
+      "count": 2,
+      "item": "minecraft:gray_wool"
+    }
+  ],
+  "vehicle": "fvehicle:dirt_bike"
+}

@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = '1.0.0'
@@ -25,6 +26,8 @@ sourceSets {
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
+    // fVehicle (din eVehicle/MrCrayfish) are nevoie de cateva campuri/metode vanilla publice
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
     runs {
         configureEach {
@@ -45,6 +48,12 @@ minecraft {
     }
 }
 
+// mixin-urile fVehicle (camera si pozitia jucatorului in vehicul)
+mixin {
+    add sourceSets.main, 'fvehicle.refmap.json'
+    config 'fvehicle.mixins.json'
+}
+
 repositories {
     mavenCentral()
     // GeckoLib (ghiozdanele si armurile tactice EGK, modele animate)
@@ -61,6 +70,7 @@ repositories {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // API PlasmoVoice 2.1.9 (doar la compilare; vocea ruleaza prin PlasmoVoice de pe server)
     compileOnly files('libs/plasmovoice-api.jar')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -68,6 +78,7 @@ dependencies {
     // vehiculele MrCrayfish (port neoficial 1.20.1) - optionale la rulare: codul care le foloseste porneste doar daca modul "vehicle" e instalat
     compileOnly fg.deobf('curse.maven:mrcrayfishs-vehicle-unofficial-1511699:7921233')
     compileOnly fg.deobf('curse.maven:framework-549225:6531428')
+    runtimeOnly fg.deobf('curse.maven:framework-549225:6531428')
     compileOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
     // doar pentru serverul de test (runServer); in jar nu intra
     runtimeOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')

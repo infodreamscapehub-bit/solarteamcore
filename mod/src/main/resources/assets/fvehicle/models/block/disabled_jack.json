@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:block/jack",
+	"textures": {
+		"jack": "fvehicle:model/disabled_jack"
+	}
+}

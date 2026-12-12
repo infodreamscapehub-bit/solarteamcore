@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:block/fluid_mixer",
+	"textures": {
+		"fluid_mixer": "fvehicle:model/disabled_fluid_mixer"
+	}
+}

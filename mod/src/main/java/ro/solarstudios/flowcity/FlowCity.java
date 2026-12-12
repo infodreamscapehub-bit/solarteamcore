@@ -21,6 +21,8 @@ public class FlowCity {
         ro.solarstudios.flowcity.maps.EMaps.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         // sisteme portate din EGK core (usi de garaj, ...)
         ro.solarstudios.flowcity.egk.EgkInit.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+        // fVehicle: modul de vehicule al FlowCity (din eVehicle / MrCrayfish Vehicle, GPL v3)
+        ro.solarstudios.flowcity.fvehicle.eVehicle.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         // vehiculele (fostul addon FlowCityVehicles): doar cu modul "vehicle" instalat
         if (net.minecraftforge.fml.ModList.get().isLoaded("vehicle")) {
             ro.solarstudios.flowcity.vehicles.VehiclesInit.init(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());

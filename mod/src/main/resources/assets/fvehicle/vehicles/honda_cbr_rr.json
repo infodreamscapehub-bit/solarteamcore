@@ -1,0 +1,114 @@
+{
+  "axles": {
+    "lengthToFront": 13.5,
+    "lengthToRear": -12.5
+  },
+  "display": {
+    "gui": {
+      "scale": 1.35
+    },
+    "held": [
+      0.0,
+      3.5,
+      0.0
+    ]
+  },
+  "general": {
+    "cameraDistance": 5.2,
+    "cameraYOffset": 0.35,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "engineType": "fvehicle:small_motor",
+    "factoryColor": 15603239
+  },
+  "position": {
+    "fuelPort": {
+      "rotation": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "translate": [
+        0.0,
+        13.07,
+        2.1
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -20.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.28,
+      "translate": [
+        0.0,
+        10.45,
+        7.9
+      ]
+    },
+    "trunk": {
+      "rotation": [
+        15.0,
+        180.0,
+        0.0
+      ],
+      "scale": 0.25,
+      "translate": [
+        0.0,
+        11.29,
+        -16.45
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        0.0,
+        6.52,
+        -4.7
+      ]
+    },
+    {
+      "position": [
+        0.0,
+        10.6,
+        -12.88
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        0.0,
+        0.0,
+        13.5
+      ],
+      "position": "front",
+      "render": false,
+      "scale": [
+        1.0,
+        1.48,
+        1.48
+      ],
+      "side": "none"
+    },
+    {
+      "offset": [
+        0.0,
+        0.0,
+        -12.5
+      ],
+      "particles": true,
+      "position": "rear",
+      "scale": [
+        1.0,
+        1.48,
+        1.48
+      ],
+      "side": "none"
+    }
+  ]
+}

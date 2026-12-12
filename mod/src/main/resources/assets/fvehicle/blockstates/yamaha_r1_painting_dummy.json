@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,part=bottom_center": { "model": "fvehicle:block/yamaha_r1_painting_bc" },
+    "facing=east,part=bottom_center":  { "model": "fvehicle:block/yamaha_r1_painting_bc", "y": 90 },
+    "facing=south,part=bottom_center": { "model": "fvehicle:block/yamaha_r1_painting_bc", "y": 180 },
+    "facing=west,part=bottom_center":  { "model": "fvehicle:block/yamaha_r1_painting_bc", "y": 270 },
+
+    "facing=north,part=bottom_right": { "model": "fvehicle:block/yamaha_r1_painting_br" },
+    "facing=east,part=bottom_right":  { "model": "fvehicle:block/yamaha_r1_painting_br", "y": 90 },
+    "facing=south,part=bottom_right": { "model": "fvehicle:block/yamaha_r1_painting_br", "y": 180 },
+    "facing=west,part=bottom_right":  { "model": "fvehicle:block/yamaha_r1_painting_br", "y": 270 },
+
+    "facing=north,part=top_left": { "model": "fvehicle:block/yamaha_r1_painting_tl" },
+    "facing=east,part=top_left":  { "model": "fvehicle:block/yamaha_r1_painting_tl", "y": 90 },
+    "facing=south,part=top_left": { "model": "fvehicle:block/yamaha_r1_painting_tl", "y": 180 },
+    "facing=west,part=top_left":  { "model": "fvehicle:block/yamaha_r1_painting_tl", "y": 270 },
+
+    "facing=north,part=top_center": { "model": "fvehicle:block/yamaha_r1_painting_tc" },
+    "facing=east,part=top_center":  { "model": "fvehicle:block/yamaha_r1_painting_tc", "y": 90 },
+    "facing=south,part=top_center": { "model": "fvehicle:block/yamaha_r1_painting_tc", "y": 180 },
+    "facing=west,part=top_center":  { "model": "fvehicle:block/yamaha_r1_painting_tc", "y": 270 },
+
+    "facing=north,part=top_right": { "model": "fvehicle:block/yamaha_r1_painting_tr" },
+    "facing=east,part=top_right":  { "model": "fvehicle:block/yamaha_r1_painting_tr", "y": 90 },
+    "facing=south,part=top_right": { "model": "fvehicle:block/yamaha_r1_painting_tr", "y": 180 },
+    "facing=west,part=top_right":  { "model": "fvehicle:block/yamaha_r1_painting_tr", "y": 270 }
+  }
+}

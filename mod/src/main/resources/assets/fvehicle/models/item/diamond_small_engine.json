@@ -1,0 +1,6 @@
+{
+    "parent": "fvehicle:item/small_engine",
+    "textures": {
+        "small_engine": "fvehicle:model/diamond_small_engine"
+    }
+}

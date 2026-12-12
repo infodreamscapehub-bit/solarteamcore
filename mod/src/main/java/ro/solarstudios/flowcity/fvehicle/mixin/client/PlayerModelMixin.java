@@ -1,0 +1,121 @@
+package ro.solarstudios.flowcity.fvehicle.mixin.client;
+
+import ro.solarstudios.flowcity.fvehicle.client.handler.HeldVehicleHandler;
+import ro.solarstudios.flowcity.fvehicle.client.handler.PlayerModelHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import ro.solarstudios.flowcity.fvehicle.compat.CasualLocomotionPlayerAnimator;
+import ro.solarstudios.flowcity.fvehicle.compat.DronePilotPoseHandler;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value={PlayerModel.class})
+class PlayerModelMixin<T extends LivingEntity> {
+    @Shadow(aliases={"slim", "slim"})
+    @Final
+    private boolean slim;
+
+    PlayerModelMixin() {
+    }
+
+    @Inject(method={"setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V"}, at={@At(value="HEAD")})
+    void setRotationAnglesHead(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo callback) {
+        if (!(entityIn instanceof Player)) {
+            return;
+        }
+        this.resetRotationAngles();
+        this.vehicleResetVisibilities();
+    }
+
+    @Unique
+    private void resetRotationAngles() {
+        PlayerModel self = (PlayerModel)this;
+        this.vehicleResetAll(self.head);
+        this.vehicleResetAll(self.hat);
+        this.vehicleResetAll(self.body);
+        this.vehicleResetAll(self.jacket);
+        this.vehicleResetAll(self.rightArm);
+        self.rightArm.x = -5.0f;
+        self.rightArm.y = this.slim ? 2.5f : 2.0f;
+        self.rightArm.z = 0.0f;
+        this.vehicleResetAll(self.rightSleeve);
+        self.rightSleeve.x = -5.0f;
+        self.rightSleeve.y = this.slim ? 2.5f : 2.0f;
+        self.rightSleeve.z = 10.0f;
+        this.vehicleResetAll(self.leftArm);
+        self.leftArm.x = 5.0f;
+        self.leftArm.y = this.slim ? 2.5f : 2.0f;
+        self.leftArm.z = 0.0f;
+        this.vehicleResetAll(self.leftSleeve);
+        self.leftSleeve.x = 5.0f;
+        self.leftSleeve.y = this.slim ? 2.5f : 2.0f;
+        self.leftSleeve.z = 0.0f;
+        this.vehicleResetAll(self.leftLeg);
+        self.leftLeg.x = 1.9f;
+        self.leftLeg.y = 12.0f;
+        self.leftLeg.z = 0.0f;
+        this.vehicleResetAll(self.leftPants);
+        self.leftPants.copyFrom(self.leftLeg);
+        this.vehicleResetAll(self.rightLeg);
+        self.rightLeg.x = -1.9f;
+        self.rightLeg.y = 12.0f;
+        self.rightLeg.z = 0.0f;
+        this.vehicleResetAll(self.rightPants);
+        self.rightPants.copyFrom(self.rightLeg);
+        CasualLocomotionPlayerAnimator.resetAllLimbBends((PlayerModel)self);
+    }
+
+    @Unique
+    private void vehicleResetAll(ModelPart part) {
+        part.xRot = 0.0f;
+        part.yRot = 0.0f;
+        part.zRot = 0.0f;
+        part.x = 0.0f;
+        part.y = 0.0f;
+        part.z = 0.0f;
+    }
+
+    @Unique
+    private void vehicleResetVisibilities() {
+        PlayerModel self = (PlayerModel)this;
+        self.head.visible = true;
+        self.body.visible = true;
+        self.rightArm.visible = true;
+        self.leftArm.visible = true;
+        self.rightLeg.visible = true;
+        self.leftLeg.visible = true;
+    }
+
+    @Inject(method={"setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V"}, at={@At(value="TAIL")})
+    void setRotationAnglesTail(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo callback) {
+        if (!(entityIn instanceof Player)) {
+            return;
+        }
+        PlayerModel self = (PlayerModel)this;
+        float partialTick = Mth.clamp((float)(ageInTicks - (float)((LivingEntity)entityIn).tickCount), (float)0.0f, (float)1.0f);
+        PlayerModelHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, partialTick);
+        HeldVehicleHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, Minecraft.getInstance().getDeltaFrameTime());
+        DronePilotPoseHandler.onSetupPlayerAngles((Player)((Player)entityIn), (PlayerModel)self);
+        this.vehicleSetupRotationAngles();
+    }
+
+    @Unique
+    private void vehicleSetupRotationAngles() {
+        PlayerModel self = (PlayerModel)this;
+        self.leftPants.copyFrom(self.leftLeg);
+        self.rightPants.copyFrom(self.rightLeg);
+        self.leftSleeve.copyFrom(self.leftArm);
+        self.rightSleeve.copyFrom(self.rightArm);
+        self.jacket.copyFrom(self.body);
+        self.hat.copyFrom(self.head);
+    }
+}

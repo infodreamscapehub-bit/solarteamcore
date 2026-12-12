@@ -1,0 +1,15 @@
+newmtl body
+Kd 1 1 1
+map_Kd #body
+
+newmtl elements
+Kd 1 1 1
+map_Kd #elements
+
+newmtl kickstand
+Kd 1 1 1
+map_Kd #kickstand
+
+newmtl stands
+Kd 1 1 1
+map_Kd #stands

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "fvehicle:models/block/honda_cbr_statue/tricolor_kickstand.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "textures": {
+    "body": "fvehicle:block/honda_cbr_statue_tricolor_body",
+    "elements": "fvehicle:entity/motociclete/honda_cbr_rr_elements",
+    "kickstand": "fvehicle:entity/motorcycle_kickstand",
+    "stands": "fvehicle:entity/motorcycle_paddock_stands",
+    "particle": "fvehicle:block/honda_cbr_statue_tricolor_body"
+  }
+}
