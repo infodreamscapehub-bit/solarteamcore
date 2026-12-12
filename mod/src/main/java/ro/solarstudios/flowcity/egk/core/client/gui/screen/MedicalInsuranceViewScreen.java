@@ -1,8 +1,5 @@
 package ro.solarstudios.flowcity.egk.core.client.gui.screen;
 
-import com.egk.identity.client.EGKIdentityCardViewScreen;
-import com.egk.identity.client.SkinHelper;
-import com.egk.identity.helper.IdentityCardHelper;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.time.LocalDate;
@@ -27,7 +24,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import ro.solarstudios.flowcity.egk.core.client.idphoto.IdPhotoClientCache;
 import ro.solarstudios.flowcity.egk.utility.medical.MedicalInsuranceItem;
 
 @OnlyIn(value=Dist.CLIENT)
@@ -79,14 +75,14 @@ extends Screen {
             this.ownerUUID = tag.hasUUID("OwnerUUID") ? tag.getUUID("OwnerUUID").toString() : tag.getString("ownerUUID");
             this.playerUsername = tag.getString("PlayerUsername");
             this.ownerName = tag.getString("OwnerName");
-            this.lastName = IdentityCardHelper.normalizeLastName((String)tag.getString("LastName"), (String)this.ownerName);
-            this.firstName = IdentityCardHelper.normalizeFirstName((String)tag.getString("FirstName"), (String)this.ownerName);
+            this.lastName = MedicalInsuranceViewScreen.orElse(tag.getString("LastName"), this.ownerName);
+            this.firstName = MedicalInsuranceViewScreen.orElse(tag.getString("FirstName"), this.ownerName);
             this.series = !tag.getString("Series").isEmpty() ? tag.getString("Series").toUpperCase(Locale.ROOT) : "AS";
             this.docNumber = !tag.getString("DocNumber").isEmpty() ? tag.getString("DocNumber") : "000001";
             this.cnp = !tag.getString("CNP").isEmpty() ? tag.getString("CNP") : "-";
             String rawGender = tag.getString("Gender").trim().toUpperCase(Locale.ROOT);
             this.gender = rawGender.isEmpty() ? "M" : rawGender;
-            this.birthDate = !tag.getString("BirthDate").isEmpty() ? IdentityCardHelper.normalizeDate((String)tag.getString("BirthDate"), (String)"22.11.2002") : "-";
+            this.birthDate = !tag.getString("BirthDate").isEmpty() ? tag.getString("BirthDate") : "-";
             this.bloodGroup = !tag.getString("BloodGroup").isEmpty() ? tag.getString("BloodGroup") : "-";
             this.address = !tag.getString("Address").isEmpty() ? tag.getString("Address") : "Str. Republicii Nr. 24, Sector 1";
             this.authority = !tag.getString("PolicyAuthority").isEmpty() ? tag.getString("PolicyAuthority") : "CNAS EGK DIRECTIA MEDICALA";
@@ -235,8 +231,8 @@ extends Screen {
             this.renderCard3dEdge(guiGraphics, cardCenterX, cardTopY, activeUiScale, horizScale, sinAngle, cosAngle * (float)this.flipDirection);
         }
         UUID uuid = this.parseOwnerUuid();
-        ResourceLocation skinLoc = SkinHelper.getSkin((UUID)uuid, (String)this.playerUsername, (String)this.ownerName);
-        boolean isSlim = SkinHelper.isSlim((UUID)uuid, (String)this.playerUsername, (String)this.ownerName);
+        ResourceLocation skinLoc = MedicalInsuranceViewScreen.skinOf(uuid);
+        boolean isSlim = false;
         PoseStack pose = guiGraphics.pose();
         pose.pushPose();
         pose.translate(cardCenterX, cardTopY, 0.0f);
@@ -364,15 +360,12 @@ extends Screen {
         guiGraphics.fill(36, 148, 312, 520, -7035976);
         guiGraphics.fill(40, 152, 308, 516, -2299917);
         if (horizScale > 0.08f) {
-            IdPhotoClientCache.CachedPortrait studioPhoto;
             MedicalInsuranceViewScreen.enableCardScissor(guiGraphics, cardCenterX, cardTopY, uiScale, horizScale, 40.0f, 152.0f, 308.0f, 516.0f);
-            IdPhotoClientCache.CachedPortrait cachedPortrait = studioPhoto = this.hasIdPhoto && ownerUuidParsed != null ? IdPhotoClientCache.getOrRequest(ownerUuidParsed) : null;
-            if (studioPhoto != null) {
-                RenderSystem.setShaderColor((float)shade, (float)shade, (float)shade, (float)1.0f);
-                guiGraphics.blit(studioPhoto.location(), 40, 152, 268, 364, 0.0f, 0.0f, studioPhoto.width(), studioPhoto.height(), studioPhoto.width(), studioPhoto.height());
-            } else {
-                EGKIdentityCardViewScreen.renderPlayerBust((GuiGraphics)guiGraphics, (ResourceLocation)skinLoc, (boolean)isSlim, (int)40, (int)152, (int)268, (int)364, (boolean)false, (float)uiScale, (float)headYawOffset, (float)headPitchOffset);
-            }
+            // fata jucatorului din skin (in EGK: poza de buletin / bust 3D)
+            RenderSystem.setShaderColor((float)shade, (float)shade, (float)shade, 1.0f);
+            guiGraphics.blit(skinLoc, 64, 200, 220, 220, 8.0f, 8.0f, 8, 8, 64, 64);
+            guiGraphics.blit(skinLoc, 64, 200, 220, 220, 40.0f, 8.0f, 8, 8, 64, 64);
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             guiGraphics.flush();
             guiGraphics.disableScissor();
         }
@@ -628,5 +621,15 @@ extends Screen {
         protected void updateWidgetNarration(NarrationElementOutput output) {
             this.defaultButtonNarrationText(output);
         }
+    }
+
+    private static String orElse(String v, String def) {
+        return v == null || v.isEmpty() ? (def == null ? "" : def) : v;
+    }
+
+    private static ResourceLocation skinOf(UUID uuid) {
+        net.minecraft.client.multiplayer.ClientPacketListener c = net.minecraft.client.Minecraft.getInstance().getConnection();
+        net.minecraft.client.multiplayer.PlayerInfo info = c == null || uuid == null ? null : c.getPlayerInfo(uuid);
+        return info != null ? info.getSkinLocation() : net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(uuid == null ? UUID.randomUUID() : uuid);
     }
 }

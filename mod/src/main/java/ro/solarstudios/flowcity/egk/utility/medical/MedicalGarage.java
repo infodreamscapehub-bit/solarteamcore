@@ -1,9 +1,9 @@
 package ro.solarstudios.flowcity.egk.utility.medical;
 
 import ro.solarstudios.flowcity.fvehicle.entity.vehicle.ecars.AmbulanceEntity;
-import egk.egarages.logic.ActiveVehicleTracker;
-import egk.egarages.logic.FactionGarageManager;
-import egk.egarages.logic.GarageManager;
+import ro.solarstudios.flowcity.fvehicle.compat.ActiveVehicleTracker;
+import ro.solarstudios.flowcity.fvehicle.compat.FactionGarageManager;
+import ro.solarstudios.flowcity.fvehicle.compat.GarageManager;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;

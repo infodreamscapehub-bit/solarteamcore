@@ -2,7 +2,7 @@ package ro.solarstudios.flowcity.egk.utility.medical;
 
 import ro.solarstudios.flowcity.fvehicle.entity.vehicle.ecars.AmbulanceControl;
 import ro.solarstudios.flowcity.fvehicle.entity.vehicle.ecars.AmbulanceEntity;
-import egk.egarages.logic.GarageManager;
+import ro.solarstudios.flowcity.fvehicle.compat.GarageManager;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;

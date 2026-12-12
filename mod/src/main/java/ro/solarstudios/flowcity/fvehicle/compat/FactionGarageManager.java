@@ -8,4 +8,6 @@ public final class FactionGarageManager {
     private FactionGarageManager() {}
     public static List<VehicleData> getFactionVehicles(String faction) { return Collections.emptyList(); }
     public static void save() {}
+    public static void enrollVehicle(net.minecraft.world.entity.Entity e, net.minecraft.resources.ResourceLocation type, String faction, String label) {}
+    public static boolean removeFactionVehicle(String faction, java.util.UUID id) { return false; }
 }
