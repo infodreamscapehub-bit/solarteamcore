@@ -1,0 +1,160 @@
+{
+  "axles": {
+    "lengthToFront": 14.3,
+    "lengthToRear": -16.8,
+    "offsetToGround": -1.0
+  },
+  "display": {
+    "gui": {
+      "translate": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    },
+    "held": [
+      0.0,
+      3.5,
+      0.0
+    ]
+  },
+  "general": {
+    "cameraDistance": 5.8,
+    "cameraYOffset": 0.5,
+    "canAttachSpoiler": true,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.18,
+      "translate": [
+        -11.25,
+        6.8,
+        -16.5
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -90.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.5,
+      "translate": [
+        0.0,
+        6.0,
+        7.35
+      ]
+    },
+    "spoiler": {
+      "scale": 1.3,
+      "translate": [
+        0.0,
+        3.0,
+        -22.8
+      ]
+    },
+    "steeringWheel": {
+      "rotation": [
+        -65.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "translate": [
+        4.92,
+        2.9,
+        4.8
+      ]
+    }
+  },
+  "seats": [
+    {
+      "position": [
+        4.5,
+        1.2,
+        -2.0
+      ]
+    },
+    {
+      "driver": true,
+      "position": [
+        -4.5,
+        1.2,
+        -2.0
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        7.7,
+        1.6,
+        14.3
+      ],
+      "particles": true,
+      "position": "front",
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        7.7,
+        1.6,
+        14.3
+      ],
+      "particles": true,
+      "position": "front",
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        7.7,
+        1.6,
+        -16.8
+      ],
+      "particles": true,
+      "position": "rear",
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        7.7,
+        1.6,
+        -16.8
+      ],
+      "particles": true,
+      "position": "rear",
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ],
+      "side": "right"
+    }
+  ]
+}

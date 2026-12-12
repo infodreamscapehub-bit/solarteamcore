@@ -1,7 +1,7 @@
 {
   "axles": {
-    "lengthToFront": 14.0,
-    "lengthToRear": -14.5,
+    "lengthToFront": 12.2807,
+    "lengthToRear": -12.7193,
     "offsetToGround": -3.0
   },
   "display": {
@@ -15,17 +15,17 @@
     ]
   },
   "general": {
-    "canBeColored": true,
+    "canBeColored": false,
     "canChangeWheels": true,
     "engineType": "fvehicle:large_motor"
   },
   "position": {
     "engine": {
-      "scale": 0.85,
+      "scale": 0.7456,
       "translate": [
         0.0,
-        6.0,
-        7.5
+        4.2807,
+        6.5789
       ]
     },
     "fuelPort": {
@@ -34,11 +34,11 @@
         -90.0,
         0.0
       ],
-      "scale": 0.3,
+      "scale": 0.2632,
       "translate": [
-        -6.0,
-        9.5,
-        -0.5
+        -3.358,
+        1.515,
+        -0.439
       ]
     },
     "keyPort": {
@@ -47,11 +47,11 @@
         0.0,
         0.0
       ],
-      "scale": 0.5,
+      "scale": 0.4386,
       "translate": [
-        -2.75,
-        12.0,
-        -1.75
+        -2.4123,
+        9.5439,
+        -1.5351
       ]
     },
     "steeringWheel": {
@@ -60,26 +60,29 @@
         0.0,
         0.0
       ],
-      "scale": 0.75,
+      "scale": 0.6579,
       "translate": [
         0.0,
-        5.75,
-        4.25
+        4.0614,
+        3.7281
       ]
     },
     "towBar": [
       0.0,
       0.0,
-      -24.5
-    ]
+      -21.4912
+    ],
+    "body": {
+      "scale": 1.14
+    }
   },
   "seats": [
     {
       "driver": true,
       "position": [
         0.0,
-        9.0,
-        -14.0
+        7.8947,
+        -12.2807
       ]
     }
   ],
@@ -87,14 +90,14 @@
     {
       "autoScale": true,
       "offset": [
-        7.8,
+        6.8421,
         0.0,
-        14.0
+        12.2807
       ],
       "particles": true,
       "position": "front",
       "scale": [
-        0.938,
+        0.8228,
         0.0,
         0.0
       ],
@@ -103,14 +106,14 @@
     {
       "autoScale": true,
       "offset": [
-        7.8,
+        6.8421,
         0.0,
-        14.0
+        12.2807
       ],
       "particles": true,
       "position": "front",
       "scale": [
-        0.938,
+        0.8228,
         0.0,
         0.0
       ],
@@ -118,31 +121,31 @@
     },
     {
       "offset": [
-        8.0,
-        5.5,
-        -14.5
+        7.0175,
+        4.8246,
+        -12.7193
       ],
       "particles": true,
       "position": "rear",
       "scale": [
-        1.875,
-        2.8,
-        2.8
+        1.6447,
+        2.4561,
+        2.4561
       ],
       "side": "left"
     },
     {
       "offset": [
-        8.0,
-        5.5,
-        -14.5
+        7.0175,
+        4.8246,
+        -12.7193
       ],
       "particles": true,
       "position": "rear",
       "scale": [
-        1.875,
-        2.8,
-        2.8
+        1.6447,
+        2.4561,
+        2.4561
       ],
       "side": "right"
     }

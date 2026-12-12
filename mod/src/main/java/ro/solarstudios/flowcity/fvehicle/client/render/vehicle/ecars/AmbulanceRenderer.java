@@ -485,4 +485,9 @@ extends AbstractLandVehicleRenderer<AmbulanceEntity> {
         Z;
 
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "ambulanta";
+    }
 }

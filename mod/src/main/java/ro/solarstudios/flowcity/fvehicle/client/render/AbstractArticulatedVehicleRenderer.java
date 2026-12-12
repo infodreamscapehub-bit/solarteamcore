@@ -442,6 +442,9 @@ extends AbstractLandVehicleRenderer<T> {
 
     @Override
     protected void renderRoadWheels(@Nullable T vehicle, VehicleProperties properties, PoseStack matrixStack, MultiBufferSource renderTypeBuffer, float partialTicks, int light) {
+        if (this.jsonBodyId() != null) {
+            this.renderRoadWheelsDefault(vehicle, properties, matrixStack, renderTypeBuffer, partialTicks, light);
+        }
     }
 
     @Override
@@ -450,6 +453,9 @@ extends AbstractLandVehicleRenderer<T> {
 
     @Override
     protected void renderFuelPort(@Nullable T vehicle, PoseStack matrixStack, MultiBufferSource renderTypeBuffer, int light) {
+        if (this.jsonBodyId() != null) {
+            super.renderFuelPort(vehicle, matrixStack, renderTypeBuffer, light);
+        }
     }
 
     @Override

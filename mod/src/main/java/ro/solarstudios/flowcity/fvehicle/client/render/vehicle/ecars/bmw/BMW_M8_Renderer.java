@@ -103,4 +103,9 @@ extends AbstractLandVehicleRenderer<BMW_M8_Entity> {
     public float getGeoScale() {
         return 1.15f;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "bmw_m8";
+    }
 }

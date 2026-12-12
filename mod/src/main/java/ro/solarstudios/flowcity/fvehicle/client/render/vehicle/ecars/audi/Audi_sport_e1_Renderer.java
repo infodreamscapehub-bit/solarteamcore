@@ -31,7 +31,6 @@ extends AbstractLandVehicleRenderer<Audi_sport_e1_Entity> {
 
     @Override
     protected void render(@Nullable Audi_sport_e1_Entity vehicle, PoseStack matrixStack, MultiBufferSource renderTypeBuffer, float partialTicks, int light) {
-        this.renderDamagedPart(vehicle, ro.solarstudios.flowcity.fvehicle.flowcars.SportBodies.model("audi_sport_e1"), matrixStack, renderTypeBuffer, light);
         this.renderSteeringWheel(vehicle, SpecialModels.GO_KART_STEERING_WHEEL.getModel(), matrixStack, renderTypeBuffer, light, partialTicks);
     }
 
@@ -93,5 +92,10 @@ extends AbstractLandVehicleRenderer<Audi_sport_e1_Entity> {
     @Override
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
+    }
+
+    @Override
+    protected String jsonBodyId() {
+        return "audi_sport_e1";
     }
 }

@@ -111,4 +111,9 @@ extends AbstractLandVehicleRenderer<Shark_car_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "shark_car";
+    }
 }

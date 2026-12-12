@@ -122,4 +122,9 @@ extends AbstractLandVehicleRenderer<Mercedes_AMG_6X6_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "mercedes_amg_6x6";
+    }
 }

@@ -121,4 +121,9 @@ extends AbstractLandVehicleRenderer<CamionTransport_1_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "camion_transport_1";
+    }
 }

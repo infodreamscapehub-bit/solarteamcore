@@ -27,6 +27,11 @@ import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractVehicleRenderer<T extends VehicleEntity> {
     protected final VehicleGeoRenderer<T> GEO_RENDERER = new VehicleGeoRenderer();
+
+    /** Id-ul modelului Blockbench propriu (models/vehicle/flowrp/<id>.json) sau null daca vehiculul nu are. */
+    protected String jsonBodyId() {
+        return null;
+    }
     protected final PropertyFunction<T, VehicleProperties> vehiclePropertiesProperty;
     protected final PropertyFunction<T, Boolean> hasDriverProperty = new PropertyFunction<>(t -> t.getControllingPassenger() != null, false);
     protected final PropertyFunction<T, Boolean> towTrailerProperty = new PropertyFunction<>(VehicleEntity::canTowTrailer, false);

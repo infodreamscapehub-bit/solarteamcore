@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# INLOCUIT de tools/gen_cars.py (pastrat doar ca referinta).
 """Masini sport/lux fVehicle ca modele proprii din cuburi (in locul modelelor GeckoLib EGK, care existau doar criptat).
 
 Rulare: python3 tools/gen_sport.py

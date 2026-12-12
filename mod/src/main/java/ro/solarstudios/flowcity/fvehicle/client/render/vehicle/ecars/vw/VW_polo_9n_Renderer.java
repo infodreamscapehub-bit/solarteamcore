@@ -114,4 +114,9 @@ extends AbstractLandVehicleRenderer<VW_polo_9n_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "vw_polo_9n";
+    }
 }

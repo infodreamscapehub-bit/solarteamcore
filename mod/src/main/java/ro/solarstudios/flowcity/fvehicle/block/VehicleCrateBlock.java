@@ -55,11 +55,8 @@ extends RotatedObjectBlock {
     public static final List<ResourceLocation> REGISTERED_CRATES = new ArrayList<ResourceLocation>();
     /** Vehiculele EGK desenate doar din modele GeckoLib criptate (pe care nu le avem): fara cutie, altfel ar iesi invizibile. */
     public static final java.util.Set<String> NO_MODEL = new java.util.HashSet<String>(java.util.Arrays.asList(
-
-        "dacia_1310", "dacia_1310_v2", "mercedes_gle_63", "mercedes_amg_c63", "mercedes_amg_6x6", "mercedes_amg_g63",
-        "vw_polo_9n", "van_transport",
-        "van_marfa", "garbage", "portcontainer", "camion_transport", "camion_transport_1", "sodayo", "kawasaki_z900",
-        "utb", "shark_car", "honda_cbr_rr", "ambulanta"));
+        // motocicletele EGK inca fara model propriu (restul au modele Blockbench in tools/gen_cars.py)
+        "kawasaki_z900", "honda_cbr_rr"));
     private static final VoxelShape PANEL = VehicleCrateBlock.box((double)0.0, (double)0.0, (double)0.0, (double)16.0, (double)2.0, (double)16.0);
 
     public VehicleCrateBlock() {

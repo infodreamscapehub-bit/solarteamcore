@@ -108,6 +108,11 @@ extends AbstractPoweredRenderer<T> {
         }
         matrixStack.pushPose();
         this.applyDamagedWheelChassisSag(vehicle, properties, matrixStack);
+        String jsonBody = this.jsonBodyId();
+        if (ro.solarstudios.flowcity.fvehicle.flowcars.SportBodies.has(jsonBody)) {
+            this.GEO_RENDERER.skip = true;
+            this.renderDamagedPart(vehicle, ro.solarstudios.flowcity.fvehicle.flowcars.SportBodies.model(jsonBody), matrixStack, renderTypeBuffer, light);
+        }
         this.render(vehicle, matrixStack, renderTypeBuffer, partialTicks, light);
         this.renderEngine(vehicle, matrixStack, renderTypeBuffer, light);
         this.renderFuelPort(vehicle, matrixStack, renderTypeBuffer, light);
@@ -280,6 +285,10 @@ extends AbstractPoweredRenderer<T> {
     }
 
     protected void renderRoadWheels(@Nullable T vehicle, VehicleProperties properties, PoseStack pose, MultiBufferSource buffers, float t, int light) {
+        this.renderRoadWheelsDefault(vehicle, properties, pose, buffers, t, light);
+    }
+
+    protected final void renderRoadWheelsDefault(@Nullable T vehicle, VehicleProperties properties, PoseStack pose, MultiBufferSource buffers, float t, int light) {
         pose.pushPose();
         pose.translate(0.0, -0.5 - (double)properties.getAxleOffset() / 16.0, 0.0);
         List<Wheel> wheels = properties.getWheels();

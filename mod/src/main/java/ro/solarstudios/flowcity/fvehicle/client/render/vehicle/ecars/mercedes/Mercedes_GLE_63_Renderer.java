@@ -114,4 +114,9 @@ extends AbstractLandVehicleRenderer<Mercedes_GLE_63_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "mercedes_gle_63";
+    }
 }

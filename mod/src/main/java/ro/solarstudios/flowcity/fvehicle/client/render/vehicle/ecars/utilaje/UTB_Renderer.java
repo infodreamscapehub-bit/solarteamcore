@@ -114,4 +114,9 @@ extends AbstractLandVehicleRenderer<UTB_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "utb";
+    }
 }

@@ -21,6 +21,9 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class VehicleGeoRenderer<T extends VehicleEntity>
 implements GeoRenderer<T> {
+    /** true cand vehiculul are model Blockbench propriu (SportBodies): randarea GeckoLib e sarita. */
+    public boolean skip;
+
     private static final Set<ResourceLocation> LOGGED_ERRORS;
     private final VehicleGeoModel<T> model = new VehicleGeoModel();
     private T animatable;
@@ -53,6 +56,9 @@ implements GeoRenderer<T> {
     }
 
     public boolean render(T animatable, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, @Nullable ResourceLocation modelOverride, @Nullable ResourceLocation textureOverride, @Nullable Integer colorOverride) {
+        if (this.skip) {
+            return false;
+        }
         try {
             this.animatable = animatable;
             ResourceLocation modelResource = modelOverride != null ? modelOverride : this.model.getModelResource(animatable);

@@ -287,4 +287,9 @@ extends AbstractArticulatedVehicleRenderer<Dacia_1310_v2_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "dacia_1310_v2";
+    }
 }

@@ -114,4 +114,9 @@ extends AbstractLandVehicleRenderer<Garbage_Entity> {
     public ResourceLocation getGeoModelLocation() {
         return BODY_MODEL;
     }
+
+    @Override
+    protected String jsonBodyId() {
+        return "garbage";
+    }
 }

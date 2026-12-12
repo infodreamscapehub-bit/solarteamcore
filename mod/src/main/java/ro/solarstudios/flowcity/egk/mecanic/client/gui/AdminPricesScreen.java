@@ -77,7 +77,7 @@ extends Screen {
         this.priceRows.add(new PriceRow("Roti All-Terrain", ((Item)ModItems.ALL_TERRAIN_WHEEL.get()).getDescriptionId(), 2200.0, new ItemStack((ItemLike)ModItems.ALL_TERRAIN_WHEEL.get())));
         this.priceRows.add(new PriceRow("Roti Plastic", ((Item)ModItems.PLASTIC_WHEEL.get()).getDescriptionId(), 500.0, new ItemStack((ItemLike)ModItems.PLASTIC_WHEEL.get())));
         this.priceRows.add(new PriceRow("Roti Custom Dolar S1", ((Item)ModItems.WHEEL_DOLAR.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_DOLAR.get())));
-        this.priceRows.add(new PriceRow("Roti Custom EGK S1", ((Item)ModItems.WHEEL_EGK.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK.get())));
+        this.priceRows.add(new PriceRow("Roti Custom FlowRP S1", ((Item)ModItems.WHEEL_EGK.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK.get())));
         this.priceRows.add(new PriceRow("Roti Custom Flower S1", ((Item)ModItems.WHEEL_FLOWER.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_FLOWER.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hash S1", ((Item)ModItems.WHEEL_HASH.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_HASH.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hexagon S1", ((Item)ModItems.WHEEL_HEXAGON.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_HEXAGON.get())));
@@ -93,7 +93,7 @@ extends Screen {
         this.priceRows.add(new PriceRow("Roti Custom Turbofans Low S1", ((Item)ModItems.WHEEL_TURBOFANS_LOW.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_TURBOFANS_LOW.get())));
         this.priceRows.add(new PriceRow("Roti Custom X S1", ((Item)ModItems.WHEEL_X.get()).getDescriptionId(), 2500.0, new ItemStack((ItemLike)ModItems.WHEEL_X.get())));
         this.priceRows.add(new PriceRow("Roti Custom Dolar S2", ((Item)ModItems.WHEEL_DOLAR_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_DOLAR_STAGE_2.get())));
-        this.priceRows.add(new PriceRow("Roti Custom EGK S2", ((Item)ModItems.WHEEL_EGK_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK_STAGE_2.get())));
+        this.priceRows.add(new PriceRow("Roti Custom FlowRP S2", ((Item)ModItems.WHEEL_EGK_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK_STAGE_2.get())));
         this.priceRows.add(new PriceRow("Roti Custom Flower S2", ((Item)ModItems.WHEEL_FLOWER_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_FLOWER_STAGE_2.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hash S2", ((Item)ModItems.WHEEL_HASH_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_HASH_STAGE_2.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hexagon S2", ((Item)ModItems.WHEEL_HEXAGON_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_HEXAGON_STAGE_2.get())));
@@ -109,7 +109,7 @@ extends Screen {
         this.priceRows.add(new PriceRow("Roti Custom Turbofans Low S2", ((Item)ModItems.WHEEL_TURBOFANS_LOW_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_TURBOFANS_LOW_STAGE_2.get())));
         this.priceRows.add(new PriceRow("Roti Custom X S2", ((Item)ModItems.WHEEL_X_STAGE_2.get()).getDescriptionId(), 4000.0, new ItemStack((ItemLike)ModItems.WHEEL_X_STAGE_2.get())));
         this.priceRows.add(new PriceRow("Roti Custom Dolar S3", ((Item)ModItems.WHEEL_DOLAR_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_DOLAR_STAGE_3.get())));
-        this.priceRows.add(new PriceRow("Roti Custom EGK S3", ((Item)ModItems.WHEEL_EGK_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK_STAGE_3.get())));
+        this.priceRows.add(new PriceRow("Roti Custom FlowRP S3", ((Item)ModItems.WHEEL_EGK_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_EGK_STAGE_3.get())));
         this.priceRows.add(new PriceRow("Roti Custom Flower S3", ((Item)ModItems.WHEEL_FLOWER_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_FLOWER_STAGE_3.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hash S3", ((Item)ModItems.WHEEL_HASH_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_HASH_STAGE_3.get())));
         this.priceRows.add(new PriceRow("Roti Custom Hexagon S3", ((Item)ModItems.WHEEL_HEXAGON_STAGE_3.get()).getDescriptionId(), 6000.0, new ItemStack((ItemLike)ModItems.WHEEL_HEXAGON_STAGE_3.get())));
