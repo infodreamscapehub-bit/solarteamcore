@@ -140,6 +140,7 @@ public class PacketRequestJobGPS {
                     found = true;
                 }
             } else if ("sudor".equals(this.jobId)) {
+                List<JobDatabase.SudorStationData> stations = null; // sudorul vine intr-o etapa urmatoare
                 if (stations != null && !stations.isEmpty()) {
                     JobDatabase.SudorStationData best = null;
                     for (JobDatabase.SudorStationData s : stations) {
