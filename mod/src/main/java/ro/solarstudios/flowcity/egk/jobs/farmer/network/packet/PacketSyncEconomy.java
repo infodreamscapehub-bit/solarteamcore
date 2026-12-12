@@ -97,7 +97,7 @@ public class PacketSyncEconomy {
         buf.writeVarInt(this.plantingXpUnit);
         buf.writeVarInt(this.fertilizingXpUnit);
         buf.writeVarInt(this.xpValues.size());
-        for (Map.Entry<String, Number> entry : this.xpValues.entrySet()) {
+        for (Map.Entry<String, Integer> entry : this.xpValues.entrySet()) {
             buf.writeUtf(entry.getKey());
             buf.writeVarInt(((Integer)entry.getValue()).intValue());
         }

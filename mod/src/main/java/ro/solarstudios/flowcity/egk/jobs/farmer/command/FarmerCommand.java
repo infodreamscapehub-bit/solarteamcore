@@ -116,7 +116,7 @@ public class FarmerCommand {
             FarmerVehicleManager.unloadHarvesterCommand(target);
             return 1;
         }))));
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"efarmer").requires(source -> source.hasPermission(2))).then(Commands.literal((String)"admin").executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"efarmer").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.literal((String)"admin").executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             JobDatabase.loadStations().thenAccept(stations -> JobDatabase.loadLands().thenAccept(lands -> JobDatabase.loadSafetyZones().thenAccept(safetyZones -> {
                 ArrayList<EconomyConfig.FarmerLevelConfig> levelConfigs = new ArrayList<EconomyConfig.FarmerLevelConfig>();

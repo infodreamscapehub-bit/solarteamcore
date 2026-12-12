@@ -35,10 +35,10 @@ public class ElectricianCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"electrician").requires(source -> source.hasPermission(2))).then(Commands.literal((String)"admin").executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"electrician").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.literal((String)"admin").executes(context -> {
             ElectricianAdminMenuService.openFor(((CommandSourceStack)context.getSource()).getPlayerOrException());
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getElectricianProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 boolean onDuty = ElectricianRouteManager.isOnDuty(player.getUUID());
@@ -56,7 +56,7 @@ public class ElectricianCommand {
                 ModNetwork.sendToPlayer(new PacketOpenElectricianGui(progress.level, progress.xp, maxXP, progress.unpaidMoney, progress.unpaidXp, progress.deliveredJobs, onDuty, hasVehicle, progress.totalMoney, progress.unpaidDelivered), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getElectricianProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 int boost = JobBoostHelper.getBoostPercent(player, "electrician");
@@ -70,17 +70,17 @@ public class ElectricianCommand {
                 ModNetwork.sendToPlayer(new PacketOpenElectricianPayoutGui(progress.unpaidXp, progress.unpaidMoney, progress.unpaidDelivered, boost), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setElectricianMoneyPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata Electrician a fost setata la " + val + " Lei per minigame.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setElectricianXpPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP-ul Electrician a fost setat la " + val + " XP per minigame.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
             double radius = DoubleArgumentType.getDouble((CommandContext)context, (String)"radius");
@@ -93,7 +93,7 @@ public class ElectricianCommand {
                 ElectricianRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.ElectricianDestinationData d : ElectricianRouteManager.getDestinations()) {
                 builder.suggest(d.name);
             }
@@ -105,7 +105,7 @@ public class ElectricianCommand {
                 ElectricianRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("hq");
@@ -132,7 +132,7 @@ public class ElectricianCommand {
                 ElectricianRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("hq");
@@ -158,7 +158,7 @@ public class ElectricianCommand {
                 ElectricianRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             int newLevel = IntegerArgumentType.getInteger((CommandContext)context, (String)"level");
             JobDatabase.getElectricianProgress(player.getUUID()).thenAccept(progress -> JobDatabase.saveElectricianProgress(player.getUUID(), newLevel, progress.xp, progress.deliveredJobs, progress.unpaidMoney, progress.unpaidXp, progress.totalMoney, progress.unpaidDelivered).thenRun(() -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
@@ -166,7 +166,7 @@ public class ElectricianCommand {
                 ElectricianRouteManager.syncElectricianData(player);
             })));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"testgui").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"gui", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"testgui").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"gui", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("wires");
             builder.suggest("cpu");
             builder.suggest("screen");

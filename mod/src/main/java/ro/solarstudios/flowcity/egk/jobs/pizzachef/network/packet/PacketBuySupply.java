@@ -96,7 +96,7 @@ public class PacketBuySupply {
                         EJobs.LOGGER.error("Take supply failed for " + String.valueOf(uuid), throwable);
                         return;
                     }
-                    code = result == null ? 0 : result;
+                    code = result == null ? 0 : (Integer)result;
                     if (code > 0) {
                         ModNetwork.sendToPlayer(new PacketShowNotification("Ai luat " + code + "x " + this.supplyType + " (Gratis)!", false), targetPlayer);
                         PizzaChefRouteManager.syncPizzaChefData(targetPlayer);

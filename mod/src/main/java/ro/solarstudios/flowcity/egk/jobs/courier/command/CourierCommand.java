@@ -36,7 +36,7 @@ public class CourierCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"courier").requires(source -> source.hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"courier").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             JobDatabase.loadCourierStations().thenAccept(stations -> JobDatabase.loadCourierChests().thenAccept(chests -> JobDatabase.loadCourierDestinations().thenAccept(destinations -> {
                 ArrayList<EconomyConfig.CourierLevelConfig> levelConfigs = new ArrayList<EconomyConfig.CourierLevelConfig>();
@@ -46,7 +46,7 @@ public class CourierCommand {
                 ModNetwork.sendToPlayer(new PacketOpenCourierAdminGui((List<JobDatabase.CourierStationData>)stations, (List<JobDatabase.CourierChestData>)chests, (List<JobDatabase.CourierDestinationData>)destinations, EconomyConfig.getCourierMoneyPerDelivery(), EconomyConfig.getCourierXpPerDelivery(), (List<EconomyConfig.CourierLevelConfig>)levelConfigs), player);
             })));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getCourierProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 boolean onDuty = CourierRouteManager.isOnDuty(player.getUUID());
@@ -64,7 +64,7 @@ public class CourierCommand {
                 ModNetwork.sendToPlayer(new PacketOpenCourierGui(progress.level, progress.xp, maxXP, progress.unpaidMoney, progress.unpaidXp, progress.deliveredPackages, onDuty, hasVan, progress.totalMoney, progress.unpaidDelivered), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getCourierProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 int boost = JobBoostHelper.getBoostPercent(player, "courier");
@@ -78,17 +78,17 @@ public class CourierCommand {
                 ModNetwork.sendToPlayer(new PacketOpenCourierPayoutGui(progress.unpaidXp, progress.unpaidMoney, progress.unpaidDelivered, boost), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setCourierMoneyPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata per colet livrat a fost setata la " + val + " Lei.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setCourierXpPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP per colet livrat a fost setat la " + val + " XP.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
             double radius = 8.0;
@@ -100,7 +100,7 @@ public class CourierCommand {
                 CourierRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.CourierDestinationData d : CourierRouteManager.getDestinations()) {
                 builder.suggest(d.name);
             }
@@ -112,7 +112,7 @@ public class CourierCommand {
                 CourierRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addchest").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addchest").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
             HitResult hit = player.pick(5.0, 0.0f, false);
@@ -128,7 +128,7 @@ public class CourierCommand {
                 ((CommandSourceStack)context.getSource()).sendFailure((Component)Component.literal((String)"Trebuie sa te uiti la un bloc (cufar) pentru a-l inregistra!"));
             }
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletechest").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletechest").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.CourierChestData c : CourierRouteManager.getDepotChests()) {
                 builder.suggest(c.name);
             }
@@ -140,7 +140,7 @@ public class CourierCommand {
                 CourierRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("load");
@@ -168,7 +168,7 @@ public class CourierCommand {
                 CourierRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("load");
@@ -195,7 +195,7 @@ public class CourierCommand {
                 CourierRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)10)).executes(context -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)10)).executes(context -> {
             ServerPlayer target = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             int lvl = IntegerArgumentType.getInteger((CommandContext)context, (String)"level");
             JobDatabase.getCourierProgress(target.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> JobDatabase.updateCourierLevelAndXp(target.getUUID(), lvl, progress.xp).thenRun(() -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Nivelul de curier pentru " + target.getName().getString() + " a fost setat la " + lvl + ".")), true)))));

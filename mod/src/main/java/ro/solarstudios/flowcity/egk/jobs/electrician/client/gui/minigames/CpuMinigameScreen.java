@@ -70,6 +70,7 @@ extends BaseElectricianMinigameScreen {
 
     @Override
     protected void renderGame(GuiGraphics graphics, int mouseX, int mouseY) {
+        int pasteColor = 0;
         Font font = this.font;
         int baseX = this.x + 87;
         int baseY = this.y + 75;

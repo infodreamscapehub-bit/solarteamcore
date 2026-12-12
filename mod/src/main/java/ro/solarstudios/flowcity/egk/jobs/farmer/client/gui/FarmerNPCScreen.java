@@ -81,6 +81,7 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        int btnBg = 0;
         int btn2TextCol;
         String btn2Text;
         int btn2Border;

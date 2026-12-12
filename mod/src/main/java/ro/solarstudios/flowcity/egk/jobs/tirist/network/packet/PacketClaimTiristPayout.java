@@ -72,7 +72,7 @@ public class PacketClaimTiristPayout {
                         int finalLvl = newLvl;
                         int finalXp = newXp;
                         ((CompletableFuture)JobDatabase.saveTiristProgressAfterClaim(playerUuid, finalLvl, finalXp, payoutAmount, xpGained, progress.unpaidDelivered).thenRun(() -> ((CompletableFuture)EconomyManager.depositBank(playerUuid, payoutAmount).thenAccept(success -> player.server.execute(() -> {
-                            if (success.booleanValue()) {
+                            if (((Boolean)success)) {
                                 ModNetwork.sendToPlayer(new PacketShowNotification(String.format("Ai primit %.2f Lei in contul bancar si %d XP!", payoutAmount, xpGained), false), player);
                                 TiristRouteManager.syncTiristData(player);
                                 processingPayouts.remove(playerUuid);

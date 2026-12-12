@@ -230,6 +230,7 @@ extends Screen {
         gui.enableScissor(35, 60, 605, 330);
         for (int i = 0; i < size; ++i) {
             int cy = listStartY + i * itemH - (int)this.scrollAmount;
+            String txt;
             gui.fill(35, cy, 605, cy + 30, 0xFFFFFFF);
             this.renderThinBorder(gui, 35, cy, 570, 30, 0x10FFFFFF);
             if (this.activeTab == 0) {

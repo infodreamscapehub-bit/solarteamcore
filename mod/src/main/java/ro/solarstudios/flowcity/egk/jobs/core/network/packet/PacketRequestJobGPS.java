@@ -38,6 +38,7 @@ public class PacketRequestJobGPS {
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
+        Map<String, FarmerLandManager.Station> stations = null;
         NetworkEvent.Context context = ctx.get();
         if (context.getDirection().getReceptionSide().isClient()) {
             context.setPacketHandled(true);
@@ -63,7 +64,7 @@ public class PacketRequestJobGPS {
                 z = job.gpsZ;
                 found = true;
             } else if ("fermier".equals(this.jobId)) {
-                Map<String, FarmerLandManager.Station> stations = FarmerLandManager.getStations();
+                stations = FarmerLandManager.getStations();
                 if (stations != null && !stations.isEmpty()) {
                     FarmerLandManager.Station station = stations.values().iterator().next();
                     x = station.x;

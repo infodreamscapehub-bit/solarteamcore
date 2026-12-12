@@ -73,7 +73,7 @@ public class PacketClaimCourierPayout {
                         int finalLvl = newLvl;
                         int finalXp = newXp;
                         ((CompletableFuture)JobDatabase.saveCourierProgressAfterClaim(playerUuid, finalLvl, finalXp, payoutAmount, xpGained, progress.unpaidDelivered).thenRun(() -> ((CompletableFuture)EconomyManager.depositBank(playerUuid, payoutAmount).thenAccept(success -> player.server.execute(() -> {
-                            if (success.booleanValue()) {
+                            if (((Boolean)success)) {
                                 ModNetwork.sendToPlayer(new PacketShowNotification(String.format("Ai primit %.2f Lei in contul bancar si %d XP!", payoutAmount, xpGained), false), player);
                                 BattlepassManager.onJobAction(player, "courier", "COMPLETE_ROUTE", "ejobs:courier_package", 0, 1);
                                 BattlepassManager.onJobAction(player, "courier", "COMPLETE_ROUTE", "route", 0, 1);

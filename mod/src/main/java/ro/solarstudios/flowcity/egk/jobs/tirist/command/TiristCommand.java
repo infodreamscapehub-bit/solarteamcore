@@ -36,7 +36,7 @@ public class TiristCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"tirist").then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"tirist").then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             JobDatabase.loadTiristStations().thenAccept(stations -> JobDatabase.loadTiristDestinations().thenAccept(destinations -> {
                 ArrayList<EconomyConfig.TiristLevelConfig> levelConfigs = new ArrayList<EconomyConfig.TiristLevelConfig>();
@@ -46,7 +46,7 @@ public class TiristCommand {
                 ModNetwork.sendToPlayer(new PacketOpenTiristAdminGui((List<JobDatabase.TiristStationData>)stations, (List<JobDatabase.TiristDestinationData>)destinations, EconomyConfig.getTiristMoneyPerDelivery(), EconomyConfig.getTiristXpPerDelivery(), (List<EconomyConfig.TiristLevelConfig>)levelConfigs), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getTiristProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 boolean onDuty = TiristRouteManager.isOnDuty(player.getUUID());
@@ -64,7 +64,7 @@ public class TiristCommand {
                 ModNetwork.sendToPlayer(new PacketOpenTiristGui(progress.level, progress.xp, maxXP, progress.unpaidMoney, progress.unpaidXp, progress.deliveredContainers, onDuty, hasTruck, progress.totalMoney, progress.unpaidDelivered), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getTiristProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 int boost = JobBoostHelper.getBoostPercent(player, "tirist");
@@ -86,17 +86,17 @@ public class TiristCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             TiristCommand.openGuiIncarcareForPlayer((CommandSourceStack)context.getSource(), player);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setTiristMoneyPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata Tirist a fost setata la " + val + " Lei per 100 de metri parcursi.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setTiristXpPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP-ul Tirist a fost setat la " + val + " XP per 100 de metri parcursi.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
             double radius = DoubleArgumentType.getDouble((CommandContext)context, (String)"radius");
@@ -108,7 +108,7 @@ public class TiristCommand {
                 TiristRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.TiristDestinationData d : TiristRouteManager.getDestinations()) {
                 builder.suggest(d.name);
             }
@@ -120,7 +120,7 @@ public class TiristCommand {
                 TiristRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("load");
@@ -148,7 +148,7 @@ public class TiristCommand {
                 TiristRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("load");
@@ -175,7 +175,7 @@ public class TiristCommand {
                 TiristRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)10)).executes(context -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)10)).executes(context -> {
             ServerPlayer target = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             int lvl = IntegerArgumentType.getInteger((CommandContext)context, (String)"level");
             JobDatabase.getTiristProgress(target.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> JobDatabase.updateTiristLevelAndXp(target.getUUID(), lvl, progress.xp).thenRun(() -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Nivelul de Tirist pentru " + target.getName().getString() + " a fost setat la " + lvl + ".")), true)))));

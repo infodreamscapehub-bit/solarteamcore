@@ -56,6 +56,7 @@ public class PizzaChefVehicleManager {
                 MotorcycleEntity vehicle;
                 boolean hasEngineUpgrade;
                 int jobLevel = progress.level;
+                Item wheelItem;
                 hasEngineUpgrade = progress.upgradeEngine >= 1;
                 if (jobLevel < 5) {
                     Item engineItem;

@@ -51,7 +51,7 @@ public class PacketClaimPayout {
                 ModNetwork.sendToPlayer(new PacketShowNotification("O plata este deja in procesare!", true), player);
                 return;
             }
-            ((CompletableFuture)((CompletableFuture)FarmerStatSyncManager.syncPlayerToDatabase(playerUuid).thenCompose(v -> JobDatabase.getProgress(playerUuid))).thenAccept(progress -> player.server.execute(() -> {
+            ((FarmerStatSyncManager.syncPlayerToDatabase(playerUuid).thenCompose(v -> JobDatabase.getProgress(playerUuid))).thenAccept(progress -> player.server.execute(() -> {
                 try {
                     double rawPayout = progress.unpaidMoney;
                     double payoutAmount = Math.floor(rawPayout);
@@ -75,9 +75,9 @@ public class PacketClaimPayout {
                         }
                         int finalLvl = newLvl;
                         int finalXp = newXp;
-                        ((CompletableFuture)JobDatabase.saveProgress(playerUuid, finalLvl, finalXp, 0, 0, 0, 0.0, 0).thenAccept(v -> ((CompletableFuture)EconomyManager.depositBank(playerUuid, payoutAmount).thenAccept(success -> player.server.execute(() -> {
+                        (JobDatabase.saveProgress(playerUuid, finalLvl, finalXp, 0, 0, 0, 0.0, 0).thenAccept(v -> (EconomyManager.depositBank(playerUuid, payoutAmount).thenAccept(success -> player.server.execute(() -> {
                             int boost = JobBoostHelper.getBoostPercent(player, "farmer");
-                            if (success.booleanValue()) {
+                            if (((Boolean)success)) {
                                 ModNetwork.sendToPlayer(new PacketShowNotification(String.format("Ai primit %s Lei in contul bancar si %d XP!", EconomyConfig.formatMoney(payoutAmount), xpGained), false), player);
                                 ModNetwork.sendToPlayer(new PacketSyncFarmerStats(finalLvl, finalXp, 0, 0, 0, 0.0, 0, boost), player);
                                 BattlepassManager.onJobAction(player, "farmer", "COMPLETE_ROUTE", "wheat", 0, 1);
@@ -126,7 +126,7 @@ public class PacketClaimPayout {
                         }
                         int finalLvl = newLvl;
                         int finalXp = newXp;
-                        ((CompletableFuture)JobDatabase.saveProgress(playerUuid, finalLvl, finalXp, 0, 0, 0, 0.0, 0).thenAccept(v -> player.server.execute(() -> {
+                        (JobDatabase.saveProgress(playerUuid, finalLvl, finalXp, 0, 0, 0, 0.0, 0).thenAccept(v -> player.server.execute(() -> {
                             try {
                                 for (Map.Entry entry : breakdown.entrySet()) {
                                     player.getInventory().add(new ItemStack((ItemLike)entry.getKey(), ((Integer)entry.getValue()).intValue()));

@@ -76,7 +76,7 @@ public class PacketClaimPizzaChefPayout {
                         ((CompletableFuture)JobDatabase.savePizzaChefProgressAfterClaim(playerUuid, finalLvl, finalXp, rawPayout, xpGained, progress.unpaidDelivered).thenRun(() -> {
                             if (payoutAmount > 0.0) {
                                 ((CompletableFuture)EconomyManager.depositBank(playerUuid, payoutAmount).thenAccept(success -> player.server.execute(() -> {
-                                    if (success.booleanValue()) {
+                                    if (((Boolean)success)) {
                                         ModNetwork.sendToPlayer(new PacketShowNotification(String.format("Ai primit %.2f Lei in contul bancar si %d XP!", payoutAmount, xpGained), false), player);
                                         BattlepassManager.onJobAction(player, "pizzachef", "COMPLETE_ROUTE", "pizzachef", 0, 1);
                                         BattlepassManager.onJobAction(player, "pizzachef", "COMPLETE_ROUTE", "pizza", 0, 1);

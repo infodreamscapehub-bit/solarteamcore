@@ -37,7 +37,7 @@ public class PizzaChefCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"pizzachef").requires(source -> source.hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"pizzachef").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             JobDatabase.loadPizzaChefStations().thenAccept(stations -> JobDatabase.loadPizzaChefDestinations().thenAccept(dests -> {
                 double money = EconomyConfig.getPizzaChefMoneyPerDelivery();
@@ -50,7 +50,7 @@ public class PizzaChefCommand {
                 player.server.execute(() -> ModNetwork.sendToPlayer(new PacketOpenPizzaChefAdminGui((List<JobDatabase.PizzaChefStationData>)stations, (List<JobDatabase.PizzaChefDestinationData>)dests, money, moneyPer10Blocks, xp, (List<EconomyConfig.PizzaChefLevelConfig>)levels, EconomyConfig.getPizzaChefPizzaPrices(), EconomyConfig.getPizzaChefPizzaLevels(), EconomyConfig.getPizzaChefIngredientPrices(), EconomyConfig.getPizzaChefStarMultipliers()), player));
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PizzaChefCommand.openJobGui(player, (CommandSourceStack)context.getSource());
             return 1;
@@ -58,7 +58,7 @@ public class PizzaChefCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             PizzaChefCommand.openJobGui(player, (CommandSourceStack)context.getSource());
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PizzaChefCommand.openPayoutGui(player, (CommandSourceStack)context.getSource());
             return 1;
@@ -66,17 +66,17 @@ public class PizzaChefCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             PizzaChefCommand.openPayoutGui(player, (CommandSourceStack)context.getSource());
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setPizzaChefMoneyPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata per livrare pizza setata la " + val + " Lei.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperdelivery").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setPizzaChefXpPerDelivery(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP per livrare pizza setat la " + val + " XP.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).then(Commands.argument((String)"radius", (ArgumentType)DoubleArgumentType.doubleArg((double)1.0, (double)50.0)).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
             if (name.length() > 64) {
@@ -92,7 +92,7 @@ public class PizzaChefCommand {
                 PizzaChefRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletedestination").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.PizzaChefDestinationData d : PizzaChefRouteManager.getDestinations()) {
                 builder.suggest(d.name);
             }
@@ -104,7 +104,7 @@ public class PizzaChefCommand {
                 PizzaChefRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("spawn");
             builder.suggest("despawn");
             builder.suggest("dough");
@@ -160,7 +160,7 @@ public class PizzaChefCommand {
                 PizzaChefRouteManager.reloadFromDatabase();
             }));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"deletestation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (JobDatabase.PizzaChefStationData s : PizzaChefRouteManager.getStations()) {
                 builder.suggest(s.name);
             }
@@ -172,7 +172,7 @@ public class PizzaChefCommand {
                 PizzaChefRouteManager.reloadFromDatabase();
             }));
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             int lvl = IntegerArgumentType.getInteger((CommandContext)context, (String)"level");
             JobDatabase.getPizzaChefProgress(player.getUUID()).thenAccept(progress -> JobDatabase.updatePizzaChefLevelAndXp(player.getUUID(), lvl, progress.xp).thenRun(() -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
@@ -180,11 +180,11 @@ public class PizzaChefCommand {
                 PizzaChefRouteManager.syncPizzaChefData(player);
             })));
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"inspect").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"inspect").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PizzaChefCommand.inspectPlayer(player, (CommandSourceStack)context.getSource());
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"clearvehicles").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"clearvehicles").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PizzaChefVehicleManager.despawnMopedEntity(player.getUUID(), player.serverLevel());
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Vehiculul lui " + player.getName().getString() + " a fost sters din lume si din cache.")), true);

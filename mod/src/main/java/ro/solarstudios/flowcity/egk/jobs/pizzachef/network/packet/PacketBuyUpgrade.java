@@ -78,7 +78,7 @@ public class PacketBuyUpgrade {
                         return CompletableFuture.completedFuture(false);
                     }
                     return EconomyManager.withdrawBank(uuid, finalCost).thenCompose(success -> {
-                        if (!success.booleanValue()) {
+                        if (!((Boolean)success)) {
                             return CompletableFuture.completedFuture(false);
                         }
                         return JobDatabase.buyPizzaChefUpgrade(uuid, this.upgradeType, 1).thenApply(v -> true);

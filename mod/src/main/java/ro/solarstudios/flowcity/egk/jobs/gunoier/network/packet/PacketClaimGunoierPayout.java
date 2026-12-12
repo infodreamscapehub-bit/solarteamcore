@@ -68,7 +68,7 @@ public class PacketClaimGunoierPayout {
                 int finalLevel = currentLevel;
                 int finalXp = currentXp;
                 ((CompletableFuture)((CompletableFuture)JobDatabase.saveGunoierProgressAfterClaim(uuid, finalLevel, finalXp, unpaidMoney, unpaidXp, unpaidDelivered, progress.unpaidNightDelivered).thenCompose(v -> EconomyManager.depositBank(uuid, unpaidMoney))).thenAccept(success -> player.server.execute(() -> {
-                    if (success.booleanValue()) {
+                    if (((Boolean)success)) {
                         processingPayouts.remove(uuid);
                         EconomyManager.logTransaction(uuid, "eJobs Gunoier Payout", unpaidMoney, "DEPOSIT", "eJobs");
                         ModNetwork.sendToPlayer(new PacketShowNotification("Ai incasat " + EconomyConfig.formatMoney(unpaidMoney) + " Lei si " + unpaidXp + " XP!", false), player);
