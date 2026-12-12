@@ -421,7 +421,7 @@ extends Screen {
     }
 
     private void renderVersoFace(GuiGraphics guiGraphics) {
-        String versoStatus;
+        String versoStatus = "";
         this.drawMedicalCardShell(guiGraphics);
         this.drawFittedString(guiGraphics, "CNAS EGK  \u2022  VERSO ASIGURARE MEDICALA", 136.0f, 32.0f, 1.75f, 830.0f, -4528387, false);
         this.drawFittedString(guiGraphics, "DETALII POLITA & DECONTARE", 136.0f, 62.0f, 2.9f, 830.0f, -1, true);
