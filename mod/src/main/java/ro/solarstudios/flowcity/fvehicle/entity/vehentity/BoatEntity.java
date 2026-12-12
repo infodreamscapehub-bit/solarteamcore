@@ -99,7 +99,6 @@ extends PoweredVehicleEntity {
                 }
                 ++y;
             }
-            break;
         }
         return inWater;
     }
@@ -136,7 +135,6 @@ extends PoweredVehicleEntity {
                 }
                 ++y;
             }
-            break;
         }
         return underWater ? State.UNDER_WATER : null;
     }
