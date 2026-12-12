@@ -207,6 +207,7 @@ public final class VehiclePanelGestureKinematics {
     }
 
     public static FirstPersonPoseSample computeFirstPersonPose(VehiclePanelGestureType type, boolean opening, boolean exitPush, boolean seatedInside, boolean rightPrimary, boolean useTwoHands, float rawU, float sideDot, float heightDelta) {
+        float push = 0.0f; float pull = 0.0f;
         FirstPersonArmTransform support;
         float u = Mth.clamp((float)rawU, (float)0.0f, (float)1.0f);
         float enter = VehiclePanelGestureKinematics.smootherStep(0.0f, 0.22f, u);

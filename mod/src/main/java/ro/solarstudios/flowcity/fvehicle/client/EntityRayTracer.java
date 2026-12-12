@@ -266,7 +266,7 @@ public class EntityRayTracer {
     }
 
     public static void createTransformListForPart(ISpecialModel model, HashMap<RayTracePart, List<MatrixTransformation>> parts, MatrixTransformation ... transforms) {
-        EntityRayTracer.createTransformListForPart(model, parts, (List<MatrixTransformation>)Lists.newArrayList(), transforms);
+        EntityRayTracer.createTransformListForPart(model, parts, new ArrayList<MatrixTransformation>(), transforms);
     }
 
     public static void createTransformListForPart(ISpecialModel model, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal, @Nullable RayTraceFunction continuousInteraction, MatrixTransformation ... transforms) {
@@ -667,7 +667,7 @@ public class EntityRayTracer {
             if ((rayTraceTransforms = this.entityRayTraceTransforms.get(type)) != null) {
                 ArrayList<MatrixTransformation> transforms = new ArrayList<MatrixTransformation>();
                 EntityRayTracer.createBodyTransforms(transforms, type);
-                java.util.Map parts = Maps.newHashMap();
+                HashMap<RayTracePart, List<MatrixTransformation>> parts = new HashMap<RayTracePart, List<MatrixTransformation>>();
                 rayTraceTransforms.load(this, transforms, parts);
                 for (Map.Entry entryPart : (Iterable<Map.Entry>)(Iterable)parts.entrySet()) {
                     Matrix4f matrix = new Matrix4f();

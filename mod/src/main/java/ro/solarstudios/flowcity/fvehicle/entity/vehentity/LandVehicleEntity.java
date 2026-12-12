@@ -361,7 +361,6 @@ extends WheeledVehicleEntity {
                 }
                 ++n2;
             }
-            break;
         }
         return super.getDismountLocationForPassenger(passenger);
     }

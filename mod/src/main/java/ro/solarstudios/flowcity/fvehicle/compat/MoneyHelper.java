@@ -13,5 +13,5 @@ public final class MoneyHelper {
     public static boolean takeSingleBill(Player p, Item bill) { return false; }
     public static Map<Item, Integer> breakdownAmount(double amount) { return Collections.emptyMap(); }
     public static boolean canPlayerFitMoney(Player p, Map<Item, Integer> m) { return false; }
-    public static Map<Integer, Integer> getInventoryBills(Player p) { return Collections.emptyMap(); }
+    public static Map<Item, Integer> getInventoryBills(Player p) { return Collections.emptyMap(); }
 }

@@ -43,13 +43,13 @@ public class VehicleHelper {
 
     public static void playVehicleSound(Player player, PoweredVehicleEntity vehicle) {
         Minecraft.getInstance().tell(() -> {
-            Object sound;
+            SoundInstance sound;
             boolean hasCustomHorn;
             var soundMap = SOUND_TRACKER.computeIfAbsent(vehicle.getUUID(), uuid -> new HashMap());
             if (vehicle.getSportExhaustProfile() != null) {
                 SportExhaustController.ensureVehicleActive(vehicle);
             } else {
-                Object sound2;
+                SoundInstance sound2;
                 if (vehicle.getEngineSound() != null && player.equals(Minecraft.getInstance().player) && ((sound2 = (TickableSoundInstance)soundMap.get(SoundType.ENGINE_RIDING)) == null || sound2.isStopped() || !Minecraft.getInstance().getSoundManager().isActive((SoundInstance)sound2))) {
                     sound2 = new MovingSoundVehicleRiding(player, vehicle);
                     soundMap.put(SoundType.ENGINE_RIDING, sound2);

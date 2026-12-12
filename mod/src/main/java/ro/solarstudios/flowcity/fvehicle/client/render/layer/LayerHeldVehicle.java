@@ -51,7 +51,7 @@ extends RenderLayer<Player, EntityModel<Player>> {
                 matrixStack.mulPose(Axis.XP.rotationDegrees(180.0f));
                 matrixStack.mulPose(Axis.YP.rotationDegrees(-90.0f));
                 matrixStack.translate(0.0f, player.isCrouching() ? 0.3125f : 0.5625f, 0.0f);
-                ((AbstractVehicleRenderer)this.cachedVehicle.getRenderer()).setupTransformsAndRender(this.vehicle, matrixStack, renderTypeBuffer, partialTicks, light);
+                ((ro.solarstudios.flowcity.fvehicle.client.render.AbstractVehicleRenderer)this.cachedVehicle.getRenderer()).setupTransformsAndRender(this.vehicle, matrixStack, renderTypeBuffer, partialTicks, light);
                 matrixStack.popPose();
             }
         } else {

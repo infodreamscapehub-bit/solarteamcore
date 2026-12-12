@@ -50,7 +50,7 @@ public class InputHandler {
             vehicle.setSirenFromToggle(nextSirenStateH);
             PacketHandler.instance.sendToServer(new MessageSiren(nextSirenStateH));
             String text = vehicle instanceof AmbulanceEntity ? (nextSirenStateH ? "[Ambulanta 112] Sirena si girofarurile au fost pornite." : "[Ambulanta 112] Sirena si girofarurile au fost oprite.") : (nextSirenStateH ? "[Sirena] Sirena pornita." : "[Sirena] Sirena oprita.");
-            minecraft.player.displayClientMessage((Component)Component.literal((String)text).withStyle(nextSirenState2 ? ChatFormatting.AQUA : ChatFormatting.GRAY), true);
+            minecraft.player.displayClientMessage((Component)Component.literal((String)text).withStyle(nextSirenStateH ? ChatFormatting.AQUA : ChatFormatting.GRAY), true);
         }
         if (KeyBinds.KEY_HEADLIGHTS.isActiveAndMatches(InputConstants.getKey((int)event.getKey(), (int)event.getScanCode())) && !Screen.hasControlDown() && (nextSirenState2 = minecraft.player.getVehicle()) instanceof AmbulanceEntity && (ambulance = (AmbulanceEntity)nextSirenState2).canSelect((Player)minecraft.player, AmbulanceControl.HEADLIGHTS)) {
             boolean nextHeadlights = !ambulance.active(AmbulanceControl.HEADLIGHTS);

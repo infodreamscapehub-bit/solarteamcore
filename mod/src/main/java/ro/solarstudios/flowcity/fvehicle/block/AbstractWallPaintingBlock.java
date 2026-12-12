@@ -135,7 +135,7 @@ extends HorizontalDirectionalBlock {
         while (n2 < n) {
             Enum part = enumArray[n2];
             BlockPos dummyPos = AbstractWallPaintingBlock.resolvePartPos(pos, facing, (WallPaintingPart)(part));
-            BlockState dummyState = (BlockState)((BlockState)dummyBlock.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)).setValue(partProp, (part));
+            BlockState dummyState = dummyBlock.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing).setValue(partProp, part);
             level.setBlock(dummyPos, dummyState, 3);
             ++n2;
         }

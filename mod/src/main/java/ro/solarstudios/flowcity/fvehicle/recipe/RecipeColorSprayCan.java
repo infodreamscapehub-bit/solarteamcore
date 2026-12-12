@@ -23,7 +23,7 @@ extends CustomRecipe {
 
     public boolean matches(CraftingContainer inventory, Level worldIn) {
         ItemStack dyeableItem = ItemStack.EMPTY;
-        java.util.List<DyeItem> dyes = new java.util.ArrayList<DyeItem>();
+        java.util.List<ItemStack> dyes = new java.util.ArrayList<ItemStack>();
         for (int i = 0; i < inventory.getContainerSize(); ++i) {
             ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty()) continue;
