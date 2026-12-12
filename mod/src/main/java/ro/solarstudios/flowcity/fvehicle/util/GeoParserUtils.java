@@ -79,63 +79,45 @@ public class GeoParserUtils {
         return Collections.emptyList();
     }
 
-    /*
-     * Unable to fully structure code
-     * Enabled force condition propagation
-     * Lifted jumps to return sites
-     */
+    /** Rescris (CFR nu l-a putut reconstrui): triunghiurile modelului geo, pentru raytrace-ul pe caroserie. */
     public static List<EntityRayTracer.TriangleRayTrace> generateTriangles(InputStream stream, @Nullable Matrix4f baseMatrix) {
-        triangles = new ArrayList<EntityRayTracer.TriangleRayTrace>();
+        List<EntityRayTracer.TriangleRayTrace> triangles = new ArrayList<EntityRayTracer.TriangleRayTrace>();
         if (stream == null) {
             return triangles;
         }
-        try {
-            reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
-            try {
-                model = (GeoModelDto)GeoParserUtils.GSON.fromJson((Reader)reader, GeoModelDto.class);
-                if (model == null || model.geometry == null || model.geometry.isEmpty()) {
-                    var5_7 = triangles;
-                    return var5_7;
+        try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            GeoModelDto model = (GeoModelDto)GeoParserUtils.GSON.fromJson((Reader)reader, GeoModelDto.class);
+            if (model == null || model.geometry == null || model.geometry.isEmpty()) {
+                return triangles;
+            }
+            Matrix4f rootMatrix = baseMatrix != null ? new Matrix4f((Matrix4fc)baseMatrix) : new Matrix4f();
+            for (GeometryDto geometry : model.geometry) {
+                if (geometry == null || geometry.bones == null || geometry.bones.isEmpty()) continue;
+                Map<String, BoneNode> boneMap = new HashMap<String, BoneNode>();
+                List<BoneNode> rootBones = new ArrayList<BoneNode>();
+                for (BoneDto boneDto : geometry.bones) {
+                    if (boneDto == null || boneDto.name == null) continue;
+                    boneMap.put(boneDto.name, new BoneNode(boneDto));
                 }
-                rootMatrix = baseMatrix != null ? new Matrix4f((Matrix4fc)baseMatrix) : new Matrix4f();
-                var6_10 = model.geometry.iterator();
-                block8: while (true) {
-                    if (var6_10.hasNext() == false) return triangles;
-                    geometry = var6_10.next();
-                    if (geometry == null || geometry.bones == null || geometry.bones.isEmpty()) continue;
-                    boneMap = new HashMap<String, BoneNode>();
-                    rootBones = new ArrayList<BoneNode>();
-                    for (BoneDto boneDto : geometry.bones) {
-                        if (boneDto == null || boneDto.name == null) continue;
-                        node = new BoneNode(boneDto);
-                        boneMap.put(boneDto.name, node);
-                    }
-                    for (BoneDto boneDto : geometry.bones) {
-                        if (boneDto == null) continue;
-                        if (boneDto.name != null && boneMap.containsKey(boneDto.name)) {
-                            node = (BoneNode)boneMap.get(boneDto.name);
-                            if (boneDto.parent != null && !boneDto.parent.isEmpty() && boneMap.containsKey(boneDto.parent)) {
-                                parentNode = (BoneNode)boneMap.get(boneDto.parent);
-                                parentNode.children.add(node);
-                                node.parent = parentNode;
-                                continue;
-                            }
-                            rootBones.add(node);
+                for (BoneDto boneDto : geometry.bones) {
+                    if (boneDto == null) continue;
+                    if (boneDto.name != null && boneMap.containsKey(boneDto.name)) {
+                        BoneNode node = boneMap.get(boneDto.name);
+                        if (boneDto.parent != null && !boneDto.parent.isEmpty() && boneMap.containsKey(boneDto.parent)) {
+                            BoneNode parentNode = boneMap.get(boneDto.parent);
+                            parentNode.children.add(node);
+                            node.parent = parentNode;
                             continue;
                         }
-                        rootBones.add(new BoneNode(boneDto));
+                        rootBones.add(node);
+                        continue;
                     }
-                    visited = new HashSet<String>();
-                    var11_15 = rootBones.iterator();
-                    while (var11_15.hasNext()) {
-                        root = (BoneNode)var11_15.next();
-                        GeoParserUtils.processBoneNode(root, rootMatrix, triangles, visited);
-                    }
-                    continue block8;
+                    rootBones.add(new BoneNode(boneDto));
                 }
-            }
-            finally {
-                reader.close();
+                Set<String> visited = new HashSet<String>();
+                for (BoneNode root : rootBones) {
+                    GeoParserUtils.processBoneNode(root, rootMatrix, triangles, visited);
+                }
             }
         }
         catch (Exception e) {

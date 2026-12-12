@@ -156,3 +156,6 @@ tasks.withType(JavaCompile).configureEach {
 test {
     useJUnitPlatform()
 }
+
+// toate erorile de compilare deodata (nu doar primele 100)
+tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '5000' }
