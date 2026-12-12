@@ -1,7 +1,6 @@
 package ro.solarstudios.flowcity.fvehicle;
 
 import ro.solarstudios.flowcity.fvehicle.Config;
-import ro.solarstudios.flowcity.fvehicle.client.resource.EncryptedPackResources;
 import ro.solarstudios.flowcity.fvehicle.common.CommonEvents;
 import ro.solarstudios.flowcity.fvehicle.common.FluidNetworkHandler;
 import ro.solarstudios.flowcity.fvehicle.common.ItemLookup;

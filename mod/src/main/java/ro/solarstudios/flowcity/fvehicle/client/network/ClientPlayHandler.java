@@ -1,7 +1,6 @@
 package ro.solarstudios.flowcity.fvehicle.client.network;
 
 import ro.solarstudios.flowcity.fvehicle.client.render.VehiclePolyMeshModelFactory;
-import ro.solarstudios.flowcity.fvehicle.client.resource.EncryptedPackResources;
 import ro.solarstudios.flowcity.fvehicle.common.entity.HeldVehicleDataHandler;
 import ro.solarstudios.flowcity.fvehicle.common.inventory.IStorage;
 import ro.solarstudios.flowcity.fvehicle.eVehicle;

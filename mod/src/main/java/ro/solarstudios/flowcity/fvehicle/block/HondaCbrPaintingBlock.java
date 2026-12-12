@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public class HondaCbrPaintingBlock
-extends AbstractWallPaintingBlock<Part> {
+extends AbstractWallPaintingBlock<HondaCbrPaintingBlock.Part> {
     public static BlockPos getPartPos(BlockPos anchorPos, Direction facing, Part part) {
         return HondaCbrPaintingBlock.resolvePartPos(anchorPos, facing, part);
     }
