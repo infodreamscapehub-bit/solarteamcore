@@ -62,6 +62,7 @@ public class NotificationRenderer {
         float age = (float)(100 - displayTicks) + partialTick;
         float scale = 1.0f;
         int alpha = 255;
+        float p;
         if (age <= 15.0f) {
             p = age / 15.0f;
             float ts = p - 1.0f;

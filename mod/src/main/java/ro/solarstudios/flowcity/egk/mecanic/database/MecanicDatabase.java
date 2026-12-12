@@ -28,74 +28,30 @@ public class MecanicDatabase {
 
     public static CompletableFuture<Boolean> addZone(String name, String world, double x, double y, double z, double radius) {
         return DatabaseManager.queryAsync(conn -> {
-            Boolean bl;
-            block8: {
-                String sql = "INSERT INTO emecanic_zones (name, world, x, y, z, radius) VALUES (?, ?, ?, ?, ?, ?)";
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                try {
-                    pstmt.setString(1, name);
-                    pstmt.setString(2, world);
-                    pstmt.setDouble(3, x);
-                    pstmt.setDouble(4, y);
-                    pstmt.setDouble(5, z);
-                    pstmt.setDouble(6, radius);
-                    bl = pstmt.executeUpdate() > 0;
-                    if (pstmt == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (pstmt != null) {
-                            try {
-                                pstmt.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (Exception e) {
-                        EMecanic.LOGGER.error("Eroare la salvarea zonei de mecanic: " + name, (Throwable)e);
-                        return false;
-                    }
-                }
-                pstmt.close();
+            try (PreparedStatement pstmt = conn.prepareStatement("INSERT INTO emecanic_zones (name, world, x, y, z, radius) VALUES (?, ?, ?, ?, ?, ?)")) {
+                pstmt.setString(1, name);
+                pstmt.setString(2, world);
+                pstmt.setDouble(3, x);
+                pstmt.setDouble(4, y);
+                pstmt.setDouble(5, z);
+                pstmt.setDouble(6, radius);
+                return pstmt.executeUpdate() > 0;
+            } catch (Exception e) {
+                EMecanic.LOGGER.error("Eroare la salvarea zonei de mecanic: " + name, (Throwable)e);
+                return false;
             }
-            return bl;
         });
     }
 
     public static CompletableFuture<Boolean> removeZone(String name) {
         return DatabaseManager.queryAsync(conn -> {
-            Boolean bl;
-            block8: {
-                String sql = "DELETE FROM emecanic_zones WHERE name = ?";
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                try {
-                    pstmt.setString(1, name);
-                    bl = pstmt.executeUpdate() > 0;
-                    if (pstmt == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (pstmt != null) {
-                            try {
-                                pstmt.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (Exception e) {
-                        EMecanic.LOGGER.error("Eroare la stergerea zonei de mecanic: " + name, (Throwable)e);
-                        return false;
-                    }
-                }
-                pstmt.close();
+            try (PreparedStatement pstmt = conn.prepareStatement("DELETE FROM emecanic_zones WHERE name = ?")) {
+                pstmt.setString(1, name);
+                return pstmt.executeUpdate() > 0;
+            } catch (Exception e) {
+                EMecanic.LOGGER.error("Eroare la stergerea zonei de mecanic: " + name, (Throwable)e);
+                return false;
             }
-            return bl;
         });
     }
 
@@ -135,36 +91,14 @@ public class MecanicDatabase {
 
     public static CompletableFuture<Boolean> savePrice(String itemId, double price) {
         return DatabaseManager.queryAsync(conn -> {
-            Boolean bl;
-            block8: {
-                String sql = "INSERT INTO emecanic_prices (item_id, price) VALUES (?, ?) ON CONFLICT(item_id) DO UPDATE SET price=excluded.price";
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                try {
-                    pstmt.setString(1, itemId);
-                    pstmt.setDouble(2, price);
-                    bl = pstmt.executeUpdate() > 0;
-                    if (pstmt == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (pstmt != null) {
-                            try {
-                                pstmt.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (Exception e) {
-                        EMecanic.LOGGER.error("Eroare la salvarea pretului pentru: " + itemId, (Throwable)e);
-                        return false;
-                    }
-                }
-                pstmt.close();
+            try (PreparedStatement pstmt = conn.prepareStatement("INSERT INTO emecanic_prices (item_id, price) VALUES (?, ?) ON CONFLICT(item_id) DO UPDATE SET price=excluded.price")) {
+                pstmt.setString(1, itemId);
+                pstmt.setDouble(2, price);
+                return pstmt.executeUpdate() > 0;
+            } catch (Exception e) {
+                EMecanic.LOGGER.error("Eroare la salvarea pretului pentru: " + itemId, (Throwable)e);
+                return false;
             }
-            return bl;
         });
     }
 
