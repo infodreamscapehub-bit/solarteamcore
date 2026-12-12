@@ -1,0 +1,136 @@
+{
+  "axles": {
+    "lengthToFront": 19.0,
+    "lengthToRear": -19.0,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 5.0,
+    "canBeColored": false,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.0
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.5,
+      "translate": [
+        -15.0,
+        12.0,
+        -14.0
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "scale": 0.3,
+      "translate": [
+        -8.5,
+        11.5,
+        4.5
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        6.5,
+        -1.0,
+        -3.0
+      ]
+    },
+    {
+      "position": [
+        -6.5,
+        -1.0,
+        -3.0
+      ]
+    },
+    {
+      "position": [
+        6.5,
+        -1.0,
+        -9.0
+      ]
+    },
+    {
+      "position": [
+        -6.5,
+        -1.0,
+        -9.0
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        11.0,
+        3.0,
+        19.0
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        1.4,
+        1.4
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        11.0,
+        3.0,
+        19.0
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        1.4,
+        1.4
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        11.0,
+        3.0,
+        -19.0
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        1.4,
+        1.4
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        11.0,
+        3.0,
+        -19.0
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        1.4,
+        1.4
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}

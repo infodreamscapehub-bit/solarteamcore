@@ -281,13 +281,13 @@ tuning:
     diamond: {price: 25000, power: 5}
   # grip / speed / terrain = note de la 1 la 5 afisate in meniu (orientative)
   wheels:
-    plastic: {id: "vehicle:plastic_wheel", name: "Plastic", price: 0, grip: 1, speed: 1, terrain: 1}
-    standard: {id: "vehicle:standard_wheel", name: "Standard", price: 500, grip: 3, speed: 3, terrain: 2}
-    sports: {id: "vehicle:sports_wheel", name: "Sport", price: 4000, grip: 4, speed: 4, terrain: 1}
-    racing: {id: "vehicle:racing_wheel", name: "Curse", price: 9000, grip: 5, speed: 5, terrain: 1}
-    off_road: {id: "vehicle:off_road_wheel", name: "Off-road", price: 3500, grip: 3, speed: 3, terrain: 5}
-    all_terrain: {id: "vehicle:all_terrain_wheel", name: "All-terrain", price: 4500, grip: 4, speed: 3, terrain: 4}
-    snow: {id: "vehicle:snow_wheel", name: "Iarna", price: 3000, grip: 4, speed: 2, terrain: 3}
+    plastic: {id: "fvehicle:plastic_wheel", name: "Plastic", price: 0, grip: 1, speed: 1, terrain: 1}
+    standard: {id: "fvehicle:standard_wheel", name: "Standard", price: 500, grip: 3, speed: 3, terrain: 2}
+    sports: {id: "fvehicle:sports_wheel", name: "Sport", price: 4000, grip: 4, speed: 4, terrain: 1}
+    racing: {id: "fvehicle:racing_wheel", name: "Curse", price: 9000, grip: 5, speed: 5, terrain: 1}
+    off_road: {id: "fvehicle:off_road_wheel", name: "Off-road", price: 3500, grip: 3, speed: 3, terrain: 5}
+    all_terrain: {id: "fvehicle:all_terrain_wheel", name: "All-terrain", price: 4500, grip: 4, speed: 3, terrain: 4}
+    snow: {id: "fvehicle:snow_wheel", name: "Iarna", price: 3000, grip: 4, speed: 2, terrain: 3}
 
 # Dealer auto (vehiculele din modul MrCrayfish's Vehicle). Plata se face prin Vault.
 # entity = id-ul vehiculului din mod; engine / wheels = itemele cu care vine masina noua ("-" = fara).
@@ -306,114 +306,114 @@ dealership:
   vehicles:
     moped:
       name: "Scuter"
-      entity: "vehicle:moped"
+      entity: "fvehicle:moped"
       category: "Doua roti"
       price: 4500
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:standard_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:standard_wheel"
       desc: "Ieftin si economic, perfect prin oras."
     mini_bike:
       name: "Mini Bike"
-      entity: "vehicle:mini_bike"
+      entity: "fvehicle:mini_bike"
       category: "Doua roti"
       price: 6000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:standard_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:standard_wheel"
       desc: "Mic si agil."
     dirt_bike:
       name: "Motocross"
-      entity: "vehicle:dirt_bike"
+      entity: "fvehicle:dirt_bike"
       category: "Doua roti"
       price: 12000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:off_road_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:off_road_wheel"
       desc: "Pentru teren accidentat."
     smart_car:
       name: "Mini City"
-      entity: "vehicle:smart_car"
+      entity: "fvehicle:smart_car"
       category: "Masini"
       price: 18000
-      engine: "vehicle:iron_electric_engine"
-      wheels: "vehicle:standard_wheel"
+      engine: "fvehicle:iron_electric_engine"
+      wheels: "fvehicle:standard_wheel"
       desc: "Electrica, doua locuri, parcare oriunde."
     golf_cart:
       name: "Golf Cart"
-      entity: "vehicle:golf_cart"
+      entity: "fvehicle:golf_cart"
       category: "Masini"
       price: 9000
-      engine: "vehicle:iron_electric_engine"
-      wheels: "vehicle:standard_wheel"
+      engine: "fvehicle:iron_electric_engine"
+      wheels: "fvehicle:standard_wheel"
       desc: "Electric, patru locuri, lent."
     go_kart:
       name: "Kart"
-      entity: "vehicle:go_kart"
+      entity: "fvehicle:go_kart"
       category: "Sport"
       price: 15000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:racing_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:racing_wheel"
       desc: "Jos si rapid."
     dune_buggy:
       name: "Buggy"
-      entity: "vehicle:dune_buggy"
+      entity: "fvehicle:dune_buggy"
       category: "Off-road"
       price: 14000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:off_road_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:off_road_wheel"
       desc: "Trei roti, mult distractie."
     atv:
       name: "ATV"
-      entity: "vehicle:atv"
+      entity: "fvehicle:atv"
       category: "Off-road"
       price: 16000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:all_terrain_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:all_terrain_wheel"
       desc: "Merge pe orice teren."
     quad_bike:
       name: "Quad"
-      entity: "vehicle:quad_bike"
+      entity: "fvehicle:quad_bike"
       category: "Off-road"
       price: 17000
-      engine: "vehicle:iron_small_engine"
-      wheels: "vehicle:all_terrain_wheel"
+      engine: "fvehicle:iron_small_engine"
+      wheels: "fvehicle:all_terrain_wheel"
       desc: "ATV mare, stabil."
     off_roader:
       name: "Off Roader"
-      entity: "vehicle:off_roader"
+      entity: "fvehicle:off_roader"
       category: "Off-road"
       price: 32000
-      engine: "vehicle:iron_large_engine"
-      wheels: "vehicle:off_road_wheel"
+      engine: "fvehicle:iron_large_engine"
+      wheels: "fvehicle:off_road_wheel"
       desc: "Patru locuri, tractiune puternica."
     mini_bus:
       name: "Microbuz"
-      entity: "vehicle:mini_bus"
+      entity: "fvehicle:mini_bus"
       category: "Utilitare"
       price: 38000
-      engine: "vehicle:iron_large_engine"
-      wheels: "vehicle:standard_wheel"
+      engine: "fvehicle:iron_large_engine"
+      wheels: "fvehicle:standard_wheel"
       desc: "Sase locuri, poate trage remorca."
     tractor:
       name: "Tractor"
-      entity: "vehicle:tractor"
+      entity: "fvehicle:tractor"
       category: "Utilitare"
       price: 26000
-      engine: "vehicle:iron_large_engine"
-      wheels: "vehicle:off_road_wheel"
+      engine: "fvehicle:iron_large_engine"
+      wheels: "fvehicle:off_road_wheel"
       desc: "Pentru ferma, trage remorci agricole."
     speed_boat:
       name: "Barca rapida"
-      entity: "vehicle:speed_boat"
+      entity: "fvehicle:speed_boat"
       category: "Apa"
       price: 30000
-      engine: "vehicle:iron_large_engine"
+      engine: "fvehicle:iron_large_engine"
       wheels: "-"
       desc: "Pentru lac si mare."
     jet_ski:
       name: "Jet Ski"
-      entity: "vehicle:jet_ski"
+      entity: "fvehicle:jet_ski"
       category: "Apa"
       price: 20000
-      engine: "vehicle:iron_small_engine"
+      engine: "fvehicle:iron_small_engine"
       wheels: "-"
       desc: "Rapid pe apa."
 
@@ -454,7 +454,7 @@ fuel:
   # "vehicle:*" care contine "pump" sau "fuel_drum". Daca scrii aici o lista, se foloseste DOAR ea.
   # Numele exact al blocului la care te uiti: comanda /fccars pumpid (doar pentru staff).
   pump-blocks: []
-  # - vehicle:gas_pump
+  # - fvehicle:gas_pump
 
 # Amenzi platite de jucator (/amenzi). Dupa plata se ruleaza aceste comenzi din consola; %player% = cel care plateste,
 # %amount% = suma. De ex. ca banii sa ajunga la un cont: "eco give politia %amount%". Gol = banii dispar pur si simplu.

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fvehicle:block/honda_cbr_painting_bl"
+    },
+    "facing=east": {
+      "model": "fvehicle:block/honda_cbr_painting_bl",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fvehicle:block/honda_cbr_painting_bl",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fvehicle:block/honda_cbr_painting_bl",
+      "y": 270
+    }
+  }
+}

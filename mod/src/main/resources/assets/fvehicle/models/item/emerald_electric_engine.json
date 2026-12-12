@@ -1,0 +1,6 @@
+{
+    "parent": "fvehicle:item/electric_engine",
+    "textures": {
+        "electric_engine": "fvehicle:model/emerald_electric_engine"
+    }
+}

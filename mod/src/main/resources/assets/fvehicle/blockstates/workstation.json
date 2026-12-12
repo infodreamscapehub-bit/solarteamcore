@@ -1,0 +1,80 @@
+{
+    "variants": {
+        "facing=north": [
+            {
+                "model": "fvehicle:block/workstation",
+                "weight": 30,
+                "y": 0
+            }, {
+                "model": "fvehicle:block/workstation_paper",
+                "weight": 5,
+                "y": 0
+            }, {
+                "model": "fvehicle:block/workstation_coffee",
+                "weight": 5,
+                "y": 0
+            }, {
+                "model": "fvehicle:block/workstation_blizzard",
+                "weight": 1,
+                "y": 0
+            }
+        ],
+        "facing=east": [
+            {
+                "model": "fvehicle:block/workstation",
+                "weight": 30,
+                "y": 90
+            }, {
+                "model": "fvehicle:block/workstation_paper",
+                "weight": 5,
+                "y": 90
+            }, {
+                "model": "fvehicle:block/workstation_coffee",
+                "weight": 5,
+                "y": 90
+            }, {
+                "model": "fvehicle:block/workstation_blizzard",
+                "weight": 1,
+                "y": 90
+            }
+        ],
+        "facing=south": [
+            {
+                "model": "fvehicle:block/workstation",
+                "weight": 30,
+                "y": 180
+            }, {
+                "model": "fvehicle:block/workstation_paper",
+                "weight": 5,
+                "y": 180
+            }, {
+                "model": "fvehicle:block/workstation_coffee",
+                "weight": 5,
+                "y": 180
+            }, {
+                "model": "fvehicle:block/workstation_blizzard",
+                "weight": 1,
+                "y": 180
+            }
+        ],
+        "facing=west": [
+            {
+                "model": "fvehicle:block/workstation",
+                "weight": 30,
+                "y": 270
+            }, {
+                "model": "fvehicle:block/workstation_paper",
+                "weight": 5,
+                "y": 270
+            }, {
+                "model": "fvehicle:block/workstation_coffee",
+                "weight": 5,
+                "y": 270
+            }, {
+                "model": "fvehicle:block/workstation_blizzard",
+                "weight": 1,
+                "y": 270
+            }
+        ]
+    }
+}

@@ -1,0 +1,77 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Model generated using Eug3nK Model Creator ",
+	"textures": {
+		"outline": "block/white_concrete"
+	},
+	"elements": [
+		{
+			"from": [5, 3, 8],
+			"to": [11, 13, 8.5],
+			"faces": {
+				"north": {"uv": [0, 0, 6, 10], "texture": "#outline"},
+				"south": {"uv": [0, 0, 6, 10], "texture": "#outline", "tintindex": 0},
+				"up": {"uv": [0, 0, 6, 0.5], "texture": "#outline", "tintindex": 0},
+				"down": {"uv": [0, 0, 6, 0.5], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [3, 5, 8],
+			"to": [5, 11, 8.5],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 6], "texture": "#outline"},
+				"south": {"uv": [0, 0, 2, 6], "texture": "#outline", "tintindex": 0},
+				"west": {"uv": [0, 0, 0.5, 6], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [11, 5, 8],
+			"to": [13, 11, 8.5],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 6], "texture": "#outline"},
+				"east": {"uv": [0, 0, 0.5, 6], "texture": "#outline", "tintindex": 0},
+				"south": {"uv": [0, 0, 2, 6], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [3, 11, 7.999],
+			"to": [5, 13.83, 8.499],
+			"rotation": {"angle": -45, "axis": "z", "origin": [3, 11, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 2.83], "texture": "#outline"},
+				"south": {"uv": [0, 0, 1, 2.8], "texture": "#outline", "tintindex": 0},
+				"west": {"uv": [0, 0, 0.5, 2.8], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [11, 11, 7.999],
+			"to": [13, 13.83, 8.499],
+			"rotation": {"angle": 45, "axis": "z", "origin": [13, 11, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 2.83], "texture": "#outline"},
+				"east": {"uv": [0, 0, 0.5, 2.8], "texture": "#outline", "tintindex": 0},
+				"south": {"uv": [0, 0, 1, 2.8], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [3, 2.17, 7.999],
+			"to": [5, 5, 8.499],
+			"rotation": {"angle": 45, "axis": "z", "origin": [3, 5, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 2.83], "texture": "#outline"},
+				"south": {"uv": [0, 0, 2, 2.83], "texture": "#outline", "tintindex": 0},
+				"west": {"uv": [0, 0, 0.5, 2.8], "texture": "#outline", "tintindex": 0}
+			}
+		},
+		{
+			"from": [11, 2.17, 7.999],
+			"to": [13, 5, 8.499],
+			"rotation": {"angle": -45, "axis": "z", "origin": [13, 5, 1]},
+			"faces": {
+				"north": {"uv": [0, 0, 2, 2.83], "texture": "#outline"},
+				"east": {"uv": [0, 0, 0.5, 2.8], "texture": "#outline", "tintindex": 0},
+				"south": {"uv": [0, 0, 2, 2.83], "texture": "#outline", "tintindex": 0}
+			}
+		}
+	]
+}

@@ -174,7 +174,7 @@ public final class GarageData extends SavedData {
             c.id = t.getInt("Id");
             if (t.hasUUID("Owner")) c.owner = t.getUUID("Owner");
             c.faction = t.getString("Faction");
-            c.type = t.getString("Type");
+            c.type = VehicleIds.migrate(t.getString("Type"));
             c.name = t.getString("Name");
             c.plate = t.getString("Plate");
             c.nbt = t.getCompound("Nbt");

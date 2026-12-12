@@ -1,0 +1,136 @@
+{
+  "axles": {
+    "lengthToFront": 14,
+    "lengthToRear": -14,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 6.0,
+    "canBeColored": false,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -10.4,
+        -3.4,
+        -8.9
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -45.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -2.9,
+        -3.8,
+        2.6
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        -1.78,
+        -3.36
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.78,
+        -3.36
+      ]
+    },
+    {
+      "position": [
+        4.4,
+        -1.78,
+        -11.86
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.78,
+        -11.86
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        6.49,
+        -0.76,
+        14
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.964,
+        0.964
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        6.49,
+        -0.76,
+        14
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.964,
+        0.964
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        6.49,
+        -0.76,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.964,
+        0.964
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        6.49,
+        -0.76,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.964,
+        0.964
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}

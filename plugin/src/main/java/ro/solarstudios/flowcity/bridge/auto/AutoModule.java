@@ -192,7 +192,7 @@ public final class AutoModule extends JsonModule {
     }
 
     private static String wheelsOf(String id) {
-        String p = id == null ? "" : id.replace("vehicle:", "").replace("_wheel", "");
+        String p = id == null ? "" : id.replace("fvehicle:", "").replace("vehicle:", "").replace("_wheel", "");
         return p.equals("sports") || p.equals("racing") ? "sports" : p.equals("off_road") || p.equals("all_terrain") ? "off_road" : "standard";
     }
 
@@ -234,7 +234,7 @@ public final class AutoModule extends JsonModule {
             for (String k : hv.getKeys(false)) {
                 Entry e = new Entry();
                 e.key = k;
-                e.entity = "vehicle:" + k;
+                e.entity = "fvehicle:" + k;
                 e.name = k;
                 fill(e, hv.getConfigurationSection(k));
                 out.put(k, e);
@@ -247,7 +247,7 @@ public final class AutoModule extends JsonModule {
                 if (e == null) {
                     e = new Entry();
                     e.key = k;
-                    e.entity = "vehicle:" + k;
+                    e.entity = "fvehicle:" + k;
                     e.name = k;
                     out.put(k, e);
                 }

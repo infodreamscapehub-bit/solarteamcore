@@ -1,0 +1,30 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "fvehicle:block/honda_cbr_painting_frame",
+    "frame": "fvehicle:block/honda_cbr_painting_frame",
+    "painting": "fvehicle:block/yamaha_r1_painting"
+  },
+  "elements": [
+    {
+      "name": "frame_bottom",
+      "from": [0.0, 0.0, 14.25],
+      "to": [16.0, 1.0, 16.0],
+      "faces": {
+        "north": { "uv": [0.0, 14.0, 16.0, 16.0], "texture": "#frame" },
+        "south": { "uv": [0.0, 14.0, 16.0, 16.0], "texture": "#frame" },
+        "up":    { "uv": [0.0, 0.0, 16.0, 3.0],  "texture": "#frame" },
+        "down":  { "uv": [0.0, 0.0, 16.0, 3.0],  "texture": "#frame" }
+      }
+    },
+    {
+      "name": "canvas_bc",
+      "from": [0.0, 1.0, 15.0],
+      "to": [16.0, 16.0, 16.0],
+      "faces": {
+        "north": { "uv": [5.2174, 8.0, 10.7826, 16.0], "texture": "#painting" },
+        "south": { "uv": [0.0, 0.0, 16.0, 15.0],       "texture": "#frame" }
+      }
+    }
+  ]
+}

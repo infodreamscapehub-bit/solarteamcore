@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,stand=false": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_kickstand"
+    },
+    "facing=north,stand=true": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_stand"
+    },
+    "facing=east,stand=false": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_kickstand",
+      "y": 90
+    },
+    "facing=east,stand=true": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_stand",
+      "y": 90
+    },
+    "facing=south,stand=false": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_kickstand",
+      "y": 180
+    },
+    "facing=south,stand=true": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_stand",
+      "y": 180
+    },
+    "facing=west,stand=false": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_kickstand",
+      "y": 270
+    },
+    "facing=west,stand=true": {
+      "model": "fvehicle:block/honda_cbr_statue_honda_stand",
+      "y": 270
+    }
+  }
+}

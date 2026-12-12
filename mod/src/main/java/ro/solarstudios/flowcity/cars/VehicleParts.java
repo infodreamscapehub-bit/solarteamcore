@@ -53,12 +53,15 @@ public final class VehicleParts {
 
     /** True daca vehiculul are roti montate in formatul pe care il citeste modul 1.20.1. */
     public static boolean hasWheels(CompoundTag nbt) {
+        if (nbt.contains("WheelStack", 10) && !nbt.getCompound("WheelStack").getString("id").isEmpty()
+            && !nbt.getCompound("WheelStack").getString("id").equals("minecraft:air")) return true;
         return nbt.contains("wheelStack", 10) && !nbt.getCompound("wheelStack").getString("id").isEmpty()
             && !nbt.getCompound("wheelStack").getString("id").equals("minecraft:air");
     }
 
     /** True daca vehiculul are motor montat in formatul pe care il citeste modul 1.20.1. */
     public static boolean hasEngine(CompoundTag nbt) {
+        if (nbt.getBoolean("HasEngine") && nbt.contains("EngineStack", 10) && !nbt.getCompound("EngineStack").getString("id").isEmpty()) return true;
         return nbt.contains("engineStack", 10) && !nbt.getCompound("engineStack").getString("id").isEmpty()
             && !nbt.getCompound("engineStack").getString("id").equals("minecraft:air");
     }
@@ -84,7 +87,7 @@ public final class VehicleParts {
         if (FAMILY.containsKey(type)) return FAMILY.get(type).isEmpty() ? null : FAMILY.get(type);
         String fam = "";
         try {
-            EntityType<?> t = EntityType.byString(type).orElse(null);
+            EntityType<?> t = EntityType.byString(VehicleIds.migrate(type)).orElse(null);
             Entity e = t == null ? null : t.create(w);
             if (e != null) {
                 Object o = e.getClass().getMethod("getEngineType").invoke(e);
@@ -114,7 +117,7 @@ public final class VehicleParts {
         String fam = family(w, type);
         if (fam == null) return "-";
         int tier = Math.max(0, Math.min(TIERS.length - 1, nbt.getInt("EngineTier")));
-        return "vehicle:" + TIERS[tier] + "_" + fam + "_engine";
+        return "fvehicle:" + TIERS[tier] + "_" + fam + "_engine";
     }
 
     /** Id-ul rotilor montate ("-" daca nu are). */
@@ -128,6 +131,6 @@ public final class VehicleParts {
         }
         if (!nbt.getBoolean("HasWheels")) return "-";
         int w = nbt.getInt("WheelType");
-        return "vehicle:" + WHEELS[Math.max(0, Math.min(WHEELS.length - 1, w))] + "_wheel";
+        return "fvehicle:" + WHEELS[Math.max(0, Math.min(WHEELS.length - 1, w))] + "_wheel";
     }
 }

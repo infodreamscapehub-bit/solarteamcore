@@ -1,0 +1,136 @@
+{
+  "axles": {
+    "lengthToFront": 10,
+    "lengthToRear": -14,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 6.0,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -9.4,
+        -3.3,
+        -8.8
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -45.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -2.8,
+        -3.5,
+        1.1
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.35,
+        -1.5,
+        -4.88
+      ]
+    },
+    {
+      "position": [
+        -4.35,
+        -1.5,
+        -4.88
+      ]
+    },
+    {
+      "position": [
+        4.35,
+        -1.5,
+        -13.38
+      ]
+    },
+    {
+      "position": [
+        -4.35,
+        -1.5,
+        -13.38
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        5.45,
+        -0.48,
+        10
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.92,
+        0.92
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        5.45,
+        -0.48,
+        10
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.92,
+        0.92
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        5.45,
+        -0.48,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.92,
+        0.92
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        5.45,
+        -0.48,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.92,
+        0.92
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}

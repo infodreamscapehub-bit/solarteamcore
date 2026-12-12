@@ -106,7 +106,7 @@ public final class CarHud {
 
     public static void register() {
         try {
-            powered = Class.forName("com.mrcrayfish.vehicle.entity.PoweredVehicleEntity");
+            powered = Class.forName("ro.solarstudios.flowcity.fvehicle.entity.vehentity.PoweredVehicleEntity");
         } catch (ClassNotFoundException | LinkageError e) {
             return;
         }
@@ -150,7 +150,7 @@ public final class CarHud {
     private static void disablePortHud() {
         portHudOff = true;
         try {
-            Class<?> cfg = Class.forName("com.mrcrayfish.vehicle.Config");
+            Class<?> cfg = Class.forName("ro.solarstudios.flowcity.fvehicle.Config");
             Field client = cfg.getField("CLIENT");
             Object c = client.get(null);
             Field sp = c.getClass().getField("enabledSpeedometer");

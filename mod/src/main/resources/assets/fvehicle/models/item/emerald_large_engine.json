@@ -1,0 +1,6 @@
+{
+	"parent": "fvehicle:item/large_engine",
+	"textures": {
+		"large_engine": "fvehicle:model/emerald_large_engine"
+	}
+}

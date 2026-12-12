@@ -368,7 +368,7 @@ extends Screen {
                 tag.remove("OwnerUUID");
                 currentVehicleNbt = tag;
             } else {
-                currentVehicleType = "vehicle:moped";
+                currentVehicleType = "fvehicle:moped";
                 currentVehicleNbt = null;
             }
         }

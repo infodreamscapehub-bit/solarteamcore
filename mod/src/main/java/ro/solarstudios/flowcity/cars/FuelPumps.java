@@ -47,8 +47,8 @@ public final class FuelPumps {
      * spatiul "vehicle" al carui nume contine "pump" sau "fuel_drum" (acopera variantele de nume dintre versiuni).
      */
     private static final java.util.Set<String> PUMP_BLOCKS = new java.util.LinkedHashSet<>(java.util.Arrays.asList(
-        "vehicle:fuel_drum", "vehicle:gas_pump", "vehicle:gas_pump_tank",
-        "vehicle:fluid_extractor", "vehicle:fluid_pump", "vehicle:industrial_fuel_drum"
+        "fvehicle:fuel_drum", "fvehicle:gas_pump", "fvehicle:gas_pump_tank",
+        "fvehicle:fluid_extractor", "fvehicle:fluid_pump", "fvehicle:industrial_fuel_drum"
     ));
     /** Daca lista vine din config, nu mai folosim potrivirea dupa tipar (adminul decide exact). */
     private static boolean fromConfig;
@@ -60,7 +60,7 @@ public final class FuelPumps {
         for (String s : ids) {
             String id = s.trim().toLowerCase(java.util.Locale.ROOT);
             if (id.isEmpty()) continue;
-            if (id.indexOf(':') < 0) id = "vehicle:" + id;
+            if (id.indexOf(':') < 0) id = "fvehicle:" + id;
             PUMP_BLOCKS.add(id);
         }
         fromConfig = true;
@@ -109,7 +109,7 @@ public final class FuelPumps {
         String id = rl.toString();
         if (PUMP_BLOCKS.contains(id)) return true;
         if (fromConfig) return false;
-        return "vehicle".equals(rl.getNamespace())
+        return "fvehicle".equals(rl.getNamespace())
             && (rl.getPath().contains("pump") || rl.getPath().contains("fuel_drum"));
     }
 

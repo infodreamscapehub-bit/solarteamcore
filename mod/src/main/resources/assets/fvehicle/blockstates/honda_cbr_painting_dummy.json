@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north,part=bottom_right": { "model": "fvehicle:block/honda_cbr_painting_br" },
+    "facing=east,part=bottom_right":  { "model": "fvehicle:block/honda_cbr_painting_br", "y": 90 },
+    "facing=south,part=bottom_right": { "model": "fvehicle:block/honda_cbr_painting_br", "y": 180 },
+    "facing=west,part=bottom_right":  { "model": "fvehicle:block/honda_cbr_painting_br", "y": 270 },
+
+    "facing=north,part=top_left": { "model": "fvehicle:block/honda_cbr_painting_tl" },
+    "facing=east,part=top_left":  { "model": "fvehicle:block/honda_cbr_painting_tl", "y": 90 },
+    "facing=south,part=top_left": { "model": "fvehicle:block/honda_cbr_painting_tl", "y": 180 },
+    "facing=west,part=top_left":  { "model": "fvehicle:block/honda_cbr_painting_tl", "y": 270 },
+
+    "facing=north,part=top_right": { "model": "fvehicle:block/honda_cbr_painting_tr" },
+    "facing=east,part=top_right":  { "model": "fvehicle:block/honda_cbr_painting_tr", "y": 90 },
+    "facing=south,part=top_right": { "model": "fvehicle:block/honda_cbr_painting_tr", "y": 180 },
+    "facing=west,part=top_right":  { "model": "fvehicle:block/honda_cbr_painting_tr", "y": 270 }
+  }
+}

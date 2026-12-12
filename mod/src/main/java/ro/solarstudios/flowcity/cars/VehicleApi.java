@@ -22,7 +22,7 @@ public final class VehicleApi {
 
     private static Class<?> vehicle() {
         try {
-            return Class.forName("com.mrcrayfish.vehicle.entity.VehicleEntity");
+            return Class.forName("ro.solarstudios.flowcity.fvehicle.entity.vehentity.VehicleEntity");
         } catch (Throwable t) {
             return null;
         }
@@ -94,7 +94,7 @@ public final class VehicleApi {
             o.addProperty("hasEngine", engine);
             if (engine) {
                 o.addProperty("power", f(e, "getEnginePower", 0));
-                o.addProperty("energy", f(e, "getEnergyCapacity", 0));
+                o.addProperty("energy", f(e, "getFuelCapacity", 0));
                 try {
                     String tid = ((ResourceLocation) call0(call0(e, "getEngineType"), "getId")).getPath();
                     o.addProperty("engineFamily", tid.contains("small") ? "small" : tid.contains("large") ? "large" : tid.contains("electric") ? "electric" : "");
@@ -103,7 +103,7 @@ public final class VehicleApi {
                 }
                 if ("land".equals(fam)) {
                     JsonArray tiers = new JsonArray();
-                    Class<?> et = Class.forName("com.mrcrayfish.vehicle.entity.EngineTier");
+                    Class<?> et = Class.forName("ro.solarstudios.flowcity.fvehicle.entity.EngineTier");
                     for (Object tier : et.getEnumConstants()) {
                         JsonObject t = new JsonObject();
                         t.addProperty("name", ((Enum<?>) tier).name().toLowerCase(java.util.Locale.ROOT));
@@ -116,7 +116,7 @@ public final class VehicleApi {
             }
             if (b(e, "canChangeWheels", false)) {
                 JsonArray ws = new JsonArray();
-                Class<?> wt = Class.forName("com.mrcrayfish.vehicle.entity.WheelType");
+                Class<?> wt = Class.forName("ro.solarstudios.flowcity.fvehicle.entity.WheelType");
                 for (Object w : wt.getEnumConstants()) {
                     JsonObject t = new JsonObject();
                     t.addProperty("id", ((Enum<?>) w).name().toLowerCase(java.util.Locale.ROOT));
@@ -168,7 +168,7 @@ public final class VehicleApi {
         }
         try {
             if (cfg.has("engine") && caps != null && caps.has("engineFamily") && !caps.get("engineFamily").getAsString().isEmpty()) {
-                ItemStack s = stack("vehicle:" + cfg.get("engine").getAsString() + "_" + caps.get("engineFamily").getAsString() + "_engine");
+                ItemStack s = stack("fvehicle:" + cfg.get("engine").getAsString() + "_" + caps.get("engineFamily").getAsString() + "_engine");
                 if (s.isEmpty()) bad.add("motor: item inexistent");
                 else call(e, "setEngineStack", new Class<?>[] {ItemStack.class}, s);
             }
@@ -181,7 +181,7 @@ public final class VehicleApi {
             if (w || r) {
                 ItemStack s;
                 if (w) {
-                    s = stack("vehicle:" + cfg.get("wheels").getAsString() + "_wheel");
+                    s = stack("fvehicle:" + cfg.get("wheels").getAsString() + "_wheel");
                 } else {
                     s = ((ItemStack) call0(e, "getWheelStack")).copy();
                 }
@@ -221,8 +221,8 @@ public final class VehicleApi {
         try {
             o.addProperty("health", f(e, "getHealth", 0));
             o.addProperty("maxHealth", f(e, "getMaxHealth", 0));
-            o.addProperty("energy", f(e, "getCurrentEnergy", 0));
-            o.addProperty("energyCap", f(e, "getEnergyCapacity", 0));
+            o.addProperty("energy", f(e, "getCurrentFuel", 0));
+            o.addProperty("energyCap", f(e, "getFuelCapacity", 0));
         } catch (Throwable t) {
             // ignorat
         }
@@ -254,7 +254,7 @@ public final class VehicleApi {
 
     public static void setEnergy(Entity e, float v) {
         try {
-            call(e, "setCurrentEnergy", new Class<?>[] {float.class}, v);
+            call(e, "setCurrentFuel", new Class<?>[] {float.class}, v);
         } catch (Throwable t) {
             // ignorat
         }

@@ -236,7 +236,7 @@ public final class GaragesClient {
     private static boolean isVehicleType(net.minecraft.world.entity.Entity ent) {
         net.minecraft.resources.ResourceLocation k =
             net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(ent.getType());
-        return k != null && k.getNamespace().equals("vehicle");
+        return k != null && k.getNamespace().equals("fvehicle");
     }
 
     private static String dim(Minecraft mc) {

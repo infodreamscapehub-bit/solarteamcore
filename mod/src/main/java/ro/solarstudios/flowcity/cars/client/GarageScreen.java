@@ -680,7 +680,7 @@ public final class GarageScreen extends FlowScreen {
         if (!id.equals(previewType) || color != previewColor || preview == null) {
             previewType = id;
             previewColor = color;
-            preview = EntityType.byString(id).map(t -> t.create(mc.level)).orElse(null);
+            preview = EntityType.byString(ro.solarstudios.flowcity.cars.VehicleIds.migrate(id)).map(t -> t.create(mc.level)).orElse(null);
             if (preview != null) {
                 try {
                     CompoundTag t = preview.saveWithoutId(new CompoundTag());

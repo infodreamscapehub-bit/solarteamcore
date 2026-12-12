@@ -58,7 +58,7 @@ final class TuneServer {
 
     /** Instanta temporara (nu intra in lume) incarcata din NBT-ul masinii din garaj. */
     private static Entity load(MinecraftServer server, GarageData.Car c) {
-        EntityType<?> t = EntityType.byString(c.type).orElse(null);
+        EntityType<?> t = EntityType.byString(VehicleIds.migrate(c.type)).orElse(null);
         if (t == null) return null;
         Entity e = t.create(server.overworld());
         if (e == null || !VehicleApi.isVehicle(e)) return null;

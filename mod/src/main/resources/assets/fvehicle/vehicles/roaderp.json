@@ -1,0 +1,122 @@
+{
+  "axles": {
+    "lengthToFront": 14,
+    "lengthToRear": -16,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 7.5,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -13.3,
+        0.0,
+        -8.5
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -45.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -2.9,
+        -2.0,
+        1.4
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        0.0,
+        -4.6
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        0.0,
+        -4.6
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        9.4,
+        1,
+        14
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        1.375,
+        1.375
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        9.4,
+        1,
+        14
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        1.375,
+        1.375
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        9.4,
+        1,
+        -16
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        1.375,
+        1.375
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        9.4,
+        1,
+        -16
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        1.375,
+        1.375
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}
