@@ -219,7 +219,7 @@ implements IAttachableChest {
         super.tick();
         if (this.hasChest()) {
             if (!this.level().isClientSide()) {
-                this.entityData.set(CHEST_OPEN, (this.getPlayerCountInChest() > 0 ? 1 : 0));
+                this.entityData.set(CHEST_OPEN, (this.getPlayerCountInChest() > 0));
             } else {
                 this.prevOpenProgress = this.openProgress;
                 if (((Boolean)this.entityData.get(CHEST_OPEN)).booleanValue()) {

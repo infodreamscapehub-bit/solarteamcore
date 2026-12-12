@@ -157,13 +157,13 @@ implements MenuProvider {
     public void setFuelingEntity(@Nullable Player entity) {
         if (!this.level.isClientSide) {
             if (this.fuelingEntity != null) {
-                ModDataKeys.GAS_PUMP.setValue((Entity)this.fuelingEntity, Optional.empty());
+                ModDataKeys.GAS_PUMP.setValue(this.fuelingEntity, Optional.empty());
             }
             this.fuelingEntity = null;
             this.fuelingEntityId = -1;
             if (entity != null) {
                 this.fuelingEntityId = entity.getId();
-                ModDataKeys.GAS_PUMP.setValue((Entity)entity, Optional.of(this.getBlockPos()));
+                ModDataKeys.GAS_PUMP.setValue(entity, Optional.of(this.getBlockPos()));
             }
             this.syncToClient();
         }
@@ -210,7 +210,7 @@ implements MenuProvider {
             if (blockEntity.fuelingEntity.isAlive()) {
                 blockEntity.level.playSound(null, blockEntity.fuelingEntity.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
-            ModDataKeys.GAS_PUMP.setValue((Entity)blockEntity.fuelingEntity, Optional.empty());
+            ModDataKeys.GAS_PUMP.setValue(blockEntity.fuelingEntity, Optional.empty());
             blockEntity.fuelingEntityId = -1;
             blockEntity.fuelingEntity = null;
             blockEntity.syncFuelingEntity();

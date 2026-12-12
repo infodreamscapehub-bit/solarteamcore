@@ -101,7 +101,7 @@ extends LandVehicleEntity {
     @Override
     public void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(PANEL_MASK, 0);
+        this.entityData.define(PANEL_MASK, (byte)0);
         this.entityData.define(WINDOW_MASK, 0);
         this.entityData.define(LIGHT_FLAGS, 0);
         this.entityData.define(CARGO_FILL_LEVEL, 0);

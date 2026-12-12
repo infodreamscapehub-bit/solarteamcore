@@ -35,11 +35,11 @@ extends HorizontalDirectionalBlock {
 
     public HondaCbrStatueDummyBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue((Property)STAND, (Comparable)Boolean.valueOf(false))).setValue(PART, (Comparable)(HondaCbrStatueBlock.Part.FRONT)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(STAND, Boolean.valueOf(false))).setValue(PART, (HondaCbrStatueBlock.Part.FRONT)));
     }
 
     public static BlockPos getCorePos(BlockPos pos, BlockState state) {
-        return pos.relative((Direction)state.getValue((Property)FACING), -((HondaCbrStatueBlock.Part)(state.getValue(PART))).forwardOffset());
+        return pos.relative((Direction)state.getValue(FACING), -((HondaCbrStatueBlock.Part)(state.getValue(PART))).forwardOffset());
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -51,7 +51,7 @@ extends HorizontalDirectionalBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return HondaCbrStatueBlock.shapeForDummy((HondaCbrStatueBlock.Part)(state.getValue(PART)), (Direction)state.getValue((Property)FACING), (Boolean)state.getValue((Property)STAND));
+        return HondaCbrStatueBlock.shapeForDummy((HondaCbrStatueBlock.Part)(state.getValue(PART)), (Direction)state.getValue(FACING), (Boolean)state.getValue(STAND));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

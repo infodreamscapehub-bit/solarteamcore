@@ -56,7 +56,7 @@ extends ObjectEntityBlock {
 
     public FluidPipeBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.NETHERITE_BLOCK).strength(0.5f));
-        BlockState defaultState = (BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DISABLED, (Comparable)Boolean.valueOf(true));
+        BlockState defaultState = (BlockState)((BlockState)this.getStateDefinition().any()).setValue(DISABLED, Boolean.valueOf(true));
         BooleanProperty[] booleanPropertyArray = CONNECTED_PIPES;
         int n = booleanPropertyArray.length;
         int n2 = 0;
@@ -66,7 +66,7 @@ extends ObjectEntityBlock {
                 return;
             }
             BooleanProperty property = booleanPropertyArray[n2];
-            defaultState = (BlockState)defaultState.setValue((Property)property, (Comparable)Boolean.valueOf(false));
+            defaultState = (BlockState)defaultState.setValue(property, Boolean.valueOf(false));
             ++n2;
         }
     }
@@ -98,7 +98,7 @@ extends ObjectEntityBlock {
                 shapes.addAll(Arrays.asList(SIDES).subList(Direction.values().length, SIDES.length));
                 return VoxelShapeHelper.combineAll(shapes);
             }
-            if (((Boolean)state.getValue((Property)CONNECTED_PIPES[i])).booleanValue() && !disabledConnections[i]) {
+            if (((Boolean)state.getValue(CONNECTED_PIPES[i])).booleanValue() && !disabledConnections[i]) {
                 shapes.add(SIDES[i]);
             }
             ++i;
@@ -112,7 +112,7 @@ extends ObjectEntityBlock {
             Direction direction = (Direction)hit.getRight();
             boolean enabled = !pipe.isConnectionDisabled(direction);
             pipe.setConnectionState(direction, enabled);
-            BlockState newState = (BlockState)state.setValue((Property)CONNECTED_PIPES[direction.get3DDataValue()], (Comparable)Boolean.valueOf(!enabled));
+            BlockState newState = (BlockState)state.setValue(CONNECTED_PIPES[direction.get3DDataValue()], Boolean.valueOf(!enabled));
             world.setBlockAndUpdate(pos, newState);
             world.sendBlockUpdated(pos, state, newState, 0);
             this.invalidatePipeNetwork(world, pos);
@@ -122,7 +122,7 @@ extends ObjectEntityBlock {
                 Direction opposite = direction.getOpposite();
                 adjacentPipe.setConnectionState(opposite, enabled);
                 BlockState relativeState = adjacentPipe.getBlockState();
-                BlockState newRelativeState = (BlockState)relativeState.setValue((Property)CONNECTED_PIPES[opposite.get3DDataValue()], (Comparable)Boolean.valueOf(!enabled));
+                BlockState newRelativeState = (BlockState)relativeState.setValue(CONNECTED_PIPES[opposite.get3DDataValue()], Boolean.valueOf(!enabled));
                 world.setBlockAndUpdate(relativePos, newRelativeState);
                 world.sendBlockUpdated(relativePos, relativeState, newRelativeState, 0);
                 FluidPipeBlock relativeBlock = (FluidPipeBlock)relativeState.getBlock();
@@ -144,14 +144,14 @@ extends ObjectEntityBlock {
         while (i < Direction.values().length + 1) {
             boolean isCenter;
             boolean bl = isCenter = i == Direction.values().length;
-            if ((isCenter || ((Boolean)state.getValue((Property)CONNECTED_PIPES[i])).booleanValue()) && SIDES[i].bounds().inflate(0.001).contains(localHitVec)) {
+            if ((isCenter || ((Boolean)state.getValue(CONNECTED_PIPES[i])).booleanValue()) && SIDES[i].bounds().inflate(0.001).contains(localHitVec)) {
                 BlockEntity adjacentTileEntity;
                 BlockPos adjacentPos;
                 BlockState adjacentState;
                 Block adjacentBlock;
                 if (!isCenter) {
                     facing = Direction.from3DDataValue((int)i);
-                } else if (!(((Boolean)state.getValue((Property)CONNECTED_PIPES[facing.get3DDataValue()])).booleanValue() || (adjacentBlock = (adjacentState = world.getBlockState(adjacentPos = pos.relative(facing))).getBlock()) == ModBlocks.FLUID_PIPE.get() || adjacentBlock == ModBlocks.FLUID_PUMP.get() || (adjacentTileEntity = world.getBlockEntity(adjacentPos)) != null && adjacentTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, facing.getOpposite()).isPresent())) {
+                } else if (!(((Boolean)state.getValue(CONNECTED_PIPES[facing.get3DDataValue()])).booleanValue() || (adjacentBlock = (adjacentState = world.getBlockState(adjacentPos = pos.relative(facing))).getBlock()) == ModBlocks.FLUID_PIPE.get() || adjacentBlock == ModBlocks.FLUID_PUMP.get() || (adjacentTileEntity = world.getBlockEntity(adjacentPos)) != null && adjacentTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, facing.getOpposite()).isPresent())) {
                     return null;
                 }
                 if (world.getBlockState(pos.relative(facing)).getBlock() != Blocks.LEVER) {
@@ -180,17 +180,17 @@ extends ObjectEntityBlock {
     }
 
     public void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean p_220069_6_) {
-        boolean disabled = (Boolean)this.getDisabledState(state, world, pos).getValue((Property)DISABLED);
-        if ((Boolean)state.getValue((Property)DISABLED) != disabled) {
+        boolean disabled = (Boolean)this.getDisabledState(state, world, pos).getValue(DISABLED);
+        if ((Boolean)state.getValue(DISABLED) != disabled) {
             this.invalidatePipeNetwork(world, pos);
             if (state.getBlock() instanceof FluidPumpBlock) {
-                world.setBlock(pos, (BlockState)state.setValue((Property)DISABLED, (Comparable)Boolean.valueOf(disabled)), 10);
+                world.setBlock(pos, (BlockState)state.setValue(DISABLED, Boolean.valueOf(disabled)), 10);
             }
         }
         BlockState newState = this.getPipeState(state, (LevelAccessor)world, pos);
         for (Direction direction : Direction.values()) {
             int index = direction.get3DDataValue();
-            if (newState.getValue((Property)CONNECTED_PIPES[index]) == state.getValue((Property)CONNECTED_PIPES[index])) continue;
+            if (newState.getValue(CONNECTED_PIPES[index]) == state.getValue(CONNECTED_PIPES[index])) continue;
             this.invalidatePipeNetwork(world, pos);
             break;
         }
@@ -198,7 +198,7 @@ extends ObjectEntityBlock {
 
     protected BlockState getDisabledState(BlockState state, Level world, BlockPos pos) {
         boolean disabled = world.hasNeighborSignal(pos);
-        state = (BlockState)state.setValue((Property)DISABLED, (Comparable)Boolean.valueOf(disabled));
+        state = (BlockState)state.setValue(DISABLED, Boolean.valueOf(disabled));
         return state;
     }
 
@@ -238,15 +238,15 @@ extends ObjectEntityBlock {
     }
 
     protected BlockState getPlacedDisabledState(BlockState state, Level world, BlockPos pos) {
-        if (!((Boolean)state.getValue((Property)DISABLED)).booleanValue()) {
-            state = (BlockState)state.setValue((Property)DISABLED, (Comparable)Boolean.valueOf(true));
+        if (!((Boolean)state.getValue(DISABLED)).booleanValue()) {
+            state = (BlockState)state.setValue(DISABLED, Boolean.valueOf(true));
             for (Direction direction : Direction.values()) {
                 BlockState relativeState;
                 PipeTileEntity pipeTileEntity;
                 BlockPos relativePos = pos.relative(direction);
                 BlockEntity relativeTileEntity = world.getBlockEntity(relativePos);
-                if (!(relativeTileEntity instanceof PipeTileEntity) || (pipeTileEntity = (PipeTileEntity)relativeTileEntity).getDisabledConnections()[direction.getOpposite().get3DDataValue()] || ((Boolean)(relativeState = pipeTileEntity.getBlockState()).getValue((Property)DISABLED)).booleanValue() || relativeState.getBlock() instanceof FluidPumpBlock && relativeState.getValue((Property)FluidPumpBlock.DIRECTION) == direction) continue;
-                state = (BlockState)state.setValue((Property)DISABLED, (Comparable)Boolean.valueOf(false));
+                if (!(relativeTileEntity instanceof PipeTileEntity) || (pipeTileEntity = (PipeTileEntity)relativeTileEntity).getDisabledConnections()[direction.getOpposite().get3DDataValue()] || ((Boolean)(relativeState = pipeTileEntity.getBlockState()).getValue(DISABLED)).booleanValue() || relativeState.getBlock() instanceof FluidPumpBlock && relativeState.getValue(FluidPumpBlock.DIRECTION) == direction) continue;
+                state = (BlockState)state.setValue(DISABLED, Boolean.valueOf(false));
                 break;
             }
         }
@@ -260,9 +260,9 @@ extends ObjectEntityBlock {
         int n2 = 0;
         while (n2 < n) {
             Direction direction = directionArray[n2];
-            state = (BlockState)state.setValue((Property)CONNECTED_PIPES[direction.get3DDataValue()], (Comparable)Boolean.valueOf(false));
+            state = (BlockState)state.setValue(CONNECTED_PIPES[direction.get3DDataValue()], Boolean.valueOf(false));
             if (!disabledConnections[direction.get3DDataValue()] || world.getBlockState(pos.relative(direction)).getBlock() == Blocks.LEVER) {
-                state = (BlockState)state.setValue((Property)CONNECTED_PIPES[direction.get3DDataValue()], (Comparable)Boolean.valueOf(this.canPipeConnectTo(state, world, pos, direction)));
+                state = (BlockState)state.setValue(CONNECTED_PIPES[direction.get3DDataValue()], Boolean.valueOf(this.canPipeConnectTo(state, world, pos, direction)));
             }
             ++n2;
         }
@@ -274,7 +274,7 @@ extends ObjectEntityBlock {
         BlockEntity adjacentTileEntity = world.getBlockEntity(relativePos);
         if (adjacentTileEntity instanceof PipeTileEntity) {
             BlockState relativeState = world.getBlockState(relativePos);
-            if (relativeState.getBlock() instanceof FluidPumpBlock && relativeState.getValue((Property)FluidPumpBlock.DIRECTION) == direction) {
+            if (relativeState.getBlock() instanceof FluidPumpBlock && relativeState.getValue(FluidPumpBlock.DIRECTION) == direction) {
                 return false;
             }
             return !((PipeTileEntity)adjacentTileEntity).isConnectionDisabled(direction.getOpposite());
@@ -286,9 +286,9 @@ extends ObjectEntityBlock {
         if (adjacentState.getBlock() != Blocks.LEVER) {
             return false;
         }
-        AttachFace attachFace = (AttachFace)adjacentState.getValue((Property)LeverBlock.FACE);
+        AttachFace attachFace = (AttachFace)adjacentState.getValue(LeverBlock.FACE);
         if (direction.getAxis() != Direction.Axis.Y) {
-            return adjacentState.getValue((Property)LeverBlock.FACING) == direction && attachFace == AttachFace.WALL;
+            return adjacentState.getValue(LeverBlock.FACING) == direction && attachFace == AttachFace.WALL;
         }
         if (direction == Direction.UP && attachFace == AttachFace.FLOOR) {
             return true;

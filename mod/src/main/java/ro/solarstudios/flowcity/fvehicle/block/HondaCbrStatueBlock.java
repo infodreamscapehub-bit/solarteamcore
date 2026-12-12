@@ -54,7 +54,7 @@ extends HorizontalDirectionalBlock {
     public HondaCbrStatueBlock(HondaCbrStatueVariant variant) {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
         this.variant = variant;
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue((Property)STAND, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(STAND, Boolean.valueOf(false)));
     }
 
     public HondaCbrStatueVariant getVariant() {
@@ -100,15 +100,15 @@ extends HorizontalDirectionalBlock {
         if (level.isClientSide()) {
             return true;
         }
-        boolean nextStand = (Boolean)coreState.getValue((Property)STAND) == false;
-        Direction facing = (Direction)coreState.getValue((Property)FACING);
-        level.setBlock(anchorPos, (BlockState)coreState.setValue((Property)STAND, (Comparable)Boolean.valueOf(nextStand)), 3);
+        boolean nextStand = (Boolean)coreState.getValue(STAND) == false;
+        Direction facing = (Direction)coreState.getValue(FACING);
+        level.setBlock(anchorPos, (BlockState)coreState.setValue(STAND, Boolean.valueOf(nextStand)), 3);
         Block dummyBlock = (Block)ModBlocks.HONDA_CBR_STATUE_DUMMY.get();
         for (Part part : Part.values()) {
             BlockPos partPos = HondaCbrStatueBlock.resolvePartPos(anchorPos, facing, part);
             BlockState dummyState = level.getBlockState(partPos);
             if (!dummyState.is(dummyBlock)) continue;
-            level.setBlock(partPos, (BlockState)dummyState.setValue((Property)STAND, (Comparable)Boolean.valueOf(nextStand)), 3);
+            level.setBlock(partPos, (BlockState)dummyState.setValue(STAND, Boolean.valueOf(nextStand)), 3);
         }
         level.playSound(null, anchorPos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.7f, nextStand ? 1.05f : 0.85f);
         return true;
@@ -119,7 +119,7 @@ extends HorizontalDirectionalBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return ((Boolean)state.getValue((Property)STAND) != false ? CENTER_STAND : CENTER_KICKSTAND).get(state.getValue((Property)FACING));
+        return ((Boolean)state.getValue(STAND) != false ? CENTER_STAND : CENTER_KICKSTAND).get(state.getValue(FACING));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -153,7 +153,7 @@ extends HorizontalDirectionalBlock {
             }
             ++n2;
         }
-        return (BlockState)((BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)facing)).setValue((Property)STAND, (Comparable)Boolean.valueOf(false));
+        return (BlockState)((BlockState)this.defaultBlockState().setValue(FACING, facing)).setValue(STAND, Boolean.valueOf(false));
     }
 
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -161,8 +161,8 @@ extends HorizontalDirectionalBlock {
         if (level.isClientSide()) {
             return;
         }
-        Direction facing = (Direction)state.getValue((Property)FACING);
-        boolean stand = (Boolean)state.getValue((Property)STAND);
+        Direction facing = (Direction)state.getValue(FACING);
+        boolean stand = (Boolean)state.getValue(STAND);
         Block dummyBlock = (Block)ModBlocks.HONDA_CBR_STATUE_DUMMY.get();
         Part[] partArray = Part.values();
         int n = partArray.length;
@@ -170,7 +170,7 @@ extends HorizontalDirectionalBlock {
         while (n2 < n) {
             Part part = partArray[n2];
             BlockPos partPos = HondaCbrStatueBlock.resolvePartPos(pos, facing, part);
-            BlockState dummyState = (BlockState)((BlockState)((BlockState)dummyBlock.defaultBlockState().setValue((Property)FACING, (Comparable)facing)).setValue((Property)STAND, (Comparable)Boolean.valueOf(stand))).setValue(HondaCbrStatueDummyBlock.PART, (Comparable)(part));
+            BlockState dummyState = (BlockState)((BlockState)((BlockState)dummyBlock.defaultBlockState().setValue(FACING, facing)).setValue(STAND, Boolean.valueOf(stand))).setValue(HondaCbrStatueDummyBlock.PART, (part));
             level.setBlock(partPos, dummyState, 3);
             ++n2;
         }
@@ -184,7 +184,7 @@ extends HorizontalDirectionalBlock {
 
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock()) && !level.isClientSide()) {
-            Direction facing = (Direction)state.getValue((Property)FACING);
+            Direction facing = (Direction)state.getValue(FACING);
             Block dummyBlock = (Block)ModBlocks.HONDA_CBR_STATUE_DUMMY.get();
             for (Part part : Part.values()) {
                 BlockPos dummyPos = HondaCbrStatueBlock.resolvePartPos(pos, facing, part);

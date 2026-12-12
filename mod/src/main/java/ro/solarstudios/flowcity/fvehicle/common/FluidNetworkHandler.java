@@ -55,7 +55,7 @@ public class FluidNetworkHandler {
                     PipeTileEntity pipeTileEntity = (PipeTileEntity)tileEntity;
                     BlockState state = pipeTileEntity.getBlockState();
                     boolean disabled = pipeTileEntity.getPumps().isEmpty() || event.level.hasNeighborSignal(pos);
-                    event.level.setBlock(pos, (BlockState)state.setValue((Property)FluidPipeBlock.DISABLED, (Comparable)Boolean.valueOf(disabled)), 10);
+                    event.level.setBlock(pos, (BlockState)state.setValue(FluidPipeBlock.DISABLED, Boolean.valueOf(disabled)), 10);
                 }
             });
         }

@@ -355,7 +355,7 @@ Nameable {
     private void setExtracting(boolean state) {
         if (this.extracting != state) {
             this.extracting = state;
-            this.level.setBlock(this.worldPosition, (BlockState)this.getBlockState().setValue((Property)FluidMixerBlock.ENABLED, (Comparable)Boolean.valueOf(state)), 3);
+            this.level.setBlock(this.worldPosition, (BlockState)this.getBlockState().setValue(FluidMixerBlock.ENABLED, Boolean.valueOf(state)), 3);
         }
     }
 }

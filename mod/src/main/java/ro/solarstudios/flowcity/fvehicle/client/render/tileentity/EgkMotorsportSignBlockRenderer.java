@@ -24,7 +24,7 @@ extends GeoBlockRenderer<EgkMotorsportSignBlockEntity> {
         this.addRenderLayer((GeoRenderLayer)new AutoGlowingGeoLayer<EgkMotorsportSignBlockEntity>((GeoRenderer)this){
 
             public void render(PoseStack poseStack, EgkMotorsportSignBlockEntity animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-                if (animatable.getLevel() != null && animatable.getBlockState().hasProperty((Property)EgkMotorsportSignBlock.LIT) && !((Boolean)animatable.getBlockState().getValue((Property)EgkMotorsportSignBlock.LIT)).booleanValue()) {
+                if (animatable.getLevel() != null && animatable.getBlockState().hasProperty((Property)EgkMotorsportSignBlock.LIT) && !((Boolean)animatable.getBlockState().getValue(EgkMotorsportSignBlock.LIT)).booleanValue()) {
                     return;
                 }
                 super.render(poseStack, (GeoAnimatable)animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);

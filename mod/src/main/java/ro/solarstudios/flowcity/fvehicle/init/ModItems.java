@@ -163,7 +163,7 @@ public class ModItems {
     public static final RegistryObject<Item> HORN6 = REGISTER.register("horn6", () -> new HornItem((Supplier<SoundEvent>)ModSounds.ENTITY_VEHICLE_HORN6, new Item.Properties().stacksTo(1)));
 
     private static Map<HondaCbrStatueVariant, RegistryObject<Item>> registerHondaCbrStatueItems() {
-        EnumMap<HondaCbrStatueVariant, RegistryObject> map = new EnumMap<HondaCbrStatueVariant, RegistryObject>(HondaCbrStatueVariant.class);
+        EnumMap<HondaCbrStatueVariant, RegistryObject<Item>> map = new EnumMap<HondaCbrStatueVariant, RegistryObject<Item>>(HondaCbrStatueVariant.class);
         HondaCbrStatueVariant[] hondaCbrStatueVariantArray = HondaCbrStatueVariant.values();
         int n = hondaCbrStatueVariantArray.length;
         int n2 = 0;

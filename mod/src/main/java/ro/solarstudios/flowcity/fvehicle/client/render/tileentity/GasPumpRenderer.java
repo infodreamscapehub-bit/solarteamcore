@@ -50,10 +50,10 @@ implements BlockEntityRenderer<GasPumpTileEntity> {
         if (state.getBlock() != ModBlocks.GAS_PUMP.get()) {
             return;
         }
-        if (!((Boolean)state.getValue((Property)GasPumpBlock.TOP)).booleanValue()) {
+        if (!((Boolean)state.getValue(GasPumpBlock.TOP)).booleanValue()) {
             return;
         }
-        Direction facing = (Direction)state.getValue((Property)GasPumpBlock.DIRECTION);
+        Direction facing = (Direction)state.getValue(GasPumpBlock.DIRECTION);
         double[] hoseStartPos = CollisionHelper.fixRotation(facing, 0.620625, 1.05, 0.620625, 1.05);
         matrixStack.pushPose();
         if (gasPump.getFuelingEntity() != null) {

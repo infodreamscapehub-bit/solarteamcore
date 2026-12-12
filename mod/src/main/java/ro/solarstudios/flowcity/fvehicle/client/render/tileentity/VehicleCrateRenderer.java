@@ -43,7 +43,7 @@ implements BlockEntityRenderer<VehicleCrateTileEntity> {
             return;
         }
         matrixStack.pushPose();
-        Direction facing = (Direction)state.getValue((Property)RotatedObjectBlock.DIRECTION);
+        Direction facing = (Direction)state.getValue(RotatedObjectBlock.DIRECTION);
         matrixStack.translate(0.5, 0.5, 0.5);
         matrixStack.mulPose(Axis.YP.rotationDegrees((float)facing.get2DDataValue() * -90.0f + 180.0f));
         matrixStack.translate(-0.5, -0.5, -0.5);

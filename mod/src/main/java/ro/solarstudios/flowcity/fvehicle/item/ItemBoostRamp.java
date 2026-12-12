@@ -21,8 +21,8 @@ extends BlockItem {
         BlockState state;
         Block block;
         if (context.getClickedFace() == Direction.UP && (block = (state = context.getLevel().getBlockState(context.getClickedPos())).getBlock()) instanceof BoostRampBlock) {
-            if (!((Boolean)state.getValue((Property)BoostRampBlock.STACKED)).booleanValue()) {
-                context.getLevel().setBlockAndUpdate(context.getClickedPos(), (BlockState)((BlockState)block.defaultBlockState().setValue((Property)BoostRampBlock.DIRECTION, (Comparable)((Direction)state.getValue((Property)BoostRampBlock.DIRECTION)))).setValue((Property)BoostRampBlock.STACKED, (Comparable)Boolean.valueOf(true)));
+            if (!((Boolean)state.getValue(BoostRampBlock.STACKED)).booleanValue()) {
+                context.getLevel().setBlockAndUpdate(context.getClickedPos(), (BlockState)((BlockState)block.defaultBlockState().setValue(BoostRampBlock.DIRECTION, ((Direction)state.getValue(BoostRampBlock.DIRECTION)))).setValue(BoostRampBlock.STACKED, Boolean.valueOf(true)));
             }
             return InteractionResult.SUCCESS;
         }

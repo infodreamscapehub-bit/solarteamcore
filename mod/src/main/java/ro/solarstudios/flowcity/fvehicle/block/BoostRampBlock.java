@@ -37,7 +37,7 @@ extends RotatedObjectBlock {
 
     public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
         Direction facing;
-        if (entity instanceof PoweredVehicleEntity && entity.getControllingPassenger() != null && (facing = (Direction)state.getValue((Property)DIRECTION)) == entity.getDirection()) {
+        if (entity instanceof PoweredVehicleEntity && entity.getControllingPassenger() != null && (facing = (Direction)state.getValue(DIRECTION)) == entity.getDirection()) {
             PoweredVehicleEntity poweredVehicle;
             float speedMultiplier = 0.0f;
             BlockEntity tileEntity = world.getBlockEntity(pos);
@@ -57,7 +57,7 @@ extends RotatedObjectBlock {
     }
 
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState, LevelAccessor world, BlockPos pos, BlockPos neighbourPos) {
-        return this.getRampState(state, world, pos, (Direction)state.getValue((Property)DIRECTION));
+        return this.getRampState(state, world, pos, (Direction)state.getValue(DIRECTION));
     }
 
     @Override
@@ -66,13 +66,13 @@ extends RotatedObjectBlock {
     }
 
     private BlockState getRampState(BlockState state, LevelAccessor world, BlockPos pos, Direction facing) {
-        state = (BlockState)state.setValue((Property)LEFT, (Comparable)Boolean.valueOf(false));
-        state = (BlockState)state.setValue((Property)RIGHT, (Comparable)Boolean.valueOf(false));
+        state = (BlockState)state.setValue(LEFT, Boolean.valueOf(false));
+        state = (BlockState)state.setValue(RIGHT, Boolean.valueOf(false));
         if (StateHelper.getBlock((LevelReader)world, pos, facing, StateHelper.RelativeDirection.LEFT) == this && StateHelper.getRotation((LevelReader)world, pos, facing, StateHelper.RelativeDirection.LEFT) == StateHelper.RelativeDirection.DOWN) {
-            state = (BlockState)state.setValue((Property)RIGHT, (Comparable)Boolean.valueOf(true));
+            state = (BlockState)state.setValue(RIGHT, Boolean.valueOf(true));
         }
         if (StateHelper.getBlock((LevelReader)world, pos, facing, StateHelper.RelativeDirection.RIGHT) == this && StateHelper.getRotation((LevelReader)world, pos, facing, StateHelper.RelativeDirection.RIGHT) == StateHelper.RelativeDirection.DOWN) {
-            state = (BlockState)state.setValue((Property)LEFT, (Comparable)Boolean.valueOf(true));
+            state = (BlockState)state.setValue(LEFT, Boolean.valueOf(true));
         }
         return state;
     }

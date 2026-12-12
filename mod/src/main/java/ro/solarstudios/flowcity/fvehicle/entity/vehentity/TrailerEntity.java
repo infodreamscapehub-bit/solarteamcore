@@ -181,14 +181,14 @@ extends VehicleEntity {
             if (!this.level().isClientSide()) {
                 this.entityData.set(PULLING_ENTITY, pulling.getId(), true);
                 if (pulling instanceof Player) {
-                    ModDataKeys.TRAILER.setValue((Entity)((Player)pulling), this.getId());
+                    ModDataKeys.TRAILER.setValue(((Player)pulling), this.getId());
                 }
             }
             this.pullingEntity = pulling;
         } else {
             if (!this.level().isClientSide()) {
                 if (this.pullingEntity instanceof Player) {
-                    ModDataKeys.TRAILER.setValue((Entity)((Player)this.pullingEntity), -1);
+                    ModDataKeys.TRAILER.setValue(((Player)this.pullingEntity), -1);
                 }
                 this.entityData.set(PULLING_ENTITY, -1, true);
             }

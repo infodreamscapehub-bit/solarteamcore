@@ -47,7 +47,7 @@ public class ClientEvents {
         BlockState state = world.getBlockState(pos = target.getBlockPos());
         if (state.getBlock() == ModBlocks.FLUID_PUMP.get() && player.getMainHandItem().getItem() == ModItems.WRENCH.get() && (fluidPumpBlock = (FluidPumpBlock)state.getBlock()).isLookingAtHousing(state, target.getLocation().add((double)(-pos.getX()), (double)(-pos.getY()), (double)(-pos.getZ())))) {
             event.setCanceled(true);
-            VoxelShape baseShape = FluidPumpBlock.PUMP_BOX[((Direction)state.getValue((Property)FluidPumpBlock.DIRECTION)).getOpposite().get3DDataValue()];
+            VoxelShape baseShape = FluidPumpBlock.PUMP_BOX[((Direction)state.getValue(FluidPumpBlock.DIRECTION)).getOpposite().get3DDataValue()];
             VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderType.lines());
             PoseStack matrixStack = event.getPoseStack();
             matrixStack.pushPose();

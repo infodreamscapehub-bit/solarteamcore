@@ -38,7 +38,7 @@ extends RotatedObjectBlock {
 
     public FluidMixerBlock() {
         super(BlockBehaviour.Properties.of().pushReaction(PushReaction.BLOCK).mapColor(MapColor.METAL).strength(1.0f));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DIRECTION, (Comparable)Direction.NORTH)).setValue((Property)ENABLED, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue(DIRECTION, Direction.NORTH)).setValue(ENABLED, Boolean.valueOf(false)));
     }
 
     public RenderShape getRenderShape(BlockState state) {

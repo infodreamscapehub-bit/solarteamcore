@@ -806,7 +806,7 @@ extends LandVehicleEntity {
             int targetLevel = desiredLevels.get(i);
             int existingIdx = currentPos.indexOf(pos);
             if (!(existingIdx >= 0 && currentLvl.get(existingIdx) == targetLevel && this.isChunkLoadedSafe(pos) && this.level().getBlockState(pos).is(Blocks.LIGHT) || !this.isChunkLoadedSafe(pos) || !(state = this.level().getBlockState(pos)).isAir() && !state.is(Blocks.LIGHT))) {
-                this.level().setBlock(pos, (BlockState)Blocks.LIGHT.defaultBlockState().setValue((Property)LightBlock.LEVEL, (Comparable)Integer.valueOf(targetLevel)), 3);
+                this.level().setBlock(pos, (BlockState)Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Integer.valueOf(targetLevel)), 3);
             }
             ++i;
         }

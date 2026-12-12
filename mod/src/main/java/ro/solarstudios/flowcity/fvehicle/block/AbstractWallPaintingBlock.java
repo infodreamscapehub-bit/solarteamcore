@@ -40,7 +40,7 @@ extends HorizontalDirectionalBlock {
 
     protected AbstractWallPaintingBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH));
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
     }
 
     protected abstract P[] getDummyParts();
@@ -65,11 +65,11 @@ extends HorizontalDirectionalBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
@@ -118,7 +118,7 @@ extends HorizontalDirectionalBlock {
             }
             ++n2;
         }
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)facing);
+        return (BlockState)this.defaultBlockState().setValue(FACING, facing);
     }
 
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -126,7 +126,7 @@ extends HorizontalDirectionalBlock {
         if (level.isClientSide()) {
             return;
         }
-        Direction facing = (Direction)state.getValue((Property)FACING);
+        Direction facing = (Direction)state.getValue(FACING);
         Block dummyBlock = this.getDummyBlock();
         EnumProperty<P> partProp = this.getDummyPartProperty();
         Enum[] enumArray = this.getDummyParts();
@@ -135,7 +135,7 @@ extends HorizontalDirectionalBlock {
         while (n2 < n) {
             Enum part = enumArray[n2];
             BlockPos dummyPos = AbstractWallPaintingBlock.resolvePartPos(pos, facing, (WallPaintingPart)(part));
-            BlockState dummyState = (BlockState)((BlockState)dummyBlock.defaultBlockState().setValue((Property)HorizontalDirectionalBlock.FACING, (Comparable)facing)).setValue(partProp, (Comparable)(part));
+            BlockState dummyState = (BlockState)((BlockState)dummyBlock.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)).setValue(partProp, (part));
             level.setBlock(dummyPos, dummyState, 3);
             ++n2;
         }
@@ -144,7 +144,7 @@ extends HorizontalDirectionalBlock {
 
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock()) && !level.isClientSide()) {
-            Direction facing = (Direction)state.getValue((Property)FACING);
+            Direction facing = (Direction)state.getValue(FACING);
             Block dummyBlock = this.getDummyBlock();
             for (Enum part : this.getDummyParts()) {
                 BlockPos dummyPos = AbstractWallPaintingBlock.resolvePartPos(pos, facing, (WallPaintingPart)(part));

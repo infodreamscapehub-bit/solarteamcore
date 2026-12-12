@@ -36,7 +36,7 @@ extends RotatedObjectBlock {
 
     public BoostPadBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.6f));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DIRECTION, (Comparable)Direction.NORTH)).setValue((Property)LEFT, (Comparable)Boolean.valueOf(false))).setValue((Property)RIGHT, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue(DIRECTION, Direction.NORTH)).setValue(LEFT, Boolean.valueOf(false))).setValue(RIGHT, Boolean.valueOf(false)));
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
@@ -49,7 +49,7 @@ extends RotatedObjectBlock {
 
     public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
         Direction facing;
-        if (entityIn instanceof PoweredVehicleEntity && entityIn.getControllingPassenger() != null && (facing = (Direction)state.getValue((Property)DIRECTION)) == entityIn.getDirection()) {
+        if (entityIn instanceof PoweredVehicleEntity && entityIn.getControllingPassenger() != null && (facing = (Direction)state.getValue(DIRECTION)) == entityIn.getDirection()) {
             PoweredVehicleEntity poweredVehicle;
             float speedMultiplier = 0.0f;
             BlockEntity tileEntity = worldIn.getBlockEntity(pos);
@@ -66,7 +66,7 @@ extends RotatedObjectBlock {
     }
 
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos pos, BlockPos facingPos) {
-        return this.getBoostPadState(state, (Direction)state.getValue((Property)DIRECTION), worldIn, pos);
+        return this.getBoostPadState(state, (Direction)state.getValue(DIRECTION), worldIn, pos);
     }
 
     @Override
@@ -76,10 +76,10 @@ extends RotatedObjectBlock {
 
     private BlockState getBoostPadState(BlockState state, Direction direction, LevelAccessor world, BlockPos pos) {
         if (StateHelper.getBlock((LevelReader)world, pos, direction, StateHelper.RelativeDirection.LEFT) == this && StateHelper.getRotation((LevelReader)world, pos, direction, StateHelper.RelativeDirection.LEFT) == StateHelper.RelativeDirection.DOWN) {
-            state = (BlockState)state.setValue((Property)RIGHT, (Comparable)Boolean.valueOf(true));
+            state = (BlockState)state.setValue(RIGHT, Boolean.valueOf(true));
         }
         if (StateHelper.getBlock((LevelReader)world, pos, direction, StateHelper.RelativeDirection.RIGHT) == this && StateHelper.getRotation((LevelReader)world, pos, direction, StateHelper.RelativeDirection.RIGHT) == StateHelper.RelativeDirection.DOWN) {
-            state = (BlockState)state.setValue((Property)LEFT, (Comparable)Boolean.valueOf(true));
+            state = (BlockState)state.setValue(LEFT, Boolean.valueOf(true));
         }
         return state;
     }

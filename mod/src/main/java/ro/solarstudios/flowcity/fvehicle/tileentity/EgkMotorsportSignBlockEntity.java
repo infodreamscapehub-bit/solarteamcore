@@ -34,7 +34,7 @@ implements GeoBlockEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController[]{new AnimationController((GeoAnimatable)this, "tachometer", 4, state -> {
             BlockState blockState = this.getBlockState();
-            if (blockState.hasProperty((Property)EgkMotorsportSignBlock.LIT) && !((Boolean)blockState.getValue((Property)EgkMotorsportSignBlock.LIT)).booleanValue()) {
+            if (blockState.hasProperty((Property)EgkMotorsportSignBlock.LIT) && !((Boolean)blockState.getValue(EgkMotorsportSignBlock.LIT)).booleanValue()) {
                 return PlayState.STOP;
             }
             return state.setAndContinue(IDLE_ANIM);

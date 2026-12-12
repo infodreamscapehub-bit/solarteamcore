@@ -55,7 +55,7 @@ extends BaseEntityBlock {
 
     public FuelDrumBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f));
-        this.registerDefaultState((BlockState)((BlockState)this.defaultBlockState().setValue(AXIS, (Comparable)Direction.Axis.Y)).setValue((Property)INVERTED, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)this.defaultBlockState().setValue(AXIS, Direction.Axis.Y)).setValue(INVERTED, Boolean.valueOf(false)));
     }
 
     public RenderShape getRenderShape(BlockState state) {
@@ -111,10 +111,10 @@ extends BaseEntityBlock {
             case CLOCKWISE_90: {
                 switch ((Direction.Axis)state.getValue(AXIS)) {
                     case X: {
-                        return (BlockState)state.setValue(AXIS, (Comparable)Direction.Axis.Z);
+                        return (BlockState)state.setValue(AXIS, Direction.Axis.Z);
                     }
                     case Z: {
-                        return (BlockState)state.setValue(AXIS, (Comparable)Direction.Axis.X);
+                        return (BlockState)state.setValue(AXIS, Direction.Axis.X);
                     }
                 }
                 return state;
@@ -130,7 +130,7 @@ extends BaseEntityBlock {
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         boolean inverted = context.getClickedFace().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
-        return (BlockState)((BlockState)this.defaultBlockState().setValue(AXIS, (Comparable)context.getClickedFace().getAxis())).setValue((Property)INVERTED, (Comparable)Boolean.valueOf(inverted));
+        return (BlockState)((BlockState)this.defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis())).setValue(INVERTED, Boolean.valueOf(inverted));
     }
 
     public int getCapacity() {

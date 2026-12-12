@@ -18,7 +18,7 @@ extends AbstractWallPaintingDummyBlock<HondaCbrPaintingBlock.Part> {
     public static final EnumProperty<HondaCbrPaintingBlock.Part> PART = EnumProperty.create((String)"part", HondaCbrPaintingBlock.Part.class);
 
     public static BlockPos getCorePos(BlockPos pos, BlockState state) {
-        return HondaCbrPaintingDummyBlock.resolveCorePos(pos, (Direction)state.getValue((Property)FACING), (WallPaintingPart)(state.getValue(PART)));
+        return HondaCbrPaintingDummyBlock.resolveCorePos(pos, (Direction)state.getValue(FACING), (WallPaintingPart)(state.getValue(PART)));
     }
 
     @Override

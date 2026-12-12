@@ -295,8 +295,8 @@ IStorage {
     }
 
     public void fuelVehicle(Player player, InteractionHand hand) {
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
-            BlockPos pos = (BlockPos)((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).get();
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
+            BlockPos pos = (BlockPos)((Optional)ModDataKeys.GAS_PUMP.getValue(player)).get();
             BlockEntity tileEntity = this.level().getBlockEntity(pos);
             if (!(tileEntity instanceof GasPumpTileEntity)) {
                 return;
@@ -414,7 +414,7 @@ IStorage {
                 return InteractionResult.SUCCESS;
             }
         }
-        if (!player.isCrouching() && !(this.getVehicle() instanceof EntityJack) && (Integer)ModDataKeys.TRAILER.getValue((Entity)player) == -1 && this.shouldPreventMountWhileFueling(player)) {
+        if (!player.isCrouching() && !(this.getVehicle() instanceof EntityJack) && (Integer)ModDataKeys.TRAILER.getValue(player) == -1 && this.shouldPreventMountWhileFueling(player)) {
             if (!this.level().isClientSide && player instanceof ServerPlayer) {
                 ServerPlayer serverPlayer = (ServerPlayer)player;
                 if (hand == InteractionHand.MAIN_HAND) {
@@ -446,7 +446,7 @@ IStorage {
         if (player == null) {
             return false;
         }
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
             return true;
         }
         return PoweredVehicleEntity.isFilledJerryCan(player.getMainHandItem()) || PoweredVehicleEntity.isFilledJerryCan(player.getOffhandItem());
@@ -456,7 +456,7 @@ IStorage {
         if (player == null) {
             return false;
         }
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
             return true;
         }
         return this.requiresFuel() && PoweredVehicleEntity.isFilledJerryCan(player.getMainHandItem());
@@ -714,6 +714,7 @@ IStorage {
     }
 
     protected void updateSpeed() {
+        float friction;
         float intendedMove;
         float surfaceModifier = SurfaceHelper.getSurfaceModifier(this);
         this.currentSpeed = this.getSpeed();
@@ -1330,7 +1331,7 @@ IStorage {
     }
 
     public void setRequiresFuel(boolean requiresFuel) {
-        this.entityData.set(REQUIRES_FUEL, ((Boolean)Config.SERVER.fuelEnabled.get() != false && requiresFuel ? 1 : 0));
+        this.entityData.set(REQUIRES_FUEL, ((Boolean)Config.SERVER.fuelEnabled.get() != false && requiresFuel));
     }
 
     public boolean isFueled() {

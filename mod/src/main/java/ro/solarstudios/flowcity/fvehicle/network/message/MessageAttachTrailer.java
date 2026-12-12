@@ -49,7 +49,7 @@ implements IMessage<MessageAttachTrailer> {
                     if (player.distanceToSqr((Entity)trailer) < maxReach * maxReach) {
                         Entity oldTrailer;
                         Player playerEntity = (Player)entity;
-                        int currentTrailerId = (Integer)ModDataKeys.TRAILER.getValue((Entity)playerEntity);
+                        int currentTrailerId = (Integer)ModDataKeys.TRAILER.getValue(playerEntity);
                         if (currentTrailerId == message.trailerId) {
                             trailer.resetPullingOrMaybeTrailer();
                             return;

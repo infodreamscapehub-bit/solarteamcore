@@ -67,6 +67,10 @@ extends AbstractContainerScreen<StorageContainer> {
     }
 
     protected void renderBg(GuiGraphics matrixStack, float partialTicks, int mouseX, int mouseY) {
+        int rawNameW;
+        float scale;
+        String displayTitle;
+        int maxCharW;
         int panelX = this.leftPos;
         int panelY = this.topPos;
         int panelW = 194;

@@ -15,7 +15,7 @@ public class StateHelper {
 
     public static RelativeDirection getRotation(LevelReader world, BlockPos pos, Direction facing, RelativeDirection dir) {
         BlockPos target = StateHelper.getBlockPosRelativeTo(world, pos, facing, dir);
-        Direction other = (Direction)world.getBlockState(target).getValue((Property)RotatedObjectBlock.DIRECTION);
+        Direction other = (Direction)world.getBlockState(target).getValue(RotatedObjectBlock.DIRECTION);
         return StateHelper.getDirectionRelativeTo(facing, other);
     }
 

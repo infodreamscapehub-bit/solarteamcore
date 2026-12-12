@@ -81,7 +81,7 @@ public class FuelingHandler {
             matrixStack.translate(0.0, 0.35 + offset, -0.2);
             matrixStack.mulPose(Axis.XP.rotationDegrees(-25.0f));
         }
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
             if (event.getSwingProgress() > 0.0f) {
                 this.renderNozzle = true;
             }
@@ -111,7 +111,7 @@ public class FuelingHandler {
             return;
         }
         Player player = (Player)entity;
-        if (!((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
+        if (!((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
             return;
         }
         matrixStack.pushPose();

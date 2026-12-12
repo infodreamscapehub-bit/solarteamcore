@@ -328,25 +328,25 @@ public class CommonEvents {
             int trailerId;
             Player player = event.player;
             Level world = player.level();
-            if (!world.isClientSide() && player.isCrouching() && (trailerId = ((Integer)ModDataKeys.TRAILER.getValue((Entity)player)).intValue()) != -1) {
+            if (!world.isClientSide() && player.isCrouching() && (trailerId = ((Integer)ModDataKeys.TRAILER.getValue(player)).intValue()) != -1) {
                 Entity entity = world.getEntity(trailerId);
                 if (entity instanceof TrailerEntity) {
                     ((TrailerEntity)entity).resetPullingOrMaybeTrailer();
                 }
-                ModDataKeys.TRAILER.setValue((Entity)player, -1);
+                ModDataKeys.TRAILER.setValue(player, -1);
             }
             if (!world.isClientSide && player.isSpectator()) {
                 this.dropVehicle(player);
             }
-            if ((pos = (Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent() && !((tileEntity = world.getBlockEntity((BlockPos)pos.get())) instanceof GasPumpTileEntity)) {
-                ModDataKeys.GAS_PUMP.setValue((Entity)player, Optional.empty());
+            if ((pos = (Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent() && !((tileEntity = world.getBlockEntity((BlockPos)pos.get())) instanceof GasPumpTileEntity)) {
+                ModDataKeys.GAS_PUMP.setValue(player, Optional.empty());
             }
         }
     }
 
     @SubscribeEvent
     public void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)event.getEntity())).isPresent()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(event.getEntity())).isPresent()) {
             event.setCanceled(true);
         }
     }
@@ -355,7 +355,7 @@ public class CommonEvents {
     public void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         BlockEntity relativeTileEntity;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (state.getBlock() != ModBlocks.GAS_PUMP.get() && ((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)event.getEntity())).isPresent()) {
+        if (state.getBlock() != ModBlocks.GAS_PUMP.get() && ((Optional)ModDataKeys.GAS_PUMP.getValue(event.getEntity())).isPresent()) {
             event.setCanceled(true);
         } else if (event.getItemStack().getItem() instanceof FluidPipeItem && (relativeTileEntity = event.getLevel().getBlockEntity(event.getPos())) != null && relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, event.getFace()).isPresent()) {
             event.setUseBlock(Event.Result.DENY);

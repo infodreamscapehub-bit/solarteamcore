@@ -34,7 +34,7 @@ implements BlockEntityRenderer<GasPumpTankTileEntity> {
             return;
         }
         matrixStack.pushPose();
-        Direction direction = (Direction)state.getValue((Property)RotatedObjectBlock.DIRECTION);
+        Direction direction = (Direction)state.getValue(RotatedObjectBlock.DIRECTION);
         matrixStack.translate(0.5, 0.5, 0.5);
         matrixStack.mulPose(Axis.YP.rotationDegrees((float)direction.get2DDataValue() * -90.0f - 90.0f));
         matrixStack.translate(-0.5, -0.5, -0.5);

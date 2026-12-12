@@ -36,7 +36,7 @@ public class TileEntityUtil {
     private static void sendUpdatePacket(Level world, BlockPos pos, Packet<?> packet) {
         if (world instanceof ServerLevel) {
             ServerLevel server = (ServerLevel)world;
-            List players = server.getChunkSource().chunkMap.getPlayers(new ChunkPos(pos), false);
+            List<ServerPlayer> players = server.getChunkSource().chunkMap.getPlayers(new ChunkPos(pos), false);
             players.forEach(player -> player.connection.send(packet));
         }
     }

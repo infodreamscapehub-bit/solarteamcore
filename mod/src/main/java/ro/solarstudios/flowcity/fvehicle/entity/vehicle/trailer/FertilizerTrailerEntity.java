@@ -268,7 +268,7 @@ implements IStorage {
                                 if (!(prop instanceof IntegerProperty)) continue;
                                 IntegerProperty intProp = (IntegerProperty)prop;
                                 if (!prop.getName().equals("age") || (maxAge = intProp.getPossibleValues().stream().mapToInt(v -> v).max().orElse(0)) <= 0) continue;
-                                this.level().setBlock(pos, (BlockState)state.setValue((Property)intProp, (Comparable)Integer.valueOf(maxAge)), 2);
+                                this.level().setBlock(pos, (BlockState)state.setValue(intProp, Integer.valueOf(maxAge)), 2);
                                 grown = true;
                                 break;
                             }

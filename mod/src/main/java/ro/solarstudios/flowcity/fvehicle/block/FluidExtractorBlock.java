@@ -40,7 +40,7 @@ extends RotatedObjectBlock {
 
     public FluidExtractorBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.BLOCK).strength(1.0f).noOcclusion());
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DIRECTION, (Comparable)Direction.NORTH)).setValue((Property)ENABLED, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue(DIRECTION, Direction.NORTH)).setValue(ENABLED, Boolean.valueOf(false)));
     }
 
     public RenderShape getRenderShape(BlockState state) {

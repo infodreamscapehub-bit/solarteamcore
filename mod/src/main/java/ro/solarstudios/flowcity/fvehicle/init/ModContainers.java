@@ -48,7 +48,7 @@ public class ModContainers {
         return new GasPumpMenu(windowId, playerInventory, gasPump);
     });
 
-    private static <T extends AbstractContainerMenu> RegistryObject<MenuType<T>> register(String id, MenuType.MenuSupplier<T> factory) {
-        return REGISTER.register(id, () -> new MenuType(factory, FeatureFlags.DEFAULT_FLAGS));
+    private static <T extends AbstractContainerMenu> RegistryObject<MenuType<T>> register(String id, net.minecraftforge.network.IContainerFactory<T> factory) {
+        return REGISTER.register(id, () -> net.minecraftforge.common.extensions.IForgeMenuType.create(factory));
     }
 }

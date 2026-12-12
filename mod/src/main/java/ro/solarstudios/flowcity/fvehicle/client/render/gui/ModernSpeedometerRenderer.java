@@ -185,14 +185,14 @@ public class ModernSpeedometerRenderer {
             float pillCy = -9.5f;
             float halfH = 4.2f;
             if (isAmbulance) {
-                int n = beaconsActive ? (flashPhase == 0L ? -10443270 : -14856488) : (ledLeft = -14407114);
-                ledRight = beaconsActive ? (flashPhase == 1L ? -10443270 : -14856488) : -14407114;
+                int ledLeft = beaconsActive ? (flashPhase == 0L ? -10443270 : -14856488) : -14407114;
+                int ledRight = beaconsActive ? (flashPhase == 1L ? -10443270 : -14856488) : -14407114;
                 ModernSpeedometerRenderer.renderEmergencyIndicatorPill(buffer, matrix, 9.200001f, pillCy, 10.2f, halfH, beaconsActive ? -15852749 : -15460320, ledLeft, ledRight, beaconsActive ? -12877066 : -14407114);
                 int sLed = sirenActive ? (flashPhase == 0L ? -13058568 : -495247) : -14407114;
                 ModernSpeedometerRenderer.renderEmergencyIndicatorPill(buffer, matrix, 32.0f, pillCy, 9.6f, halfH, sirenActive ? -15196368 : -15460320, sLed, sLed, sirenActive ? -13058568 : -14407114);
             } else {
-                int n = sirenActive ? (flashPhase == 0L ? -10443270 : -14856488) : (ledLeft = -14407114);
-                ledRight = sirenActive ? (flashPhase == 1L ? -495247 : -6743269) : -14407114;
+                int ledLeft = sirenActive ? (flashPhase == 0L ? -10443270 : -14856488) : -14407114;
+                int ledRight = sirenActive ? (flashPhase == 1L ? -495247 : -6743269) : -14407114;
                 ModernSpeedometerRenderer.renderEmergencyIndicatorPill(buffer, matrix, 20.6f, pillCy, 13.5f, halfH, sirenActive ? -15327953 : -15460320, ledLeft, ledRight, sirenActive ? -13058568 : -14407114);
             }
         }

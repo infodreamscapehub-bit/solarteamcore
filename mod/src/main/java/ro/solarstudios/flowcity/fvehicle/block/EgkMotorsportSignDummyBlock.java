@@ -38,8 +38,8 @@ extends Block {
     public static final EnumProperty<Part> PART = EnumProperty.create((String)"part", Part.class);
 
     public EgkMotorsportSignDummyBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.hasProperty((Property)LIT) && (Boolean)state.getValue((Property)LIT) != false ? 14 : 0));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue((Property)LIT, (Comparable)Boolean.valueOf(true))).setValue(PART, (Comparable)(Part.BOTTOM_LEFT_2)));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.hasProperty((Property)LIT) && (Boolean)state.getValue(LIT) != false ? 14 : 0));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(LIT, Boolean.valueOf(true))).setValue(PART, (Part.BOTTOM_LEFT_2)));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -59,7 +59,7 @@ extends Block {
     }
 
     public static BlockPos getControllerPos(BlockPos dummyPos, BlockState state) {
-        return EgkMotorsportSignDummyBlock.getControllerPos(dummyPos, (Direction)state.getValue((Property)FACING), (Part)(state.getValue(PART)));
+        return EgkMotorsportSignDummyBlock.getControllerPos(dummyPos, (Direction)state.getValue(FACING), (Part)(state.getValue(PART)));
     }
 
     public static BlockPos getControllerPos(BlockPos dummyPos, Direction facing, Part part) {
@@ -68,7 +68,7 @@ extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return EgkMotorsportSignBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return EgkMotorsportSignBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

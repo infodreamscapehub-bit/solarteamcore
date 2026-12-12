@@ -51,7 +51,7 @@ extends TileEntitySynced {
     public static void tick(Level level, BlockPos pos, BlockState state, JackTileEntity blockEntity) {
         List jacks;
         if (!blockEntity.activated && blockEntity.liftProgress == 0 && blockEntity.prevLiftProgress == 1) {
-            blockEntity.level.setBlock(blockEntity.worldPosition, (BlockState)blockEntity.getBlockState().setValue((Property)JackBlock.ENABLED, (Comparable)Boolean.valueOf(false)), 3);
+            blockEntity.level.setBlock(blockEntity.worldPosition, (BlockState)blockEntity.getBlockState().setValue(JackBlock.ENABLED, Boolean.valueOf(false)), 3);
         }
         blockEntity.prevLiftProgress = blockEntity.liftProgress;
         if (blockEntity.jack == null && (jacks = blockEntity.level.getEntitiesOfClass(EntityJack.class, new AABB(blockEntity.worldPosition))).size() > 0) {
@@ -65,7 +65,7 @@ extends TileEntitySynced {
                 if (!blockEntity.activated) {
                     blockEntity.level.playSound(null, blockEntity.worldPosition, (SoundEvent)ModSounds.BLOCK_JACK_HEAD_UP.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                     blockEntity.activated = true;
-                    blockEntity.level.setBlock(blockEntity.worldPosition, (BlockState)blockEntity.getBlockState().setValue((Property)JackBlock.ENABLED, (Comparable)Boolean.valueOf(true)), 3);
+                    blockEntity.level.setBlock(blockEntity.worldPosition, (BlockState)blockEntity.getBlockState().setValue(JackBlock.ENABLED, Boolean.valueOf(true)), 3);
                 }
             } else if (blockEntity.activated) {
                 blockEntity.level.playSound(null, blockEntity.worldPosition, (SoundEvent)ModSounds.BLOCK_JACK_HEAD_DOWN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);

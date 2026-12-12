@@ -29,7 +29,7 @@ extends ForgeFlowingFluid {
         }
 
         public int getAmount(FluidState state) {
-            return (Integer)state.getValue((Property)LEVEL);
+            return (Integer)state.getValue(LEVEL);
         }
 
         public boolean isSource(FluidState state) {

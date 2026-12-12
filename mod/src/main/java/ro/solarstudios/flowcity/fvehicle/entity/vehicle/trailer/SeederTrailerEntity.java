@@ -291,9 +291,7 @@ implements IStorage {
         return item != Items.WHEAT_SEEDS && item != Items.BEETROOT_SEEDS;
     }
 
-    /*
-     * Unable to fully structure code
-     */
+    /** Rescris (CFR): incape macar una din recoltele culese in remorca? */
     private boolean canFitAny(List<ItemStack> drops) {
         if (this.inventory == null) {
             return false;
@@ -301,36 +299,29 @@ implements IStorage {
         if (drops.isEmpty()) {
             return true;
         }
-        hasMainCrop = false;
+        boolean hasMainCrop = false;
         for (ItemStack drop : drops) {
-            if (!this.isMainCropOrImportant(drop)) continue;
-            hasMainCrop = true;
-            break;
-        }
-        var3_3 = drops.iterator();
-        block1: while (true) {
-            if (!var3_3.hasNext()) {
-                return false;
+            if (this.isMainCropOrImportant(drop)) {
+                hasMainCrop = true;
+                break;
             }
-            drop = var3_3.next();
+        }
+        for (ItemStack drop : drops) {
             if (drop.isEmpty() || hasMainCrop && !this.isMainCropOrImportant(drop)) continue;
-            i = 0;
-            while (true) {
-                if (i >= this.inventory.getContainerSize()) continue block1;
-                slot = this.inventory.getItem(i);
+            for (int i = 0; i < this.inventory.getContainerSize(); ++i) {
+                ItemStack slot = this.inventory.getItem(i);
                 if (slot.isEmpty()) {
                     return true;
                 }
-                if (ItemStack.isSameItemSameTags((ItemStack)slot, (ItemStack)drop)) {
-                    max = Math.min(slot.getMaxStackSize(), this.inventory.getMaxStackSize());
+                if (ItemStack.isSameItemSameTags(slot, drop)) {
+                    int max = Math.min(slot.getMaxStackSize(), this.inventory.getMaxStackSize());
                     if (slot.getCount() < max) {
                         return true;
                     }
                 }
-                ++i;
             }
-            break;
         }
+        return false;
     }
 
     private void harvestCrop(Vec3 vec, UUID ownerUuid) {

@@ -35,10 +35,10 @@ public interface RayTraceFunction {
         if (!poweredVehicle.requiresFuel() || poweredVehicle.getCurrentFuel() >= poweredVehicle.getFuelCapacity()) {
             return null;
         }
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent() && ControllerHandler.isRightClicking()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent() && ControllerHandler.isRightClicking()) {
             GasPumpTankTileEntity gasPumpTank;
             FluidTank tank;
-            BlockPos pos = (BlockPos)((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).get();
+            BlockPos pos = (BlockPos)((Optional)ModDataKeys.GAS_PUMP.getValue(player)).get();
             BlockEntity tileEntity = player.level().getBlockEntity(pos);
             if (tileEntity instanceof GasPumpTileEntity && (tileEntity = player.level().getBlockEntity(pos.below())) instanceof GasPumpTankTileEntity && !(stack = (tank = (gasPumpTank = (GasPumpTankTileEntity)tileEntity).getFluidTank()).getFluid()).isEmpty() && ((List)Config.SERVER.validFuels.get()).contains(ForgeRegistries.FLUIDS.getKey(stack.getFluid()).toString())) {
                 if (rayTracer.getContinuousInteractionTickCounter() % 2 == 0) {

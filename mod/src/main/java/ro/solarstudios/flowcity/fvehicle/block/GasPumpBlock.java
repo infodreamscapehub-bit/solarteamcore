@@ -63,7 +63,7 @@ extends RotatedObjectBlock {
 
     public GasPumpBlock() {
         super(BlockBehaviour.Properties.of().pushReaction(PushReaction.BLOCK).mapColor(MapColor.METAL).strength(1.0f));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DIRECTION, (Comparable)Direction.NORTH)).setValue((Property)TOP, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.getStateDefinition().any()).setValue(DIRECTION, Direction.NORTH)).setValue(TOP, Boolean.valueOf(false)));
     }
 
     public RenderShape getRenderShape(BlockState state) {
@@ -74,8 +74,8 @@ extends RotatedObjectBlock {
         if (SHAPES.containsKey(state)) {
             return SHAPES.get(state);
         }
-        Direction direction = (Direction)state.getValue((Property)DIRECTION);
-        boolean top = (Boolean)state.getValue((Property)TOP);
+        Direction direction = (Direction)state.getValue(DIRECTION);
+        boolean top = (Boolean)state.getValue(TOP);
         ArrayList<VoxelShape> shapes = new ArrayList<VoxelShape>();
         if (top) {
             shapes.add(VoxelShapeHelper.getRotatedShapes(VoxelShapeHelper.rotate(Block.box((double)3.0, (double)-16.0, (double)0.0, (double)13.0, (double)15.0, (double)16.0), Direction.EAST))[direction.get2DDataValue()]);
@@ -96,7 +96,7 @@ extends RotatedObjectBlock {
         if (world.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (((Boolean)state.getValue((Property)TOP)).booleanValue()) {
+        if (((Boolean)state.getValue(TOP)).booleanValue()) {
             BlockEntity tileEntity = world.getBlockEntity(pos);
             if (!(tileEntity instanceof GasPumpTileEntity)) {
                 return InteractionResult.SUCCESS;
@@ -107,7 +107,7 @@ extends RotatedObjectBlock {
                 world.playSound(null, pos, (SoundEvent)ModSounds.BLOCK_GAS_PUMP_NOZZLE_PUT_DOWN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
             }
-            if (((Direction)state.getValue((Property)DIRECTION)).getClockWise().equals(result.getDirection())) {
+            if (((Direction)state.getValue(DIRECTION)).getClockWise().equals(result.getDirection())) {
                 gasPump.setFuelingEntity(playerEntity);
                 world.playSound(null, pos, (SoundEvent)ModSounds.BLOCK_GAS_PUMP_NOZZLE_PICK_UP.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
@@ -157,7 +157,7 @@ extends RotatedObjectBlock {
 
     public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         BlockEntity topTile;
-        worldIn.setBlockAndUpdate(pos.above(), (BlockState)state.setValue((Property)TOP, (Comparable)Boolean.valueOf(true)));
+        worldIn.setBlockAndUpdate(pos.above(), (BlockState)state.setValue(TOP, Boolean.valueOf(true)));
         if (placer instanceof Player && (topTile = worldIn.getBlockEntity(pos.above())) instanceof GasPumpTileEntity) {
             ((GasPumpTileEntity)topTile).setOwnerUuid(placer.getUUID());
             ((GasPumpTileEntity)topTile).syncToClient();
@@ -168,7 +168,7 @@ extends RotatedObjectBlock {
         boolean top;
         BlockPos blockpos;
         BlockState blockstate;
-        if (!world.isClientSide() && (blockstate = world.getBlockState(blockpos = pos.relative((top = ((Boolean)state.getValue((Property)TOP)).booleanValue()) ? Direction.DOWN : Direction.UP))).getBlock() == state.getBlock() && (Boolean)blockstate.getValue((Property)TOP) != top) {
+        if (!world.isClientSide() && (blockstate = world.getBlockState(blockpos = pos.relative((top = ((Boolean)state.getValue(TOP)).booleanValue()) ? Direction.DOWN : Direction.UP))).getBlock() == state.getBlock() && (Boolean)blockstate.getValue(TOP) != top) {
             world.setBlock(blockpos, Blocks.AIR.defaultBlockState(), 35);
             world.levelEvent(player, 2001, blockpos, Block.getId((BlockState)blockstate));
         }
@@ -177,7 +177,7 @@ extends RotatedObjectBlock {
 
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
         Vec3 origin;
-        if (((Boolean)state.getValue((Property)TOP)).booleanValue() && (origin = (Vec3)builder.getOptionalParameter(LootContextParams.ORIGIN)) != null) {
+        if (((Boolean)state.getValue(TOP)).booleanValue() && (origin = (Vec3)builder.getOptionalParameter(LootContextParams.ORIGIN)) != null) {
             BlockPos pos = BlockPos.containing((Position)origin);
             BlockEntity tileEntity = builder.getLevel().getBlockEntity(pos.below());
             if (tileEntity != null) {
@@ -195,7 +195,7 @@ extends RotatedObjectBlock {
 
     @Nullable
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        if (((Boolean)state.getValue((Property)TOP)).booleanValue()) {
+        if (((Boolean)state.getValue(TOP)).booleanValue()) {
             return new GasPumpTileEntity(pos, state);
         }
         return new GasPumpTankTileEntity(pos, state);
@@ -203,6 +203,6 @@ extends RotatedObjectBlock {
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return (Boolean)state.getValue((Property)TOP) != false ? GasPumpBlock.createTickerHelper(type, (BlockEntityType)((BlockEntityType)ModTileEntities.GAS_PUMP.get()), GasPumpTileEntity::tick) : null;
+        return (Boolean)state.getValue(TOP) != false ? GasPumpBlock.createTickerHelper(type, (BlockEntityType)((BlockEntityType)ModTileEntities.GAS_PUMP.get()), GasPumpTileEntity::tick) : null;
     }
 }

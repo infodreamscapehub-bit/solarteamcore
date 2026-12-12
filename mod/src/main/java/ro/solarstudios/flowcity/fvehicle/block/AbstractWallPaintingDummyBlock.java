@@ -29,7 +29,7 @@ public abstract class AbstractWallPaintingDummyBlock<P extends Enum<P>>
 extends HorizontalDirectionalBlock {
     protected AbstractWallPaintingDummyBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8f).sound(SoundType.WOOD).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue(this.getPartProperty(), this.getDefaultPart()));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(this.getPartProperty(), this.getDefaultPart()));
     }
 
     protected abstract EnumProperty<P> getPartProperty();
@@ -50,15 +50,15 @@ extends HorizontalDirectionalBlock {
     }
 
     protected BlockPos getCorePosForState(BlockPos pos, BlockState state) {
-        return AbstractWallPaintingDummyBlock.resolveCorePos(pos, (Direction)state.getValue((Property)FACING), (WallPaintingPart)(state.getValue(this.getPartProperty())));
+        return AbstractWallPaintingDummyBlock.resolveCorePos(pos, (Direction)state.getValue(FACING), (WallPaintingPart)(state.getValue(this.getPartProperty())));
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return AbstractWallPaintingBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {

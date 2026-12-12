@@ -56,8 +56,8 @@ extends BaseEntityBlock {
     protected static final VoxelShape SHAPE_WEST = Block.box((double)9.0, (double)0.0, (double)0.0, (double)16.0, (double)16.0, (double)16.0);
 
     public EgkMotorsportSignBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.hasProperty((Property)LIT) && (Boolean)state.getValue((Property)LIT) != false ? 14 : 0));
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue((Property)LIT, (Comparable)Boolean.valueOf(true)));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(state -> state.hasProperty((Property)LIT) && (Boolean)state.getValue(LIT) != false ? 14 : 0));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(LIT, Boolean.valueOf(true)));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -91,7 +91,7 @@ extends BaseEntityBlock {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return EgkMotorsportSignBlock.shapeForFacing((Direction)state.getValue((Property)FACING));
+        return EgkMotorsportSignBlock.shapeForFacing((Direction)state.getValue(FACING));
     }
 
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -152,7 +152,7 @@ extends BaseEntityBlock {
         if (!EgkMotorsportSignBlock.canPlaceSignAt((LevelReader)context.getLevel(), anchorPos, facing, context)) {
             return null;
         }
-        return (BlockState)((BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)facing)).setValue((Property)LIT, (Comparable)Boolean.valueOf(true));
+        return (BlockState)((BlockState)this.defaultBlockState().setValue(FACING, facing)).setValue(LIT, Boolean.valueOf(true));
     }
 
     public void setPlacedBy(Level level, BlockPos controllerPos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -160,8 +160,8 @@ extends BaseEntityBlock {
         if (level.isClientSide()) {
             return;
         }
-        Direction facing = (Direction)state.getValue((Property)FACING);
-        boolean lit = (Boolean)state.getValue((Property)LIT);
+        Direction facing = (Direction)state.getValue(FACING);
+        boolean lit = (Boolean)state.getValue(LIT);
         Block dummyBlock = (Block)ModBlocks.EGK_MOTORSPORT_SIGN_DUMMY.get();
         EgkMotorsportSignDummyBlock.Part[] partArray = EgkMotorsportSignDummyBlock.Part.values();
         int n = partArray.length;
@@ -169,7 +169,7 @@ extends BaseEntityBlock {
         while (n2 < n) {
             EgkMotorsportSignDummyBlock.Part part = partArray[n2];
             BlockPos target = EgkMotorsportSignBlock.computeCellPos(controllerPos, facing, part.dx(), part.dy());
-            BlockState dummyState = (BlockState)((BlockState)((BlockState)dummyBlock.defaultBlockState().setValue((Property)EgkMotorsportSignDummyBlock.FACING, (Comparable)facing)).setValue((Property)EgkMotorsportSignDummyBlock.LIT, (Comparable)Boolean.valueOf(lit))).setValue(EgkMotorsportSignDummyBlock.PART, (Comparable)(part));
+            BlockState dummyState = (BlockState)((BlockState)((BlockState)dummyBlock.defaultBlockState().setValue(EgkMotorsportSignDummyBlock.FACING, facing)).setValue(EgkMotorsportSignDummyBlock.LIT, Boolean.valueOf(lit))).setValue(EgkMotorsportSignDummyBlock.PART, (part));
             level.setBlock(target, dummyState, 3);
             ++n2;
         }
@@ -192,21 +192,21 @@ extends BaseEntityBlock {
         if (!(state.getBlock() instanceof EgkMotorsportSignBlock)) {
             return;
         }
-        boolean nextLit = (Boolean)state.getValue((Property)LIT) == false;
-        Direction facing = (Direction)state.getValue((Property)FACING);
-        level.setBlock(controllerPos, (BlockState)state.setValue((Property)LIT, (Comparable)Boolean.valueOf(nextLit)), 3);
+        boolean nextLit = (Boolean)state.getValue(LIT) == false;
+        Direction facing = (Direction)state.getValue(FACING);
+        level.setBlock(controllerPos, (BlockState)state.setValue(LIT, Boolean.valueOf(nextLit)), 3);
         for (EgkMotorsportSignDummyBlock.Part part : EgkMotorsportSignDummyBlock.Part.values()) {
             BlockPos partPos = EgkMotorsportSignBlock.computeCellPos(controllerPos, facing, part.dx(), part.dy());
             BlockState partState = level.getBlockState(partPos);
             if (!(partState.getBlock() instanceof EgkMotorsportSignDummyBlock)) continue;
-            level.setBlock(partPos, (BlockState)partState.setValue((Property)EgkMotorsportSignDummyBlock.LIT, (Comparable)Boolean.valueOf(nextLit)), 3);
+            level.setBlock(partPos, (BlockState)partState.setValue(EgkMotorsportSignDummyBlock.LIT, Boolean.valueOf(nextLit)), 3);
         }
         level.playSound(null, controllerPos, nextLit ? SoundEvents.STONE_BUTTON_CLICK_ON : SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.75f, nextLit ? 1.15f : 0.85f);
     }
 
     public void onRemove(BlockState state, Level level, BlockPos controllerPos, BlockState newState, boolean isMoving) {
         if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            Direction facing = (Direction)state.getValue((Property)FACING);
+            Direction facing = (Direction)state.getValue(FACING);
             for (EgkMotorsportSignDummyBlock.Part part : EgkMotorsportSignDummyBlock.Part.values()) {
                 BlockPos partPos = EgkMotorsportSignBlock.computeCellPos(controllerPos, facing, part.dx(), part.dy());
                 if (!(level.getBlockState(partPos).getBlock() instanceof EgkMotorsportSignDummyBlock)) continue;
@@ -217,11 +217,11 @@ extends BaseEntityBlock {
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return (BlockState)state.setValue((Property)FACING, (Comparable)rotation.rotate((Direction)state.getValue((Property)FACING)));
+        return (BlockState)state.setValue(FACING, rotation.rotate((Direction)state.getValue(FACING)));
     }
 
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation((Direction)state.getValue((Property)FACING)));
+        return state.rotate(mirror.getRotation((Direction)state.getValue(FACING)));
     }
 
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {

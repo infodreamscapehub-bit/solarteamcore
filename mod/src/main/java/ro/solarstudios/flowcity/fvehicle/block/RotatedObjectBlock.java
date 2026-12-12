@@ -19,11 +19,11 @@ extends ObjectEntityBlock {
 
     public RotatedObjectBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.getStateDefinition().any()).setValue((Property)DIRECTION, (Comparable)Direction.NORTH));
+        this.registerDefaultState((BlockState)((BlockState)this.getStateDefinition().any()).setValue(DIRECTION, Direction.NORTH));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return (BlockState)super.getStateForPlacement(context).setValue((Property)DIRECTION, (Comparable)context.getHorizontalDirection());
+        return (BlockState)super.getStateForPlacement(context).setValue(DIRECTION, context.getHorizontalDirection());
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -32,10 +32,10 @@ extends ObjectEntityBlock {
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return (BlockState)state.setValue((Property)DIRECTION, (Comparable)rotation.rotate((Direction)state.getValue((Property)DIRECTION)));
+        return (BlockState)state.setValue(DIRECTION, rotation.rotate((Direction)state.getValue(DIRECTION)));
     }
 
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation((Direction)state.getValue((Property)DIRECTION)));
+        return state.rotate(mirror.getRotation((Direction)state.getValue(DIRECTION)));
     }
 }

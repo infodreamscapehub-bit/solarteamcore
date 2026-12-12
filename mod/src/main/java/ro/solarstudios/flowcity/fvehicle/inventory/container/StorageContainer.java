@@ -48,7 +48,7 @@ extends AbstractContainerMenu {
     };
 
     public static boolean isDeliveryBox(ItemStack stack) {
-        return !stack.isEmpty() && (stack.getItem() instanceof org.egk.utility.weaponrack.item.DeliveryBoxItem || stack.getItem() instanceof DeliveryBoxItem);
+        return !stack.isEmpty() && (stack.getItem() instanceof DeliveryBoxItem);
     }
 
     public static boolean hasDeliveryBoxInInventory(Player player) {
@@ -278,7 +278,7 @@ extends AbstractContainerMenu {
             return;
         }
         if (slotId >= 0 && slotId < trunkSlotCount) {
-            slot = (Slot)this.slots.get(slotId);
+            Slot slot = (Slot)this.slots.get(slotId);
             ItemStack slotStack = slot.getItem();
             if (StorageContainer.isDeliveryBox(slotStack)) {
                 if (clickType == ClickType.QUICK_MOVE || clickType == ClickType.PICKUP || clickType == ClickType.CLONE || clickType == ClickType.QUICK_CRAFT) {
@@ -298,7 +298,7 @@ extends AbstractContainerMenu {
                 }
             }
         } else if (slotId >= trunkSlotCount && slotId < this.slots.size()) {
-            slot = (Slot)this.slots.get(slotId);
+            Slot slot = (Slot)this.slots.get(slotId);
             ItemStack slotStack = slot.getItem();
             if (clickType == ClickType.CLONE && StorageContainer.isDeliveryBox(slotStack)) {
                 StorageContainer.notifyBoxLimit(player);

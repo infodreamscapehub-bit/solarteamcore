@@ -27,7 +27,7 @@ implements BlockEntityRenderer<FluidExtractorTileEntity> {
         }
         matrixStack.pushPose();
         matrixStack.translate(0.5, 0.5, 0.5);
-        Direction direction = (Direction)fluidExtractor.getBlockState().getValue((Property)FluidExtractorBlock.DIRECTION);
+        Direction direction = (Direction)fluidExtractor.getBlockState().getValue(FluidExtractorBlock.DIRECTION);
         matrixStack.mulPose(Axis.YP.rotationDegrees((float)direction.get2DDataValue() * -90.0f - 90.0f));
         matrixStack.translate(-0.5, -0.5, -0.5);
         float height = 12.0f * (float)tank.getFluidAmount() / (float)tank.getCapacity();

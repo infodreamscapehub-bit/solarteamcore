@@ -63,7 +63,7 @@ extends FluidPipeBlock {
     }
 
     protected Direction getCollisionFacing(BlockState state) {
-        return ((Direction)state.getValue((Property)DIRECTION)).getOpposite();
+        return ((Direction)state.getValue(DIRECTION)).getOpposite();
     }
 
     @Override
@@ -116,7 +116,7 @@ extends FluidPipeBlock {
         Level world = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Direction face = context.getClickedFace();
-        BlockState state = (BlockState)this.defaultBlockState().setValue((Property)DIRECTION, (Comparable)face);
+        BlockState state = (BlockState)this.defaultBlockState().setValue(DIRECTION, face);
         state = this.getPipeState(state, (LevelAccessor)world, pos);
         state = this.getDisabledState(state, world, pos);
         return state;
@@ -130,13 +130,13 @@ extends FluidPipeBlock {
             PumpTileEntity pump = (PumpTileEntity)tileEntity;
             disabled = !pump.getPowerMode().test(pump);
         }
-        state = (BlockState)state.setValue((Property)DISABLED, (Comparable)Boolean.valueOf(disabled));
+        state = (BlockState)state.setValue(DISABLED, Boolean.valueOf(disabled));
         return state;
     }
 
     @Override
     protected boolean canPipeConnectTo(BlockState state, LevelAccessor world, BlockPos pos, Direction direction) {
-        if (direction == ((Direction)state.getValue((Property)DIRECTION)).getOpposite()) {
+        if (direction == ((Direction)state.getValue(DIRECTION)).getOpposite()) {
             return false;
         }
         return super.canPipeConnectTo(state, world, pos, direction);

@@ -54,9 +54,9 @@ public class ModBlocks {
     public static final RegistryObject<Block> JACK_HEAD = REGISTER.register("jack_head", JackHeadBlock::new);
     public static final RegistryObject<Block> HONDA_CBR_PAINTING = REGISTER.register("honda_cbr_painting", HondaCbrPaintingBlock::new);
     public static final RegistryObject<Block> HONDA_CBR_PAINTING_DUMMY = REGISTER.register("honda_cbr_painting_dummy", HondaCbrPaintingDummyBlock::new);
-    public static final RegistryObject<Block> DUCATI_PANIGALE_PAINTING = REGISTER.register("ducati_panigale_painting", () -> new ThreeByTwoWallPaintingBlock((Supplier<? extends Block>)DUCATI_PANIGALE_PAINTING_DUMMY, "tooltip.vehicle.ducati_panigale_painting.size"));
+    public static final RegistryObject<Block> DUCATI_PANIGALE_PAINTING = REGISTER.register("ducati_panigale_painting", () -> new ThreeByTwoWallPaintingBlock((Supplier<? extends Block>)ModBlocks.DUCATI_PANIGALE_PAINTING_DUMMY, "tooltip.vehicle.ducati_panigale_painting.size"));
     public static final RegistryObject<Block> DUCATI_PANIGALE_PAINTING_DUMMY = REGISTER.register("ducati_panigale_painting_dummy", () -> new ThreeByTwoWallPaintingDummyBlock((Supplier<? extends Block>)DUCATI_PANIGALE_PAINTING, (Supplier<? extends Item>)ModItems.DUCATI_PANIGALE_PAINTING));
-    public static final RegistryObject<Block> YAMAHA_R1_PAINTING = REGISTER.register("yamaha_r1_painting", () -> new ThreeByTwoWallPaintingBlock((Supplier<? extends Block>)YAMAHA_R1_PAINTING_DUMMY, "tooltip.vehicle.yamaha_r1_painting.size"));
+    public static final RegistryObject<Block> YAMAHA_R1_PAINTING = REGISTER.register("yamaha_r1_painting", () -> new ThreeByTwoWallPaintingBlock((Supplier<? extends Block>)ModBlocks.YAMAHA_R1_PAINTING_DUMMY, "tooltip.vehicle.yamaha_r1_painting.size"));
     public static final RegistryObject<Block> YAMAHA_R1_PAINTING_DUMMY = REGISTER.register("yamaha_r1_painting_dummy", () -> new ThreeByTwoWallPaintingDummyBlock((Supplier<? extends Block>)YAMAHA_R1_PAINTING, (Supplier<? extends Item>)ModItems.YAMAHA_R1_PAINTING));
     public static final RegistryObject<Block> EGK_MOTORSPORT_SIGN = REGISTER.register("egk_motorsport_sign", EgkMotorsportSignBlock::new);
     public static final RegistryObject<Block> EGK_MOTORSPORT_SIGN_DUMMY = REGISTER.register("egk_motorsport_sign_dummy", EgkMotorsportSignDummyBlock::new);
@@ -67,7 +67,7 @@ public class ModBlocks {
     public static final RegistryObject<LiquidBlock> BLAZE_JUICE = REGISTER.register("blaze_juice", () -> new LiquidBlock(ModFluids.FLOWING_BLAZE_JUICE, BlockBehaviour.Properties.of().noCollission().forceSolidOff().pushReaction(PushReaction.DESTROY).strength(100.0f).noLootTable().mapColor(MapColor.WATER)));
 
     private static Map<HondaCbrStatueVariant, RegistryObject<Block>> registerHondaCbrStatues() {
-        EnumMap<HondaCbrStatueVariant, RegistryObject> map = new EnumMap<HondaCbrStatueVariant, RegistryObject>(HondaCbrStatueVariant.class);
+        EnumMap<HondaCbrStatueVariant, RegistryObject<Block>> map = new EnumMap<HondaCbrStatueVariant, RegistryObject<Block>>(HondaCbrStatueVariant.class);
         HondaCbrStatueVariant[] hondaCbrStatueVariantArray = HondaCbrStatueVariant.values();
         int n = hondaCbrStatueVariantArray.length;
         int n2 = 0;

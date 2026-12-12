@@ -492,7 +492,7 @@ IFluidTankWriter {
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
             BlockState state = this.level.getBlockState(this.worldPosition);
             if (state.getProperties().contains(RotatedObjectBlock.DIRECTION)) {
-                Direction direction = (Direction)state.getValue((Property)RotatedObjectBlock.DIRECTION);
+                Direction direction = (Direction)state.getValue(RotatedObjectBlock.DIRECTION);
                 if (facing == direction.getCounterClockWise()) {
                     return LazyOptional.of(() -> this.tankBlaze).cast();
                 }
@@ -514,7 +514,7 @@ IFluidTankWriter {
     private void setMixing(boolean state) {
         if (this.mixing != state) {
             this.mixing = state;
-            this.level.setBlock(this.worldPosition, (BlockState)this.getBlockState().setValue((Property)FluidMixerBlock.ENABLED, (Comparable)Boolean.valueOf(state)), 3);
+            this.level.setBlock(this.worldPosition, (BlockState)this.getBlockState().setValue(FluidMixerBlock.ENABLED, Boolean.valueOf(state)), 3);
         }
     }
 }

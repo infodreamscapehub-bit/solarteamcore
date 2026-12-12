@@ -142,13 +142,13 @@ GeoEntity {
             return InteractionResult.PASS;
         }
         if (!this.level().isClientSide && !player.isCrouching()) {
-            int trailerId = (Integer)ModDataKeys.TRAILER.getValue((Entity)player);
+            int trailerId = (Integer)ModDataKeys.TRAILER.getValue(player);
             if (trailerId != -1) {
                 Entity entity;
                 if (this.getVehicle() == null && this.canTowTrailer() && this.getTrailer() == null && (entity = this.level().getEntity(trailerId)) instanceof TrailerEntity && entity != this) {
                     TrailerEntity trailer = (TrailerEntity)entity;
                     this.setTrailerAndPulling(trailer);
-                    ModDataKeys.TRAILER.setValue((Entity)player, -1);
+                    ModDataKeys.TRAILER.setValue(player, -1);
                     return InteractionResult.SUCCESS;
                 }
                 return InteractionResult.PASS;
@@ -210,7 +210,7 @@ GeoEntity {
             if (!player.getPassengers().isEmpty()) {
                 if (player instanceof ServerPlayer) {
                     ServerPlayer sp = (ServerPlayer)player;
-                    HandcuffManager.sendTitle((ServerPlayer)sp, (String)"EROARE", (String)"Nu te poti urca in vehicul in timp ce cari pe cineva!", (ChatFormatting)ChatFormatting.RED, (ChatFormatting)ChatFormatting.GRAY);
+                    HandcuffManager.sendTitle((ServerPlayer)sp, (String)"EROARE", (String)"Nu te poti urca in vehicul in timp ce cari pe cineva!", (ChatFormatting)ChatFormatting.RED);
                 }
                 return InteractionResult.PASS;
             }

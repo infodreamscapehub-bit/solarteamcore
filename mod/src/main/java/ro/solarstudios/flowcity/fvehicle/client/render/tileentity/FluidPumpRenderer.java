@@ -59,7 +59,7 @@ implements BlockEntityRenderer<PumpTileEntity> {
         }
         matrixStack.pushPose();
         matrixStack.translate(0.5, 0.5, 0.5);
-        Direction direction = (Direction)state.getValue((Property)FluidPumpBlock.DIRECTION);
+        Direction direction = (Direction)state.getValue(FluidPumpBlock.DIRECTION);
         matrixStack.translate((double)(-direction.getStepX()) * 0.35, (double)(-direction.getStepY()) * 0.35, (double)(-direction.getStepZ()) * 0.35);
         matrixStack.mulPose(this.renderer.camera.rotation());
         matrixStack.scale(-0.015f, -0.015f, 0.015f);
@@ -82,7 +82,7 @@ implements BlockEntityRenderer<PumpTileEntity> {
             }
         }
         BlockState state = tileEntity.getBlockState();
-        VoxelShape shape = FluidPumpBlock.PUMP_BOX[((Direction)state.getValue((Property)FluidPumpBlock.DIRECTION)).getOpposite().get3DDataValue()];
+        VoxelShape shape = FluidPumpBlock.PUMP_BOX[((Direction)state.getValue(FluidPumpBlock.DIRECTION)).getOpposite().get3DDataValue()];
         VertexConsumer builder = renderTypeBuffer.getBuffer(RenderType.lines());
         EntityRayTracer.renderShape(matrixStack, builder, shape, 1.0f, 0.77f, 0.29f, 1.0f);
     }

@@ -115,12 +115,6 @@ extends PipeTileEntity {
     }
 
     private void generatePipeNetwork() {
-        BlockPos relativePos;
-        Direction direction;
-        int n;
-        int n2;
-        Direction[] directionArray;
-        BlockState state;
         Preconditions.checkNotNull(this.level);
         this.removePumpFromPipes();
         this.lastHandlerIndex = 0;
@@ -142,7 +136,7 @@ extends PipeTileEntity {
                     int n2 = 0;
                     while (n2 < n) {
                         Direction direction = directionArray[n2];
-                        if (((Boolean)state.getValue((Property)FluidPipeBlock.CONNECTED_PIPES[direction.get3DDataValue()])).booleanValue()) {
+                        if (((Boolean)state.getValue(FluidPipeBlock.CONNECTED_PIPES[direction.get3DDataValue()])).booleanValue()) {
                             BlockPos relativePos;
                             BlockEntity relativeTileEntity;
                             BlockEntity selfTileEntity = this.level.getBlockEntity(pos);
@@ -152,7 +146,7 @@ extends PipeTileEntity {
                                 node.tileEntity = new WeakReference<PipeTileEntity>(pipeTileEntity);
                                 FluidNetworkHandler.instance().addPipeForUpdate(pipeTileEntity);
                             }
-                            if (!(!(state.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos) || state.getBlock() instanceof FluidPumpBlock && ((Boolean)state.getValue((Property)FluidPumpBlock.DISABLED)).booleanValue() || (relativeTileEntity = this.level.getBlockEntity(relativePos = pos.relative(direction))) == null || !relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).isPresent())) {
+                            if (!(!(state.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos) || state.getBlock() instanceof FluidPumpBlock && ((Boolean)state.getValue(FluidPumpBlock.DISABLED)).booleanValue() || (relativeTileEntity = this.level.getBlockEntity(relativePos = pos.relative(direction))) == null || !relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).isPresent())) {
                                 this.fluidHandlers.add((Pair<BlockPos, Direction>)Pair.of(relativePos, direction.getOpposite()));
                             }
                         }
@@ -176,7 +170,7 @@ extends PipeTileEntity {
                 if (n >= n2) continue block0;
                 direction = directionArray[n];
                 relativePos = pos2.relative(direction);
-                if (!(visited.contains(relativePos) || (selfState = this.level.getBlockState(pos2)).getBlock() instanceof FluidPipeBlock && (!(selfState.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos2) || !((Boolean)selfState.getValue((Property)FluidPipeBlock.CONNECTED_PIPES[direction.get3DDataValue()])).booleanValue() || selfState.getBlock() instanceof FluidPumpBlock && ((Boolean)selfState.getValue((Property)FluidPumpBlock.DISABLED)).booleanValue()) || relativePos.equals(this.worldPosition) || !((relativeState = this.level.getBlockState(relativePos)).getBlock() instanceof FluidPipeBlock) || !((Boolean)relativeState.getValue((Property)FluidPipeBlock.CONNECTED_PIPES[direction.getOpposite().get3DDataValue()])).booleanValue())) {
+                if (!(visited.contains(relativePos) || (selfState = this.level.getBlockState(pos2)).getBlock() instanceof FluidPipeBlock && (!(selfState.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos2) || !((Boolean)selfState.getValue(FluidPipeBlock.CONNECTED_PIPES[direction.get3DDataValue()])).booleanValue() || selfState.getBlock() instanceof FluidPumpBlock && ((Boolean)selfState.getValue(FluidPumpBlock.DISABLED)).booleanValue()) || relativePos.equals(this.worldPosition) || !((relativeState = this.level.getBlockState(relativePos)).getBlock() instanceof FluidPipeBlock) || !((Boolean)relativeState.getValue(FluidPipeBlock.CONNECTED_PIPES[direction.getOpposite().get3DDataValue()])).booleanValue())) {
                     visited.add(relativePos);
                     queue.add(relativePos);
                 }
@@ -187,7 +181,7 @@ extends PipeTileEntity {
         while (n < n2) {
             BlockEntity relativeTileEntity;
             direction = directionArray[n];
-            if (direction != ((Direction)state.getValue((Property)FluidPumpBlock.DIRECTION)).getOpposite() && (relativeTileEntity = this.level.getBlockEntity(relativePos = this.worldPosition.relative(direction))) != null && relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).isPresent()) {
+            if (direction != ((Direction)state.getValue(FluidPumpBlock.DIRECTION)).getOpposite() && (relativeTileEntity = this.level.getBlockEntity(relativePos = this.worldPosition.relative(direction))) != null && relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).isPresent()) {
                 this.fluidHandlers.add((Pair<BlockPos, Direction>)Pair.of(relativePos, direction.getOpposite()));
             }
             ++n;
@@ -220,7 +214,7 @@ extends PipeTileEntity {
 
     public Optional<IFluidHandler> getSourceFluidInteractionHandler(Level world) {
         LazyOptional lazyOptional;
-        Direction direction = (Direction)this.getBlockState().getValue((Property)FluidPumpBlock.DIRECTION);
+        Direction direction = (Direction)this.getBlockState().getValue(FluidPumpBlock.DIRECTION);
         BlockEntity tileEntity = world.getBlockEntity(this.worldPosition.relative(direction.getOpposite()));
         if (tileEntity != null && (lazyOptional = tileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction)).isPresent()) {
             return lazyOptional.resolve();

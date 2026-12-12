@@ -615,7 +615,7 @@ extends LandVehicleEntity {
             this.setKickstandDown(true);
             this.resetDriverInputsForTransition();
         }
-        this.riderTransitions.put(player.getUUID(), new RiderTransitionState(1, clampedSeat, normalizedSide, localStart[0], localStart[1], localStart[2]));
+        this.riderTransitions.put(player.getUUID(), new RiderTransitionState((byte)1, clampedSeat, normalizedSide, localStart[0], localStart[1], localStart[2]));
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.28f, 1.05f);
         S2C_MotorcycleMountAnimPacket.broadcast(player, this, (byte)1, clampedSeat, normalizedSide, duration, localStart[0], localStart[1], localStart[2]);
     }
@@ -624,7 +624,7 @@ extends LandVehicleEntity {
         int seatIndex = Math.max(0, Math.min(1, this.getSeatTracker().getSeatIndex(player.getUUID())));
         if (seatIndex == 0 && Math.abs(this.currentSpeed) > 0.35f) {
             this.resetDriverInputsForTransition();
-            this.riderTransitions.put(player.getUUID(), new RiderTransitionState(4, 0, 1, 0.0f, 0.0f, 0.0f));
+            this.riderTransitions.put(player.getUUID(), new RiderTransitionState((byte)4, 0, 1, 0.0f, 0.0f, 0.0f));
             S2C_MotorcycleMountAnimPacket.broadcast(player, this, (byte)4, 0, 1, 0, 0.0f, 0.0f, 0.0f);
             return;
         }
@@ -656,7 +656,7 @@ extends LandVehicleEntity {
             reuseState.targetLocalFwd = localEnd[2];
             reuseState.tick = 0;
         } else {
-            this.riderTransitions.put(player.getUUID(), new RiderTransitionState(2, seatIndex, sideSign, localEnd[0], localEnd[1], localEnd[2]));
+            this.riderTransitions.put(player.getUUID(), new RiderTransitionState((byte)2, seatIndex, sideSign, localEnd[0], localEnd[1], localEnd[2]));
         }
         if (seatIndex == 0) {
             this.resetDriverInputsForTransition();

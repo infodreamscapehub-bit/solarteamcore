@@ -127,7 +127,7 @@ extends TileEntitySynced {
             }
             if (!blockEntity.level.isClientSide && blockEntity.timer > 250) {
                 BlockState state1 = blockEntity.level.getBlockState(blockEntity.worldPosition);
-                Direction facing = (Direction)state1.getValue((Property)VehicleCrateBlock.DIRECTION);
+                Direction facing = (Direction)state1.getValue(VehicleCrateBlock.DIRECTION);
                 EntityType entityType = (EntityType)ForgeRegistries.ENTITY_TYPES.getValue(blockEntity.entityId);
                 if (entityType != null) {
                     Entity entity = entityType.create(blockEntity.level);

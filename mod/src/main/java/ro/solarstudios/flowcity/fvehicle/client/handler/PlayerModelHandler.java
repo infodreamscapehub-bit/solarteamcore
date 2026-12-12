@@ -83,7 +83,7 @@ public class PlayerModelHandler {
         if (player.equals(Minecraft.getInstance().player) && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON && Minecraft.getInstance().screen == null) {
             return;
         }
-        if (((Optional)ModDataKeys.GAS_PUMP.getValue((Entity)player)).isPresent()) {
+        if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent()) {
             FuelingHandler.applyFuelingPose(player, model);
             return;
         }

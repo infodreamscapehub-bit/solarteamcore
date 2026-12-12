@@ -243,6 +243,7 @@ public final class MotorcycleStandClientAnimator {
     }
 
     private static Vec3 computeActorTargetWorldPos(MotorcycleEntity bike, ActiveSequence seq, float u) {
+        float walk = 0.0f;
         double localZ;
         if (seq.mode() == 1) {
             walk = MotorcycleStandClientAnimator.smootherStep(0.44f, 0.64f, u);
