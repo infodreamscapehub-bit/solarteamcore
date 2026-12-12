@@ -83,7 +83,7 @@ public class FarmerCommand {
             } else if (menu.equalsIgnoreCase("NPC_dialog")) {
                 UUID targetUuid = target.getUUID();
                 MinecraftServer server = target.server;
-                ((CompletableFuture)((CompletableFuture)FarmerStatSyncManager.syncPlayerToDatabase(targetUuid).thenCompose(v -> JobDatabase.getProgress(targetUuid))).thenAccept(progress -> server.execute(() -> {
+                ((FarmerStatSyncManager.syncPlayerToDatabase(targetUuid).thenCompose(v -> JobDatabase.getProgress(targetUuid))).thenAccept(progress -> server.execute(() -> {
                     ServerPlayer currentTarget = server.getPlayerList().getPlayer(targetUuid);
                     if (currentTarget == null || currentTarget.isRemoved()) {
                         return;

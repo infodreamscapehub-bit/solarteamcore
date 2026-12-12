@@ -23,7 +23,7 @@ public final class ElectricianAdminMenuService {
         }
         MinecraftServer server = requester.server;
         UUID playerId = requester.getUUID();
-        ((CompletableFuture)JobDatabase.loadElectricianStations().thenCombine(JobDatabase.loadElectricianDestinations(), ElectricianAdminData::new)).whenComplete((data, error) -> server.execute(() -> {
+        (JobDatabase.loadElectricianStations().thenCombine(JobDatabase.loadElectricianDestinations(), ElectricianAdminData::new)).whenComplete((data, error) -> server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null || player.isRemoved()) {
                 return;

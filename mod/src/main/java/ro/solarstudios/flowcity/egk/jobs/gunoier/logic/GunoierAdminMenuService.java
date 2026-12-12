@@ -20,7 +20,7 @@ public final class GunoierAdminMenuService {
     public static void openFor(ServerPlayer requester) {
         MinecraftServer server = requester.server;
         UUID playerId = requester.getUUID();
-        ((CompletableFuture)JobDatabase.loadGunoierStations().thenCombine(JobDatabase.loadGunoierDestinations(), GunoierAdminData::new)).whenComplete((data, error) -> server.execute(() -> {
+        (JobDatabase.loadGunoierStations().thenCombine(JobDatabase.loadGunoierDestinations(), GunoierAdminData::new)).whenComplete((data, error) -> server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null || !player.hasPermissions(2)) {
                 return;

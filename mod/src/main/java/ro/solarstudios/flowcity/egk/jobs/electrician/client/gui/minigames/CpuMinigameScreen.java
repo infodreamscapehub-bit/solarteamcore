@@ -118,7 +118,7 @@ extends BaseElectricianMinigameScreen {
             if (this.isDraggingCpuOut) {
                 graphics.fill(socketBaseX + 40, socketBaseY + 25, socketBaseX + 80, socketBaseY + 65, -15656921);
                 this.renderOutline(graphics, socketBaseX + 40, socketBaseY + 25, 40, 40, -13156015);
-                for (py = socketBaseY + 29; py < socketBaseY + 65; py += 6) {
+                for (int py = socketBaseY + 29; py < socketBaseY + 65; py += 6) {
                     graphics.fill(socketBaseX + 42, py, socketBaseX + 78, py + 1, 0x44FFFFFF);
                 }
                 this.drawCpuItem(graphics, this.dragCpuX - 20, this.dragCpuY - 20, "DEFECT", -8446691, -1096636);
@@ -154,7 +154,7 @@ extends BaseElectricianMinigameScreen {
             this.renderOutline(graphics, socketBaseX + 5, socketBaseY + 20, 30, 50, -9735552);
             graphics.fill(socketBaseX + 40, socketBaseY + 25, socketBaseX + 80, socketBaseY + 65, -16578798);
             this.renderOutline(graphics, socketBaseX + 40, socketBaseY + 25, 40, 40, 1073795839);
-            for (py = socketBaseY + 29; py < socketBaseY + 65; py += 6) {
+            for (int py = socketBaseY + 29; py < socketBaseY + 65; py += 6) {
                 graphics.fill(socketBaseX + 42, py, socketBaseX + 78, py + 1, 0x22FFFFFF);
             }
             graphics.fill(socketBaseX + 97, socketBaseY - 10, socketBaseX + 100, socketBaseY + 45, -4934216);

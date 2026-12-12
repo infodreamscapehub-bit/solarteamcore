@@ -90,7 +90,7 @@ public class FarmerEventListener {
                 event.setCanceled(true);
                 UUID playerUuid = player2.getUUID();
                 MinecraftServer server = player2.server;
-                ((CompletableFuture)((CompletableFuture)FarmerStatSyncManager.syncPlayerToDatabase(playerUuid).thenCompose(v -> JobDatabase.getProgress(playerUuid))).thenAccept(progress -> server.execute(() -> {
+                ((FarmerStatSyncManager.syncPlayerToDatabase(playerUuid).thenCompose(v -> JobDatabase.getProgress(playerUuid))).thenAccept(progress -> server.execute(() -> {
                     ServerPlayer targetPlayer = server.getPlayerList().getPlayer(playerUuid);
                     if (targetPlayer == null || targetPlayer.isRemoved()) {
                         return;
@@ -122,7 +122,7 @@ public class FarmerEventListener {
         Player player = event.getEntity();
         if (player instanceof ServerPlayer) {
             ServerPlayer player2 = (ServerPlayer)player;
-            ((CompletableFuture)JobDatabase.getProgress(player2.getUUID()).thenAccept(progress -> {})).exceptionally(ex -> {
+            (JobDatabase.getProgress(player2.getUUID()).thenAccept(progress -> {})).exceptionally(ex -> {
                 EJobs.LOGGER.error("Failed to load/cache progress on login for player " + String.valueOf(player2.getUUID()), ex);
                 return null;
             });
