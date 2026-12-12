@@ -224,7 +224,7 @@ public final class MedicalService {
                 boolean directory;
                 directory = s.page == MedicalPackets.Page.PAY ? operator || r.allowed(id, MedicalRoster.Right.PAYROLL) : (MedicalService.canManageStaff(p, r));
                 if (directory) {
-                    List<Map.Entry> matches = r.members.entrySet().stream().filter(e -> (((MedicalRoster.Member)e.getValue()).rank > 0 || s.page == MedicalPackets.Page.PAY) && ((MedicalRoster.Member)e.getValue()).name.toLowerCase(Locale.ROOT).contains(s.filter)).sorted(Comparator.comparing(e -> ((MedicalRoster.Member)e.getValue()).name)).toList();
+                    List<Map.Entry<UUID, MedicalRoster.Member>> matches = r.members.entrySet().stream().filter(e -> (((MedicalRoster.Member)e.getValue()).rank > 0 || s.page == MedicalPackets.Page.PAY) && ((MedicalRoster.Member)e.getValue()).name.toLowerCase(Locale.ROOT).contains(s.filter)).sorted(Comparator.comparing(e -> ((MedicalRoster.Member)e.getValue()).name)).toList();
                     s.offset = Math.min(s.offset, Math.max(0, (matches.size() - 1) / 20 * 20));
                     matches.stream().skip(s.offset).limit(20L).forEach(e -> {
                         String key = "person/" + String.valueOf(e.getKey());

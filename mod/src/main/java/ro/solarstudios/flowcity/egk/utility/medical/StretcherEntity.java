@@ -99,7 +99,7 @@ extends Entity {
     }
 
     public UUID handle() {
-        return ((Optional)this.entityData.get(HANDLE)).orElse(null);
+        return (UUID)((Optional)this.entityData.get(HANDLE)).orElse(null);
     }
 
     public int medic() {

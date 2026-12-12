@@ -198,9 +198,9 @@ public final class MedicalClaimBridge {
             spawnEventGetEntity = entitySpawnEventClass.getMethod("getEntity", new Class[0]);
             spawnEventIsCancelled = entitySpawnEventClass.getMethod("isCancelled", new Class[0]);
             spawnEventSetCancelled = entitySpawnEventClass.getMethod("setCancelled", Boolean.TYPE);
-            Object highestPriority = Enum.valueOf(priorityClass, "HIGHEST");
-            Object allowConst = Enum.valueOf(resultClass, "ALLOW");
-            Object denyConst = Enum.valueOf(resultClass, "DENY");
+            Object highestPriority = priorityClass.getField("HIGHEST").get(null);
+            Object allowConst = resultClass.getField("ALLOW").get(null);
+            Object denyConst = resultClass.getField("DENY").get(null);
             resultAllow = allowConst;
             resultDeny = denyConst;
             Object listenerProxy = Proxy.newProxyInstance(bukkitLoader, new Class[]{listenerClass}, (proxy, method, args) -> null);

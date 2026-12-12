@@ -83,18 +83,12 @@ extends Screen {
             mc.setScreen((Screen)new MedicalScreen((MedicalPackets.View)JSON.fromJson(packet.view(), MedicalPackets.View.class), packet.view()));
             return;
         }
-        Screen screen3 = mc.screen;
-        if (screen3 instanceof MedicalScreen) {
-            MedicalScreen tablet;
-            v0 = tablet = (MedicalScreen)screen3;
+        if (mc.screen instanceof MedicalScreen tablet) {
+            screen = tablet;
+        } else if (mc.screen instanceof MedicalChildScreen child) {
+            screen = child.parent;
         } else {
-            screen3 = mc.screen;
-            if (screen3 instanceof MedicalChildScreen) {
-                MedicalChildScreen child = (MedicalChildScreen)screen3;
-                v0 = child.parent;
-            } else {
-                v0 = screen = null;
-            }
+            screen = null;
         }
         if (screen != null && !packet.view().equals(screen.lastJson)) {
             screen.update((MedicalPackets.View)JSON.fromJson(packet.view(), MedicalPackets.View.class));
@@ -285,7 +279,7 @@ extends Screen {
         String title = switch (this.view.page) {
             case DISPATCH -> "Apeluri 112";
             case CREWS -> "Echipaje";
-            case MedicalPackets.Page.STAFF, MedicalPackets.Page.PAY, MedicalPackets.Page.WEEK -> "Personal medical";
+            case STAFF, PAY, WEEK -> "Personal medical";
             case RANKS -> "Grade";
             case CONTROL -> "Jucatori";
             case HOSPITALS -> "Puncte medicale";
@@ -813,7 +807,6 @@ extends Screen {
         EditBox box = this.fields.computeIfAbsent(key, k -> {
             net.minecraft.client.gui.components.EditBox f = new net.minecraft.client.gui.components.EditBox(this.font, x, y, w, 18, (Component)Component.literal((String)hint)){
 
-                @Override
                 protected void renderFrame(GuiGraphics g) {
                     MedicalUi.panel(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), -16050910, this.isFocused() ? -14098740 : -13415841);
                 }

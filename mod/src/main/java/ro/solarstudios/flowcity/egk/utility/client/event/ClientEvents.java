@@ -23,6 +23,10 @@ public final class ClientEvents {
         }
     }
 
+    public static void showPopup(Component title, Component subtitle) {
+        showPopup(title == null ? "" : title.getString(), subtitle == null ? "" : subtitle.getString());
+    }
+
     public static void showPopup(String title, String subtitle) {
         Minecraft mc = Minecraft.getInstance();
         mc.gui.setTimes(5, 50, 10);

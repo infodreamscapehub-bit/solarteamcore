@@ -176,9 +176,9 @@ extends Screen {
         int flipW = Mth.clamp((int)Math.round(350.0f * uiScale), (int)116, (int)184);
         int gap = Mth.clamp((int)Math.round(28.0f * uiScale), (int)8, (int)16);
         int startX = (this.width - (closeW + gap + flipW)) / 2;
-        this.addRenderableWidget((GuiEventListener)new MedActionButton(startX, btnY, closeW, btnH, (Component)Component.literal((String)"Inchide [ESC]"), -13058568, () -> ((MedicalInsuranceViewScreen)this).onClose()));
+        this.addRenderableWidget(new MedActionButton(startX, btnY, closeW, btnH, (Component)Component.literal((String)"Inchide [ESC]"), -13058568, () -> ((MedicalInsuranceViewScreen)this).onClose()));
         this.flipButton = new MedActionButton(startX + closeW + gap, btnY, flipW, btnH, (Component)Component.literal((String)(this.targetVerso ? "Arata Fata [Recto \u2022 F]" : "Intoarce Cardul [Verso \u2022 F]")), -340971, this::toggleFlip);
-        this.addRenderableWidget((GuiEventListener)this.flipButton);
+        this.addRenderableWidget(this.flipButton);
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -542,7 +542,7 @@ extends Screen {
                 this.toggleFlip();
             } else {
                 boolean shouldFlip;
-                boolean bl = shouldFlip = Math.abs(this.flipProgress - this.dragStartFlip) >= 0.22f;
+                shouldFlip = Math.abs(this.flipProgress - this.dragStartFlip) >= 0.22f;
                 boolean nextTarget = shouldFlip ? this.dragStartFlip < 0.5f : this.dragStartFlip >= 0.5f;
                 this.startFlipTo(nextTarget, shouldFlip);
             }

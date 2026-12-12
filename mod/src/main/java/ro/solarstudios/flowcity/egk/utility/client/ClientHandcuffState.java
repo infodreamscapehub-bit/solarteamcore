@@ -16,6 +16,13 @@ public final class ClientHandcuffState {
         if (mount && passenger != null) CARRY.put(carrier, passenger); else CARRY.remove(carrier);
     }
 
+    /** Relatia "cine pe cine cara", pe id-uri de entitate. */
+    public static final Map<Integer, Integer> CARRY_IDS = new ConcurrentHashMap<>();
+
+    public static void handleSyncCarryRelation(int carrier, int passenger, boolean mount) {
+        if (mount) CARRY_IDS.put(carrier, passenger); else CARRY_IDS.remove(carrier);
+    }
+
     public static void setInteractedWith(boolean value) {
         interacting = value;
     }

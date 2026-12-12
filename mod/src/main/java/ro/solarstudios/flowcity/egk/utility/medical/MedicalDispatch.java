@@ -39,7 +39,7 @@ public class MedicalDispatch {
     }
 
     Case current(UUID crew) {
-        return this.cases.values().stream().filter(c -> c.stage != Stage.CLOSED && (crew.equals(c.lead) || crew.equals(c.support))).findFirst().orElse(null);
+        return this.cases.values().stream().filter((Case c) -> c.stage != Stage.CLOSED && (crew.equals(c.lead) || crew.equals(c.support))).findFirst().orElse(null);
     }
 
     void leave(UUID id) {
@@ -179,7 +179,7 @@ public class MedicalDispatch {
         if (s.page != MedicalPackets.Page.DISPATCH) {
             return;
         }
-        List<Case> visible = d.cases.values().stream().filter(c -> c.stage != Stage.CLOSED || r.allowed(id, MedicalRoster.Right.REVIEW)).sorted(Comparator.comparing(c -> c.stage == Stage.CLOSED).thenComparing(Comparator.comparingLong(c -> c.created).reversed())).toList();
+        List<Case> visible = d.cases.values().stream().filter((Case c) -> c.stage != Stage.CLOSED || r.allowed(id, MedicalRoster.Right.REVIEW)).sorted(Comparator.comparing((Case c) -> c.stage == Stage.CLOSED).thenComparing(Comparator.comparingLong((Case c) -> c.created).reversed())).toList();
         for (Case c3 : visible) {
             if (c3.stage == Stage.OPEN) {
                 ++v.waiting;
@@ -259,7 +259,7 @@ public class MedicalDispatch {
         }
         assigned = crew.equals(c2.lead) || crew.equals(c2.support);
         if (assigned || r.allowed(id, MedicalRoster.Right.REVIEW) || r.allowed(id, MedicalRoster.Right.COORDINATE)) {
-            c2.patients.entrySet().stream().limit(32L).forEach(e -> v.lines.add(c.names.get(e.getKey()) + " / " + (String)e.getValue()));
+            c2.patients.entrySet().stream().limit(32L).forEach(e -> v.lines.add(c2.names.get(e.getKey()) + " / " + (String)e.getValue()));
             c2.log.stream().skip(Math.max(0, c2.log.size() - 12)).forEach(v.lines::add);
             if (c2.stage != Stage.CLOSED && (assigned || r.allowed(id, MedicalRoster.Right.COORDINATE))) {
                 v.hint = "Nume, descriere sau prioritate";

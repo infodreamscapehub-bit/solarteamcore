@@ -266,7 +266,7 @@ public final class MedicalTransport {
         if (medic == null || patient == null || medic.level() != patient.level()) {
             return false;
         }
-        List candidates = medic.level().getEntitiesOfClass(StretcherEntity.class, patient.getBoundingBox().inflate(3.0), s -> s.distanceToSqr((Entity)patient) <= 4.0);
+        List<StretcherEntity> candidates = medic.level().getEntitiesOfClass(StretcherEntity.class, patient.getBoundingBox().inflate(3.0), s -> s.distanceToSqr((Entity)patient) <= 4.0);
         if (candidates.isEmpty()) {
             return false;
         }
@@ -580,17 +580,13 @@ public final class MedicalTransport {
         }
         data.setDirty();
         if (entity instanceof AmbulanceEntity && (van = (AmbulanceEntity)entity).stretcherOut()) {
-            Entity entity2;
-            cart = MedicalTransport.uuid((Entity)van, CART);
-            if (cart != null && (entity2 = level.getEntity(cart)) instanceof StretcherEntity) {
-                StretcherEntity s = (StretcherEntity)entity2;
+            UUID cartId = MedicalTransport.uuid((Entity)van, CART);
+            if (cartId != null && level.getEntity(cartId) instanceof StretcherEntity s) {
                 s.discard();
             }
-        } else if (entity instanceof StretcherEntity) {
-            cart = (StretcherEntity)entity;
-            if (cart.ambulance != null && (cart = level.getEntity(cart.ambulance)) instanceof AmbulanceEntity) {
-                AmbulanceEntity van2 = (AmbulanceEntity)cart;
-                if (cart.getUUID().equals(MedicalTransport.uuid((Entity)van2, CART))) {
+        } else if (entity instanceof StretcherEntity cart2) {
+            if (cart2.ambulance != null && level.getEntity(cart2.ambulance) instanceof AmbulanceEntity van2) {
+                if (cart2.getUUID().equals(MedicalTransport.uuid((Entity)van2, CART))) {
                     van2.setStretcherOut(false);
                 }
             }

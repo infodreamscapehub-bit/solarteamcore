@@ -114,7 +114,7 @@ final class MedicalUi {
             boolean row = this.style == Style.ROW || this.style == Style.SELECTED;
             int fill = switch (this.style) {
                 case NAV -> -16051683;
-                case Style.ACTIVE_NAV, Style.ACTIVE_CASE, Style.BLUE -> -15189919;
+                case ACTIVE_NAV, ACTIVE_CASE, BLUE -> -15189919;
                 case PRIMARY -> -14626881;
                 case DANGER -> -11064522;
                 case SELECTED -> -15713213;
@@ -122,8 +122,8 @@ final class MedicalUi {
                 default -> -15456455;
             };
             int edge = switch (this.style) {
-                case Style.ACTIVE_NAV, Style.ACTIVE_CASE, Style.BLUE -> -11035654;
-                case Style.PRIMARY, Style.SELECTED -> -14098740;
+                case ACTIVE_NAV, ACTIVE_CASE, BLUE -> -11035654;
+                case PRIMARY, SELECTED -> -14098740;
                 case DANGER -> -5417886;
                 default -> -13415841;
             };

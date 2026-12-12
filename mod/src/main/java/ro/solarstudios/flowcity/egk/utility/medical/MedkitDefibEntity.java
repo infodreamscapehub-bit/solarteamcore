@@ -60,7 +60,7 @@ import ro.solarstudios.flowcity.egk.utility.network.packet.S2C_SyncInteractionSt
 public class MedkitDefibEntity
 extends Entity {
     public static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create((IForgeRegistry)ForgeRegistries.ENTITY_TYPES, (String)"eutility");
-    public static final RegistryObject<EntityType<MedkitDefibEntity>> TYPE = TYPES.register("medkit_defib", () -> EntityType.Builder.of(MedkitDefibEntity::new, (MobCategory)MobCategory.MISC).sized(0.36f, 0.2f).clientTrackingRange(12).updateInterval(1).build("eutility:medkit_defib"));
+    public static final RegistryObject<EntityType<MedkitDefibEntity>> TYPE = TYPES.register("medkit_defib", () -> EntityType.Builder.<MedkitDefibEntity>of((t, l) -> new MedkitDefibEntity(t, l), MobCategory.MISC).sized(0.36f, 0.2f).clientTrackingRange(12).updateInterval(1).build("eutility:medkit_defib"));
     public static final int STATE_SETUP = 0;
     public static final int STATE_MINIGAME = 1;
     public static final int STATE_DETACH = 2;
@@ -571,7 +571,7 @@ extends Entity {
 
     @Nullable
     public UUID getOwnerUuid() {
-        return ((Optional)this.entityData.get(OWNER_UUID)).orElse(null);
+        return (UUID)((Optional)this.entityData.get(OWNER_UUID)).orElse(null);
     }
 
     public void setOwnerUuid(@Nullable UUID uuid) {
