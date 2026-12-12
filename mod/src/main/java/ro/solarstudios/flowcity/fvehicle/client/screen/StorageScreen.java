@@ -29,7 +29,7 @@ extends AbstractContainerScreen<StorageContainer> {
     private long lastLockClickTime = 0L;
 
     public StorageScreen(StorageContainer container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.inventoryRows = container.getNumRows();
         this.imageWidth = 194;
         this.imageHeight = 150 + this.inventoryRows * 18;

@@ -50,8 +50,8 @@ extends LandVehicleEntity {
                         trailer = (StorageTrailerEntity)this.getTrailer();
                     }
                     if (!(state.getBlock() instanceof BushBlock)) continue;
-                    List drops = Block.getDrops((BlockState)state, (ServerLevel)((ServerLevel)this.level()), (BlockPos)pos, null);
-                    for (ItemStack stack : drops) {
+                    var drops = Block.getDrops((BlockState)state, (ServerLevel)((ServerLevel)this.level()), (BlockPos)pos, null);
+                    for (ItemStack stack : (Iterable<ItemStack>)(Iterable)drops) {
                         this.addItemToStorage(trailer, stack);
                     }
                     this.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());

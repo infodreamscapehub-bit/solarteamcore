@@ -45,7 +45,7 @@ public class VehicleHelper {
         Minecraft.getInstance().tell(() -> {
             Object sound;
             boolean hasCustomHorn;
-            Map soundMap = SOUND_TRACKER.computeIfAbsent(vehicle.getUUID(), uuid -> new HashMap());
+            var soundMap = SOUND_TRACKER.computeIfAbsent(vehicle.getUUID(), uuid -> new HashMap());
             if (vehicle.getSportExhaustProfile() != null) {
                 SportExhaustController.ensureVehicleActive(vehicle);
             } else {

@@ -91,7 +91,7 @@ extends TileEntitySynced {
         List list;
         BlockState state = this.level.getBlockState(this.getBlockPos());
         if (state.getBlock() instanceof JackBlock && !(list = this.level.getEntities((Entity)this.jack, boundingBox = state.getShape((BlockGetter)this.level, this.worldPosition).bounds().move(this.worldPosition))).isEmpty()) {
-            for (Entity entity : list) {
+            for (Entity entity : (Iterable<Entity>)(Iterable)list) {
                 if (entity.getPistonPushReaction() == PushReaction.IGNORE) continue;
                 AABB entityBoundingBox = entity.getBoundingBox();
                 double posY = boundingBox.maxY - entityBoundingBox.minY;

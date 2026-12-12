@@ -171,7 +171,7 @@ IFluidTankWriter {
 
     public boolean isEmpty() {
         ItemStack stack;
-        Iterator iterator = this.inventory.iterator();
+        var iterator = this.inventory.iterator();
         do {
             if (iterator.hasNext()) continue;
             return true;
@@ -449,12 +449,12 @@ IFluidTankWriter {
     }
 
     private boolean isValidIngredient(ItemStack ingredient) {
-        List recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_MIXER.get()).map(recipe -> (FluidMixerRecipe)recipe).collect(Collectors.toList());
+        var recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_MIXER.get()).map(recipe -> (FluidMixerRecipe)recipe).collect(Collectors.toList());
         return recipes.stream().anyMatch(recipe -> InventoryUtil.areItemStacksEqualIgnoreCount(ingredient, recipe.getIngredient()));
     }
 
     private boolean isValidFluid(FluidStack stack) {
-        List recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_MIXER.get()).map(recipe -> (FluidMixerRecipe)recipe).collect(Collectors.toList());
+        var recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_MIXER.get()).map(recipe -> (FluidMixerRecipe)recipe).collect(Collectors.toList());
         return recipes.stream().anyMatch(recipe -> {
             FluidEntry[] fluidEntryArray = recipe.getInputs();
             int n = fluidEntryArray.length;

@@ -22,7 +22,7 @@ public class HeldVehicleHandler {
     @SubscribeEvent
     public void onRenderPlayer(RenderPlayerEvent.Pre event) {
         if (!setupExtraLayers) {
-            Map skinMap = Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap();
+            var skinMap = Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap();
             this.patchPlayerRender((EntityRenderer<? extends Player>)((EntityRenderer)skinMap.get("default")));
             this.patchPlayerRender((EntityRenderer<? extends Player>)((EntityRenderer)skinMap.get("slim")));
             setupExtraLayers = true;

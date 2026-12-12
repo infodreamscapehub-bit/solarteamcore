@@ -48,7 +48,7 @@ implements BakedModelFactory {
 
     public BakedGeoModel constructGeoModel(GeometryTree geometryTree) {
         ObjectArrayList bones = new ObjectArrayList();
-        Iterator iterator = geometryTree.topLevelBones().values().iterator();
+        var iterator = geometryTree.topLevelBones().values().iterator();
         while (iterator.hasNext()) {
             BoneStructure boneStructure = (BoneStructure)iterator.next();
             bones.add(this.constructBone(boneStructure, geometryTree.properties(), null));
@@ -71,7 +71,7 @@ implements BakedModelFactory {
         if (polyMesh != null && (weldedMesh = VehiclePolyMeshModelFactory.constructPolyMeshCube(polyMesh, properties, Boolean.TRUE.equals(rawBone.mirror()))) != null) {
             newBone.getCubes().add(weldedMesh);
         }
-        Iterator iterator = boneStructure.children().values().iterator();
+        var iterator = boneStructure.children().values().iterator();
         while (iterator.hasNext()) {
             BoneStructure child = (BoneStructure)iterator.next();
             newBone.getChildBones().add(this.constructBone(child, properties, newBone));

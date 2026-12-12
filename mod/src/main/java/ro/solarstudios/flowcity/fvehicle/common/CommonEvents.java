@@ -80,8 +80,8 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onMissingItem(MissingMappingsEvent event) {
-        List mappings = event.getMappings(ForgeRegistries.ITEMS.getRegistryKey(), "fvehicle");
-        Iterator iterator = mappings.iterator();
+        var mappings = event.getMappings(ForgeRegistries.ITEMS.getRegistryKey(), "fvehicle");
+        var iterator = mappings.iterator();
         while (iterator.hasNext()) {
             MissingMappingsEvent.Mapping missing = (MissingMappingsEvent.Mapping)iterator.next();
             if (!missing.getKey().getNamespace().equals("fvehicle") || !IGNORE_ITEMS.contains(missing.getKey().getPath())) continue;
@@ -92,8 +92,8 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onMissingSound(MissingMappingsEvent event) {
-        List mappings = event.getMappings(ForgeRegistries.SOUND_EVENTS.getRegistryKey(), "fvehicle");
-        Iterator iterator = mappings.iterator();
+        var mappings = event.getMappings(ForgeRegistries.SOUND_EVENTS.getRegistryKey(), "fvehicle");
+        var iterator = mappings.iterator();
         while (iterator.hasNext()) {
             MissingMappingsEvent.Mapping missing = (MissingMappingsEvent.Mapping)iterator.next();
             if (!missing.getKey().getNamespace().equals("fvehicle") || !IGNORE_SOUNDS.contains(missing.getKey().getPath())) continue;
@@ -104,8 +104,8 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onMissingEntity(MissingMappingsEvent event) {
-        List mappings = event.getMappings(ForgeRegistries.ENTITY_TYPES.getRegistryKey(), "fvehicle");
-        Iterator iterator = mappings.iterator();
+        var mappings = event.getMappings(ForgeRegistries.ENTITY_TYPES.getRegistryKey(), "fvehicle");
+        var iterator = mappings.iterator();
         while (iterator.hasNext()) {
             MissingMappingsEvent.Mapping missing = (MissingMappingsEvent.Mapping)iterator.next();
             if (!missing.getKey().getNamespace().equals("fvehicle") || !IGNORE_ENTITIES.contains(missing.getKey().getPath())) continue;

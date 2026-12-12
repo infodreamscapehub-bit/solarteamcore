@@ -96,8 +96,8 @@ public final class SportExhaustController {
         }
         LocalPlayer camera = mc.cameraEntity != null ? mc.cameraEntity : player;
         AABB searchBox = camera.getBoundingBox().inflate(56.0);
-        List nearby = level.getEntitiesOfClass(PoweredVehicleEntity.class, searchBox, v -> v.isAlive() && v.getSportExhaustProfile() != null && v.isEnginePowered() && v.getControllingPassenger() != null);
-        for (PoweredVehicleEntity vehicle : nearby) {
+        var nearby = level.getEntitiesOfClass(PoweredVehicleEntity.class, searchBox, v -> v.isAlive() && v.getSportExhaustProfile() != null && v.isEnginePowered() && v.getControllingPassenger() != null);
+        for (PoweredVehicleEntity vehicle : (Iterable<PoweredVehicleEntity>)(Iterable)nearby) {
             ACTIVE_RIGS.computeIfAbsent(vehicle.getId(), id -> new ExhaustRig(vehicle, vehicle.getSportExhaustProfile()));
         }
         SoundManager soundManager = mc.getSoundManager();

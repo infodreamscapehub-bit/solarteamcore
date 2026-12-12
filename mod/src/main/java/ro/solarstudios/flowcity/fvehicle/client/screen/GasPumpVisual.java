@@ -511,7 +511,7 @@ final class GasPumpVisual {
         while (true) {
             if (n2 >= n) {
                 SPRITES.put("pump_hero", new SpriteAsset(GasPumpVisual.texture("pump_hero"), 424, 356));
-                return;
+                break;
             }
             int denom = nArray[n2];
             String key = "bill_" + denom;

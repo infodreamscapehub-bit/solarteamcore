@@ -40,7 +40,7 @@ implements IMessage<MessageThrowVehicle> {
                     return;
                 }
                 CompoundTag heldTag = HeldVehicleDataHandler.getHeldVehicle((Player)player);
-                Optional optional = EntityType.byString((String)heldTag.getString("id"));
+                var optional = EntityType.byString((String)heldTag.getString("id"));
                 if (!optional.isPresent()) {
                     return;
                 }

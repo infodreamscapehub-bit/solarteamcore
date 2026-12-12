@@ -25,7 +25,7 @@ extends AbstractContainerScreen<FluidExtractorContainer> {
     private FluidExtractorTileEntity fluidExtractorTileEntity;
 
     public FluidExtractorScreen(FluidExtractorContainer container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.playerInventory = playerInventory;
         this.fluidExtractorTileEntity = container.getFluidExtractor();
         this.imageWidth = 176;

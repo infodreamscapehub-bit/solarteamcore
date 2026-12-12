@@ -52,7 +52,7 @@ extends Item {
         BlockEntity tileEntity = context.getLevel().getBlockEntity(context.getClickedPos());
         if (tileEntity != null && context.getPlayer() != null && (lazyOptional = tileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, context.getClickedFace())).isPresent() && (optional = lazyOptional.resolve()).isPresent()) {
             IFluidHandler source = (IFluidHandler)optional.get();
-            Optional itemOptional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+            var itemOptional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
             if (itemOptional.isPresent()) {
                 if (context.getPlayer().isCrouching()) {
                     FluidUtils.transferFluid(source, (IFluidHandler)itemOptional.get(), this.getFillRate());
@@ -66,7 +66,7 @@ extends Item {
     }
 
     public int getCurrentFuel(ItemStack stack) {
-        Optional optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        var optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
         return optional.map(handler -> handler.getFluidInTank(0).getAmount()).orElse(0);
     }
 
@@ -90,7 +90,7 @@ extends Item {
         if (this.getCurrentFuel(stack) <= 0) {
             return 0;
         }
-        Optional optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        var optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
         return optional.map(handler -> {
             int color = IClientFluidTypeExtensions.of((Fluid)handler.getFluidInTank(0).getFluid()).getTintColor();
             if (color == -1) {

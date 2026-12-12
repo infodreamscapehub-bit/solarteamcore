@@ -79,7 +79,7 @@ extends RotatedObjectBlock {
         Direction side;
         BlockPos adjacentPos;
         BlockState state;
-        Iterator iterator = Direction.Plane.HORIZONTAL.iterator();
+        var iterator = Direction.Plane.HORIZONTAL.iterator();
         do {
             if (iterator.hasNext()) continue;
             return true;

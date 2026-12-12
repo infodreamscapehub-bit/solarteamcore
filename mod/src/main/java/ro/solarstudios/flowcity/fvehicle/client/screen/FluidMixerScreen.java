@@ -27,7 +27,7 @@ extends AbstractContainerScreen<FluidMixerContainer> {
     private FluidMixerTileEntity fluidMixerTileEntity;
 
     public FluidMixerScreen(FluidMixerContainer container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.playerInventory = playerInventory;
         this.fluidMixerTileEntity = container.getFluidExtractor();
         this.imageWidth = 176;

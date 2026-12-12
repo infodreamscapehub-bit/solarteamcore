@@ -245,7 +245,7 @@ implements IAttachableChest {
             return 0;
         }
         int count = 0;
-        Iterator iterator = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(5.0)).iterator();
+        var iterator = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(5.0)).iterator();
         while (iterator.hasNext()) {
             IStorage container;
             Player player = (Player)iterator.next();

@@ -80,9 +80,9 @@ implements IMessage<MessageGasPumpAction> {
                 } else if (message.actionType == 1) {
                     int toWithdraw = (int)gasPump.getDepositedMoney();
                     if (toWithdraw > 0) {
-                        Map breakdown = MoneyHelper.breakdownAmount((double)toWithdraw);
+                        var breakdown = MoneyHelper.breakdownAmount((double)toWithdraw);
                         if (MoneyHelper.canPlayerFitMoney((Player)player, (Map)breakdown)) {
-                            for (Map.Entry entry : breakdown.entrySet()) {
+                            for (Map.Entry entry : (Iterable<Map.Entry>)(Iterable)breakdown.entrySet()) {
                                 Item item = (Item)entry.getKey();
                                 int count = (Integer)entry.getValue();
                                 if (count <= 0) continue;

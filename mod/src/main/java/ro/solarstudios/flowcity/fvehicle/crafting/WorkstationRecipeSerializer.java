@@ -30,7 +30,7 @@ implements RecipeSerializer<WorkstationRecipe> {
             throw new JsonSyntaxException("Missing vehicle entry");
         }
         ResourceLocation vehicle = new ResourceLocation(GsonHelper.getAsString((JsonObject)parent, (String)"fvehicle"));
-        Optional optional = EntityType.byString((String)GsonHelper.getAsString((JsonObject)parent, (String)"fvehicle"));
+        var optional = EntityType.byString((String)GsonHelper.getAsString((JsonObject)parent, (String)"fvehicle"));
         if (!optional.isPresent()) {
             throw new JsonSyntaxException("Invalid vehicle entity: " + String.valueOf(vehicle));
         }

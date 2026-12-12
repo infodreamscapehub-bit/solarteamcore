@@ -46,7 +46,7 @@ extends AbstractContainerScreen<EditVehicleContainer> {
     private int mouseClickedY;
 
     public EditVehicleScreen(EditVehicleContainer container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.playerInventory = playerInventory;
         this.vehicleInventory = container.getVehicleInventory();
         this.cachedVehicle = new CachedVehicle(container.getVehicle().getType());

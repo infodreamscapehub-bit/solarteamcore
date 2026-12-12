@@ -79,7 +79,7 @@ extends AbstractContainerScreen<GasPumpMenu> {
     private final List<Button> adminSettingEditWidgets = new ArrayList<Button>();
 
     public GasPumpScreen(GasPumpMenu container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.imageWidth = 712;
         this.imageHeight = 429;
     }
@@ -578,7 +578,7 @@ extends AbstractContainerScreen<GasPumpMenu> {
         this.computeTransform();
         double vx = (mouseX - (double)this.ox) / (double)this.scale;
         double vy = (mouseY - (double)this.oy) / (double)this.scale;
-        Iterator iterator = this.children().iterator();
+        var iterator = this.children().iterator();
         do {
             if (iterator.hasNext()) continue;
             return false;

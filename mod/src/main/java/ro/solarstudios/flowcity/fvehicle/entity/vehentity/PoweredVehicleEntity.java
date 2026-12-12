@@ -360,7 +360,7 @@ IStorage {
             return;
         }
         JerryCanItem jerryCan = (JerryCanItem)stack.getItem();
-        Optional optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        var optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
         if (!optional.isPresent()) {
             return;
         }
@@ -430,7 +430,7 @@ IStorage {
         if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof JerryCanItem)) {
             return false;
         }
-        Optional optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
+        var optional = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve();
         if (optional.isEmpty()) {
             return false;
         }
@@ -621,11 +621,11 @@ IStorage {
             return;
         }
         AABB searchBox = this.getBoundingBox().inflate(0.12);
-        List collidedVehicles = this.level().getEntitiesOfClass(VehicleEntity.class, searchBox, other -> other != this && this.canCollideWith((Entity)other));
+        var collidedVehicles = this.level().getEntitiesOfClass(VehicleEntity.class, searchBox, other -> other != this && this.canCollideWith((Entity)other));
         if (collidedVehicles.isEmpty()) {
             return;
         }
-        for (VehicleEntity other2 : collidedVehicles) {
+        for (VehicleEntity other2 : (Iterable<VehicleEntity>)(Iterable)collidedVehicles) {
             boolean isHardImpact;
             double otherFwdZ;
             PoweredVehicleEntity poweredOther;
@@ -683,14 +683,14 @@ IStorage {
 
     public boolean isBlockedByStationaryVehicle(boolean forward) {
         AABB checkArea = this.getBoundingBox().inflate(0.1);
-        List nearby = this.level().getEntitiesOfClass(VehicleEntity.class, checkArea, other -> other != this && this.canCollideWith((Entity)other));
+        var nearby = this.level().getEntitiesOfClass(VehicleEntity.class, checkArea, other -> other != this && this.canCollideWith((Entity)other));
         if (nearby.isEmpty()) {
             return false;
         }
         float yawRad = this.getYRot() * ((float)Math.PI / 180);
         double fwdX = -Mth.sin((float)yawRad);
         double fwdZ = Mth.cos((float)yawRad);
-        Iterator iterator = nearby.iterator();
+        var iterator = nearby.iterator();
         while (true) {
             if (!iterator.hasNext()) {
                 return false;
@@ -1069,8 +1069,8 @@ IStorage {
                 String string = faction = this.getPersistentData().contains("FactionOwner") ? this.getPersistentData().getString("FactionOwner") : null;
                 if (garageId == null || this.getServer() == null) break block8;
                 if (faction != null && !faction.isEmpty()) {
-                    List list = FactionGarageManager.getFactionVehicles((String)faction);
-                    for (VehicleData vd : list) {
+                    var list = FactionGarageManager.getFactionVehicles((String)faction);
+                    for (VehicleData vd : (Iterable<VehicleData>)(Iterable)list) {
                         if (!vd.getGarageId().equals(garageId)) continue;
                         if (vd.getVehicleTag() != null) {
                             vd.getVehicleTag().put("TrunkInventory", (Tag)tag);
@@ -1103,7 +1103,7 @@ IStorage {
             return null;
         }
         VehicleProperties properties = this.getProperties();
-        Iterator iterator = this.getPassengers().iterator();
+        var iterator = this.getPassengers().iterator();
         do {
             if (iterator.hasNext()) continue;
             return null;

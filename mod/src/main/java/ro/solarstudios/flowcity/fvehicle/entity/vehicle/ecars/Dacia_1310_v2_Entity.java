@@ -247,8 +247,8 @@ extends ArticulatedVehicleEntity {
                 String string = faction = this.getPersistentData().contains("FactionOwner") ? this.getPersistentData().getString("FactionOwner") : null;
                 if (garageId == null || this.getServer() == null) break block7;
                 if (faction != null && !faction.isEmpty()) {
-                    List list = FactionGarageManager.getFactionVehicles((String)faction);
-                    for (VehicleData vd : list) {
+                    var list = FactionGarageManager.getFactionVehicles((String)faction);
+                    for (VehicleData vd : (Iterable<VehicleData>)(Iterable)list) {
                         if (!vd.getGarageId().equals(garageId) || vd.getVehicleTag() == null) continue;
                         vd.getVehicleTag().putBoolean("HasRoofRack", roofRack);
                         FactionGarageManager.save();

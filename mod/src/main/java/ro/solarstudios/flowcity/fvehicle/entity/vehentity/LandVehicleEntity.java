@@ -338,7 +338,7 @@ extends WheeledVehicleEntity {
         candidateOffsets.add(forward.scale(-halfLength - 0.65));
         candidateOffsets.add(forward.scale(halfLength + 0.65));
         int vehicleY = BlockPos.containing((double)this.getX(), (double)(this.getY() + 0.5), (double)this.getZ()).getY();
-        Iterator iterator = candidateOffsets.iterator();
+        var iterator = candidateOffsets.iterator();
         block0: while (iterator.hasNext()) {
             Vec3 offset = (Vec3)iterator.next();
             Vec3 candidatePos = this.position().add(offset);

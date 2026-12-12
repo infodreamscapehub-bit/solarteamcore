@@ -126,7 +126,7 @@ public class VehicleWheelDamageHandler {
         }
         List<Candidate> activeVehicles = null;
         ArrayList<Projectile> activeProjectiles = new ArrayList<Projectile>(projectiles);
-        Iterator iterator = activeProjectiles.iterator();
+        var iterator = activeProjectiles.iterator();
         while (iterator.hasNext()) {
             Vec3 end;
             Vec3 start;

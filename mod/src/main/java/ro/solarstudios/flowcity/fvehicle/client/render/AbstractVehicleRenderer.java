@@ -28,12 +28,12 @@ import org.jetbrains.annotations.Nullable;
 public abstract class AbstractVehicleRenderer<T extends VehicleEntity> {
     protected final VehicleGeoRenderer<T> GEO_RENDERER = new VehicleGeoRenderer();
     protected final PropertyFunction<T, VehicleProperties> vehiclePropertiesProperty;
-    protected final PropertyFunction<T, Boolean> hasDriverProperty = new PropertyFunction<VehicleEntity, Boolean>(t -> t.getControllingPassenger() != null, false);
-    protected final PropertyFunction<T, Boolean> towTrailerProperty = new PropertyFunction<VehicleEntity, Boolean>(VehicleEntity::canTowTrailer, false);
-    protected final PropertyFunction<T, Integer> colorProperty = new PropertyFunction<VehicleEntity, Integer>(VehicleEntity::getColor, -1);
+    protected final PropertyFunction<T, Boolean> hasDriverProperty = new PropertyFunction<>(t -> t.getControllingPassenger() != null, false);
+    protected final PropertyFunction<T, Boolean> towTrailerProperty = new PropertyFunction<>(VehicleEntity::canTowTrailer, false);
+    protected final PropertyFunction<T, Integer> colorProperty = new PropertyFunction<>(VehicleEntity::getColor, -1);
 
     public AbstractVehicleRenderer(Supplier<VehicleProperties> defaultProperties) {
-        this.vehiclePropertiesProperty = new LazyPropertyFunction<VehicleEntity, VehicleProperties>(VehicleEntity::getProperties, defaultProperties);
+        this.vehiclePropertiesProperty = new LazyPropertyFunction<>(VehicleEntity::getProperties, defaultProperties);
     }
 
     @javax.annotation.Nullable

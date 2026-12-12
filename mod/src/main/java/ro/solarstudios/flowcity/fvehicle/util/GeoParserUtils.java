@@ -58,7 +58,7 @@ public class GeoParserUtils {
     public static List<EntityRayTracer.TriangleRayTrace> generateTriangles(ResourceLocation geoLoc, @Nullable Matrix4f baseMatrix) {
         try {
             InputStream stream = null;
-            Optional resource = Minecraft.getInstance().getResourceManager().getResource(geoLoc);
+            var resource = Minecraft.getInstance().getResourceManager().getResource(geoLoc);
             if (resource.isPresent()) {
                 stream = ((Resource)resource.get()).open();
             } else {
@@ -241,7 +241,7 @@ public class GeoParserUtils {
             return;
         }
         float[] pos = polyMesh.positions;
-        Iterator iterator = polyMesh.polys.getAsJsonArray().iterator();
+        var iterator = polyMesh.polys.getAsJsonArray().iterator();
         while (iterator.hasNext()) {
             JsonArray polyArr;
             JsonElement polyEl = (JsonElement)iterator.next();

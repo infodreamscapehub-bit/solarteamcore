@@ -627,7 +627,7 @@ extends LandVehicleEntity {
         if ((hit = target.clip(a, b)).isEmpty() && !target.contains(a)) {
             return false;
         }
-        return part.accessible(this, a, hit.orElse(a));
+        return part.accessible(this, a, (Vec3)hit.orElse(a));
     }
 
     @Override
@@ -1036,7 +1036,7 @@ extends LandVehicleEntity {
     private ServerPlayer findDownedStretcherPatient() {
         ServerPlayer sp;
         int stretcherSeat = AmbulanceControl.STRETCHER.seatIndex();
-        Iterator iterator = this.getPassengers().iterator();
+        var iterator = this.getPassengers().iterator();
         while (true) {
             if (!iterator.hasNext()) {
                 return null;

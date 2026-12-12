@@ -32,7 +32,7 @@ public class VehicleLockCommand {
             for (Entity entity : player.level().getEntities((Entity)player, searchBox, e -> e instanceof VehicleEntity && !e.isSpectator())) {
                 double dist;
                 AABB entityAABB = entity.getBoundingBox().inflate((double)entity.getPickRadius());
-                Optional hitResult = entityAABB.clip(eyePos, endPos);
+                var hitResult = entityAABB.clip(eyePos, endPos);
                 if (!hitResult.isPresent() || !((dist = eyePos.distanceTo((Vec3)hitResult.get())) < minDistance)) continue;
                 minDistance = dist;
                 targetVehicle = (VehicleEntity)entity;

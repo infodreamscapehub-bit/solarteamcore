@@ -38,7 +38,7 @@ class PlayerModelMixin<T extends LivingEntity> {
 
     @Unique
     private void resetRotationAngles() {
-        PlayerModel self = (PlayerModel)this;
+        PlayerModel self = (PlayerModel)(Object)this;
         this.vehicleResetAll(self.head);
         this.vehicleResetAll(self.hat);
         this.vehicleResetAll(self.body);
@@ -86,7 +86,7 @@ class PlayerModelMixin<T extends LivingEntity> {
 
     @Unique
     private void vehicleResetVisibilities() {
-        PlayerModel self = (PlayerModel)this;
+        PlayerModel self = (PlayerModel)(Object)this;
         self.head.visible = true;
         self.body.visible = true;
         self.rightArm.visible = true;
@@ -100,7 +100,7 @@ class PlayerModelMixin<T extends LivingEntity> {
         if (!(entityIn instanceof Player)) {
             return;
         }
-        PlayerModel self = (PlayerModel)this;
+        PlayerModel self = (PlayerModel)(Object)this;
         float partialTick = Mth.clamp((float)(ageInTicks - (float)((LivingEntity)entityIn).tickCount), (float)0.0f, (float)1.0f);
         PlayerModelHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, partialTick);
         HeldVehicleHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, Minecraft.getInstance().getDeltaFrameTime());
@@ -110,7 +110,7 @@ class PlayerModelMixin<T extends LivingEntity> {
 
     @Unique
     private void vehicleSetupRotationAngles() {
-        PlayerModel self = (PlayerModel)this;
+        PlayerModel self = (PlayerModel)(Object)this;
         self.leftPants.copyFrom(self.leftLeg);
         self.rightPants.copyFrom(self.rightLeg);
         self.leftSleeve.copyFrom(self.leftArm);

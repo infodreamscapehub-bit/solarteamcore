@@ -96,7 +96,7 @@ implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cache) {
         this.vehiclePropertiesMap.clear();
         this.registerProperties();
-        ArrayList futures = new ArrayList();
+        var futures = new ArrayList();
         this.vehiclePropertiesMap.forEach((id, properties) -> futures.add(DataProvider.saveStable((CachedOutput)cache, (JsonElement)GSON.toJsonTree(properties), (Path)this.pathProvider.json(id))));
         return CompletableFuture.allOf((CompletableFuture[])futures.toArray(CompletableFuture[]::new));
     }

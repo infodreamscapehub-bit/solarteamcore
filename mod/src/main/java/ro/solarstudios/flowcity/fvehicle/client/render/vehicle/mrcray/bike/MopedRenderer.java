@@ -47,9 +47,9 @@ extends AbstractMotorcycleRenderer<MopedEntity> {
     private final ModelPart base;
     private final ModelPart lock;
     public final boolean isChristmas;
-    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Boolean> hasChestProperty = new AbstractVehicleRenderer.PropertyFunction<MopedEntity, Boolean>(MopedEntity::hasChest, false);
-    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float> openProgressProperty = new AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float>(MopedEntity::getOpenProgress, Float.valueOf(0.0f));
-    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float> prevOpenProgressProperty = new AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float>(MopedEntity::getPrevOpenProgress, Float.valueOf(0.0f));
+    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Boolean> hasChestProperty = new AbstractVehicleRenderer.PropertyFunction<>(MopedEntity::hasChest, false);
+    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float> openProgressProperty = new AbstractVehicleRenderer.PropertyFunction<>(MopedEntity::getOpenProgress, Float.valueOf(0.0f));
+    protected final AbstractVehicleRenderer.PropertyFunction<MopedEntity, Float> prevOpenProgressProperty = new AbstractVehicleRenderer.PropertyFunction<>(MopedEntity::getPrevOpenProgress, Float.valueOf(0.0f));
 
     public MopedRenderer(Supplier<VehicleProperties> properties) {
         super(properties);

@@ -31,7 +31,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class AbstractWallPaintingBlock<P extends Enum<P>>
+public abstract class AbstractWallPaintingBlock<P extends Enum<P> & net.minecraft.util.StringRepresentable>
 extends HorizontalDirectionalBlock {
     protected static final VoxelShape SHAPE_NORTH = Block.box((double)0.0, (double)0.0, (double)14.25, (double)16.0, (double)16.0, (double)16.0);
     protected static final VoxelShape SHAPE_SOUTH = Block.box((double)0.0, (double)0.0, (double)0.0, (double)16.0, (double)16.0, (double)1.75);

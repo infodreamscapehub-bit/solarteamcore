@@ -82,7 +82,7 @@ extends AbstractContainerScreen<WorkstationContainer> {
     private int prevVehicleScale = 30;
 
     public WorkstationScreen(WorkstationContainer container, Inventory playerInventory, Component title) {
-        super((AbstractContainerMenu)container, playerInventory, title);
+        super(container, playerInventory, title);
         this.playerInventory = playerInventory;
         this.workstation = container.getTileEntity();
         this.imageWidth = 256;
@@ -237,20 +237,20 @@ extends AbstractContainerScreen<WorkstationContainer> {
         }
         VehicleProperties properties = cachedVehicle.getProperties();
         if (properties.isColored()) {
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.optional").withStyle(ChatFormatting.AQUA), Component.translatable((String)"vehicle.tooltip.paint_color").withStyle(ChatFormatting.GRAY)}), startX, startY, 172, 29, mouseX, mouseY, 0);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.optional").withStyle(ChatFormatting.AQUA), Component.translatable((String)"vehicle.tooltip.paint_color").withStyle(ChatFormatting.GRAY)}), startX, startY, 172, 29, mouseX, mouseY, 0);
         } else {
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.paint_color"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 172, 29, mouseX, mouseY, 0);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.paint_color"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 172, 29, mouseX, mouseY, 0);
         }
         if (properties.getEngineType() != EngineType.NONE) {
             Component engineName = properties.getEngineType().getEngineName();
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.required").withStyle(ChatFormatting.RED), engineName}), startX, startY, 192, 29, mouseX, mouseY, 1);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.required").withStyle(ChatFormatting.RED), engineName}), startX, startY, 192, 29, mouseX, mouseY, 1);
         } else {
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.engine"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 192, 29, mouseX, mouseY, 1);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.engine"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 192, 29, mouseX, mouseY, 1);
         }
         if (properties.canChangeWheels()) {
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.required").withStyle(ChatFormatting.RED), Component.translatable((String)"vehicle.tooltip.wheels")}), startX, startY, 212, 29, mouseX, mouseY, 2);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.required").withStyle(ChatFormatting.RED), Component.translatable((String)"vehicle.tooltip.wheels")}), startX, startY, 212, 29, mouseX, mouseY, 2);
         } else {
-            this.drawSlotTooltip(matrixStack, Lists.newArrayList((Object[])new Component[]{Component.translatable((String)"vehicle.tooltip.wheels"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 212, 29, mouseX, mouseY, 2);
+            this.drawSlotTooltip(matrixStack, Lists.newArrayList(new Component[]{Component.translatable((String)"vehicle.tooltip.wheels"), Component.translatable((String)"vehicle.tooltip.not_applicable").withStyle(ChatFormatting.GRAY)}), startX, startY, 212, 29, mouseX, mouseY, 2);
         }
     }
 
@@ -350,7 +350,7 @@ extends AbstractContainerScreen<WorkstationContainer> {
 
     private List<MaterialItem> getMaterials() {
         NonNullList materials = NonNullList.withSize((int)7, MaterialItem.EMPTY);
-        List filtered = this.materials.stream().filter(materialItem -> this.checkBoxMaterials.isToggled() ? !materialItem.isEnabled() : materialItem != MaterialItem.EMPTY).collect(Collectors.toList());
+        var filtered = this.materials.stream().filter(materialItem -> this.checkBoxMaterials.isToggled() ? !materialItem.isEnabled() : materialItem != MaterialItem.EMPTY).collect(Collectors.toList());
         for (int i = 0; i < filtered.size() && i < materials.size(); ++i) {
             materials.set(i, (MaterialItem)filtered.get(i));
         }

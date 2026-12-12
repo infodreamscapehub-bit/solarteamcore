@@ -50,8 +50,8 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractLandVehicleRenderer<T extends LandVehicleEntity>
 extends AbstractPoweredRenderer<T> {
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Float> wheelAngleProperty = new AbstractVehicleRenderer.PropertyFunction<LandVehicleEntity, Float>(t -> Float.valueOf(t.wheelAngle), Float.valueOf(0.0f));
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Float> prevWheelAngleProperty = new AbstractVehicleRenderer.PropertyFunction<LandVehicleEntity, Float>(t -> Float.valueOf(t.prevWheelAngle), Float.valueOf(0.0f));
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Float> wheelAngleProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.wheelAngle), Float.valueOf(0.0f));
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Float> prevWheelAngleProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.prevWheelAngle), Float.valueOf(0.0f));
     protected static final ResourceLocation WHEEL_FLAT_MODEL = new ResourceLocation("fvehicle", "geo/dacia/dacia_1310_v2_wheel_flat.geo.json");
     protected static final ResourceLocation WHEEL_RIM_MODEL = new ResourceLocation("fvehicle", "geo/dacia/dacia_1310_v2_wheel_rim.geo.json");
     private static final ResourceLocation WHEEL_DAMAGE_TEXTURE = new ResourceLocation("fvehicle", "textures/entity/dacia/dacia_1310_v2_elements.png");

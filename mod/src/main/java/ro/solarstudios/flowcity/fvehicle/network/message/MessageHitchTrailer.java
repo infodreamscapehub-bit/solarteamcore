@@ -65,8 +65,8 @@ implements IMessage<MessageHitchTrailer> {
                         vehicleVec = vehicleVec.add(towBarVec.yRot((float)Math.toRadians(-vehicle.getYRot())));
                     }
                     AABB towBarBox = new AABB(vehicleVec.x, vehicleVec.y, vehicleVec.z, vehicleVec.x, vehicleVec.y, vehicleVec.z).inflate(0.25);
-                    List trailers = player.level().getEntitiesOfClass(TrailerEntity.class, vehicle.getBoundingBox().inflate(5.0), input -> input.getPullingEntity() == null || input.getPullingEntity() == player);
-                    for (TrailerEntity trailer : trailers) {
+                    var trailers = player.level().getEntitiesOfClass(TrailerEntity.class, vehicle.getBoundingBox().inflate(5.0), input -> input.getPullingEntity() == null || input.getPullingEntity() == player);
+                    for (TrailerEntity trailer : (Iterable<TrailerEntity>)(Iterable)trailers) {
                         if (trailer.getPullingEntity() != null && trailer.getPullingEntity() != player) continue;
                         Vec3 trailerVec = trailer.position();
                         Vec3 hitchVec = new Vec3(0.0, 0.0, -trailer.getHitchOffset() / 16.0);

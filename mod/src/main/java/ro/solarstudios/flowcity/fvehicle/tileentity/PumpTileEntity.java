@@ -205,7 +205,7 @@ extends PipeTileEntity {
             LazyOptional lazyOptional;
             BlockEntity tileEntity;
             if (world.isLoaded((BlockPos)pair.getLeft()) && (tileEntity = world.getBlockEntity((BlockPos)pair.getLeft())) != null && (lazyOptional = tileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, (Direction)pair.getRight())).isPresent()) {
-                Optional handler = lazyOptional.resolve();
+                var handler = lazyOptional.resolve();
                 handler.ifPresent(handlers::add);
             }
         });

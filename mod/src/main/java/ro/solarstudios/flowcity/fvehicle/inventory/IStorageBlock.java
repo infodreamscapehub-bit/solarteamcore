@@ -19,7 +19,7 @@ MenuProvider {
 
     default public boolean isEmpty() {
         ItemStack itemstack;
-        Iterator iterator = this.getInventory().iterator();
+        var iterator = this.getInventory().iterator();
         do {
             if (iterator.hasNext()) continue;
             return true;

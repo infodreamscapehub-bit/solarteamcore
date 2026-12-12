@@ -449,7 +449,7 @@ extends PoweredVehicleEntity {
             Optional hit;
             if (installedOnly && !this.hasWheel(i)) continue;
             AABB bounds = this.wheelBounds(i);
-            Optional optional = hit = bounds.contains(localStart) ? Optional.of(localStart) : bounds.clip(localStart, localEnd);
+            var optional = hit = bounds.contains(localStart) ? Optional.of(localStart) : bounds.clip(localStart, localEnd);
             if (!hit.isPresent() || !(localStart.distanceToSqr((Vec3)hit.get()) < distance)) continue;
             distance = localStart.distanceToSqr((Vec3)hit.get());
             nearest = i;

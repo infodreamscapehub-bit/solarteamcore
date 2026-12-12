@@ -155,7 +155,7 @@ public class EntityRayTracer {
     }
 
     public static void createPartTransforms(ISpecialModel model, PartPosition partPosition, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal) {
-        ArrayList transforms = Lists.newArrayList();
+        var transforms = Lists.newArrayList();
         transforms.addAll(transformsGlobal);
         transforms.add(MatrixTransformation.createTranslation((float)partPosition.getX() * 0.0625f, (float)partPosition.getY() * 0.0625f, (float)partPosition.getZ() * 0.0625f));
         transforms.add(MatrixTransformation.createTranslation(0.0f, -0.5f, 0.0f));
@@ -168,7 +168,7 @@ public class EntityRayTracer {
     }
 
     public static void createPartTransforms(ISpecialModel model, PartPosition partPosition, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal, RayTraceFunction function) {
-        ArrayList transforms = Lists.newArrayList();
+        var transforms = Lists.newArrayList();
         transforms.addAll(transformsGlobal);
         transforms.add(MatrixTransformation.createTranslation((float)partPosition.getX() * 0.0625f, (float)partPosition.getY() * 0.0625f, (float)partPosition.getZ() * 0.0625f));
         transforms.add(MatrixTransformation.createTranslation(0.0f, -0.5f, 0.0f));
@@ -181,7 +181,7 @@ public class EntityRayTracer {
     }
 
     public static void createPartTransforms(Item part, PartPosition partPosition, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal, RayTraceFunction function) {
-        ArrayList transforms = Lists.newArrayList();
+        var transforms = Lists.newArrayList();
         transforms.addAll(transformsGlobal);
         transforms.add(MatrixTransformation.createTranslation((float)partPosition.getX() * 0.0625f, (float)partPosition.getY() * 0.0625f, (float)partPosition.getZ() * 0.0625f));
         transforms.add(MatrixTransformation.createTranslation(0.0f, -0.5f, 0.0f));
@@ -215,7 +215,7 @@ public class EntityRayTracer {
     }
 
     public static void createFuelPartTransforms(Item part, double xMeters, double yMeters, double zMeters, double xPixel, double yPixel, double zPixel, double rotation, double scale, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal) {
-        ArrayList partTransforms = Lists.newArrayList();
+        var partTransforms = Lists.newArrayList();
         partTransforms.add(MatrixTransformation.createTranslation((float)xMeters, (float)yMeters, (float)zMeters));
         EntityRayTracer.createPartTransforms(xPixel, yPixel, zPixel, new Vector3f(0.0f, (float)rotation, 0.0f), scale, partTransforms);
         transformsGlobal.addAll(partTransforms);
@@ -240,7 +240,7 @@ public class EntityRayTracer {
         if (position == null) {
             return;
         }
-        ArrayList transforms = Lists.newArrayList();
+        var transforms = Lists.newArrayList();
         transforms.addAll(transformsGlobal);
         transforms.add(MatrixTransformation.createTranslation((float)position.getX() * 0.0625f, (float)position.getY() * 0.0625f, (float)position.getZ() * 0.0625f));
         transforms.add(MatrixTransformation.createRotation(Vector3fAxis.POSITIVE_X, (float)position.getRotX()));
@@ -251,7 +251,7 @@ public class EntityRayTracer {
     }
 
     public static void createTransformListForPart(ItemStack part, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal, @Nullable RayTraceFunction continuousInteraction, MatrixTransformation ... transforms) {
-        ArrayList transformsAll = Lists.newArrayList();
+        var transformsAll = Lists.newArrayList();
         transformsAll.addAll(transformsGlobal);
         transformsAll.addAll(Arrays.asList(transforms));
         parts.put(new RayTracePart(part, continuousInteraction), transformsAll);
@@ -270,7 +270,7 @@ public class EntityRayTracer {
     }
 
     public static void createTransformListForPart(ISpecialModel model, HashMap<RayTracePart, List<MatrixTransformation>> parts, List<MatrixTransformation> transformsGlobal, @Nullable RayTraceFunction continuousInteraction, MatrixTransformation ... transforms) {
-        ArrayList transformsAll = Lists.newArrayList();
+        var transformsAll = Lists.newArrayList();
         transformsAll.addAll(transformsGlobal);
         transformsAll.addAll(Arrays.asList(transforms));
         parts.put(new RayTracePart(model, continuousInteraction), transformsAll);
@@ -314,7 +314,7 @@ public class EntityRayTracer {
     }
 
     private static List<TriangleRayTrace> generateTriangles(BakedModel model, @Nullable Matrix4f matrix) {
-        ArrayList triangles = Lists.newArrayList();
+        var triangles = Lists.newArrayList();
         try {
             RandomSource random = RandomSource.create();
             random.setSeed(42L);
@@ -631,7 +631,7 @@ public class EntityRayTracer {
                 if (geoLoc == null && (entityId = ForgeRegistries.ENTITY_TYPES.getKey(type)) != null) {
                     String prefix = VehicleAssetHelper.getPathPrefix(entityId.getPath());
                     ResourceLocation autoGeoLoc = new ResourceLocation(entityId.getNamespace(), "geo/" + prefix + entityId.getPath() + "_body.geo.json");
-                    Optional resource = Minecraft.getInstance().getResourceManager().getResource(autoGeoLoc);
+                    var resource = Minecraft.getInstance().getResourceManager().getResource(autoGeoLoc);
                     if (resource.isPresent()) {
                         geoLoc = autoGeoLoc;
                     }
@@ -667,12 +667,12 @@ public class EntityRayTracer {
             if ((rayTraceTransforms = this.entityRayTraceTransforms.get(type)) != null) {
                 ArrayList<MatrixTransformation> transforms = new ArrayList<MatrixTransformation>();
                 EntityRayTracer.createBodyTransforms(transforms, type);
-                HashMap parts = Maps.newHashMap();
+                var parts = Maps.newHashMap();
                 rayTraceTransforms.load(this, transforms, parts);
-                for (Map.Entry entryPart : parts.entrySet()) {
+                for (Map.Entry entryPart : (Iterable<Map.Entry>)(Iterable)parts.entrySet()) {
                     Matrix4f matrix = new Matrix4f();
                     matrix.identity();
-                    for (MatrixTransformation transform : (List)entryPart.getValue()) {
+                    for (MatrixTransformation transform : (Iterable<MatrixTransformation>)(Iterable)(List)entryPart.getValue()) {
                         transform.transform(matrix);
                     }
                     EntityRayTracer.finalizePartStackMatrix(matrix);
@@ -815,7 +815,7 @@ public class EntityRayTracer {
     }
 
     public static TriangleRayTraceList boxToTriangles(AABB box, @Nullable BiFunction<RayTracePart, Entity, Matrix4f> matrixFactory) {
-        ArrayList triangles = Lists.newArrayList();
+        var triangles = Lists.newArrayList();
         EntityRayTracer.getTrianglesFromQuadAndAdd(triangles, box.minX, box.maxY, box.minZ, box.maxX, box.maxY, box.minZ, box.maxX, box.minY, box.minZ, box.minX, box.minY, box.minZ);
         EntityRayTracer.getTrianglesFromQuadAndAdd(triangles, box.maxX, box.maxY, box.minZ, box.maxX, box.maxY, box.maxZ, box.maxX, box.minY, box.maxZ, box.maxX, box.minY, box.minZ);
         EntityRayTracer.getTrianglesFromQuadAndAdd(triangles, box.maxX, box.maxY, box.maxZ, box.minX, box.maxY, box.maxZ, box.minX, box.minY, box.maxZ, box.maxX, box.minY, box.maxZ);
@@ -1099,7 +1099,7 @@ public class EntityRayTracer {
             if (this.matrixFactory == null) {
                 return this.triangles;
             }
-            ArrayList triangles = Lists.newArrayList();
+            var triangles = Lists.newArrayList();
             Matrix4f matrix = this.matrixFactory.apply(part, entity);
             Iterator<TriangleRayTrace> iterator = this.triangles.iterator();
             while (iterator.hasNext()) {

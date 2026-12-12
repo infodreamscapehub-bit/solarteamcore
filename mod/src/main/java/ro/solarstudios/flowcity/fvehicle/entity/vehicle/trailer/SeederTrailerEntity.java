@@ -136,7 +136,7 @@ implements IStorage {
                     field.setAccessible(true);
                     HashBiMap map = (HashBiMap)field.get(tracker);
                     if (map == null) break block15;
-                    for (Map.Entry entry : map.entrySet()) {
+                    for (Map.Entry entry : (Iterable<Map.Entry>)(Iterable)map.entrySet()) {
                         if ((Integer)entry.getValue() != 0) continue;
                         activeUuid = (UUID)entry.getKey();
                         break;
@@ -347,7 +347,7 @@ implements IStorage {
                 BattlepassManager.onJobAction((ServerPlayer)sPlayer, (String)"farmer", (String)"HARVEST", (String)"crop", (int)0, (int)1);
                 BattlepassManager.onJobAction((ServerPlayer)sPlayer, (String)"custom", (String)"HARVEST", (String)cropId, (int)0, (int)1);
             }
-            for (ItemStack drop : drops) {
+            for (ItemStack drop : (Iterable<ItemStack>)(Iterable)drops) {
                 ItemStack remaining;
                 if (drop.getItem() == Items.POISONOUS_POTATO || (remaining = this.insertIntoInventory(drop)).isEmpty()) continue;
                 Block.popResource((Level)this.level(), (BlockPos)pos, (ItemStack)remaining);

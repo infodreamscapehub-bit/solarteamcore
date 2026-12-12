@@ -22,12 +22,12 @@ import net.minecraft.world.phys.HitResult;
 
 public abstract class AbstractPoweredRenderer<T extends PoweredVehicleEntity>
 extends AbstractVehicleRenderer<T> {
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> renderEngineProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, Boolean>(PoweredVehicleEntity::shouldRenderEngine, true);
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> hasEngineProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, Boolean>(PoweredVehicleEntity::hasEngine, true);
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> renderFuelPortProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, Boolean>(PoweredVehicleEntity::shouldRenderFuelPort, true);
-    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> requiresFuelProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, Boolean>(PoweredVehicleEntity::requiresFuel, true);
-    protected final AbstractVehicleRenderer.PropertyFunction<T, ItemStack> engineStackProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, ItemStack>(PoweredVehicleEntity::getEngineStack, ItemStack.EMPTY);
-    protected final AbstractVehicleRenderer.PropertyFunction<T, ItemStack> wheelStackProperty = new AbstractVehicleRenderer.PropertyFunction<PoweredVehicleEntity, ItemStack>(PoweredVehicleEntity::getWheelStack, ItemStack.EMPTY);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> renderEngineProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::shouldRenderEngine, true);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> hasEngineProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::hasEngine, true);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> renderFuelPortProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::shouldRenderFuelPort, true);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, Boolean> requiresFuelProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::requiresFuel, true);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, ItemStack> engineStackProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::getEngineStack, ItemStack.EMPTY);
+    protected final AbstractVehicleRenderer.PropertyFunction<T, ItemStack> wheelStackProperty = new AbstractVehicleRenderer.PropertyFunction<>(PoweredVehicleEntity::getWheelStack, ItemStack.EMPTY);
 
     public AbstractPoweredRenderer(Supplier<VehicleProperties> defaultProperties) {
         super(defaultProperties);

@@ -116,7 +116,7 @@ public class InventoryUtil {
 
     public static int getItemStackAmount(Player player, ItemStack find) {
         int count = 0;
-        Iterator iterator = player.getInventory().items.iterator();
+        var iterator = player.getInventory().items.iterator();
         while (iterator.hasNext()) {
             ItemStack stack = (ItemStack)iterator.next();
             if (stack.isEmpty() || !InventoryUtil.areItemStacksEqualIgnoreCount(stack, find)) continue;

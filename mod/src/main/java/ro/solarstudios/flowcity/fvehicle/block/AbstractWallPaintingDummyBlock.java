@@ -25,7 +25,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class AbstractWallPaintingDummyBlock<P extends Enum<P>>
+public abstract class AbstractWallPaintingDummyBlock<P extends Enum<P> & net.minecraft.util.StringRepresentable>
 extends HorizontalDirectionalBlock {
     protected AbstractWallPaintingDummyBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8f).sound(SoundType.WOOD).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));

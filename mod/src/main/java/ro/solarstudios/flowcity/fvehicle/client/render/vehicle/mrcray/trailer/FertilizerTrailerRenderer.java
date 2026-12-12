@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class FertilizerTrailerRenderer
 extends AbstractTrailerRenderer<FertilizerTrailerEntity> {
-    protected final AbstractVehicleRenderer.PropertyFunction<FertilizerTrailerEntity, StorageInventory> storageProperty = new AbstractVehicleRenderer.PropertyFunction<FertilizerTrailerEntity, Object>(FertilizerTrailerEntity::getInventory, null);
+    protected final AbstractVehicleRenderer.PropertyFunction<FertilizerTrailerEntity, StorageInventory> storageProperty = new AbstractVehicleRenderer.PropertyFunction<>(FertilizerTrailerEntity::getInventory, null);
 
     public FertilizerTrailerRenderer(Supplier<VehicleProperties> defaultProperties) {
         super(defaultProperties);

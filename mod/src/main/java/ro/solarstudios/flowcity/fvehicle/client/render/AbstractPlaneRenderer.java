@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 
 public abstract class AbstractPlaneRenderer<T extends PlaneEntity>
 extends AbstractPoweredRenderer<T> {
-    private final AbstractVehicleRenderer.PropertyFunction<T, Float> bodyRotationXProperty = new AbstractVehicleRenderer.PropertyFunction<PlaneEntity, Float>(t -> Float.valueOf(t.bodyRotationX), Float.valueOf(0.0f));
-    private final AbstractVehicleRenderer.PropertyFunction<T, Float> prevBodyRotationXProperty = new AbstractVehicleRenderer.PropertyFunction<PlaneEntity, Float>(t -> Float.valueOf(t.prevBodyRotationX), Float.valueOf(0.0f));
-    private final AbstractVehicleRenderer.PropertyFunction<T, Float> bodyRotationZProperty = new AbstractVehicleRenderer.PropertyFunction<PlaneEntity, Float>(t -> Float.valueOf(t.bodyRotationZ), Float.valueOf(0.0f));
-    private final AbstractVehicleRenderer.PropertyFunction<T, Float> prevBodyRotationZProperty = new AbstractVehicleRenderer.PropertyFunction<PlaneEntity, Float>(t -> Float.valueOf(t.prevBodyRotationZ), Float.valueOf(0.0f));
+    private final AbstractVehicleRenderer.PropertyFunction<T, Float> bodyRotationXProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.bodyRotationX), Float.valueOf(0.0f));
+    private final AbstractVehicleRenderer.PropertyFunction<T, Float> prevBodyRotationXProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.prevBodyRotationX), Float.valueOf(0.0f));
+    private final AbstractVehicleRenderer.PropertyFunction<T, Float> bodyRotationZProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.bodyRotationZ), Float.valueOf(0.0f));
+    private final AbstractVehicleRenderer.PropertyFunction<T, Float> prevBodyRotationZProperty = new AbstractVehicleRenderer.PropertyFunction<>(t -> Float.valueOf(t.prevBodyRotationZ), Float.valueOf(0.0f));
 
     public AbstractPlaneRenderer(Supplier<VehicleProperties> defaultProperties) {
         super(defaultProperties);

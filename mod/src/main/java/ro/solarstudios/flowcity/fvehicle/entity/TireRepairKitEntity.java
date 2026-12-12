@@ -454,7 +454,7 @@ extends Entity {
         candidates.add(wheelPos.add(toPlayerDir.scale(0.75)));
         candidates.add(player.position());
         double maxDistSq = 36.0;
-        Iterator iterator = candidates.iterator();
+        var iterator = candidates.iterator();
         do {
             if (iterator.hasNext()) continue;
             return null;
@@ -541,8 +541,8 @@ extends Entity {
             return;
         }
         ServerLevel serverLevel = (ServerLevel)level;
-        List players = serverLevel.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(10.0));
-        Iterator iterator = players.iterator();
+        var players = serverLevel.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(10.0));
+        var iterator = players.iterator();
         while (iterator.hasNext()) {
             ServerPlayer sp = (ServerPlayer)iterator.next();
             sp.displayClientMessage(msg, true);
@@ -555,7 +555,7 @@ extends Entity {
         if (player == null || player.level() == null || player.getVehicle() != null) {
             return null;
         }
-        List kits = player.level().getEntitiesOfClass(TireRepairKitEntity.class, player.getBoundingBox().inflate(8.5), k -> k.isAlive() && k.isCarriedBy(player));
+        var kits = player.level().getEntitiesOfClass(TireRepairKitEntity.class, player.getBoundingBox().inflate(8.5), k -> k.isAlive() && k.isCarriedBy(player));
         return kits.isEmpty() ? null : (TireRepairKitEntity)(kits.get(0));
     }
 
@@ -564,7 +564,7 @@ extends Entity {
         if (player == null || player.level() == null) {
             return null;
         }
-        List kits = player.level().getEntitiesOfClass(TireRepairKitEntity.class, player.getBoundingBox().inflate(8.5), k -> k.isAlive() && (k.isSetupBy(player) || k.isPickupBy(player)));
+        var kits = player.level().getEntitiesOfClass(TireRepairKitEntity.class, player.getBoundingBox().inflate(8.5), k -> k.isAlive() && (k.isSetupBy(player) || k.isPickupBy(player)));
         return kits.isEmpty() ? null : (TireRepairKitEntity)(kits.get(0));
     }
 
@@ -602,7 +602,7 @@ extends Entity {
 
     @Nullable
     public UUID getOwnerUuid() {
-        return ((Optional)this.entityData.get(OWNER_UUID)).orElse(null);
+        return (UUID)((Optional)this.entityData.get(OWNER_UUID)).orElse(null);
     }
 
     public void setOwnerUuid(@Nullable UUID uuid) {

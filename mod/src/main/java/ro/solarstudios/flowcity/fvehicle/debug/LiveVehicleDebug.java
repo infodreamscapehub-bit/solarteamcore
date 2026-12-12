@@ -256,7 +256,7 @@ public class LiveVehicleDebug {
         for (Wheel wheel : base.getWheels()) {
             builder.addWheel(LiveVehicleDebug.copyWheel(wheel));
         }
-        Iterator<Object> iterator = base.getSeats().iterator();
+        var iterator = base.getSeats().iterator();
         while (iterator.hasNext()) {
             Seat seat = (Seat)iterator.next();
             builder.addSeat(new Seat(seat.getPosition(), seat.isDriverSeat(), seat.getYawOffset()));
@@ -322,7 +322,7 @@ public class LiveVehicleDebug {
         for (Wheel wheel : base.getWheels()) {
             builder.addWheel(LiveVehicleDebug.copyWheel(wheel));
         }
-        Iterator<Object> iterator = base.getSeats().iterator();
+        var iterator = base.getSeats().iterator();
         while (iterator.hasNext()) {
             Seat seat = (Seat)iterator.next();
             builder.addSeat(new Seat(seat.getPosition(), seat.isDriverSeat(), seat.getYawOffset()));

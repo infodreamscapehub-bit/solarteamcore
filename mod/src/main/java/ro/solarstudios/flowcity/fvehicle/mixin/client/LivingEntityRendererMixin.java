@@ -31,7 +31,7 @@ class LivingEntityRendererMixin<T extends LivingEntity, M extends EntityModel<T>
         if (!(entity instanceof Player)) {
             return;
         }
-        LivingEntityRenderer renderer = (LivingEntityRenderer)this;
+        LivingEntityRenderer renderer = (LivingEntityRenderer)(Object)this;
         FuelingHandler.onModelRenderPost(entity, renderer.getModel(), poseStack);
     }
 }

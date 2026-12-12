@@ -168,7 +168,7 @@ public class RenderUtil {
     }
 
     public static List<Component> lines(FormattedText text, int maxWidth) {
-        List lines = Minecraft.getInstance().font.getSplitter().splitLines(text, maxWidth, Style.EMPTY);
+        var lines = Minecraft.getInstance().font.getSplitter().splitLines(text, maxWidth, Style.EMPTY);
         return lines.stream().map(t -> Component.literal((String)t.getString()).withStyle(ChatFormatting.GRAY)).collect(Collectors.toList());
     }
 
@@ -212,7 +212,7 @@ public class RenderUtil {
     }
 
     private static DamagedWheelQuads splitDamagedWheelQuads(BakedModel model) {
-        ArrayList allQuads = new ArrayList();
+        var allQuads = new ArrayList();
         RandomSource random = RandomSource.create();
         for (Direction direction : Direction.values()) {
             random.setSeed(42L);
@@ -227,7 +227,7 @@ public class RenderUtil {
         ArrayList<BakedQuad> rimQuads = new ArrayList<BakedQuad>();
         float tireRadiusThreshold = 0.23875f;
         float rimBottom = 0.328125f;
-        Iterator iterator = allQuads.iterator();
+        var iterator = allQuads.iterator();
         while (iterator.hasNext()) {
             BakedQuad quad = (BakedQuad)iterator.next();
             int[] verts = quad.getVertices();

@@ -199,7 +199,7 @@ Nameable {
 
     public boolean isEmpty() {
         ItemStack stack;
-        Iterator iterator = this.inventory.iterator();
+        var iterator = this.inventory.iterator();
         do {
             if (iterator.hasNext()) continue;
             return true;
@@ -335,7 +335,7 @@ Nameable {
     }
 
     public boolean isValidIngredient(ItemStack ingredient) {
-        List recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_EXTRACTOR.get()).map(recipe -> (FluidExtractorRecipe)recipe).collect(Collectors.toList());
+        var recipes = this.level.getRecipeManager().getRecipes().stream().filter(recipe -> recipe.getType() == ModRecipeTypes.FLUID_EXTRACTOR.get()).map(recipe -> (FluidExtractorRecipe)recipe).collect(Collectors.toList());
         return recipes.stream().anyMatch(recipe -> InventoryUtil.areItemStacksEqualIgnoreCount(ingredient, recipe.getIngredient()));
     }
 
