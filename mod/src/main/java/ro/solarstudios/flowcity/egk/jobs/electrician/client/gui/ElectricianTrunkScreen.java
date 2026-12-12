@@ -147,7 +147,7 @@ extends Screen {
         int cardH = 26;
         int itemWidth = 256;
         for (int i = 0; i < items.size(); ++i) {
-            String statusStr;
+            String statusStr = "";
             RequiredItem item = items.get(i);
             int itemX = this.x + 12;
             int itemY = startY + i * 30;
