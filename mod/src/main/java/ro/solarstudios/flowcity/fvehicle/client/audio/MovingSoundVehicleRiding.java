@@ -17,7 +17,7 @@ extends AbstractTickableSoundInstance {
     private final WeakReference<PoweredVehicleEntity> vehicleRef;
 
     public MovingSoundVehicleRiding(Player player, PoweredVehicleEntity vehicle) {
-        super(vehicle.getEngineSound(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+        super(vehicle.resolveEngineSound(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.playerRef = new WeakReference<Player>(player);
         this.vehicleRef = new WeakReference<PoweredVehicleEntity>(vehicle);
         this.attenuation = SoundInstance.Attenuation.NONE;

@@ -232,6 +232,12 @@ IStorage {
 
     public abstract SoundEvent getEngineSound();
 
+    /** Sunetul de motor folosit efectiv: profilul propriu (EngineSounds) sau cel vechi. */
+    public SoundEvent resolveEngineSound() {
+        SoundEvent custom = ro.solarstudios.flowcity.fvehicle.audio.EngineSounds.forVehicle(this);
+        return custom != null ? custom : this.getEngineSound();
+    }
+
     @Nullable
     public SportExhaustProfile getSportExhaustProfile() {
         return null;

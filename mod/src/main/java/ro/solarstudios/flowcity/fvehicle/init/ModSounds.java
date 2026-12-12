@@ -16,6 +16,15 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> BLOCK_JACK_HEAD_UP = ModSounds.register("block.jack.head_up");
     public static final RegistryObject<SoundEvent> BLOCK_JACK_AIR_WRENCH_GUN = ModSounds.register("block.jack.air_wrench_gun");
     public static final RegistryObject<SoundEvent> BLOCK_VEHICLE_CRATE_PANEL_LAND = ModSounds.register("block.vehicle_crate.panel_land");
+    public static final RegistryObject<SoundEvent> ENGINE_I4 = ModSounds.register("engine.i4");
+    public static final RegistryObject<SoundEvent> ENGINE_I6 = ModSounds.register("engine.i6");
+    public static final RegistryObject<SoundEvent> ENGINE_V6 = ModSounds.register("engine.v6");
+    public static final RegistryObject<SoundEvent> ENGINE_V8 = ModSounds.register("engine.v8");
+    public static final RegistryObject<SoundEvent> ENGINE_V10 = ModSounds.register("engine.v10");
+    public static final RegistryObject<SoundEvent> ENGINE_V12 = ModSounds.register("engine.v12");
+    public static final RegistryObject<SoundEvent> ENGINE_FLAT6 = ModSounds.register("engine.flat6");
+    public static final RegistryObject<SoundEvent> ENGINE_DIESEL = ModSounds.register("engine.diesel");
+    public static final RegistryObject<SoundEvent> ENGINE_MOTO = ModSounds.register("engine.moto");
     public static final RegistryObject<SoundEvent> SPORT_MOTOR = ModSounds.register("entity.engine");
     public static final RegistryObject<SoundEvent> ENTITY_HONDA_CBR_START = ModSounds.register("entity.honda_cbr.start");
     public static final RegistryObject<SoundEvent> ENTITY_HONDA_CBR_IDLE = ModSounds.register("entity.honda_cbr.idle");

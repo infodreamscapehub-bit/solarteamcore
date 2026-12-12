@@ -463,11 +463,82 @@
         ]
     },
     "entity.fvehicle.sirena_ambulanta": {
-        
         "sounds": [
             {
                 "name": "fvehicle:entity/vehicle/sirena_ambulanta",
                 "attenuation_distance": 64
+            }
+        ]
+    },
+    "engine.i4": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/i4",
+                "stream": false
+            }
+        ]
+    },
+    "engine.i6": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/i6",
+                "stream": false
+            }
+        ]
+    },
+    "engine.v6": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/v6",
+                "stream": false
+            }
+        ]
+    },
+    "engine.v8": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/v8",
+                "stream": false
+            }
+        ]
+    },
+    "engine.v10": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/v10",
+                "stream": false
+            }
+        ]
+    },
+    "engine.v12": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/v12",
+                "stream": false
+            }
+        ]
+    },
+    "engine.flat6": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/flat6",
+                "stream": false
+            }
+        ]
+    },
+    "engine.diesel": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/diesel",
+                "stream": false
+            }
+        ]
+    },
+    "engine.moto": {
+        "sounds": [
+            {
+                "name": "fvehicle:engine/moto",
+                "stream": false
             }
         ]
     }

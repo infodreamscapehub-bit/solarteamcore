@@ -50,12 +50,12 @@ public class VehicleHelper {
                 SportExhaustController.ensureVehicleActive(vehicle);
             } else {
                 TickableSoundInstance sound2;
-                if (vehicle.getEngineSound() != null && player.equals(Minecraft.getInstance().player) && ((sound2 = (TickableSoundInstance)soundMap.get(SoundType.ENGINE_RIDING)) == null || sound2.isStopped() || !Minecraft.getInstance().getSoundManager().isActive((SoundInstance)sound2))) {
+                if (vehicle.resolveEngineSound() != null && player.equals(Minecraft.getInstance().player) && ((sound2 = (TickableSoundInstance)soundMap.get(SoundType.ENGINE_RIDING)) == null || sound2.isStopped() || !Minecraft.getInstance().getSoundManager().isActive((SoundInstance)sound2))) {
                     sound2 = new MovingSoundVehicleRiding(player, vehicle);
                     soundMap.put(SoundType.ENGINE_RIDING, sound2);
                     Minecraft.getInstance().getSoundManager().play((SoundInstance)sound2);
                 }
-                if (!(vehicle.getEngineSound() == null || player.equals(Minecraft.getInstance().player) || (sound2 = (TickableSoundInstance)soundMap.get(SoundType.ENGINE)) != null && !sound2.isStopped() && Minecraft.getInstance().getSoundManager().isActive((SoundInstance)sound2))) {
+                if (!(vehicle.resolveEngineSound() == null || player.equals(Minecraft.getInstance().player) || (sound2 = (TickableSoundInstance)soundMap.get(SoundType.ENGINE)) != null && !sound2.isStopped() && Minecraft.getInstance().getSoundManager().isActive((SoundInstance)sound2))) {
                     sound2 = new MovingSoundVehicle(vehicle);
                     soundMap.put(SoundType.ENGINE, sound2);
                     Minecraft.getInstance().getSoundManager().play((SoundInstance)sound2);
