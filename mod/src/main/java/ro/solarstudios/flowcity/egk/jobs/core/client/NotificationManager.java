@@ -122,6 +122,7 @@ public class NotificationManager {
                 String txt = String.join((CharSequence)" ", n.lines);
                 return txt.contains("Mentenanta in curs");
             });
+            String txt;
             if (current != null && (txt = String.join((CharSequence)" ", NotificationManager.current.lines)).contains("Mentenanta in curs")) {
                 current = null;
             }

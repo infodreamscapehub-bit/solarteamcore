@@ -321,7 +321,7 @@ extends Screen {
                     for (int i = 0; i < 3; ++i) {
                         String name;
                         int c = this.wireTargetOrder.get(i);
-                        String string = c == 0 ? "ROSU" : (name = c == 1 ? "ALBASTRU" : "VERDE");
+                        name = c == 0 ? "ROSU" : (c == 1 ? "ALBASTRU" : "VERDE");
                         int color = c == 0 ? -52429 : (c == 1 ? -13408513 : -13369549);
                         guiGraphics.drawCenteredString(this.font, i + 1 + ". " + name, this.x + 385, sy + 12 + i * 11, color);
                     }
