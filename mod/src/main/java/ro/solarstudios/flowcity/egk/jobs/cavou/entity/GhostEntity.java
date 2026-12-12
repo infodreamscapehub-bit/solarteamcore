@@ -193,9 +193,7 @@ extends Zombie {
         }
         if (!this.level().isClientSide()) {
             this.playSound(SoundEvents.VEX_HURT, 1.0f, 0.5f);
-            entity = this.level();
-            if (entity instanceof ServerLevel) {
-                ServerLevel serverLevel = (ServerLevel)entity;
+            if (this.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles((ParticleOptions)ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
             }
         }

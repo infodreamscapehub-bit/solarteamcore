@@ -118,7 +118,6 @@ public class NotificationManager {
             return;
         }
         if (message.contains("Mentenanta in curs")) {
-            String txt;
             queue.removeIf(n -> {
                 String txt = String.join((CharSequence)" ", n.lines);
                 return txt.contains("Mentenanta in curs");
@@ -165,7 +164,7 @@ public class NotificationManager {
                 processedText = rawText.substring(0, lastSpaceIdx).trim();
             }
             if (processedText.contains("item.") || processedText.contains("block.")) {
-                CharSequence[] tokens = processedText.split(" ");
+                String[] tokens = processedText.split(" ");
                 for (int i = 0; i < tokens.length; ++i) {
                     String token;
                     String cleanToken = token = tokens[i];

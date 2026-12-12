@@ -53,7 +53,7 @@ extends HorizontalDirectionalBlock {
         if (stack.getItem() == ModItems.COURIER_PACKAGE.get()) {
             if (!level.isClientSide) {
                 ServerPlayer serverPlayer = (ServerPlayer)player;
-                if (delivered) {
+                if (false) {
                     stack.shrink(1);
                     return InteractionResult.SUCCESS;
                 }

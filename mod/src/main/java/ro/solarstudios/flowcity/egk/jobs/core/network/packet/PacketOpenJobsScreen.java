@@ -95,12 +95,12 @@ public class PacketOpenJobsScreen {
             }
             buf.writeUtf(job.location != null ? job.location : "", 128);
             buf.writeBoolean(job.isActive);
-            ArrayList addCmds = job.onLicenseAddCommands != null ? job.onLicenseAddCommands : new ArrayList();
+            java.util.List<String> addCmds = job.onLicenseAddCommands != null ? job.onLicenseAddCommands : new ArrayList<String>();
             buf.writeVarInt(addCmds.size());
             for (String cmd : addCmds) {
                 buf.writeUtf(cmd, 256);
             }
-            ArrayList arrayList = job.onLicenseRemoveCommands != null ? job.onLicenseRemoveCommands : new ArrayList();
+            java.util.List<String> arrayList = job.onLicenseRemoveCommands != null ? job.onLicenseRemoveCommands : new ArrayList<String>();
             buf.writeVarInt(arrayList.size());
             for (String cmd : arrayList) {
                 buf.writeUtf(cmd, 256);

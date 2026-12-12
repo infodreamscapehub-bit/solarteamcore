@@ -56,7 +56,7 @@ public class EonLocationManager {
         }
         try (FileReader reader = new FileReader(configFile);){
             Type listType = new TypeToken<ArrayList<EonLocation>>(){}.getType();
-            List loaded = (List)GSON.fromJson((Reader)reader, listType);
+            List<EonLocation> loaded = (List<EonLocation>)GSON.fromJson((Reader)reader, listType);
             if (loaded != null) {
                 for (EonLocation loc : loaded) {
                     if (loc.cooldownSeconds <= 0) {

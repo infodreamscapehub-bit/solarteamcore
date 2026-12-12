@@ -192,7 +192,7 @@ extends Screen {
             this.renderThinBorder(gui, x + 10, currY, badgeW, badgeH, step.badgeColor & 0xFFFFFF | 0x77000000);
             this.drawScaledString(gui, step.badge, x + 14, currY + 2, 0.42f, step.badgeColor);
             currY += badgeH + 3;
-            List lines = this.font.split((FormattedText)Component.literal((String)step.description), maxTextWidth);
+            List<FormattedCharSequence> lines = this.font.split((FormattedText)Component.literal((String)step.description), maxTextWidth);
             for (FormattedCharSequence line : lines) {
                 if (currY + 6 > y + height) break;
                 gui.pose().pushPose();

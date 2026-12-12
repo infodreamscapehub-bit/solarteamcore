@@ -560,7 +560,7 @@ public class HunterDatabase {
 
     public static CompletableFuture<Map<String, Set<UUID>>> getAllZoneAnimals() {
         return DatabaseManager.queryAsync(conn -> {
-            ConcurrentHashMap<String, Set> map = new ConcurrentHashMap<String, Set>();
+            ConcurrentHashMap<String, Set<UUID>> map = new ConcurrentHashMap<String, Set<UUID>>();
             String sql = "SELECT uuid, zone_name FROM ejobs_hunter_animals";
             try (Statement stmt = conn.createStatement();
                  ResultSet rs = stmt.executeQuery(sql);){
