@@ -182,7 +182,7 @@ public class ModBlockEntityRenderers {
         }
     }
 
-    private static <T extends VehicleEntity> void registerVehicleRenderer(EntityRenderersEvent.RegisterRenderers event, EntityType<T> type, Function<Supplier<VehicleProperties>, AbstractVehicleRenderer<T>> rendererFunction) {
+    public static <T extends VehicleEntity> void registerVehicleRenderer(EntityRenderersEvent.RegisterRenderers event, EntityType<T> type, Function<Supplier<VehicleProperties>, AbstractVehicleRenderer<T>> rendererFunction) {
         AbstractVehicleRenderer renderer = rendererFunction.apply(() -> VehicleProperties.get(type));
         event.registerEntityRenderer(type, manager -> new EntityVehicleRenderer(manager, renderer));
         VehicleRenderRegistry.registerVehicleRendererFunction(type, rendererFunction, renderer);

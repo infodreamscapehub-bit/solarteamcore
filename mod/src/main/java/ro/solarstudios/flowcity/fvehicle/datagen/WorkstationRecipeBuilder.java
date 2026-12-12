@@ -61,7 +61,7 @@ public class WorkstationRecipeBuilder {
         }
 
         public void serializeRecipeData(JsonObject object) {
-            object.addProperty("fvehicle", this.entityId.toString());
+            object.addProperty("vehicle", this.entityId.toString());
             JsonArray conditions = new JsonArray();
             this.conditions.forEach(condition -> conditions.add((JsonElement)CraftingHelper.serialize((ICondition)condition)));
             if (conditions.size() > 0) {

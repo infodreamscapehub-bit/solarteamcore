@@ -26,11 +26,11 @@ implements RecipeSerializer<WorkstationRecipe> {
             JsonObject object = input.get(i).getAsJsonObject();
             builder.add(WorkstationIngredient.fromJson(object));
         }
-        if (!parent.has("fvehicle")) {
+        if (!parent.has("vehicle")) {
             throw new JsonSyntaxException("Missing vehicle entry");
         }
-        ResourceLocation vehicle = new ResourceLocation(GsonHelper.getAsString((JsonObject)parent, (String)"fvehicle"));
-        var optional = EntityType.byString((String)GsonHelper.getAsString((JsonObject)parent, (String)"fvehicle"));
+        ResourceLocation vehicle = new ResourceLocation(GsonHelper.getAsString((JsonObject)parent, (String)"vehicle"));
+        var optional = EntityType.byString((String)GsonHelper.getAsString((JsonObject)parent, (String)"vehicle"));
         if (!optional.isPresent()) {
             throw new JsonSyntaxException("Invalid vehicle entity: " + String.valueOf(vehicle));
         }

@@ -1,0 +1,136 @@
+{
+  "axles": {
+    "lengthToFront": 13,
+    "lengthToRear": -14,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 6.0,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:large_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -11.0,
+        -3.3,
+        -8.8
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -45.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -2.9,
+        -3.2,
+        2.3
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        -1.2,
+        -3.74
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.2,
+        -3.74
+      ]
+    },
+    {
+      "position": [
+        4.4,
+        -1.2,
+        -12.24
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -1.2,
+        -12.24
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        7.11,
+        -0.41,
+        13
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.904,
+        0.904
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        7.11,
+        -0.41,
+        13
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.904,
+        0.904
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        7.11,
+        -0.41,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.904,
+        0.904
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        7.11,
+        -0.41,
+        -14
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.904,
+        0.904
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}

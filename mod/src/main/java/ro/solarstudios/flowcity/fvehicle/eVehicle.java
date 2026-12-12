@@ -57,6 +57,8 @@ public class eVehicle {
     /** fVehicle (portat din eVehicle EGK / MrCrayfish Vehicle, GPL v3): pornit din FlowCity. */
     public static void init(IEventBus eventBus) {
         eVehicle self = new eVehicle();
+        // masinile FlowCity (RYL + pachetul FlowCity) se adauga in registrul de entitati fVehicle
+        ro.solarstudios.flowcity.fvehicle.flowcars.FlowCars.init();
         ModBlocks.REGISTER.register(eventBus);
         ModItems.REGISTER.register(eventBus);
         ModItemTabs.REGISTER.register(eventBus);

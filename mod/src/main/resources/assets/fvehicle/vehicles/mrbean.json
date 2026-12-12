@@ -1,0 +1,136 @@
+{
+  "axles": {
+    "lengthToFront": 9.5,
+    "lengthToRear": -13,
+    "offsetToGround": 0.0
+  },
+  "general": {
+    "cameraDistance": 6.0,
+    "canBeColored": true,
+    "canChangeWheels": true,
+    "canAttachSpoiler": false,
+    "engineType": "fvehicle:small_motor"
+  },
+  "position": {
+    "body": {
+      "scale": 1.4
+    },
+    "fuelPort": {
+      "rotation": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -9.5,
+        -4.2,
+        -8.2
+      ]
+    },
+    "keyPort": {
+      "rotation": [
+        -45.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.4,
+      "translate": [
+        -2.9,
+        -4.3,
+        1.6
+      ]
+    }
+  },
+  "seats": [
+    {
+      "driver": true,
+      "position": [
+        4.4,
+        -2.3,
+        -4.45
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -2.3,
+        -4.45
+      ]
+    },
+    {
+      "position": [
+        4.4,
+        -2.3,
+        -12.95
+      ]
+    },
+    {
+      "position": [
+        -4.4,
+        -2.3,
+        -12.95
+      ]
+    }
+  ],
+  "wheels": [
+    {
+      "offset": [
+        5.56,
+        -1.1,
+        9.5
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.85,
+        0.85
+      ],
+      "side": "left"
+    },
+    {
+      "offset": [
+        5.56,
+        -1.1,
+        9.5
+      ],
+      "position": "front",
+      "scale": [
+        1.0,
+        0.85,
+        0.85
+      ],
+      "side": "right"
+    },
+    {
+      "offset": [
+        5.56,
+        -1.1,
+        -13
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.85,
+        0.85
+      ],
+      "side": "left",
+      "particles": true
+    },
+    {
+      "offset": [
+        5.56,
+        -1.1,
+        -13
+      ],
+      "position": "rear",
+      "scale": [
+        1.0,
+        0.85,
+        0.85
+      ],
+      "side": "right",
+      "particles": true
+    }
+  ]
+}
