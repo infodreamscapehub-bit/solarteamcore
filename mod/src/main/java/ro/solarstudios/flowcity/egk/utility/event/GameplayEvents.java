@@ -751,8 +751,6 @@ public class GameplayEvents {
             }
             HandcuffManager.removeSpeedModifier(player2);
             DownedManager.cleanHelpInteractionsOnDisconnect(player2.getUUID(), player2.getId(), player2.server);
-            if (playerId != null) {
-            }
             if (player2.getPersistentData().getBoolean("eutility.died_while_downed")) {
                 player2.getPersistentData().remove("eutility.died_while_downed");
                 player2.setHealth(6.0f);
@@ -825,83 +823,6 @@ public class GameplayEvents {
         Player clicker = event.getEntity();
         if (DownedManager.isDowned(clicker) || HandcuffManager.isHandcuffed(clicker)) {
             event.setCanceled(true);
-            return;
-        }
-        Entity target = event.getTarget();
-        if (target instanceof VehicleEntity) {
-            List seats;
-            VehicleEntity vehicle = (VehicleEntity)target;
-            ServerPlayer carriedPlayer = null;
-            for (Entity p : clicker.getPassengers()) {
-                ServerPlayer sp;
-                if (!(p instanceof ServerPlayer) || !HandcuffManager.isHandcuffed((Player)(sp = (ServerPlayer)p))) continue;
-                carriedPlayer = sp;
-                break;
-            }
-            if (carriedPlayer != null) {
-                event.setCanceled(true);
-                if (clicker.level().isClientSide) {
-                    return;
-                }
-                ServerPlayer sClicker = (ServerPlayer)clicker;
-                seats = vehicle.getProperties().getSeats();
-                ArrayList availableSeats = new ArrayList();
-                for (int i = 0; i < seats.size(); ++i) {
-                    Seat seat = (Seat)seats.get(i);
-                    if (seat.isDriverSeat() || !vehicle.getSeatTracker().isSeatAvailable(i)) continue;
-                }
-                if (availableSeats.isEmpty()) {
-                    HandcuffManager.sendTitle(sClicker, "VEHICUL PLIN", "Toate locurile pentru pasageri sunt ocupate!", ChatFormatting.RED, ChatFormatting.GRAY);
-                    return;
-                }
-                String vehicleName = vehicle.hasCustomName() ? vehicle.getCustomName().getString() : vehicle.getType().getDescription().getString();
-                return;
-            }
-            seats = vehicle.getProperties().getSeats();
-            for (Entity p : vehicle.getPassengers()) {
-                ServerPlayer cuffedP;
-                if (!(p instanceof ServerPlayer) || !HandcuffManager.isHandcuffed((Player)(cuffedP = (ServerPlayer)p))) continue;
-                int seatIndex = vehicle.getSeatTracker().getSeatIndex(cuffedP.getUUID());
-            }
-            if (!cuffedPassengers.isEmpty()) {
-                event.setCanceled(true);
-                if (clicker.level().isClientSide) {
-                    return;
-                }
-                ServerPlayer sClicker = (ServerPlayer)clicker;
-                String vehicleName = vehicle.hasCustomName() ? vehicle.getCustomName().getString() : vehicle.getType().getDescription().getString();
-                return;
-            }
-            return;
-        }
-        if (!(target instanceof Player)) {
-            return;
-        }
-        Player targetPlayer = (Player)target;
-        ItemStack held = clicker.getItemInHand(InteractionHand.MAIN_HAND);
-        if (clicker.isShiftKeyDown() && held.isEmpty() && HandcuffManager.isHandcuffed(targetPlayer)) {
-            if (!clicker.getPassengers().isEmpty() || clicker.isPassenger() || !targetPlayer.getPassengers().isEmpty() || targetPlayer.isPassenger()) {
-                return;
-            }
-            event.setCanceled(true);
-            if (clicker.level().isClientSide) {
-                return;
-            }
-            ServerPlayer sClicker = (ServerPlayer)clicker;
-            ServerPlayer sTarget = (ServerPlayer)targetPlayer;
-            if ((double)sClicker.distanceTo((Entity)sTarget) > 1.0 || !GameplayEvents.isBehind((Player)sClicker, (Player)sTarget)) {
-                HandcuffManager.sendTitle(sClicker, "EROARE", "Trebuie sa fii la spatele jucatorului si la maxim 1 bloc!", ChatFormatting.RED, ChatFormatting.GRAY);
-                return;
-            }
-            if (!PermissionHelper.hasRawPermission(sClicker, "eutility.catuse")) {
-                HandcuffManager.sendTitle(sClicker, "FARA PERMISIUNE", "Nu ai permisiunea de a folosi catusele!", ChatFormatting.RED, ChatFormatting.GRAY);
-                return;
-            }
-            if (HandcuffManager.isInteracting(sTarget.getId())) {
-                HandcuffManager.sendTitle(sClicker, "EROARE", "Cineva interactioneaza deja cu acest jucator!", ChatFormatting.RED, ChatFormatting.GRAY);
-                return;
-            }
-            ModNetwork.sendToPlayer(new S2C_SyncInteractionState(true), sTarget);
         }
     }
 }

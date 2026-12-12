@@ -44,7 +44,7 @@ extends EntityRenderer<StretcherEntity> {
 
     public boolean shouldRender(StretcherEntity cart, Frustum frustum, double x, double y, double z) {
         Entity camera = Minecraft.getInstance().getCameraEntity();
-        return camera != null && camera.getUUID().equals(cart.handle()) || super.shouldRender((Entity)cart, frustum, x, y, z);
+        return camera != null && camera.getUUID().equals(cart.handle()) || super.shouldRender(cart, frustum, x, y, z);
     }
 
     public ResourceLocation getTextureLocation(StretcherEntity cart) {
@@ -69,6 +69,6 @@ extends EntityRenderer<StretcherEntity> {
         ro.solarstudios.flowcity.fvehicle.client.util.RenderUtil.renderColoredModel(Minecraft.getInstance().getModelManager().getModel(MODEL),
             net.minecraft.world.item.ItemDisplayContext.NONE, false, pose, buffers, -1, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
-        super.render((Entity)cart, yaw, partial, pose, buffers, light);
+        super.render(cart, yaw, partial, pose, buffers, light);
     }
 }

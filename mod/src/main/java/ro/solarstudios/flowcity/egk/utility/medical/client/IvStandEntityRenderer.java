@@ -31,6 +31,6 @@ extends EntityRenderer<IvStandEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - yaw));
         IvStandModel.getInstance().renderStand(poseStack, buffers, packedLight, OverlayTexture.NO_OVERLAY, hasBag, fillRatio, 0.0f);
         poseStack.popPose();
-        super.render((Entity)stand, entityYaw, partialTicks, poseStack, buffers, packedLight);
+        super.render(stand, entityYaw, partialTicks, poseStack, buffers, packedLight);
     }
 }

@@ -220,7 +220,7 @@ public final class StretcherAnimation {
         float yawRad = yaw * ((float)Math.PI / 180);
         Vec3 localEye = eye.subtract(pos).yRot(yawRad);
         Vec3 localEnd = end.subtract(pos).yRot(yawRad);
-        Optional hit = DEPLOYED_LOCAL_BOX.contains(localEye) ? Optional.of(localEye) : DEPLOYED_LOCAL_BOX.clip(localEye, localEnd);
+        Optional<Vec3> hit = DEPLOYED_LOCAL_BOX.contains(localEye) ? Optional.of(localEye) : DEPLOYED_LOCAL_BOX.clip(localEye, localEnd);
         return hit.map(p -> p.yRot(-yawRad).add(pos)).orElse(null);
     }
 

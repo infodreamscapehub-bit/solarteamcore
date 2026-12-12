@@ -87,7 +87,7 @@ extends EntityRenderer<MedkitDefibEntity> {
             this.renderPadsAndCables(kit, patient, yaw, vibX, vibZ, setupU, shockU, partialTicks, poseStack, buffer, packedLight, texture);
         }
         poseStack.popPose();
-        super.render((Entity)kit, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(kit, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     private void renderPadsAndCables(MedkitDefibEntity kit, Player patient, float kitYaw, double vibX, double vibZ, float setupU, float shockU, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ResourceLocation texture) {

@@ -76,7 +76,7 @@ public final class MedicalPayroll {
                 st.executeUpdate();
             }
             if (!vault) {
-                st = db.prepareStatement("UPDATE egk_players SET bank=bank+? WHERE uuid=?");
+                PreparedStatement st = db.prepareStatement("UPDATE egk_players SET bank=bank+? WHERE uuid=?");
                 try {
                     st.setLong(1, amount);
                     st.setString(2, member.toString());
