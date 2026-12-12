@@ -1,58 +1,54 @@
 {
- "textures": {
-  "0": "fvehicle:vehicle/flow/loganpd",
-  "particle": "fvehicle:vehicle/flow/loganpd"
- },
- "texture_size": [
-  64,
-  64
- ],
- "elements": [
-  {
-   "from": [
-    -0.6,
-    7.3,
-    28.3
-   ],
-   "to": [
-    3.6,
-    9.1,
-    28.5
-   ],
-   "faces": {
-    "south": {
-     "uv": [
-      5,
-      13,
-      7,
-      15
-     ],
-     "texture": "#0"
-    }
-   }
+  "textures": {
+    "0": "fvehicle:vehicle/flow/loganpd",
+    "particle": "fvehicle:vehicle/flow/loganpd"
   },
-  {
-   "from": [
-    12.4,
-    7.3,
-    28.3
-   ],
-   "to": [
-    16.6,
-    9.1,
-    28.5
-   ],
-   "faces": {
-    "south": {
-     "uv": [
-      5,
-      13,
-      7,
-      15
-     ],
-     "texture": "#0"
+  "elements": [
+    {
+      "from": [
+        -0.6,
+        7.3,
+        28.3
+      ],
+      "to": [
+        3.6,
+        9.1,
+        28.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.25,
+            3.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        12.4,
+        7.3,
+        28.3
+      ],
+      "to": [
+        16.6,
+        9.1,
+        28.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.25,
+            3.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#0"
+        }
+      }
     }
-   }
-  }
- ]
+  ]
 }
