@@ -70,25 +70,22 @@ implements IMessage<MessageGasPumpAction> {
                         player.sendSystemMessage((Component)Component.literal((String)("\u00a7cLimita maxima de depunere este de " + String.format("%.0f", limit) + " Lei!")));
                         return;
                     }
-                    Item billItem = (Item)MoneyHelper.LEI_VALUES.get(message.value);
-                    if (billItem != null && (removed = MoneyHelper.takeSingleBill((Player)player, (Item)billItem))) {
+                    // FlowCity: banii se iau din contul bancar (nu exista bancnote fizice)
+                    if (message.value <= 0) return;
+                    boolean paid = EconomyManager.withdrawBank(player.getUUID(), (double)message.value).join();
+                    if (paid) {
                         gasPump.setDepositedMoney(gasPump.getDepositedMoney() + (double)message.value);
                         gasPump.syncToClient();
                         player.containerMenu.broadcastChanges();
                         player.level().playSound(null, message.pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0f, 1.0f);
+                    } else {
+                        player.sendSystemMessage(Component.literal("\u00a7cNu ai destui bani in banca."));
                     }
                 } else if (message.actionType == 1) {
                     int toWithdraw = (int)gasPump.getDepositedMoney();
                     if (toWithdraw > 0) {
-                        var breakdown = MoneyHelper.breakdownAmount((double)toWithdraw);
-                        if (MoneyHelper.canPlayerFitMoney((Player)player, (Map)breakdown)) {
-                            for (Map.Entry entry : (Iterable<Map.Entry>)(Iterable)breakdown.entrySet()) {
-                                Item item = (Item)entry.getKey();
-                                int count = (Integer)entry.getValue();
-                                if (count <= 0) continue;
-                                ItemStack stack = new ItemStack((ItemLike)item, count);
-                                player.getInventory().add(stack);
-                            }
+                        // restul se intoarce in contul bancar
+                        if (EconomyManager.depositBank(player.getUUID(), (double)toWithdraw).join()) {
                             gasPump.setDepositedMoney(Math.max(0.0, gasPump.getDepositedMoney() - (double)toWithdraw));
                             gasPump.syncToClient();
                             player.containerMenu.broadcastChanges();

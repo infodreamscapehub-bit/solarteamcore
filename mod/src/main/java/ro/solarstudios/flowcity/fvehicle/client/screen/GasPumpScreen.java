@@ -234,7 +234,7 @@ extends AbstractContainerScreen<GasPumpMenu> {
                     int titleCol = count > 0 ? -1 : -1642762;
                     int countCol = count > 0 ? -10099278 : -6575946;
                     GasPumpVisual.labelMidY(g, unit, (float)this.getX() + 54.0f, (float)this.getY() + 18.0f, 11.2f, titleCol, count > 0);
-                    GasPumpVisual.labelMidY(g, "x" + count, (float)this.getX() + 54.0f, (float)this.getY() + 35.0f, 10.5f, countCol, count > 0);
+                    GasPumpVisual.labelMidY(g, "card", (float)this.getX() + 54.0f, (float)this.getY() + 35.0f, 10.5f, countCol, count > 0);
                 }
             };
             this.billButtons[i] = (Button)this.addRenderableWidget(billBtn);
@@ -403,8 +403,8 @@ extends AbstractContainerScreen<GasPumpMenu> {
         }
         for (int i = 0; i < DENOMINATIONS.length; ++i) {
             int count;
-            Item billItem = (Item)MoneyHelper.LEI_VALUES.get(DENOMINATIONS[i]);
-            this.billCounts[i] = count = billItem != null ? this.playerBills.getOrDefault(billItem, 0) : 0;
+            // FlowCity: fara bancnote fizice, suma se ia din contul bancar (serverul verifica soldul)
+            this.billCounts[i] = count = 1;
             if (this.billButtons[i] == null) continue;
             this.billButtons[i].active = count > 0;
         }
