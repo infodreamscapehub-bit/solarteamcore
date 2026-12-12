@@ -53,7 +53,7 @@ S['spoiler_standard'] = [strut(3.5, 10.6), strut(11.6, 10.6), box([0, 10.6, 6.0]
 S['spoiler_1'] = [box([1, 8, 6.0], [15, 8.9, 10.0], PAINT, True), box([1, 8.9, 8.4], [15, 9.6, 10.0], PAINT, True), box([1, 9.6, 9.3], [15, 9.9, 10.0], CARBON)]
 S['spoiler_2'] = [strut(3.6, 12.6), strut(11.5, 12.6), box([0, 12.6, 5.6], [16, 13.3, 10.4], CARBON),
                   box([0.5, 13.3, 9.0], [15.5, 13.9, 10.4], PAINT, True)] + endplates(11.8, 14.3, 5.2, 10.8)
-S['spoiler_3'] = [strut(3.5, 12.6), strut(11.6, 12.6), box([0, 10.4, 6.2], [16, 11.0, 9.8], PAINT, True),
+S['spoiler_3'] = [strut(3.5, 10.4), strut(11.6, 10.4), box([0, 10.4, 6.2], [16, 11.0, 9.8], PAINT, True),
                   box([0, 12.0, 6.0], [16, 12.6, 10.0], PAINT, True)] + endplates(10.0, 13.2, 5.8, 10.2)
 S['spoiler_4'] = [strut(2.8, 11.8), strut(12.3, 11.8),
                   box([0, 11.6, 5.4], [16, 12.3, 10.6], PAINT, True, {'angle': -22.5, 'axis': 'x', 'origin': [8, 12, 8]})] + endplates(10.6, 13.6, 5.0, 11.0)
