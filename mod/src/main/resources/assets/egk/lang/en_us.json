@@ -1995,5 +1995,6 @@
   "item.egk.medical_tablet": "Medical MDT Tablet",
   "item.egk.asigurare_medicala": "Asigurare Medicala",
   "item.egk.punga_sange": "Blood Bag",
-  "item.egk.trepied_transfuzii": "IV Transfusion Stand"
+  "item.egk.trepied_transfuzii": "IV Transfusion Stand",
+  "key.egk.medical_mdt": "Open medical MDT"
 }

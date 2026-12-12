@@ -78,6 +78,11 @@ public final class CuffsHandler implements FlowCityItemActions.Handler, Listener
     }
 
     private void tick() {
+        // modul (sistemul medical EGK, vehiculele) vede catusele prin eticheta flowcity.handcuffed
+        for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
+            boolean c = reg.isCuffed(p.getUniqueId());
+            if (c) p.addScoreboardTag("flowcity.handcuffed"); else p.removeScoreboardTag("flowcity.handcuffed");
+        }
         long max = Math.round(fx.cfg.getDouble("items.catuse.auto-release-minutes", 30) * 60_000.0);
         for (UUID u : reg.expired(System.currentTimeMillis(), max)) {
             Player t = Bukkit.getPlayer(u);

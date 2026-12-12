@@ -76,7 +76,11 @@ public final class FlowCityBridge extends JavaPlugin {
         Modules.register(this, new PhoneModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.pay.PayModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.fines.FinesModule());
-        Modules.register(this, new ro.solarstudios.flowcity.bridge.medical.MedicalModule());
+        if (!ro.solarstudios.flowcity.bridge.items.EgkMedical.active()) {
+            Modules.register(this, new ro.solarstudios.flowcity.bridge.medical.MedicalModule());
+        } else {
+            getLogger().info("Sistemul medical EGK din FlowCityCore e activ: modulul medical din plugin nu porneste.");
+        }
         Modules.register(this, new ro.solarstudios.flowcity.bridge.tablet.TabletModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.social.SocialModule());
         Modules.register(this, new ro.solarstudios.flowcity.bridge.winter.WinterModule());

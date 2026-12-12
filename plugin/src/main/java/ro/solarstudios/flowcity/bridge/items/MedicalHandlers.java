@@ -44,6 +44,9 @@ public final class MedicalHandlers {
 
     /** Starea de "doborat" a unui jucator (BLEEDING / STABLE / ARREST), sau "" daca nu e la pamant. Folosit de meniul de interactiune. */
     public static String downedState(UUID u) {
+        if (EgkMedical.active()) {
+            return EgkMedical.downedState(Bukkit.getPlayer(u));
+        }
         DownedRegistry r = reg;
         if (r == null || !r.isDown(u)) return "";
         DownedRegistry.State s = r.state(u);
@@ -99,7 +102,7 @@ public final class MedicalHandlers {
         }
 
         boolean enabled() {
-            return fx.cfg.getBoolean("downed.enabled", true);
+            return !EgkMedical.active() && fx.cfg.getBoolean("downed.enabled", true);
         }
 
         long bleedMs() {

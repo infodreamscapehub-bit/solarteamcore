@@ -979,5 +979,7 @@
   "item.egk.medical_tablet": "Tableta MDT Medical",
   "item.egk.asigurare_medicala": "Asigurare Medicala",
   "item.egk.punga_sange": "Punga de Sange",
-  "item.egk.trepied_transfuzii": "Trepied Transfuzii"
+  "item.egk.trepied_transfuzii": "Trepied Transfuzii",
+  "key.egk.medical_mdt": "Open medical MDT",
+  "key.categories.egk": "EGK Core"
 }

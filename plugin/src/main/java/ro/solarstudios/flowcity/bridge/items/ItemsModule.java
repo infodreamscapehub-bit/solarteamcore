@@ -40,8 +40,11 @@ public final class ItemsModule extends JsonModule {
         actions.register(new FingerprintHandler());
         actions.register(new BodycamHandler());
         actions.register(new RadioHandler());
-        actions.register(new MedicalHandlers.Bag());
-        actions.register(new MedicalHandlers.Defib());
+        if (!EgkMedical.active()) {
+            // cu sistemul medical EGK din mod, geanta si defibrilatorul sunt itemele EGK
+            actions.register(new MedicalHandlers.Bag());
+            actions.register(new MedicalHandlers.Defib());
+        }
         actions.register(new VehicleToolsHandler.Scanner());
         actions.register(new VehicleToolsHandler.Repair());
         actions.register(new VehicleToolsHandler.Part());
