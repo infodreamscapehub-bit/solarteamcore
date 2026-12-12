@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "hoteon:block/motor_electric" },
+    "facing=east": { "model": "hoteon:block/motor_electric", "y": 90 },
+    "facing=south": { "model": "hoteon:block/motor_electric", "y": 180 },
+    "facing=west": { "model": "hoteon:block/motor_electric", "y": 270 }
+  }
+}

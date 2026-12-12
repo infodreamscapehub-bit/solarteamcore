@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ejobs:item/bong_potion",
+    "layer1": "ejobs:item/bong_potion_overlay"
+  }
+}

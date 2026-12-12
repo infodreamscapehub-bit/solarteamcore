@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ejobs:block/reinforced_concrete_top",
+    "side": "ejobs:block/reinforced_concrete"
+  }
+}

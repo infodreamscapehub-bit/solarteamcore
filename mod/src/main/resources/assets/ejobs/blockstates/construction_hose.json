@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,has_water=false": {
+      "model": "ejobs:block/construction_hose_dry"
+    },
+    "facing=east,has_water=false": {
+      "model": "ejobs:block/construction_hose_dry",
+      "y": 90
+    },
+    "facing=south,has_water=false": {
+      "model": "ejobs:block/construction_hose_dry",
+      "y": 180
+    },
+    "facing=west,has_water=false": {
+      "model": "ejobs:block/construction_hose_dry",
+      "y": 270
+    },
+    "facing=north,has_water=true": {
+      "model": "ejobs:block/construction_hose_water"
+    },
+    "facing=east,has_water=true": {
+      "model": "ejobs:block/construction_hose_water",
+      "y": 90
+    },
+    "facing=south,has_water=true": {
+      "model": "ejobs:block/construction_hose_water",
+      "y": 180
+    },
+    "facing=west,has_water=true": {
+      "model": "ejobs:block/construction_hose_water",
+      "y": 270
+    }
+  }
+}

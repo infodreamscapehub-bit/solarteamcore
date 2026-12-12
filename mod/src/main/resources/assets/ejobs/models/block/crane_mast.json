@@ -1,0 +1,4820 @@
+{
+  "credit": "ConstructionJob Studio Master CAD Modular Crane Mast Section",
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "ejobs:block/tower_crane",
+    "crane": "ejobs:block/tower_crane"
+  },
+  "elements": [
+    {
+      "name": "chord_nw",
+      "from": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        3.0,
+        16.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "chord_ne",
+      "from": [
+        13.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "chord_sw",
+      "from": [
+        1.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        3.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "chord_se",
+      "from": [
+        13.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_flange_nw",
+      "from": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "to": [
+        3.5,
+        2.5,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "bot_pin_nw",
+      "from": [
+        0.3,
+        0.9,
+        1.6
+      ],
+      "to": [
+        3.7,
+        1.8,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_flange_nw",
+      "from": [
+        0.5,
+        13.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        16.0,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_pin_nw",
+      "from": [
+        0.3,
+        14.1,
+        1.6
+      ],
+      "to": [
+        3.7,
+        15.0,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_gusset_nw",
+      "from": [
+        0.8,
+        2.5,
+        0.8
+      ],
+      "to": [
+        3.2,
+        4.2,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_gusset_nw",
+      "from": [
+        0.8,
+        11.8,
+        0.8
+      ],
+      "to": [
+        3.2,
+        13.5,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_flange_ne",
+      "from": [
+        12.5,
+        0.0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        2.5,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "bot_pin_ne",
+      "from": [
+        12.3,
+        0.9,
+        1.6
+      ],
+      "to": [
+        15.7,
+        1.8,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_flange_ne",
+      "from": [
+        12.5,
+        13.5,
+        0.5
+      ],
+      "to": [
+        15.5,
+        16.0,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_pin_ne",
+      "from": [
+        12.3,
+        14.1,
+        1.6
+      ],
+      "to": [
+        15.7,
+        15.0,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_gusset_ne",
+      "from": [
+        12.8,
+        2.5,
+        0.8
+      ],
+      "to": [
+        15.2,
+        4.2,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_gusset_ne",
+      "from": [
+        12.8,
+        11.8,
+        0.8
+      ],
+      "to": [
+        15.2,
+        13.5,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_flange_sw",
+      "from": [
+        0.5,
+        0.0,
+        12.5
+      ],
+      "to": [
+        3.5,
+        2.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "bot_pin_sw",
+      "from": [
+        0.3,
+        0.9,
+        13.6
+      ],
+      "to": [
+        3.7,
+        1.8,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_flange_sw",
+      "from": [
+        0.5,
+        13.5,
+        12.5
+      ],
+      "to": [
+        3.5,
+        16.0,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_pin_sw",
+      "from": [
+        0.3,
+        14.1,
+        13.6
+      ],
+      "to": [
+        3.7,
+        15.0,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_gusset_sw",
+      "from": [
+        0.8,
+        2.5,
+        12.8
+      ],
+      "to": [
+        3.2,
+        4.2,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_gusset_sw",
+      "from": [
+        0.8,
+        11.8,
+        12.8
+      ],
+      "to": [
+        3.2,
+        13.5,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_flange_se",
+      "from": [
+        12.5,
+        0.0,
+        12.5
+      ],
+      "to": [
+        15.5,
+        2.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "bot_pin_se",
+      "from": [
+        12.3,
+        0.9,
+        13.6
+      ],
+      "to": [
+        15.7,
+        1.8,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_flange_se",
+      "from": [
+        12.5,
+        13.5,
+        12.5
+      ],
+      "to": [
+        15.5,
+        16.0,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_pin_se",
+      "from": [
+        12.3,
+        14.1,
+        13.6
+      ],
+      "to": [
+        15.7,
+        15.0,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.4,
+            0.9
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "bot_gusset_se",
+      "from": [
+        12.8,
+        2.5,
+        12.8
+      ],
+      "to": [
+        15.2,
+        4.2,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "top_gusset_se",
+      "from": [
+        12.8,
+        11.8,
+        12.8
+      ],
+      "to": [
+        15.2,
+        13.5,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.4,
+            1.7
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_n_bot",
+      "from": [
+        3.0,
+        0.5,
+        1.4
+      ],
+      "to": [
+        13.0,
+        1.3,
+        2.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_s_bot",
+      "from": [
+        3.0,
+        0.5,
+        13.4
+      ],
+      "to": [
+        13.0,
+        1.3,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_w_bot",
+      "from": [
+        1.4,
+        0.5,
+        3.0
+      ],
+      "to": [
+        2.6,
+        1.3,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_e_bot",
+      "from": [
+        13.4,
+        0.5,
+        3.0
+      ],
+      "to": [
+        14.6,
+        1.3,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_n_mid",
+      "from": [
+        3.0,
+        7.6,
+        1.4
+      ],
+      "to": [
+        13.0,
+        8.4,
+        2.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_s_mid",
+      "from": [
+        3.0,
+        7.6,
+        13.4
+      ],
+      "to": [
+        13.0,
+        8.4,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_w_mid",
+      "from": [
+        1.4,
+        7.6,
+        3.0
+      ],
+      "to": [
+        2.6,
+        8.4,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_e_mid",
+      "from": [
+        13.4,
+        7.6,
+        3.0
+      ],
+      "to": [
+        14.6,
+        8.4,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_n_top",
+      "from": [
+        3.0,
+        14.7,
+        1.4
+      ],
+      "to": [
+        13.0,
+        15.5,
+        2.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_s_top",
+      "from": [
+        3.0,
+        14.7,
+        13.4
+      ],
+      "to": [
+        13.0,
+        15.5,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.8
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_w_top",
+      "from": [
+        1.4,
+        14.7,
+        3.0
+      ],
+      "to": [
+        2.6,
+        15.5,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "tie_e_top",
+      "from": [
+        13.4,
+        14.7,
+        3.0
+      ],
+      "to": [
+        14.6,
+        15.5,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.8,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_s_l_low",
+      "from": [
+        3.0,
+        1.3,
+        13.6
+      ],
+      "to": [
+        5.0,
+        7.6,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_s_r_low",
+      "from": [
+        11.0,
+        1.3,
+        13.6
+      ],
+      "to": [
+        13.0,
+        7.6,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_s_l_high",
+      "from": [
+        3.0,
+        8.4,
+        13.6
+      ],
+      "to": [
+        5.0,
+        14.7,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_s_r_high",
+      "from": [
+        11.0,
+        8.4,
+        13.6
+      ],
+      "to": [
+        13.0,
+        14.7,
+        14.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            5.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rail_l",
+      "from": [
+        5.0,
+        0.0,
+        14.6
+      ],
+      "to": [
+        5.8,
+        16.0,
+        15.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "ladder_rail_r",
+      "from": [
+        10.2,
+        0.0,
+        14.6
+      ],
+      "to": [
+        11.0,
+        16.0,
+        15.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            9.0,
+            16.0
+          ],
+          "texture": "#crane",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_bot_l",
+      "from": [
+        5.0,
+        0.5,
+        13.4
+      ],
+      "to": [
+        5.8,
+        1.3,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_bot_r",
+      "from": [
+        10.2,
+        0.5,
+        13.4
+      ],
+      "to": [
+        11.0,
+        1.3,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_mid_l",
+      "from": [
+        5.0,
+        7.6,
+        13.4
+      ],
+      "to": [
+        5.8,
+        8.4,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_mid_r",
+      "from": [
+        10.2,
+        7.6,
+        13.4
+      ],
+      "to": [
+        11.0,
+        8.4,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_top_l",
+      "from": [
+        5.0,
+        14.7,
+        13.4
+      ],
+      "to": [
+        5.8,
+        15.5,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_standoff_top_r",
+      "from": [
+        10.2,
+        14.7,
+        13.4
+      ],
+      "to": [
+        11.0,
+        15.5,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rung_0",
+      "from": [
+        5.6,
+        1.6,
+        14.8
+      ],
+      "to": [
+        10.4,
+        2.2,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rung_1",
+      "from": [
+        5.6,
+        4.8,
+        14.8
+      ],
+      "to": [
+        10.4,
+        5.4,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rung_2",
+      "from": [
+        5.6,
+        8.0,
+        14.8
+      ],
+      "to": [
+        10.4,
+        8.6,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rung_3",
+      "from": [
+        5.6,
+        11.2,
+        14.8
+      ],
+      "to": [
+        10.4,
+        11.8,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "ladder_rung_4",
+      "from": [
+        5.6,
+        14.4,
+        14.8
+      ],
+      "to": [
+        10.4,
+        15.0,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.0,
+            9.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_n_l_low",
+      "from": [
+        4.85,
+        -0.15,
+        1.6
+      ],
+      "to": [
+        5.65,
+        9.05,
+        2.4
+      ],
+      "rotation": {
+        "origin": [
+          5.25,
+          4.45,
+          2.0
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_n_r_low",
+      "from": [
+        10.35,
+        -0.15,
+        1.6
+      ],
+      "to": [
+        11.15,
+        9.05,
+        2.4
+      ],
+      "rotation": {
+        "origin": [
+          10.75,
+          4.45,
+          2.0
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_n_l_high",
+      "from": [
+        4.85,
+        6.95,
+        1.6
+      ],
+      "to": [
+        5.65,
+        16.15,
+        2.4
+      ],
+      "rotation": {
+        "origin": [
+          5.25,
+          11.55,
+          2.0
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_n_r_high",
+      "from": [
+        10.35,
+        6.95,
+        1.6
+      ],
+      "to": [
+        11.15,
+        16.15,
+        2.4
+      ],
+      "rotation": {
+        "origin": [
+          10.75,
+          11.55,
+          2.0
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_w_l_low",
+      "from": [
+        1.6,
+        -0.15,
+        4.85
+      ],
+      "to": [
+        2.4,
+        9.05,
+        5.65
+      ],
+      "rotation": {
+        "origin": [
+          2.0,
+          4.45,
+          5.25
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_w_r_low",
+      "from": [
+        1.6,
+        -0.15,
+        10.35
+      ],
+      "to": [
+        2.4,
+        9.05,
+        11.15
+      ],
+      "rotation": {
+        "origin": [
+          2.0,
+          4.45,
+          10.75
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_w_l_high",
+      "from": [
+        1.6,
+        6.95,
+        4.85
+      ],
+      "to": [
+        2.4,
+        16.15,
+        5.65
+      ],
+      "rotation": {
+        "origin": [
+          2.0,
+          11.55,
+          5.25
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_w_r_high",
+      "from": [
+        1.6,
+        6.95,
+        10.35
+      ],
+      "to": [
+        2.4,
+        16.15,
+        11.15
+      ],
+      "rotation": {
+        "origin": [
+          2.0,
+          11.55,
+          10.75
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_e_l_low",
+      "from": [
+        13.6,
+        -0.15,
+        4.85
+      ],
+      "to": [
+        14.4,
+        9.05,
+        5.65
+      ],
+      "rotation": {
+        "origin": [
+          14.0,
+          4.45,
+          5.25
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_e_r_low",
+      "from": [
+        13.6,
+        -0.15,
+        10.35
+      ],
+      "to": [
+        14.4,
+        9.05,
+        11.15
+      ],
+      "rotation": {
+        "origin": [
+          14.0,
+          4.45,
+          10.75
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_e_l_high",
+      "from": [
+        13.6,
+        6.95,
+        4.85
+      ],
+      "to": [
+        14.4,
+        16.15,
+        5.65
+      ],
+      "rotation": {
+        "origin": [
+          14.0,
+          11.55,
+          5.25
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    },
+    {
+      "name": "diag_e_r_high",
+      "from": [
+        13.6,
+        6.95,
+        10.35
+      ],
+      "to": [
+        14.4,
+        16.15,
+        11.15
+      ],
+      "rotation": {
+        "origin": [
+          14.0,
+          11.55,
+          10.75
+        ],
+        "axis": "x",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            6.0
+          ],
+          "texture": "#crane"
+        }
+      }
+    }
+  ]
+}

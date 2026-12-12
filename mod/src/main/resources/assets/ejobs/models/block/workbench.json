@@ -1,0 +1,9 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "bottom": "ejobs:block/workbench_side",
+    "top": "ejobs:block/workbench_top",
+    "side": "ejobs:block/workbench_side",
+    "particle": "ejobs:block/workbench_side"
+  }
+}

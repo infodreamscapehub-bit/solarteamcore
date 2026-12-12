@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "bags=0,facing=north": { "model": "ejobs:block/wooden_pallet_1" },
+    "bags=0,facing=east":  { "model": "ejobs:block/wooden_pallet_1", "y": 90 },
+    "bags=0,facing=south": { "model": "ejobs:block/wooden_pallet_1", "y": 180 },
+    "bags=0,facing=west":  { "model": "ejobs:block/wooden_pallet_1", "y": 270 },
+
+    "bags=1,facing=north": { "model": "ejobs:block/cement_pallet_1" },
+    "bags=1,facing=east":  { "model": "ejobs:block/cement_pallet_1", "y": 90 },
+    "bags=1,facing=south": { "model": "ejobs:block/cement_pallet_1", "y": 180 },
+    "bags=1,facing=west":  { "model": "ejobs:block/cement_pallet_1", "y": 270 },
+
+    "bags=2,facing=north": { "model": "ejobs:block/cement_pallet_2" },
+    "bags=2,facing=east":  { "model": "ejobs:block/cement_pallet_2", "y": 90 },
+    "bags=2,facing=south": { "model": "ejobs:block/cement_pallet_2", "y": 180 },
+    "bags=2,facing=west":  { "model": "ejobs:block/cement_pallet_2", "y": 270 },
+
+    "bags=3,facing=north": { "model": "ejobs:block/cement_pallet_3" },
+    "bags=3,facing=east":  { "model": "ejobs:block/cement_pallet_3", "y": 90 },
+    "bags=3,facing=south": { "model": "ejobs:block/cement_pallet_3", "y": 180 },
+    "bags=3,facing=west":  { "model": "ejobs:block/cement_pallet_3", "y": 270 },
+
+    "bags=4,facing=north": { "model": "ejobs:block/cement_pallet_4" },
+    "bags=4,facing=east":  { "model": "ejobs:block/cement_pallet_4", "y": 90 },
+    "bags=4,facing=south": { "model": "ejobs:block/cement_pallet_4", "y": 180 },
+    "bags=4,facing=west":  { "model": "ejobs:block/cement_pallet_4", "y": 270 },
+
+    "bags=5,facing=north": { "model": "ejobs:block/cement_pallet_5" },
+    "bags=5,facing=east":  { "model": "ejobs:block/cement_pallet_5", "y": 90 },
+    "bags=5,facing=south": { "model": "ejobs:block/cement_pallet_5", "y": 180 },
+    "bags=5,facing=west":  { "model": "ejobs:block/cement_pallet_5", "y": 270 },
+
+    "bags=6,facing=north": { "model": "ejobs:block/cement_pallet_6" },
+    "bags=6,facing=east":  { "model": "ejobs:block/cement_pallet_6", "y": 90 },
+    "bags=6,facing=south": { "model": "ejobs:block/cement_pallet_6", "y": 180 },
+    "bags=6,facing=west":  { "model": "ejobs:block/cement_pallet_6", "y": 270 },
+
+    "bags=7,facing=north": { "model": "ejobs:block/cement_pallet_7" },
+    "bags=7,facing=east":  { "model": "ejobs:block/cement_pallet_7", "y": 90 },
+    "bags=7,facing=south": { "model": "ejobs:block/cement_pallet_7", "y": 180 },
+    "bags=7,facing=west":  { "model": "ejobs:block/cement_pallet_7", "y": 270 },
+
+    "bags=8,facing=north": { "model": "ejobs:block/cement_pallet" },
+    "bags=8,facing=east":  { "model": "ejobs:block/cement_pallet", "y": 90 },
+    "bags=8,facing=south": { "model": "ejobs:block/cement_pallet", "y": 180 },
+    "bags=8,facing=west":  { "model": "ejobs:block/cement_pallet", "y": 270 }
+  }
+}

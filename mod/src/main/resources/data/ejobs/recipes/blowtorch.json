@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    " F ",
+    " C "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "F": { "item": "minecraft:flint_and_steel" },
+    "C": { "item": "minecraft:coal" }
+  },
+  "result": {
+    "item": "ejobs:blowtorch",
+    "count": 1
+  }
+}

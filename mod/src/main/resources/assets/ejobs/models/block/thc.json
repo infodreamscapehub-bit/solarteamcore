@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "ejobs:block/thc_bottom",
+    "side": "ejobs:block/thc_side",
+    "top": "ejobs:block/thc_top"
+  }
+}

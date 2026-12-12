@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "ejobs:block/bliss_bloom_lower"
+  }
+}

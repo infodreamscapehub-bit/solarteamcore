@@ -1,0 +1,19 @@
+{
+  "item.hoteon.pliers": "Patent",
+  "item.hoteon.screwdriver": "Surubelnita",
+  "item.hoteon.digital_multimeter": "Multimetru Digital",
+  "item.hoteon.copper_wire": "Fir de cupru",
+  "item.hoteon.eon_cpu": "Procesor E.ON",
+  "item.hoteon.eon_hard_drive": "Hard Disk E.ON",
+  "item.hoteon.copper_coil": "Bobina de cupru",
+  "item.hoteon.lithium_battery": "Baterie cu litiu",
+  "block.hoteon.eon_antenna": "Antena E.ON",
+  "block.hoteon.baterie": "Baterie",
+  "block.hoteon.commutator": "Comutator",
+  "block.hoteon.crt": "Monitor CRT",
+  "block.hoteon.fe_bridge_h": "Conector Pod de Fier",
+  "block.hoteon.hv_breaker_block": "Disjunctor Inalta Tensiune",
+  "block.hoteon.motor_electric": "Motor Electric",
+  "block.hoteon.small": "Transformator Mic",
+  "creativetab.hoteon_tab": "Hot E.ON"
+}

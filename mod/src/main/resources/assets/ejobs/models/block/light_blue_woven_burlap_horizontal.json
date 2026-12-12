@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "ejobs:block/light_blue_woven_burlap_top",
+    "side": "ejobs:block/light_blue_woven_burlap_side"
+  }
+}

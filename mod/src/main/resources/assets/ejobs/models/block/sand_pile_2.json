@@ -1,0 +1,138 @@
+{
+  "credit": "Sand Pile Layer 2 by TMA",
+  "parent": "block/block",
+  "textures": {
+    "particle": "minecraft:block/sand",
+    "sand": "minecraft:block/sand"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        6.0,
+        15.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            10.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            10.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            10.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            10.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#sand"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        6.0,
+        2.0
+      ],
+      "to": [
+        14.0,
+        10.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#sand"
+        },
+        "north": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#sand"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            12.0,
+            14.0,
+            16.0
+          ],
+          "texture": "#sand"
+        }
+      }
+    }
+  ]
+}

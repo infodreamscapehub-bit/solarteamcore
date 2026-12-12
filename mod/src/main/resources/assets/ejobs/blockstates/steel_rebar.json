@@ -1,0 +1,262 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y",
+        "tied_level": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level0"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "tied_level": 1
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "tied_level": 2
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "tied_level": 3
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "tied_level": 4
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "tied_level": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level0",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "tied_level": 1
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "tied_level": 2
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "tied_level": 3
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "tied_level": 4
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "tied_level": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level0",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "tied_level": 1
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "tied_level": 2
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "tied_level": 3
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "tied_level": 4
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_level3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_east"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_east"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_west"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_west"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_north"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_north"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "axis": "y"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_south"
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_south"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_up"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_up"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "axis": "x"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_down"
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "axis": "z"
+      },
+      "apply": {
+        "model": "ejobs:block/rebar_connector_down"
+      }
+    }
+  ]
+}

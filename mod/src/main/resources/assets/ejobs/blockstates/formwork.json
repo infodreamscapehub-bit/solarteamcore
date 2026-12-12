@@ -1,0 +1,481 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y",
+        "stage": 1
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_stage1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "stage": 2
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_stage2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": 1
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_beam_x_stage1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": 2
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_beam_x_stage2"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": 1
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_beam_z_stage1"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": 2
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_core_beam_z_stage2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "has_rebar": "true",
+        "stage": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_tied"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "has_rebar": "true",
+        "stage": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_tied",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "has_rebar": "true",
+        "stage": 0
+      },
+      "apply": {
+        "model": "ejobs:block/steel_rebar_tied",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_column_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_column_west"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_bottom_beam_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_west"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_panel_bottom_beam_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "1",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_north_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "2|3|4|5|6|7|8",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_north_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "3",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_south_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "4|5|6|7|8",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_south_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "5",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_east_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "6|7|8",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_east_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "7",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_west_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "nails": "8",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_west_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "1",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_north_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "2|3|4|5|6|7|8",
+        "panel_north": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_north_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "3",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_south_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "4|5|6|7|8",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_south_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "5",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_bottom_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "nails": "6|7|8",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_bottom_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "1",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_west_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "2|3|4|5|6|7|8",
+        "panel_west": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_west_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "3",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_east_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "4|5|6|7|8",
+        "panel_east": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_east_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "5",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_bottom_d1"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "nails": "6|7|8",
+        "panel_south": "true"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_nail_bottom_d2"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "stage": 2,
+        "panel_north": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "stage": 2,
+        "panel_south": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "stage": 2,
+        "panel_east": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_column_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "stage": 2,
+        "panel_west": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_column_west"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": 2,
+        "panel_north": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_north"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": 2,
+        "panel_south": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_south"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": 2,
+        "panel_east": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_bottom_beam_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": 2,
+        "panel_west": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_west"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": 2,
+        "panel_east": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_east"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": 2,
+        "panel_south": "false"
+      },
+      "apply": {
+        "model": "ejobs:block/formwork_concrete_exposed_bottom_beam_z"
+      }
+    }
+  ]
+}

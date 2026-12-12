@@ -1,0 +1,163 @@
+{
+    "garbagebin_open":  {
+                            "category":  "block",
+                            "subtitle":  "subtitles.block.garbagebins.garbagebin.open",
+                            "sounds":  [
+                                           "ejobs:block/garbagebin/open1",
+                                           "ejobs:block/garbagebin/open2",
+                                           "ejobs:block/garbagebin/open3"
+                                       ]
+                        },
+    "garbagebin_close":  {
+                             "category":  "block",
+                             "subtitle":  "subtitles.block.garbagebins.garbagebin.close",
+                             "sounds":  [
+                                            "ejobs:block/garbagebin/close1",
+                                            "ejobs:block/garbagebin/close2",
+                                            "ejobs:block/garbagebin/close3"
+                                        ],
+                             "volume":  0.5
+                         },
+    "item.use.bong":  {
+                          "sounds":  [
+                                         "ejobs:item/bong_1",
+                                         "ejobs:item/bong_2",
+                                         "ejobs:item/bong_3"
+                                     ],
+                          "subtitle":  "subtitle.item.use.bong"
+                      },
+    "item.use.herbal_salve":  {
+                                  "sounds":  [
+                                                 "ejobs:item/herbal_salve_3",
+                                                 "ejobs:item/herbal_salve_4",
+                                                 "ejobs:item/herbal_salve_1",
+                                                 "ejobs:item/herbal_salve_2"
+                                             ],
+                                  "subtitle":  "subtitle.item.use.herbal_salve"
+                              },
+    "item.use.smoking":  {
+                             "sounds":  [
+                                            "ejobs:item/smoking_1",
+                                            "ejobs:item/smoking_2",
+                                            "ejobs:item/smoking_3"
+                                        ],
+                             "subtitle":  "subtitle.item.use.smoking"
+                         },
+    "music.disc.jam":  {
+                           "sounds":  [
+                                          {
+                                              "name":  "ejobs:discs/jam",
+                                              "stream":  true
+                                          }
+                                      ]
+                       },
+    "jackhammer":  {
+                       "category":  "player",
+                       "subtitle":  "subtitles.ejobs.jackhammer",
+                       "sounds":  [
+                                      "minecraft:dig/stone1",
+                                      "minecraft:dig/stone2",
+                                      "minecraft:dig/stone3"
+                                  ]
+                   },
+    "cement_mixer":  {
+                         "category":  "block",
+                         "subtitle":  "subtitles.ejobs.cement_mixer",
+                         "sounds":  [
+                                        "minecraft:block/gravel/step1",
+                                        "minecraft:block/gravel/step2",
+                                        "minecraft:block/gravel/step3"
+                                    ]
+                     },
+    "sledgehammer":  {
+                         "category":  "player",
+                         "subtitle":  "subtitles.ejobs.sledgehammer",
+                         "sounds":  [
+                                        "minecraft:item/trident/riptide_1",
+                                        "minecraft:random/anvil_land"
+                                    ]
+                     },
+    "tape_measure":  {
+                         "category":  "player",
+                         "subtitle":  "subtitles.ejobs.tape_measure",
+                         "sounds":  [
+                                        "minecraft:item/crossbow/quick_charge_1",
+                                        "minecraft:item/bundle/insert"
+                                    ]
+                     },
+    "level_chime":  {
+                        "category":  "player",
+                        "subtitle":  "subtitles.ejobs.level_chime",
+                        "sounds":  [
+                                       "minecraft:block/amethyst_block/chime"
+                                   ]
+                    },
+    "job_complete":  {
+                         "category":  "player",
+                         "subtitle":  "subtitles.ejobs.job_complete",
+                         "sounds":  [
+                                        "minecraft:ui/toast/challenge_complete",
+                                        "minecraft:random/levelup"
+                                    ]
+                     },
+    "generator_idle":  {
+                           "category":  "block",
+                           "subtitle":  "subtitles.ejobs.generator_idle",
+                           "sounds":  [
+                                          "ejobs:generator_idle"
+                                      ]
+                       },
+    "crane_slewing":  {
+                          "category":  "block",
+                          "subtitle":  "subtitles.ejobs.crane_slewing",
+                          "sounds":  [
+                                         "minecraft:minecart/base",
+                                         "minecraft:block/iron_trapdoor/open"
+                                     ]
+                      },
+    "crane_winch":  {
+                        "category":  "block",
+                        "subtitle":  "subtitles.ejobs.crane_winch",
+                        "sounds":  [
+                                       "minecraft:item/crossbow/loading_middle",
+                                       "minecraft:block/chain/step"
+                                   ]
+                    },
+    "crane_alarm":  {
+                        "category":  "block",
+                        "subtitle":  "subtitles.ejobs.crane_alarm",
+                        "sounds":  [
+                                       "ejobs:crane_alarm"
+                                   ]
+                    },
+    "crane_horn":  {
+                       "category":  "block",
+                       "subtitle":  "subtitles.ejobs.crane_horn",
+                       "sounds":  [
+                                      "ejobs:crane_horn_1",
+                                      "ejobs:crane_horn_2",
+                                      "ejobs:crane_horn_3"
+                                  ]
+                   },
+    "crane_siren":  {
+                        "category":  "block",
+                        "subtitle":  "subtitles.ejobs.crane_siren",
+                        "sounds":  [
+                                       "ejobs:crane_siren"
+                                   ]
+                    },
+    "crane_switch_on":  {
+                            "category":  "block",
+                            "subtitle":  "subtitles.ejobs.crane_switch_on",
+                            "sounds":  [
+                                           "ejobs:crane_switch_on"
+                                       ]
+                        },
+    "crane_switch_off":  {
+                             "category":  "block",
+                             "subtitle":  "subtitles.ejobs.crane_switch_off",
+                             "sounds":  [
+                                            "ejobs:crane_switch_off"
+                                        ]
+                         }
+}

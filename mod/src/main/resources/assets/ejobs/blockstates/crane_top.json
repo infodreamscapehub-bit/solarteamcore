@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ejobs:block/crane_top"
+    },
+    "facing=south": {
+      "model": "ejobs:block/crane_top",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ejobs:block/crane_top",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "ejobs:block/crane_top",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "ejobs:block/cement_sack_front",
+    "wood": "ejobs:block/cement_pallet_wood",
+    "sack_front": "ejobs:block/cement_sack_front",
+    "sack_side": "ejobs:block/cement_sack_side",
+    "sack_top": "ejobs:block/cement_sack_top"
+  },
+  "elements": [
+    {
+      "name": "pallet_runner_left",
+      "from": [0, 0, 0],
+      "to": [3, 2, 16],
+      "faces": {
+        "north": {"texture": "#wood", "cullface": "north"},
+        "east": {"texture": "#wood"},
+        "south": {"texture": "#wood", "cullface": "south"},
+        "west": {"texture": "#wood", "cullface": "west"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "name": "pallet_runner_center",
+      "from": [6.5, 0, 0],
+      "to": [9.5, 2, 16],
+      "faces": {
+        "north": {"texture": "#wood", "cullface": "north"},
+        "east": {"texture": "#wood"},
+        "south": {"texture": "#wood", "cullface": "south"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "name": "pallet_runner_right",
+      "from": [13, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {"texture": "#wood", "cullface": "north"},
+        "east": {"texture": "#wood", "cullface": "east"},
+        "south": {"texture": "#wood", "cullface": "south"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "name": "pallet_deck",
+      "from": [0, 2, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {"texture": "#wood", "cullface": "north"},
+        "east": {"texture": "#wood", "cullface": "east"},
+        "south": {"texture": "#wood", "cullface": "south"},
+        "west": {"texture": "#wood", "cullface": "west"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "cement_layer_1",
+      "from": [1.5, 4.0, 1.5],
+      "to": [14.5, 9.0, 14.5],
+      "faces": {
+        "north": {"texture": "#sack_front"},
+        "east": {"texture": "#sack_side"},
+        "south": {"texture": "#sack_side"},
+        "west": {"texture": "#sack_side"},
+        "up": {"texture": "#sack_top"},
+        "down": {"texture": "#sack_top"}
+      }
+    },
+    {
+      "name": "cement_layer_2",
+      "from": [2.0, 9.0, 2.0],
+      "to": [14.0, 14.0, 14.0],
+      "faces": {
+        "north": {"texture": "#sack_front"},
+        "east": {"texture": "#sack_side"},
+        "south": {"texture": "#sack_side"},
+        "west": {"texture": "#sack_side"},
+        "up": {"texture": "#sack_top"},
+        "down": {"texture": "#sack_top"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.625, 0.625, 0.625]
+    },
+    "head": {
+      "translation": [0, 14.25, 0],
+      "scale": [1, 1, 1]
+    },
+    "fixed": {
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

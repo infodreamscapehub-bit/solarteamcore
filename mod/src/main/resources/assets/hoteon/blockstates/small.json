@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "hoteon:block/small" },
+    "facing=east": { "model": "hoteon:block/small", "y": 90 },
+    "facing=south": { "model": "hoteon:block/small", "y": 180 },
+    "facing=west": { "model": "hoteon:block/small", "y": 270 }
+  }
+}

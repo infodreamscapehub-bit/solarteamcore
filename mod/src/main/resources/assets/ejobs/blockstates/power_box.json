@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "ejobs:block/power_box" },
+    "facing=south": { "model": "ejobs:block/power_box", "y": 180 },
+    "facing=west": { "model": "ejobs:block/power_box", "y": 270 },
+    "facing=east": { "model": "ejobs:block/power_box", "y": 90 }
+  }
+}

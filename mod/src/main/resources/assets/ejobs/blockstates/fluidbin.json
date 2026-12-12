@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ejobs:block/fluidbin",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "ejobs:block/fluidbin"
+    },
+    "facing=south": {
+      "model": "ejobs:block/fluidbin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ejobs:block/fluidbin",
+      "y": 270
+    }
+  }
+}

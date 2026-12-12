@@ -280,10 +280,14 @@ public final class FJobsModule extends JsonModule implements Listener, FJobsApi 
             if (s == null) continue;
             FJobDef j = FJobDef.parse(id, s);
             applyOverrides(j);
+            // inlocuite de joburile EGK din FlowCityCore (meniul /jobs): raman in config, dar nu se mai pot lua
+            if (REPLACED_BY_EGK.contains(id)) j.active = false;
             jobs.put(j.id, j);
             recheck(j);
         }
     }
+
+    private static final java.util.Set<String> REPLACED_BY_EGK = new java.util.HashSet<String>(java.util.Arrays.asList("miner", "lumberjack", "fisher"));
 
     /** Recalculeaza daca activitatea proprie a jobului are tot ce-i trebuie (puncte setate). */
     private void recheck(FJobDef j) {

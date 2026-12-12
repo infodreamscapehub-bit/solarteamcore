@@ -1,0 +1,6 @@
+{
+  "parent": "ejobs:item/pipe_in_hand",
+  "textures": {
+    "layer0": "ejobs:item/old_pipe"
+  }
+}

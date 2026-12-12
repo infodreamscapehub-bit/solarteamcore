@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "cooldown=false,type=wire": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=false,type=cpu": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=false,type=hdd": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=false,type=coil": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=false,type=battery": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=true,type=wire": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=true,type=cpu": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=true,type=hdd": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=true,type=coil": { "model": "hoteon:block/eon_antenna" },
+    "cooldown=true,type=battery": { "model": "hoteon:block/eon_antenna" }
+  }
+}
