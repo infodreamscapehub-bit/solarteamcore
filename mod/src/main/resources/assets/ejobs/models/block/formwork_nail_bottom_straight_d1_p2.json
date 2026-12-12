@@ -1,0 +1,75 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "ejobs:block/rebar_steel_hd",
+    "steel": "ejobs:block/rebar_steel_hd"
+  },
+  "elements": [
+    {
+      "name": "nail1_flush",
+      "from": [
+        3.6,
+        0.0,
+        11.6
+      ],
+      "to": [
+        4.4,
+        0.1,
+        12.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "nail2_head",
+      "from": [
+        11.5,
+        0.0,
+        3.5
+      ],
+      "to": [
+        12.5,
+        0.5,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

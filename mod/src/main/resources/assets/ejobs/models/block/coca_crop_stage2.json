@@ -1,0 +1,6 @@
+{
+  "parent": "ejobs:block/crop_cross",
+  "textures": {
+    "cross": "ejobs:block/hemp_2"
+  }
+}

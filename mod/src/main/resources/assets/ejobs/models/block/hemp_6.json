@@ -1,0 +1,49 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"ambientocclusion": false,
+	"texture_size": [32, 32],
+	"textures": {
+		"1": "ejobs:block/hemp_cules",
+		"particle": "ejobs:block/hemp_cules"
+	},
+	"elements": [
+		{
+			"from": [8, -1, 0],
+			"to": [8, 31, 16],
+			"shade": false,
+			"faces": {
+				"east": {"uv": [0, 0, 7.95, 16], "texture": "#1"},
+				"west": {"uv": [0, 0, 7.95, 16], "texture": "#1"}
+			}
+		},
+		{
+			"from": [0.2, -1, 8],
+			"to": [16, 31, 8],
+			"shade": false,
+			"faces": {
+				"north": {"uv": [0, 0, 7.9, 16], "texture": "#1"},
+				"south": {"uv": [0, 0, 7.9, 16], "texture": "#1"}
+			}
+		}
+	],
+	"display": {
+		"gui": {
+			"rotation": [0, 66, 0],
+			"translation": [0, -2.25, 0],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"fixed": {
+			"rotation": [0, 45, 0]
+		}
+	},
+	"groups": [
+		{
+			"name": "group",
+			"origin": [0, 8, 0],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1]
+		}
+	]
+}

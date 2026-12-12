@@ -1,0 +1,484 @@
+{
+  "variants": {
+    "bag_count=0,facing=north,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_empty"
+    },
+    "bag_count=1,facing=north,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_1"
+    },
+    "bag_count=1,facing=north,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_1"
+    },
+    "bag_count=1,facing=north,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_1"
+    },
+    "bag_count=1,facing=north,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_1"
+    },
+    "bag_count=2,facing=north,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_2"
+    },
+    "bag_count=2,facing=north,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_2"
+    },
+    "bag_count=2,facing=north,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_2"
+    },
+    "bag_count=2,facing=north,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_2"
+    },
+    "bag_count=3,facing=north,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_3"
+    },
+    "bag_count=3,facing=north,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_3"
+    },
+    "bag_count=3,facing=north,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_3"
+    },
+    "bag_count=3,facing=north,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_3"
+    },
+    "bag_count=0,facing=north,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=0,facing=north,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=0,facing=north,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=0,facing=north,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=1,facing=north,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=1,facing=north,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=1,facing=north,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=1,facing=north,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=2,facing=north,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=2,facing=north,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=2,facing=north,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=2,facing=north,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=3,facing=north,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=3,facing=north,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=3,facing=north,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=3,facing=north,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded"
+    },
+    "bag_count=0,facing=north,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_sand_1"
+    },
+    "bag_count=0,facing=north,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_sand_2"
+    },
+    "bag_count=0,facing=north,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_sand_3"
+    },
+    "bag_count=0,facing=east,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_empty",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=1,facing=east,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=2,facing=east,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=3,facing=east,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_sand_1",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_sand_2",
+      "y": 90
+    },
+    "bag_count=0,facing=east,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_sand_3",
+      "y": 90
+    },
+    "bag_count=0,facing=south,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_empty",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=1,facing=south,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=2,facing=south,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=3,facing=south,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_sand_1",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_sand_2",
+      "y": 180
+    },
+    "bag_count=0,facing=south,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_sand_3",
+      "y": 180
+    },
+    "bag_count=0,facing=west,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_empty",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_1",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_2",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=false,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_bags_3",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=1,facing=west,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=2,facing=west,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=true,sand_level=0": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=true,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=true,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=3,facing=west,loaded=true,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_loaded",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=false,sand_level=1": {
+      "model": "ejobs:block/wheelbarrow_sand_1",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=false,sand_level=2": {
+      "model": "ejobs:block/wheelbarrow_sand_2",
+      "y": 270
+    },
+    "bag_count=0,facing=west,loaded=false,sand_level=3": {
+      "model": "ejobs:block/wheelbarrow_sand_3",
+      "y": 270
+    }
+  }
+}

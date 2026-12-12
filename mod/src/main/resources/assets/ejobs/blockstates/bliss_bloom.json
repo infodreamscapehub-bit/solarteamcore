@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "ejobs:block/bliss_bloom_lower"
+    },
+    "half=upper": {
+      "model": "ejobs:block/bliss_bloom_upper"
+    }
+  }
+}

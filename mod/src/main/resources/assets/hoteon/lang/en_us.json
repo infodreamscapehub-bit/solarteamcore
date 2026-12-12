@@ -1,0 +1,19 @@
+{
+  "item.hoteon.pliers": "Pliers",
+  "item.hoteon.screwdriver": "Screwdriver",
+  "item.hoteon.digital_multimeter": "Digital Multimeter",
+  "item.hoteon.copper_wire": "Copper Wire",
+  "item.hoteon.eon_cpu": "E.ON CPU",
+  "item.hoteon.eon_hard_drive": "E.ON Hard Drive",
+  "item.hoteon.copper_coil": "Copper Coil",
+  "item.hoteon.lithium_battery": "Lithium Battery",
+  "block.hoteon.eon_antenna": "E.ON Antenna",
+  "block.hoteon.baterie": "Battery",
+  "block.hoteon.commutator": "Commutator",
+  "block.hoteon.crt": "CRT Monitor",
+  "block.hoteon.fe_bridge_h": "Iron Bridge Connector",
+  "block.hoteon.hv_breaker_block": "High Voltage Breaker",
+  "block.hoteon.motor_electric": "Electric Motor",
+  "block.hoteon.small": "Small Transformer",
+  "creativetab.hoteon_tab": "Hot E.ON"
+}

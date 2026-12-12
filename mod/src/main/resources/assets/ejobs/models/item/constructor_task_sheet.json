@@ -1,0 +1,7 @@
+{
+  "parent": "weaponrack:item/supermarket_tablet",
+  "textures": {
+    "0": "ejobs:item/constructor_tablet_orange",
+    "particle": "ejobs:item/constructor_tablet_orange"
+  }
+}

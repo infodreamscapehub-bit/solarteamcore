@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ejobs:block/nailing_station_top",
+    "front": "ejobs:block/nailing_station_front",
+    "side": "ejobs:block/nailing_station_side"
+  }
+}

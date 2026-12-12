@@ -1,0 +1,334 @@
+{
+  "variants": {
+    "facing=north,level=0,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_empty"
+    },
+    "facing=north,level=1,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1"
+    },
+    "facing=north,level=2,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1"
+    },
+    "facing=north,level=3,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1"
+    },
+    "facing=north,level=4,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2"
+    },
+    "facing=north,level=5,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2"
+    },
+    "facing=north,level=6,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2"
+    },
+    "facing=north,level=7,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2"
+    },
+    "facing=north,level=8,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full"
+    },
+    "facing=north,level=9,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full"
+    },
+    "facing=north,level=10,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full"
+    },
+    "facing=east,level=0,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_empty",
+      "y": 90
+    },
+    "facing=east,level=1,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 90
+    },
+    "facing=east,level=2,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 90
+    },
+    "facing=east,level=3,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 90
+    },
+    "facing=east,level=4,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 90
+    },
+    "facing=east,level=5,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 90
+    },
+    "facing=east,level=6,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 90
+    },
+    "facing=east,level=7,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 90
+    },
+    "facing=east,level=8,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 90
+    },
+    "facing=east,level=9,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 90
+    },
+    "facing=east,level=10,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 90
+    },
+    "facing=south,level=0,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_empty",
+      "y": 180
+    },
+    "facing=south,level=1,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 180
+    },
+    "facing=south,level=2,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 180
+    },
+    "facing=south,level=3,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 180
+    },
+    "facing=south,level=4,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 180
+    },
+    "facing=south,level=5,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 180
+    },
+    "facing=south,level=6,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 180
+    },
+    "facing=south,level=7,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 180
+    },
+    "facing=south,level=8,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 180
+    },
+    "facing=south,level=9,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 180
+    },
+    "facing=south,level=10,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 180
+    },
+    "facing=west,level=0,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_empty",
+      "y": 270
+    },
+    "facing=west,level=1,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 270
+    },
+    "facing=west,level=2,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 270
+    },
+    "facing=west,level=3,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_1",
+      "y": 270
+    },
+    "facing=west,level=4,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 270
+    },
+    "facing=west,level=5,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 270
+    },
+    "facing=west,level=6,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 270
+    },
+    "facing=west,level=7,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_2",
+      "y": 270
+    },
+    "facing=west,level=8,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 270
+    },
+    "facing=west,level=9,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 270
+    },
+    "facing=west,level=10,on_pallet=false": {
+      "model": "ejobs:block/water_barrel_full",
+      "y": 270
+    },
+    "facing=north,level=0,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_empty"
+    },
+    "facing=north,level=1,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1"
+    },
+    "facing=north,level=2,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1"
+    },
+    "facing=north,level=3,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1"
+    },
+    "facing=north,level=4,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2"
+    },
+    "facing=north,level=5,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2"
+    },
+    "facing=north,level=6,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2"
+    },
+    "facing=north,level=7,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2"
+    },
+    "facing=north,level=8,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full"
+    },
+    "facing=north,level=9,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full"
+    },
+    "facing=north,level=10,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full"
+    },
+    "facing=east,level=0,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_empty",
+      "y": 90
+    },
+    "facing=east,level=1,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 90
+    },
+    "facing=east,level=2,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 90
+    },
+    "facing=east,level=3,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 90
+    },
+    "facing=east,level=4,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 90
+    },
+    "facing=east,level=5,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 90
+    },
+    "facing=east,level=6,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 90
+    },
+    "facing=east,level=7,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 90
+    },
+    "facing=east,level=8,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 90
+    },
+    "facing=east,level=9,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 90
+    },
+    "facing=east,level=10,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 90
+    },
+    "facing=south,level=0,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_empty",
+      "y": 180
+    },
+    "facing=south,level=1,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 180
+    },
+    "facing=south,level=2,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 180
+    },
+    "facing=south,level=3,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 180
+    },
+    "facing=south,level=4,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 180
+    },
+    "facing=south,level=5,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 180
+    },
+    "facing=south,level=6,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 180
+    },
+    "facing=south,level=7,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 180
+    },
+    "facing=south,level=8,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 180
+    },
+    "facing=south,level=9,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 180
+    },
+    "facing=south,level=10,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 180
+    },
+    "facing=west,level=0,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_empty",
+      "y": 270
+    },
+    "facing=west,level=1,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 270
+    },
+    "facing=west,level=2,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 270
+    },
+    "facing=west,level=3,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_1",
+      "y": 270
+    },
+    "facing=west,level=4,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 270
+    },
+    "facing=west,level=5,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 270
+    },
+    "facing=west,level=6,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 270
+    },
+    "facing=west,level=7,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_2",
+      "y": 270
+    },
+    "facing=west,level=8,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 270
+    },
+    "facing=west,level=9,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 270
+    },
+    "facing=west,level=10,on_pallet=true": {
+      "model": "ejobs:block/water_barrel_pallet_full",
+      "y": 270
+    }
+  }
+}

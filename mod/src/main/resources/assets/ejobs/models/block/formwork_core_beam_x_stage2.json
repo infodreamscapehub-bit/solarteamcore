@@ -1,0 +1,43 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "ejobs:block/reinforced_concrete",
+    "concrete": "ejobs:block/reinforced_concrete",
+    "top": "ejobs:block/reinforced_concrete_top"
+  },
+  "elements": [
+    {
+      "name": "concrete_beam_x_full",
+      "from": [
+        0,
+        2,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        },
+        "north": {
+          "texture": "#concrete"
+        },
+        "south": {
+          "texture": "#concrete"
+        },
+        "east": {
+          "texture": "#concrete"
+        },
+        "west": {
+          "texture": "#concrete"
+        }
+      }
+    }
+  ]
+}

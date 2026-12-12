@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "ejobs:block/weed_crate",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "ejobs:block/weed_crate",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "ejobs:block/weed_crate"
+    },
+    "facing=west": {
+      "model": "ejobs:block/weed_crate",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "ejobs:block/weed_crate_bottom",
+    "east": "ejobs:block/weed_crate_side",
+    "north": "ejobs:block/weed_crate_front",
+    "particle": "ejobs:block/weed_crate_top",
+    "south": "ejobs:block/weed_crate_back",
+    "up": "ejobs:block/weed_crate_top",
+    "west": "ejobs:block/weed_crate_side"
+  }
+}

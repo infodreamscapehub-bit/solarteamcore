@@ -1,0 +1,89 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ejobs:item/dough"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ejobs:stage": 1.0
+      },
+      "model": "ejobs:item/pizza_stage1"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 2.0
+      },
+      "model": "ejobs:item/pizza_stage2"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 2.0,
+        "ejobs:recipe": 1.0
+      },
+      "model": "ejobs:item/pizza_stage2_margherita"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 2.0,
+        "ejobs:recipe": 2.0
+      },
+      "model": "ejobs:item/pizza_stage2_pepperoni"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 2.0,
+        "ejobs:recipe": 3.0
+      },
+      "model": "ejobs:item/pizza_stage2_quattro"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 2.0,
+        "ejobs:recipe": 4.0
+      },
+      "model": "ejobs:item/pizza_stage2_rustica"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0
+      },
+      "model": "ejobs:item/pizza_stage3"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0,
+        "ejobs:recipe": 1.0
+      },
+      "model": "ejobs:item/pizza_stage3_margherita"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0,
+        "ejobs:recipe": 2.0
+      },
+      "model": "ejobs:item/pizza_stage3_pepperoni"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0,
+        "ejobs:recipe": 3.0
+      },
+      "model": "ejobs:item/pizza_stage3_quattro"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0,
+        "ejobs:recipe": 4.0
+      },
+      "model": "ejobs:item/pizza_stage3_rustica"
+    },
+    {
+      "predicate": {
+        "ejobs:stage": 3.0,
+        "ejobs:burnt": 1.0
+      },
+      "model": "ejobs:item/pizza_stage3_burnt"
+    }
+  ]
+}

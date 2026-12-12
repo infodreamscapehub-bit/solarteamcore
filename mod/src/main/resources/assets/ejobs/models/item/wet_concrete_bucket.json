@@ -1,0 +1,386 @@
+{
+  "credit": "Made for Builder Mod - 3D Wet Concrete Bucket",
+  "parent": "block/block",
+  "textures": {
+    "particle": "minecraft:block/light_gray_concrete",
+    "metal_outer": "minecraft:block/iron_block",
+    "metal_inner": "minecraft:block/cauldron_inner",
+    "handle": "minecraft:block/anvil",
+    "handle_grip": "minecraft:block/black_concrete",
+    "cement": "minecraft:block/light_gray_concrete"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -45,
+        10
+      ],
+      "translation": [
+        1.5,
+        2.5,
+        1.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "bucket_bottom",
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#metal_outer",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#metal_inner"
+        }
+      }
+    },
+    {
+      "name": "wall_north",
+      "from": [
+        3,
+        1,
+        3
+      ],
+      "to": [
+        13,
+        10,
+        4.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_outer"
+        },
+        "south": {
+          "texture": "#metal_inner"
+        },
+        "up": {
+          "texture": "#metal_outer"
+        },
+        "east": {
+          "texture": "#metal_outer"
+        },
+        "west": {
+          "texture": "#metal_outer"
+        }
+      }
+    },
+    {
+      "name": "wall_south",
+      "from": [
+        3,
+        1,
+        11.8
+      ],
+      "to": [
+        13,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal_inner"
+        },
+        "south": {
+          "texture": "#metal_outer"
+        },
+        "up": {
+          "texture": "#metal_outer"
+        },
+        "east": {
+          "texture": "#metal_outer"
+        },
+        "west": {
+          "texture": "#metal_outer"
+        }
+      }
+    },
+    {
+      "name": "wall_west",
+      "from": [
+        3,
+        1,
+        4.2
+      ],
+      "to": [
+        4.2,
+        10,
+        11.8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#metal_outer"
+        },
+        "east": {
+          "texture": "#metal_inner"
+        },
+        "up": {
+          "texture": "#metal_outer"
+        }
+      }
+    },
+    {
+      "name": "wall_east",
+      "from": [
+        11.8,
+        1,
+        4.2
+      ],
+      "to": [
+        13,
+        10,
+        11.8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#metal_outer"
+        },
+        "west": {
+          "texture": "#metal_inner"
+        },
+        "up": {
+          "texture": "#metal_outer"
+        }
+      }
+    },
+    {
+      "name": "cement_surface",
+      "from": [
+        4.2,
+        8.2,
+        4.2
+      ],
+      "to": [
+        11.8,
+        8.3,
+        11.8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cement"
+        },
+        "down": {
+          "texture": "#cement"
+        }
+      }
+    },
+    {
+      "name": "handle_ear_left",
+      "from": [
+        2.2,
+        7.8,
+        7.2
+      ],
+      "to": [
+        3.0,
+        9.8,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle"
+        },
+        "south": {
+          "texture": "#handle"
+        },
+        "west": {
+          "texture": "#handle"
+        },
+        "east": {
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "name": "handle_ear_right",
+      "from": [
+        13.0,
+        7.8,
+        7.2
+      ],
+      "to": [
+        13.8,
+        9.8,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle"
+        },
+        "south": {
+          "texture": "#handle"
+        },
+        "west": {
+          "texture": "#handle"
+        },
+        "east": {
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "name": "handle_arm_left",
+      "from": [
+        2.2,
+        9.8,
+        7.4
+      ],
+      "to": [
+        3.0,
+        15.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle"
+        },
+        "south": {
+          "texture": "#handle"
+        },
+        "west": {
+          "texture": "#handle"
+        },
+        "east": {
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "name": "handle_arm_right",
+      "from": [
+        13.0,
+        9.8,
+        7.4
+      ],
+      "to": [
+        13.8,
+        15.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle"
+        },
+        "south": {
+          "texture": "#handle"
+        },
+        "west": {
+          "texture": "#handle"
+        },
+        "east": {
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "name": "handle_top_arch",
+      "from": [
+        2.2,
+        14.2,
+        7.4
+      ],
+      "to": [
+        13.8,
+        15.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle"
+        },
+        "south": {
+          "texture": "#handle"
+        },
+        "up": {
+          "texture": "#handle"
+        },
+        "down": {
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "name": "handle_center_grip",
+      "from": [
+        6.0,
+        13.9,
+        7.0
+      ],
+      "to": [
+        10.0,
+        15.3,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#handle_grip"
+        },
+        "south": {
+          "texture": "#handle_grip"
+        },
+        "east": {
+          "texture": "#handle_grip"
+        },
+        "west": {
+          "texture": "#handle_grip"
+        },
+        "up": {
+          "texture": "#handle_grip"
+        },
+        "down": {
+          "texture": "#handle_grip"
+        }
+      }
+    }
+  ]
+}

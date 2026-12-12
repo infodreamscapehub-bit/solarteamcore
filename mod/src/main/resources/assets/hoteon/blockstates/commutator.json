@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "hoteon:block/commutator" },
+    "facing=east": { "model": "hoteon:block/commutator", "y": 90 },
+    "facing=south": { "model": "hoteon:block/commutator", "y": 180 },
+    "facing=west": { "model": "hoteon:block/commutator", "y": 270 }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "ejobs:block/site_office" },
+    "facing=south": { "model": "ejobs:block/site_office", "y": 180 },
+    "facing=west":  { "model": "ejobs:block/site_office", "y": 270 },
+    "facing=east":  { "model": "ejobs:block/site_office", "y": 90 }
+  }
+}

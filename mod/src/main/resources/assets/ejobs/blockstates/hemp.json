@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "harvested=false": { "model": "ejobs:block/hemp_5" },
+    "harvested=true": { "model": "ejobs:block/hemp_6" }
+  }
+}

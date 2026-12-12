@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ejobs:block/material_depot_top",
+    "front": "ejobs:block/material_depot_front",
+    "side": "ejobs:block/material_depot_side"
+  }
+}

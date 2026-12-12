@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ejobs:block/fire_hydrant"
+    },
+    "facing=east": {
+      "model": "ejobs:block/fire_hydrant",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ejobs:block/fire_hydrant",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ejobs:block/fire_hydrant",
+      "y": 270
+    }
+  }
+}

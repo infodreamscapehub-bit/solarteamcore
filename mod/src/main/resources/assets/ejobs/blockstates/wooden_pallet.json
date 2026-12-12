@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,layers=1": {
+      "model": "ejobs:block/wooden_pallet_1"
+    },
+    "facing=east,layers=1": {
+      "model": "ejobs:block/wooden_pallet_1",
+      "y": 90
+    },
+    "facing=south,layers=1": {
+      "model": "ejobs:block/wooden_pallet_1",
+      "y": 180
+    },
+    "facing=west,layers=1": {
+      "model": "ejobs:block/wooden_pallet_1",
+      "y": 270
+    },
+    "facing=north,layers=2": {
+      "model": "ejobs:block/wooden_pallet_2"
+    },
+    "facing=east,layers=2": {
+      "model": "ejobs:block/wooden_pallet_2",
+      "y": 90
+    },
+    "facing=south,layers=2": {
+      "model": "ejobs:block/wooden_pallet_2",
+      "y": 180
+    },
+    "facing=west,layers=2": {
+      "model": "ejobs:block/wooden_pallet_2",
+      "y": 270
+    },
+    "facing=north,layers=3": {
+      "model": "ejobs:block/wooden_pallet_3"
+    },
+    "facing=east,layers=3": {
+      "model": "ejobs:block/wooden_pallet_3",
+      "y": 90
+    },
+    "facing=south,layers=3": {
+      "model": "ejobs:block/wooden_pallet_3",
+      "y": 180
+    },
+    "facing=west,layers=3": {
+      "model": "ejobs:block/wooden_pallet_3",
+      "y": 270
+    },
+    "facing=north,layers=4": {
+      "model": "ejobs:block/wooden_pallet_4"
+    },
+    "facing=east,layers=4": {
+      "model": "ejobs:block/wooden_pallet_4",
+      "y": 90
+    },
+    "facing=south,layers=4": {
+      "model": "ejobs:block/wooden_pallet_4",
+      "y": 180
+    },
+    "facing=west,layers=4": {
+      "model": "ejobs:block/wooden_pallet_4",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,part=foot,cracked=false": { "model": "ejobs:block/cavou", "y": 180 },
+    "facing=north,part=foot,cracked=true": { "model": "ejobs:block/cavou_cracked", "y": 180 },
+    "facing=south,part=foot,cracked=false": { "model": "ejobs:block/cavou" },
+    "facing=south,part=foot,cracked=true": { "model": "ejobs:block/cavou_cracked" },
+    "facing=east,part=foot,cracked=false": { "model": "ejobs:block/cavou", "y": 90 },
+    "facing=east,part=foot,cracked=true": { "model": "ejobs:block/cavou_cracked", "y": 90 },
+    "facing=west,part=foot,cracked=false": { "model": "ejobs:block/cavou", "y": 270 },
+    "facing=west,part=foot,cracked=true": { "model": "ejobs:block/cavou_cracked", "y": 270 },
+    "facing=north,part=head,cracked=false": { "model": "ejobs:block/empty" },
+    "facing=north,part=head,cracked=true": { "model": "ejobs:block/empty" },
+    "facing=south,part=head,cracked=false": { "model": "ejobs:block/empty" },
+    "facing=south,part=head,cracked=true": { "model": "ejobs:block/empty" },
+    "facing=east,part=head,cracked=false": { "model": "ejobs:block/empty" },
+    "facing=east,part=head,cracked=true": { "model": "ejobs:block/empty" },
+    "facing=west,part=head,cracked=false": { "model": "ejobs:block/empty" },
+    "facing=west,part=head,cracked=true": { "model": "ejobs:block/empty" }
+  }
+}

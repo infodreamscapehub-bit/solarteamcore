@@ -1,0 +1,20 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "ejobs:block/post_box",
+            "y": 180
+        },
+        "facing=east": {
+            "model": "ejobs:block/post_box",
+            "y": 270
+        },
+        "facing=south": {
+            "model": "ejobs:block/post_box",
+            "y": 0
+        },
+        "facing=west": {
+            "model": "ejobs:block/post_box",
+            "y": 90
+        }
+    }
+}

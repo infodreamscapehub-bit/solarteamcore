@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "hoteon:block/crt" },
+    "facing=east": { "model": "hoteon:block/crt", "y": 90 },
+    "facing=south": { "model": "hoteon:block/crt", "y": 180 },
+    "facing=west": { "model": "hoteon:block/crt", "y": 270 }
+  }
+}

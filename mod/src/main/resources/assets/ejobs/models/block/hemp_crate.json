@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "ejobs:block/hemp_crate_bottom",
+    "east": "ejobs:block/hemp_crate_side",
+    "north": "ejobs:block/hemp_crate_front",
+    "particle": "ejobs:block/hemp_crate_top",
+    "south": "ejobs:block/hemp_crate_back",
+    "up": "ejobs:block/hemp_crate_top",
+    "west": "ejobs:block/hemp_crate_side"
+  }
+}
