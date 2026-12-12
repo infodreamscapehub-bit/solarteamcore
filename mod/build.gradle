@@ -122,7 +122,7 @@ tasks.register('fvehicleJar', Jar) {
 }
 
 tasks.named('build') { dependsOn 'coreJar', 'fvehicleJar' }
-tasks.named('reobfJar') { finalizedBy 'coreJar', 'fvehicleJar' }
+tasks.matching { it.name == 'reobfJar' }.configureEach { finalizedBy 'coreJar', 'fvehicleJar' }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
