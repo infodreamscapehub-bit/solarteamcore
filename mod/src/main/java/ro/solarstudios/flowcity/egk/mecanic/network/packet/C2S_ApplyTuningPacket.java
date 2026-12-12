@@ -148,8 +148,8 @@ public class C2S_ApplyTuningPacket {
                 ModNetwork.sendToPlayer(new S2C_ShowNotificationPacket("Nu poti modifica un vehicul de test drive!", true), player);
                 return;
             }
-            ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey((Object)vehicle.getType());
-            boolean bl = isPoliceVehicle = registryName != null && registryName.getPath().contains("police") || "police".equalsIgnoreCase(vehicle.getPersistentData().getString("FactionOwner"));
+            ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType());
+            isPoliceVehicle = registryName != null && registryName.getPath().contains("police") || "police".equalsIgnoreCase(vehicle.getPersistentData().getString("FactionOwner"));
             if (isPoliceVehicle && !player.hasPermissions(2)) {
                 ModNetwork.sendToPlayer(new S2C_ShowNotificationPacket("Vehiculele de politie pot fi tunate doar de catre administratori!", true), player);
                 return;
@@ -167,7 +167,7 @@ public class C2S_ApplyTuningPacket {
                 return;
             }
             double totalCost = 0.0;
-            boolean bl2 = engineChanged = cleanEngine.getItem() != vehicle.getEngineStack().getItem();
+            engineChanged = cleanEngine.getItem() != vehicle.getEngineStack().getItem();
             if (engineChanged && !cleanEngine.isEmpty()) {
                 double price3 = PriceManager.getPrice(cleanEngine.getItem().getDescriptionId());
                 if (!Double.isFinite(price3) || price3 < 0.0) {
@@ -177,7 +177,7 @@ public class C2S_ApplyTuningPacket {
                 totalCost += price3;
             }
             ItemStack currentWheel = vehicle.getWheelStack();
-            boolean bl3 = wheelItemChanged = cleanWheel.getItem() != currentWheel.getItem();
+            wheelItemChanged = cleanWheel.getItem() != currentWheel.getItem();
             if (wheelItemChanged) {
                 if (!cleanWheel.isEmpty()) {
                     double price4 = PriceManager.getPrice(cleanWheel.getItem().getDescriptionId());
@@ -190,7 +190,7 @@ public class C2S_ApplyTuningPacket {
             } else {
                 int newWheelColor;
                 int currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
-                int n = newWheelColor = cleanWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(cleanWheel);
+                newWheelColor = cleanWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(cleanWheel);
                 if (newWheelColor != currentWheelColor && !currentWheel.isEmpty()) {
                     price2 = PriceManager.getPrice("wheel_color_change");
                     if (!Double.isFinite(price2) || price2 < 0.0) {
@@ -200,7 +200,7 @@ public class C2S_ApplyTuningPacket {
                     totalCost += price2;
                 }
             }
-            boolean bl4 = steeringChanged = cleanSteering.getItem() != vehicle.getSteeringWheelStack().getItem();
+            steeringChanged = cleanSteering.getItem() != vehicle.getSteeringWheelStack().getItem();
             if (steeringChanged && !cleanSteering.isEmpty()) {
                 double price5 = PriceManager.getPrice(cleanSteering.getItem().getDescriptionId());
                 if (!Double.isFinite(price5) || price5 < 0.0) {
@@ -209,7 +209,7 @@ public class C2S_ApplyTuningPacket {
                 }
                 totalCost += price5;
             }
-            boolean bl5 = spoilerChanged = cleanSpoiler.getItem() != vehicle.getSpoilerStack().getItem();
+            spoilerChanged = cleanSpoiler.getItem() != vehicle.getSpoilerStack().getItem();
             if (spoilerChanged && !cleanSpoiler.isEmpty()) {
                 price2 = PriceManager.getPrice(cleanSpoiler.getItem().getDescriptionId());
                 if (!Double.isFinite(price2) || price2 < 0.0) {
@@ -218,7 +218,7 @@ public class C2S_ApplyTuningPacket {
                 }
                 totalCost += price2;
             }
-            boolean bl6 = hornChanged = cleanHorn.getItem() != vehicle.getHornStack().getItem();
+            hornChanged = cleanHorn.getItem() != vehicle.getHornStack().getItem();
             if (hornChanged && !cleanHorn.isEmpty()) {
                 price = PriceManager.getPrice(cleanHorn.getItem().getDescriptionId());
                 if (!Double.isFinite(price) || price < 0.0) {
@@ -290,7 +290,7 @@ public class C2S_ApplyTuningPacket {
                                             boolean applySteering = cleanSteering.getItem() != v.getSteeringWheelStack().getItem();
                                             boolean applySpoiler = cleanSpoiler.getItem() != v.getSpoilerStack().getItem();
                                             boolean applyHorn = cleanHorn.getItem() != v.getHornStack().getItem();
-                                            boolean bl = applyColor = (v.getColor() & 0xFFFFFF) != sanitizedColor;
+                                            applyColor = (v.getColor() & 0xFFFFFF) != sanitizedColor;
                                             if (applyEngine) {
                                                 val = cleanEngine.isEmpty() ? "Dezinstalat" : cleanEngine.getHoverName().getString().replaceAll("\u00a7.", "");
                                                 AdminLogger.logTuningUpgrade(plate, "ENGINE", val, cost);

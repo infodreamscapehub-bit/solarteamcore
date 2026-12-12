@@ -98,8 +98,8 @@ public class MecanicCommand {
             ModNetwork.sendToPlayer(new S2C_ShowNotificationPacket("Acest vehicul nu iti apartine!", true), targetPlayer);
             return 0;
         }
-        ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey((Object)vehicle.getType());
-        boolean bl = isPoliceVehicle = registryName != null && registryName.getPath().contains("police") || "police".equalsIgnoreCase(vehicle.getPersistentData().getString("FactionOwner"));
+        ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType());
+        isPoliceVehicle = registryName != null && registryName.getPath().contains("police") || "police".equalsIgnoreCase(vehicle.getPersistentData().getString("FactionOwner"));
         if (isPoliceVehicle && !targetPlayer.hasPermissions(2)) {
             ModNetwork.sendToPlayer(new S2C_ShowNotificationPacket("Vehiculele de politie pot fi tunate doar de catre administratori!", true), targetPlayer);
             return 0;

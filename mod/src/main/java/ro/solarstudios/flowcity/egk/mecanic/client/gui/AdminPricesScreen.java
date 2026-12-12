@@ -170,10 +170,10 @@ extends Screen {
             editBox.setValue(String.format("%.0f", isEnabled ? currentPrice : row.defaultPrice()));
             editBox.setTextColor(-11141291);
             editBox.active = isEnabled;
-            this.addWidget((GuiEventListener)editBox);
+            this.addWidget(editBox);
             this.editBoxes.put(row.itemId(), editBox);
         }
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)"Salveaza Preturile"), button -> {
+        this.addRenderableWidget(Button.builder((Component)Component.literal((String)"Salveaza Preturile"), button -> {
             HashMap<String, Double> newPrices = new HashMap<String, Double>();
             for (Map.Entry<String, EditBox> entry : this.editBoxes.entrySet()) {
                 try {
@@ -191,7 +191,7 @@ extends Screen {
             this.onClose();
         }).bounds(this.guiLeft + 15, this.guiTop + 185, 180, 20).build());
         // zonele de mecanic se administreaza tot din interfata (fara comenzi)
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)"Zone mecanic"),
+        this.addRenderableWidget(Button.builder((Component)Component.literal((String)"Zone mecanic"),
             button -> ModNetwork.sendToServer(new ro.solarstudios.flowcity.egk.mecanic.network.packet.C2S_ZoneActionPacket(2, "", 0.0)))
             .bounds(this.guiLeft + 199, this.guiTop + 185, 86, 20).build());
         this.clampScroll();
@@ -234,7 +234,7 @@ extends Screen {
                     editBox.visible = true;
                     editBox.active = isEnabled;
                 }
-                boolean bl = isHovered = adjMouseX >= this.viewportX && adjMouseX < this.viewportX + this.viewportW - 110 && adjMouseY >= rowY && adjMouseY < rowY + 22;
+                isHovered = adjMouseX >= this.viewportX && adjMouseX < this.viewportX + this.viewportW - 110 && adjMouseY >= rowY && adjMouseY < rowY + 22;
                 if (isHovered) {
                     guiGraphics.fill(this.viewportX + 2, rowY + 1, this.viewportX + this.viewportW - 115, rowY + 22 - 1, 0x14FFFFFF);
                     if (row.stack != null && !row.stack.isEmpty()) {
@@ -313,7 +313,7 @@ extends Screen {
             this.isDraggingScrollbar = true;
             return true;
         }
-        boolean bl = clickInViewport = adjMouseX >= (double)this.viewportX && adjMouseX < (double)(this.viewportX + this.viewportW) && adjMouseY >= (double)this.viewportY && adjMouseY < (double)(this.viewportY + this.viewportH);
+        clickInViewport = adjMouseX >= (double)this.viewportX && adjMouseX < (double)(this.viewportX + this.viewportW) && adjMouseY >= (double)this.viewportY && adjMouseY < (double)(this.viewportY + this.viewportH);
         if (clickInViewport && (clickedIndex = (int)((adjMouseY - (double)this.viewportY + this.scrollAmount) / 22.0)) >= 0 && clickedIndex < this.priceRows.size() && adjMouseX >= (double)(this.viewportX + 215) && adjMouseX < (double)(this.viewportX + 247)) {
             String itemId = this.priceRows.get(clickedIndex).itemId();
             boolean newState = this.enabledStates.getOrDefault(itemId, true) == false;

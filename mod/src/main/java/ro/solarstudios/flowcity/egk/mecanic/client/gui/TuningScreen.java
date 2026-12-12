@@ -150,7 +150,7 @@ extends Screen {
 
     private void recalculateCartIfDirty() {
         boolean dirty;
-        boolean bl = dirty = this.selectedEngine.getItem() != this.lastEngine.getItem() || this.selectedWheel.getItem() != this.lastWheel.getItem() || this.selectedWheelColor != this.lastCartWheelColor || this.selectedSteeringWheel.getItem() != this.lastSteeringWheel.getItem() || this.selectedSpoiler.getItem() != this.lastSpoiler.getItem() || this.selectedHorn.getItem() != this.lastHorn.getItem() || this.selectedColor != this.lastColor;
+        dirty = this.selectedEngine.getItem() != this.lastEngine.getItem() || this.selectedWheel.getItem() != this.lastWheel.getItem() || this.selectedWheelColor != this.lastCartWheelColor || this.selectedSteeringWheel.getItem() != this.lastSteeringWheel.getItem() || this.selectedSpoiler.getItem() != this.lastSpoiler.getItem() || this.selectedHorn.getItem() != this.lastHorn.getItem() || this.selectedColor != this.lastColor;
         if (dirty) {
             this.lastEngine = this.selectedEngine.copy();
             this.lastWheel = this.selectedWheel.copy();
@@ -168,7 +168,7 @@ extends Screen {
                 this.premiumUpgradesList.add(new CartEntry("Jante Noi", this.getItemPrice(this.selectedWheel), "Jante", this.selectedWheel, -1));
             } else {
                 int currentWheelColor;
-                int n = currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
+                currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
                 if (this.selectedWheelColor != currentWheelColor && !currentWheel.isEmpty()) {
                     this.premiumUpgradesList.add(new CartEntry("Vopsire Jante", ClientAccess.CACHED_PRICES.getOrDefault("wheel_color_change", 300.0), "Culoare Jante", ItemStack.EMPTY, this.selectedWheelColor));
                 }
@@ -607,7 +607,7 @@ extends Screen {
                     if (this.colorTarget == 0 && parsed != this.selectedColor) {
                         parsed = this.sanitizeManualPaintColor(parsed);
                     }
-                    int n = this.colorTarget == 0 ? this.selectedColor : (activeCol = this.selectedWheelColor != -1 ? this.selectedWheelColor : 0xFFFFFF);
+                    activeCol = this.colorTarget == 0 ? this.selectedColor : (this.selectedWheelColor != -1 ? this.selectedWheelColor : 0xFFFFFF);
                     if (parsed != activeCol) {
                         if (this.colorTarget == 0) {
                             this.selectedColor = parsed;
@@ -627,8 +627,8 @@ extends Screen {
         });
         this.hexEditBox.visible = false;
         this.hexEditBox.active = false;
-        this.addWidget((GuiEventListener)this.hexEditBox);
-        this.btnReset = (Button)this.addRenderableWidget((GuiEventListener)new Button(this.guiLeft + 412, this.guiTop + 326, 60, 18, (Component)Component.literal((String)"RESETEAZA"), btn -> {
+        this.addWidget(this.hexEditBox);
+        this.btnReset = (Button)this.addRenderableWidget(new Button(this.guiLeft + 412, this.guiTop + 326, 60, 18, (Component)Component.literal((String)"RESETEAZA"), btn -> {
             this.resetAllModifications();
             this.playClickSound();
         }, msg -> (MutableComponent)msg.get()){
@@ -642,8 +642,8 @@ extends Screen {
                 if (hovered && active) {
                     --renderY;
                 }
-                boolean bl = pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
-                int n = active ? (pressed ? 0x44EF4444 : (hovered ? 586105924 : 0x14FFFFFF)) : (bg = 0x8FFFFFF);
+                pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
+                bg = active ? (pressed ? 0x44EF4444 : (hovered ? 586105924 : 0x14FFFFFF)) : (0x8FFFFFF);
                 int border = active ? (pressed ? -1096636 : (hovered ? -1096636 : 0x20FFFFFF)) : 0x10FFFFFF;
                 int textColor = active ? -1 : -10193781;
                 guiGraphics.fill(this.getX(), renderY, this.getX() + this.width, renderY + this.height, bg);
@@ -660,7 +660,7 @@ extends Screen {
                 TuningScreen.this.drawScaledString(guiGraphics, label, tx, ty, textScale, textColor);
             }
         });
-        this.btnCheckout = (Button)this.addRenderableWidget((GuiEventListener)new Button(this.guiLeft + 476, this.guiTop + 326, 60, 18, (Component)Component.literal((String)"CUMPARA"), btn -> this.prepareCheckoutConfirmation(), msg -> (MutableComponent)msg.get()){
+        this.btnCheckout = (Button)this.addRenderableWidget(new Button(this.guiLeft + 476, this.guiTop + 326, 60, 18, (Component)Component.literal((String)"CUMPARA"), btn -> this.prepareCheckoutConfirmation(), msg -> (MutableComponent)msg.get()){
 
             public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 int bg;
@@ -671,8 +671,8 @@ extends Screen {
                 if (hovered && active) {
                     --renderY;
                 }
-                boolean bl = pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
-                int n = active ? (pressed ? 1141946753 : (hovered ? 571521409 : 0x14FFFFFF)) : (bg = 0x8FFFFFF);
+                pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
+                bg = active ? (pressed ? 1141946753 : (hovered ? 571521409 : 0x14FFFFFF)) : (0x8FFFFFF);
                 int border = active ? (pressed ? -15681151 : (hovered ? -15681151 : 0x20FFFFFF)) : 0x10FFFFFF;
                 int textColor = active ? -1 : -10193781;
                 guiGraphics.fill(this.getX(), renderY, this.getX() + this.width, renderY + this.height, bg);
@@ -692,7 +692,7 @@ extends Screen {
         int closeBtnSize = 16;
         int closeBtnX = this.guiLeft + 640 - 8 - closeBtnSize;
         int closeBtnY = this.guiTop + (40 - closeBtnSize) / 2;
-        this.btnCloseScreen = (Button)this.addRenderableWidget((GuiEventListener)new Button(closeBtnX, closeBtnY, closeBtnSize, closeBtnSize, (Component)Component.literal((String)"x"), btn -> this.onClose(), msg -> (MutableComponent)msg.get()){
+        this.btnCloseScreen = (Button)this.addRenderableWidget(new Button(closeBtnX, closeBtnY, closeBtnSize, closeBtnSize, (Component)Component.literal((String)"x"), btn -> this.onClose(), msg -> (MutableComponent)msg.get()){
 
             public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 boolean hovered = this.isHoveredOrFocused();
@@ -711,7 +711,7 @@ extends Screen {
         int popH = 180;
         int popX = this.guiLeft + (640 - popW) / 2;
         int popY = this.guiTop + (360 - popH) / 2;
-        this.btnConfirmPurchase = (Button)this.addRenderableWidget((GuiEventListener)new Button(popX + 12, popY + popH - 24, 100, 18, (Component)Component.literal((String)"CONFIRMA"), btn -> {
+        this.btnConfirmPurchase = (Button)this.addRenderableWidget(new Button(popX + 12, popY + popH - 24, 100, 18, (Component)Component.literal((String)"CONFIRMA"), btn -> {
             this.executePurchaseTransaction();
             this.onClose();
         }, msg -> (MutableComponent)msg.get()){
@@ -725,8 +725,8 @@ extends Screen {
                 if (hovered && active) {
                     --renderY;
                 }
-                boolean bl = pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
-                int n = active ? (pressed ? 1141946753 : (hovered ? 571521409 : 0x14FFFFFF)) : (bg = 0x8FFFFFF);
+                pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
+                bg = active ? (pressed ? 1141946753 : (hovered ? 571521409 : 0x14FFFFFF)) : (0x8FFFFFF);
                 int border = active ? (pressed ? -15681151 : (hovered ? -15681151 : 0x20FFFFFF)) : 0x10FFFFFF;
                 int textColor = active ? -1 : -10193781;
                 guiGraphics.fill(this.getX(), renderY, this.getX() + this.width, renderY + this.height, bg);
@@ -743,7 +743,7 @@ extends Screen {
                 TuningScreen.this.drawScaledString(guiGraphics, label, tx, ty, textScale, textColor);
             }
         });
-        this.btnCancelPurchase = (Button)this.addRenderableWidget((GuiEventListener)new Button(popX + 128, popY + popH - 24, 100, 18, (Component)Component.literal((String)"ANULEAZA"), btn -> {
+        this.btnCancelPurchase = (Button)this.addRenderableWidget(new Button(popX + 128, popY + popH - 24, 100, 18, (Component)Component.literal((String)"ANULEAZA"), btn -> {
             this.showConfirmationModal = false;
             this.updateButtonStates();
             this.playCloseSound();
@@ -758,8 +758,8 @@ extends Screen {
                 if (hovered && active) {
                     --renderY;
                 }
-                boolean bl = pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
-                int n = active ? (pressed ? 0x44EF4444 : (hovered ? 586105924 : 0x14FFFFFF)) : (bg = 0x8FFFFFF);
+                pressed = hovered && active && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
+                bg = active ? (pressed ? 0x44EF4444 : (hovered ? 586105924 : 0x14FFFFFF)) : (0x8FFFFFF);
                 int border = active ? (pressed ? -1096636 : (hovered ? -1096636 : 0x20FFFFFF)) : 0x10FFFFFF;
                 int textColor = active ? -1 : -10193781;
                 guiGraphics.fill(this.getX(), renderY, this.getX() + this.width, renderY + this.height, bg);
@@ -874,7 +874,7 @@ extends Screen {
             }
         } else {
             int currentWheelColor;
-            int n = currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
+            currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
             if (this.selectedWheelColor != currentWheelColor && !currentWheel.isEmpty()) {
                 total += ClientAccess.CACHED_PRICES.getOrDefault("wheel_color_change", 300.0).doubleValue();
             }
@@ -945,7 +945,7 @@ extends Screen {
             ++count;
         } else {
             int currentWheelColor;
-            int n = currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
+            currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
             if (this.selectedWheelColor != currentWheelColor && !currentWheel.isEmpty()) {
                 ++count;
             }
@@ -1030,7 +1030,7 @@ extends Screen {
         this.drawIcon(guiGraphics, ICON_USER, mecanicStartX, mecanicIconY, mecanicIconSize);
         this.drawScaledString(guiGraphics, mecanicLabel, mecanicStartX + mecanicIconSize + mecanicGap, mecanicTextY, mecanicScale, -1);
         this.drawScaledString(guiGraphics, mecanicName, mecanicStartX + mecanicIconSize + mecanicGap + mecanicLabelW, mecanicTextY, mecanicScale, -429290);
-        double walletBalance = org.egk.core.client.ClientAccess.atmBalance;
+        double walletBalance = ro.solarstudios.flowcity.cars.client.CarsClient.money;
         String walletText = String.format(Locale.US, "%,.0f Lei", walletBalance).replace(",", ".");
         int budgetBoxH = 20;
         int budgetBoxY = this.guiTop + 9;
@@ -1061,9 +1061,9 @@ extends Screen {
             boolean isHover;
             int btnX = navX + i * 88;
             boolean isCurrent = this.activeCategory == i;
-            boolean bl = isHover = adjMouseX >= btnX && adjMouseX < btnX + 85 && adjMouseY >= navY && adjMouseY < navY + navH;
-            int n = isCurrent ? 871985942 : (bg = isHover ? 0x22FFFFFF : 0x14FFFFFF);
-            int n2 = isCurrent ? -429290 : (border = isHover ? 0x33FFFFFF : 0x10FFFFFF);
+            isHover = adjMouseX >= btnX && adjMouseX < btnX + 85 && adjMouseY >= navY && adjMouseY < navY + navH;
+            bg = isCurrent ? 871985942 : (isHover ? 0x22FFFFFF : 0x14FFFFFF);
+            border = isCurrent ? -429290 : (isHover ? 0x33FFFFFF : 0x10FFFFFF);
             int textColor = isCurrent ? -1 : (isHover ? -1906448 : -7035976);
             guiGraphics.fill(btnX, navY, btnX + 85, navY + navH, bg);
             this.renderThinBorder(guiGraphics, btnX, navY, 85, navH, border);
@@ -1296,7 +1296,7 @@ extends Screen {
                     if (cardY + cardH <= gridY || cardY >= gridY + gridH) continue;
                     boolean isCardHovered = adjMouseX >= cardX && adjMouseX < cardX + cardW && adjMouseY >= cardY && adjMouseY < cardY + cardH;
                     boolean isCardSelected = this.isItemSelected(j);
-                    int n = isCardSelected ? 586773270 : (bg = isCardHovered ? 0x14FFFFFF : 0x8FFFFFF);
+                    bg = isCardSelected ? 586773270 : (isCardHovered ? 0x14FFFFFF : 0x8FFFFFF);
                     int border = isCardSelected ? -429290 : (isCardHovered ? 0x4DFFFFFF : 0x1AFFFFFF);
                     guiGraphics.fill(cardX, cardY, cardX + cardW, cardY + cardH, bg);
                     this.renderThinBorder(guiGraphics, cardX, cardY, cardW, cardH, border);
@@ -1448,11 +1448,11 @@ extends Screen {
                     }
                     boolean isCurrentCol = activeCol == pColor;
                     boolean hoverP = adjMouseX >= pX && adjMouseX < pX + width && adjMouseY >= pY && adjMouseY < pY + height;
-                    int n = defaultBorder = card != null ? card.border() : 0x22FFFFFF;
+                    defaultBorder = card != null ? card.border() : 0x22FFFFFF;
                     int border = isCurrentCol ? -16723201 : (hoverP ? -1 : defaultBorder);
                     this.renderThinBorder(guiGraphics, pX, pY, width, height, border);
                     if (card == null) continue;
-                    int n3 = textCenterX = card.accent1() != 0 ? pX + (width + 4) / 2 : pX + width / 2;
+                    textCenterX = card.accent1() != 0 ? pX + (width + 4) / 2 : pX + width / 2;
                     float labelScale = width <= 42 ? 0.45f : (width <= 55 ? 0.5f : 0.54f);
                     this.drawCenteredScaledString(guiGraphics, card.label(), textCenterX, pY + 2, labelScale, card.textColor());
                 }
@@ -1878,6 +1878,7 @@ extends Screen {
         int gridY = rightColY + 20;
         int gridW = 212;
         int gridH = 112;
+        boolean isCompatible;
         if (this.activeCategory != 0 && this.activeCategory != 2) {
             isCompatible = true;
             if (this.activeTab == 1 && !this.vehicle.getProperties().canChangeWheels()) {
@@ -1905,7 +1906,7 @@ extends Screen {
                 return true;
             }
         } else {
-            boolean bl = this.colorTarget == 0 ? this.vehicle.canBeColored() && this.isColorChangeEnabled() : (isCompatible = this.canColorWheels());
+            isCompatible = this.colorTarget == 0 ? this.vehicle.canBeColored() && this.isColorChangeEnabled() : (this.canColorWheels());
             if (isCompatible) {
                 int[] nArray;
                 int[] nArray2;
@@ -2015,7 +2016,7 @@ extends Screen {
             }
         } else {
             int currentWheelColor;
-            int n = currentWheelColor = curWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(curWheel);
+            currentWheelColor = curWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(curWheel);
             if (this.selectedWheelColor != currentWheelColor && !curWheel.isEmpty() && this.checkAndRemoveCartItem(adjMouseX, adjMouseY, rightColX, boxY, itemIdx++, 2)) {
                 return true;
             }
@@ -2192,11 +2193,11 @@ extends Screen {
         int cmin;
         int cmax;
         float[] hsbvals = new float[3];
-        int n = cmax = r > g ? r : g;
+        cmax = r > g ? r : g;
         if (b > cmax) {
             cmax = b;
         }
-        int n2 = cmin = r < g ? r : g;
+        cmin = r < g ? r : g;
         if (b < cmin) {
             cmin = b;
         }
@@ -2432,7 +2433,7 @@ extends Screen {
             this.receiptTotalCost += price;
         } else {
             int currentWheelColor;
-            int n = currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
+            currentWheelColor = currentWheel.isEmpty() ? -1 : IDyeable.getColorFromStack(currentWheel);
             if (this.selectedWheelColor != currentWheelColor && !currentWheel.isEmpty()) {
                 double price3 = ClientAccess.CACHED_PRICES.getOrDefault("wheel_color_change", 300.0);
                 this.receiptItemsList.add(new ReceiptItem("Vopsire Jante", price3, "Culoare Jante"));
@@ -2482,7 +2483,7 @@ extends Screen {
         ItemStack finalSpoiler = this.selectedSpoiler.isEmpty() || this.selectedSpoiler.getItem() == this.originalSpoiler.getItem() ? this.originalSpoiler.copy() : this.selectedSpoiler.copy();
         ItemStack finalHorn = this.selectedHorn.isEmpty() || this.selectedHorn.getItem() == this.originalHorn.getItem() ? this.originalHorn.copy() : this.selectedHorn.copy();
         ModNetwork.sendToServer(new C2S_ApplyTuningPacket(this.vehicleEntityId, finalEngine, finalWheel, finalSteering, finalSpoiler, finalHorn, this.selectedColor));
-        org.egk.core.client.ClientAccess.atmBalance = Math.max(0.0, org.egk.core.client.ClientAccess.atmBalance - this.receiptTotalCost);
+        ro.solarstudios.flowcity.cars.client.CarsClient.money = Math.max(0.0, ro.solarstudios.flowcity.cars.client.CarsClient.money - this.receiptTotalCost);
         Minecraft.getInstance().getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((SoundEvent)SoundEvents.PLAYER_LEVELUP, (float)2.0f));
     }
 
@@ -2538,7 +2539,7 @@ extends Screen {
             wheelMultiplier = this.getWheelMultiplier(wheelId);
         }
         actualMaxSpeed *= wheelMultiplier;
-        boolean bl = isHondaCbrNetherite = this.vehicle instanceof HondaCbrRrEntity && HondaCbrRrEntity.isNetheriteSmallEngineId(engineId);
+        isHondaCbrNetherite = this.vehicle instanceof HondaCbrRrEntity && HondaCbrRrEntity.isNetheriteSmallEngineId(engineId);
         if (isHondaCbrNetherite) {
             actualMaxSpeed = 210.0f;
         }
