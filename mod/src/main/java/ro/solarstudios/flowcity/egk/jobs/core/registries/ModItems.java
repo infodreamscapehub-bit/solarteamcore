@@ -9,7 +9,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.RegistryObject;
 import ro.solarstudios.flowcity.egk.jobs.core.registries.ModBlocks;
-import ro.solarstudios.flowcity.egk.jobs.sudor.item.WeldingMaskItem;
 
 public class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create((IForgeRegistry)ForgeRegistries.ITEMS, (String)"ejobs");
@@ -24,7 +23,6 @@ public class ModItems {
     public static final RegistryObject<Item> FLUID_BIN_ITEM = ITEMS.register("fluidbin", () -> new BlockItem((Block)ModBlocks.FLUID_BIN.get(), new Item.Properties()));
     public static final RegistryObject<Item> WELDING_ROD = ITEMS.register("welding_rod", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BLOWTORCH = ITEMS.register("blowtorch", () -> new Item(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> WELDING_MASK = ITEMS.register("welding_mask", () -> new WeldingMaskItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WELDER_TABLET = ITEMS.register("welder_tablet", () -> new Item(new Item.Properties().stacksTo(1)));
 
     public static void register(IEventBus eventBus) {

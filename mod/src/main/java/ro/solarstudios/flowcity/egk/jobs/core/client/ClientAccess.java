@@ -27,10 +27,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import ro.solarstudios.flowcity.egk.jobs.EJobs;
-import ro.solarstudios.flowcity.egk.jobs.constructor.client.ConstructorUniformVisualState;
-import ro.solarstudios.flowcity.egk.jobs.constructor.client.event.CraneClientInputHandler;
-import ro.solarstudios.flowcity.egk.jobs.constructor.client.gui.ConstructorAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.constructor.client.gui.ConstructorScreen;
 import ro.solarstudios.flowcity.egk.jobs.core.client.JobsScreen;
 import ro.solarstudios.flowcity.egk.jobs.core.client.NotificationManager;
 import ro.solarstudios.flowcity.egk.jobs.core.client.gui.JobsAdminScreen;
@@ -38,41 +34,6 @@ import ro.solarstudios.flowcity.egk.jobs.core.database.HunterDatabase;
 import ro.solarstudios.flowcity.egk.jobs.core.database.JobDatabase;
 import ro.solarstudios.flowcity.egk.jobs.core.model.Job;
 import ro.solarstudios.flowcity.egk.jobs.core.registries.ModItems;
-import ro.solarstudios.flowcity.egk.jobs.courier.client.CourierHUD;
-import ro.solarstudios.flowcity.egk.jobs.courier.client.gui.CourierAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.courier.client.gui.CourierPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.courier.client.gui.CourierScreen;
-import ro.solarstudios.flowcity.egk.jobs.courier.client.gui.CourierVanScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.ElectricianHUD;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianTaskScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.ElectricianTrunkScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.BalancerMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.CpuMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.GatesMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.GridMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.InsulatorMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.PotentiometerMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.RotorMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.ScreenMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.WindingMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.electrician.client.gui.minigames.WiresMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.WaypointRenderer;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerFertilizerScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerNPCScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerRefillScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.client.gui.FarmerUnloadScreen;
-import ro.solarstudios.flowcity.egk.jobs.farmer.logic.EconomyConfig;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.GunoierHUD;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.gui.GunoierAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.gui.GunoierMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.gui.GunoierPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.gui.GunoierScreen;
-import ro.solarstudios.flowcity.egk.jobs.gunoier.client.gui.GunoierTruckScreen;
 import ro.solarstudios.flowcity.egk.jobs.miner.client.gui.MinerAdminScreen;
 import ro.solarstudios.flowcity.egk.jobs.miner.client.gui.MinerDeliveryScreen;
 import ro.solarstudios.flowcity.egk.jobs.miner.client.gui.MinerPayoutScreen;
@@ -85,33 +46,6 @@ import ro.solarstudios.flowcity.egk.jobs.pescar.client.gui.PescarDropsAdminScree
 import ro.solarstudios.flowcity.egk.jobs.pescar.client.gui.PescarMinigameScreen;
 import ro.solarstudios.flowcity.egk.jobs.pescar.client.gui.PescarPayoutScreen;
 import ro.solarstudios.flowcity.egk.jobs.pescar.client.gui.PescarScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.PizzaChefHUD;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefCookingScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefFridgeScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefMenuScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefMinigameScreen;
-import ro.solarstudios.flowcity.egk.jobs.pizzachef.client.gui.PizzaChefPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.SudorHUD;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.SudorAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.SudorPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.SudorScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.JointWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.LineWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.MultiJointWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.PrecisionWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.PressureControlWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.SlagChippingWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.sudor.client.gui.minigames.ZigZagWeldingScreen;
-import ro.solarstudios.flowcity.egk.jobs.tirist.client.TiristHUD;
-import ro.solarstudios.flowcity.egk.jobs.tirist.client.gui.TiristAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.tirist.client.gui.TiristLoadScreen;
-import ro.solarstudios.flowcity.egk.jobs.tirist.client.gui.TiristPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.tirist.client.gui.TiristScreen;
-import ro.solarstudios.flowcity.egk.jobs.vanator.client.gui.ButcheringScreen;
-import ro.solarstudios.flowcity.egk.jobs.vanator.client.gui.HunterAdminScreen;
-import ro.solarstudios.flowcity.egk.jobs.vanator.client.gui.HunterPayoutScreen;
-import ro.solarstudios.flowcity.egk.jobs.vanator.client.gui.HunterScreen;
 import ro.solarstudios.flowcity.egk.utility.bankrobbery.client.BankRobberyHUD;
 
 @OnlyIn(value=Dist.CLIENT)
@@ -472,7 +406,6 @@ public class ClientAccess {
         ClientAccess.hasSeederPlant = hasSeederPlant;
         ClientAccess.hasSeederHarvest = hasSeederHarvest;
         ClientAccess.hasFertilizer = hasFertilizer;
-        Minecraft.getInstance().setScreen((Screen)new FarmerScreen());
     }
 
     public static void openJobsScreen(int playtimeHours, int ownId, String activeJobId, boolean adminMode, List<Job> jobs) {
@@ -518,15 +451,12 @@ public class ClientAccess {
     }
 
     public static void openRefillGui() {
-        Minecraft.getInstance().setScreen((Screen)new FarmerRefillScreen());
     }
 
     public static void openFertilizerGui() {
-        Minecraft.getInstance().setScreen((Screen)new FarmerFertilizerScreen());
     }
 
     public static void openUnloadGui() {
-        Minecraft.getInstance().setScreen((Screen)new FarmerUnloadScreen());
     }
 
     public static void openNPCDialog(int level, int xp, int planted, int fertilized, int harvested) {
@@ -540,7 +470,6 @@ public class ClientAccess {
         unpaidFertilized = fertilized;
         unpaidHarvested = harvested;
         farmerBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new FarmerNPCScreen());
     }
 
     public static void openCourierGui(int level, int xp, double unpaidMoney, int unpaidXp, int delivered, boolean onDuty, boolean hasVan, double totalMoney, int unpaidDelivered) {
@@ -558,7 +487,6 @@ public class ClientAccess {
         courierHasVan = hasVan;
         courierTotalMoney = totalMoney;
         courierUnpaidDelivered = unpaidDelivered;
-        Minecraft.getInstance().setScreen((Screen)new CourierScreen());
     }
 
     public static void openCourierAdminGui(List<JobDatabase.CourierStationData> stations, List<JobDatabase.CourierChestData> chests, List<JobDatabase.CourierDestinationData> destinations, double moneyPerDelivery, int xpPerDelivery, List<EconomyConfig.CourierLevelConfig> levelConfigs) {
@@ -572,7 +500,6 @@ public class ClientAccess {
         adminCourierXpPerDelivery = xpPerDelivery;
         adminCourierLevelConfigs.clear();
         adminCourierLevelConfigs.addAll(levelConfigs);
-        Minecraft.getInstance().setScreen((Screen)new CourierAdminScreen());
     }
 
     public static void openPizzaChefAdminGui(List<JobDatabase.PizzaChefStationData> stations, List<JobDatabase.PizzaChefDestinationData> destinations, double moneyPerDelivery, double moneyPer10Blocks, int xpPerDelivery, List<EconomyConfig.PizzaChefLevelConfig> levels, Map<String, Double> pizzaPrices, Map<String, Integer> pizzaLevels, Map<String, Double> ingredientPrices, Map<Integer, Double> starMultipliers) {
@@ -603,7 +530,6 @@ public class ClientAccess {
         if (starMultipliers != null) {
             adminPizzaChefStarMultipliers.putAll(starMultipliers);
         }
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefAdminScreen());
     }
 
     public static void openFarmerAdminGui(List<JobDatabase.StationData> stations, List<JobDatabase.FarmerLandData> lands, List<JobDatabase.SafetyZoneData> safetyZones, double plantingPrice, double fertilizingPrice, int plantingXp, int fertilizingXp, int plantingXpUnit, int fertilizingXpUnit, double safetyDistance, List<EconomyConfig.FarmerLevelConfig> levelConfigs, double priceWheat, double pricePotato, double priceCarrot, double priceSeeds, int unitWheat, int unitPotato, int unitCarrot, int unitSeeds, int xpWheat, int xpPotato, int xpCarrot, int xpSeeds, int xpUnitWheat, int xpUnitPotato, int xpUnitCarrot, int xpUnitSeeds) {
@@ -638,7 +564,6 @@ public class ClientAccess {
         adminFarmerXpUnitPotato = xpUnitPotato;
         adminFarmerXpUnitCarrot = xpUnitCarrot;
         adminFarmerXpUnitSeeds = xpUnitSeeds;
-        Minecraft.getInstance().setScreen((Screen)new FarmerAdminScreen());
     }
 
     public static void openTiristAdminGui(List<JobDatabase.TiristStationData> stations, List<JobDatabase.TiristDestinationData> destinations, double moneyPerDelivery, int xpPerDelivery, List<EconomyConfig.TiristLevelConfig> levelConfigs) {
@@ -650,7 +575,6 @@ public class ClientAccess {
         adminTiristXpPerDelivery = xpPerDelivery;
         adminTiristLevelConfigs.clear();
         adminTiristLevelConfigs.addAll(levelConfigs);
-        Minecraft.getInstance().setScreen((Screen)new TiristAdminScreen());
     }
 
     public static int getJobBoost(String jobId) {
@@ -683,14 +607,12 @@ public class ClientAccess {
         courierUnpaidMoney = unpaidMoney;
         courierUnpaidDelivered = unpaidDelivered;
         courierBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new CourierPayoutScreen());
     }
 
     public static void openCourierVanGui(int loadedPackages, int maxPackages, boolean isAtLoadStation, int packagesRemainingAtDest) {
         courierLoadedPackages = loadedPackages;
         courierMaxPackages = maxPackages;
         courierVanGuiRemainingAtDest = packagesRemainingAtDest;
-        Minecraft.getInstance().setScreen((Screen)new CourierVanScreen(isAtLoadStation));
     }
 
     public static void openTiristGui(int level, int xp, int maxXP, double unpaidMoney, int unpaidXp, int delivered, boolean onDuty, boolean hasTruck, double totalMoney, int unpaidDelivered) {
@@ -704,7 +626,6 @@ public class ClientAccess {
         tiristHasTruck = hasTruck;
         tiristTotalMoney = totalMoney;
         tiristUnpaidDelivered = unpaidDelivered;
-        Minecraft.getInstance().setScreen((Screen)new TiristScreen());
     }
 
     public static void openTiristPayoutGui(int unpaidXp, double unpaidMoney, int unpaidDelivered) {
@@ -716,11 +637,9 @@ public class ClientAccess {
         tiristUnpaidMoney = unpaidMoney;
         tiristUnpaidDelivered = unpaidDelivered;
         tiristBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new TiristPayoutScreen());
     }
 
     public static void openTiristLoadGui(String stationName, boolean hasTruck, int truckEntityId) {
-        Minecraft.getInstance().setScreen((Screen)new TiristLoadScreen(stationName, hasTruck, truckEntityId));
     }
 
     public static void openPizzaChefGui(int level, int xp, double unpaidMoney, int unpaidXp, int delivered, boolean onDuty, boolean hasVehicle, double totalMoney, int unpaidDelivered, int stockDough, int stockSauce, int stockCheese, int stockToppings, int upgradeEngine, int upgradeThermal, int upgradeNeon) {
@@ -740,13 +659,11 @@ public class ClientAccess {
         pizzaChefUpgradeEngine = upgradeEngine;
         pizzaChefUpgradeThermal = upgradeThermal;
         pizzaChefUpgradeNeon = upgradeNeon;
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefMenuScreen());
     }
 
     public static void openPizzaChefCookingGui(int level, int stockDough) {
         pizzaChefLevel = level;
         pizzaChefStockDough = stockDough;
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefCookingScreen());
     }
 
     public static void openPizzaChefPayoutGui(int unpaidXp, double unpaidMoney, int unpaidDelivered) {
@@ -758,11 +675,9 @@ public class ClientAccess {
         pizzaChefUnpaidMoney = unpaidMoney;
         pizzaChefUnpaidDelivered = unpaidDelivered;
         pizzaChefBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefPayoutScreen());
     }
 
     public static void openPizzaChefMinigame(int minigameType) {
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefMinigameScreen(minigameType));
     }
 
     public static void openPizzaChefFridgeGui(int stockDough, int stockSauce, int stockCheese, int stockToppings) {
@@ -770,7 +685,6 @@ public class ClientAccess {
         pizzaChefStockSauce = stockSauce;
         pizzaChefStockCheese = stockCheese;
         pizzaChefStockToppings = stockToppings;
-        Minecraft.getInstance().setScreen((Screen)new PizzaChefFridgeScreen());
     }
 
     public static void openElectricianGui(int level, int xp, int maxXP, double unpaidMoney, int unpaidXp, int deliveredJobs, boolean onDuty, boolean hasVehicle, double totalMoney, int unpaidDelivered) {
@@ -784,7 +698,6 @@ public class ClientAccess {
         electricianHasVehicle = hasVehicle;
         electricianTotalMoney = totalMoney;
         electricianUnpaidDelivered = unpaidDelivered;
-        Minecraft.getInstance().setScreen((Screen)new ElectricianScreen());
     }
 
     public static void openElectricianPayoutGui(int unpaidXp, double unpaidMoney, int unpaidDelivered) {
@@ -796,67 +709,52 @@ public class ClientAccess {
         electricianUnpaidMoney = unpaidMoney;
         electricianUnpaidDelivered = unpaidDelivered;
         electricianBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new ElectricianPayoutScreen());
     }
 
     public static void openElectricianMinigame(String minigameType) {
         electricianActiveMinigame = minigameType;
         switch (minigameType) {
             case "wires": {
-                Minecraft.getInstance().setScreen((Screen)new WiresMinigameScreen());
                 break;
             }
             case "cpu": {
-                Minecraft.getInstance().setScreen((Screen)new CpuMinigameScreen());
                 break;
             }
             case "screen": {
-                Minecraft.getInstance().setScreen((Screen)new ScreenMinigameScreen());
                 break;
             }
             case "potentiometer": {
-                Minecraft.getInstance().setScreen((Screen)new PotentiometerMinigameScreen());
                 break;
             }
             case "insulator": {
-                Minecraft.getInstance().setScreen((Screen)new InsulatorMinigameScreen());
                 break;
             }
             case "winding": {
-                Minecraft.getInstance().setScreen((Screen)new WindingMinigameScreen());
                 break;
             }
             case "balancer": {
-                Minecraft.getInstance().setScreen((Screen)new BalancerMinigameScreen());
                 break;
             }
             case "rotor": {
-                Minecraft.getInstance().setScreen((Screen)new RotorMinigameScreen());
                 break;
             }
             case "gates": {
-                Minecraft.getInstance().setScreen((Screen)new GatesMinigameScreen());
                 break;
             }
             case "grid": {
-                Minecraft.getInstance().setScreen((Screen)new GridMinigameScreen());
                 break;
             }
             case "trunk": {
-                Minecraft.getInstance().setScreen((Screen)new ElectricianTrunkScreen());
                 break;
             }
             case "payout": {
-                Minecraft.getInstance().setScreen((Screen)new ElectricianPayoutScreen());
                 break;
             }
             case "tablet": 
             case "task": {
-                Minecraft.getInstance().setScreen((Screen)new ElectricianTaskScreen());
                 break;
             }
             case "main": {
-                Minecraft.getInstance().setScreen((Screen)new ElectricianScreen());
                 break;
             }
             default: {
@@ -866,7 +764,6 @@ public class ClientAccess {
     }
 
     public static void openElectricianTrunk() {
-        Minecraft.getInstance().setScreen((Screen)new ElectricianTrunkScreen());
     }
 
     public static void openGunoierGui(int level, int xp, int maxXP, double unpaidMoney, int unpaidXp, int delivered, boolean onDuty, boolean hasVehicle, double totalMoney, int unpaidDelivered, int unpaidNightDelivered) {
@@ -881,7 +778,6 @@ public class ClientAccess {
         gunoierTotalMoney = totalMoney;
         gunoierUnpaidDelivered = unpaidDelivered;
         gunoierUnpaidNightDelivered = unpaidNightDelivered;
-        Minecraft.getInstance().setScreen((Screen)new GunoierScreen());
     }
 
     public static void openGunoierAdminGui(List<JobDatabase.GunoierStationData> stations, List<JobDatabase.GunoierDestinationData> destinations, double moneyPerDelivery, double moneyPer10Blocks, double dumpsiteRadius, int xpPerDelivery, List<EconomyConfig.GunoierLevelConfig> levelConfigs) {
@@ -895,7 +791,6 @@ public class ClientAccess {
         adminGunoierXpPerDelivery = xpPerDelivery;
         adminGunoierLevelConfigs.clear();
         adminGunoierLevelConfigs.addAll(levelConfigs);
-        Minecraft.getInstance().setScreen((Screen)new GunoierAdminScreen());
     }
 
     public static void openElectricianAdminGui(List<JobDatabase.ElectricianStationData> stations, List<JobDatabase.ElectricianDestinationData> destinations, double moneyPerDelivery, double moneyPer10Blocks, int xpPerDelivery, List<EconomyConfig.ElectricianLevelConfig> levelConfigs) {
@@ -908,7 +803,6 @@ public class ClientAccess {
         adminElectricianXpPerDelivery = xpPerDelivery;
         adminElectricianLevelConfigs.clear();
         adminElectricianLevelConfigs.addAll(levelConfigs);
-        Minecraft.getInstance().setScreen((Screen)new ElectricianAdminScreen());
     }
 
     public static void openSudorAdminGui(List<JobDatabase.SudorStationData> stations, List<JobDatabase.SudorDestinationData> destinations, double moneyPerDelivery, int xpPerDelivery, List<EconomyConfig.SudorLevelConfig> levelConfigs) {
@@ -920,7 +814,6 @@ public class ClientAccess {
         adminSudorXpPerDelivery = xpPerDelivery;
         adminSudorLevelConfigs.clear();
         adminSudorLevelConfigs.addAll(levelConfigs);
-        Minecraft.getInstance().setScreen((Screen)new SudorAdminScreen());
     }
 
     public static void openGunoierPayoutGui(int unpaidXp, double unpaidMoney, int unpaidDelivered, int unpaidNightDelivered) {
@@ -933,17 +826,14 @@ public class ClientAccess {
         gunoierUnpaidDelivered = unpaidDelivered;
         gunoierUnpaidNightDelivered = unpaidNightDelivered;
         gunoierBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new GunoierPayoutScreen());
     }
 
     public static void openGunoierMinigame() {
-        Minecraft.getInstance().setScreen((Screen)new GunoierMinigameScreen());
     }
 
     public static void openGunoierTruckGui(int loadedBags, int maxBags) {
         gunoierLoadedBags = loadedBags;
         gunoierMaxBags = maxBags;
-        Minecraft.getInstance().setScreen((Screen)new GunoierTruckScreen());
     }
 
     public static void openSudorGui(int level, int xp, int maxXP, double unpaidMoney, int unpaidXp, int deliveredJobs, boolean onDuty, boolean hasVehicle, double totalMoney, int unpaidDelivered) {
@@ -957,7 +847,6 @@ public class ClientAccess {
         sudorHasVehicle = hasVehicle;
         sudorTotalMoney = totalMoney;
         sudorUnpaidDelivered = unpaidDelivered;
-        Minecraft.getInstance().setScreen((Screen)new SudorScreen());
     }
 
     public static void openSudorPayoutGui(int unpaidXp, double unpaidMoney, int unpaidDelivered) {
@@ -969,7 +858,6 @@ public class ClientAccess {
         sudorUnpaidMoney = unpaidMoney;
         sudorUnpaidDelivered = unpaidDelivered;
         sudorBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new SudorPayoutScreen());
     }
 
     public static void openPadurarPayoutGui(int unpaidXp, double unpaidMoney, int unpaidLogs) {
@@ -996,31 +884,24 @@ public class ClientAccess {
         Screen nextScreen;
         switch (minigameType) {
             case 1: {
-                Screen screen = new PrecisionWeldingScreen("Gratar de Fier");
                 break;
             }
             case 2: {
-                Screen screen = new LineWeldingScreen("Tevi de Cupru", 2);
                 break;
             }
             case 3: {
-                Screen screen = new JointWeldingScreen("Piese Rupte");
                 break;
             }
             case 4: {
-                Screen screen = new ZigZagWeldingScreen("Arc Electric");
                 break;
             }
             case 5: {
-                Screen screen = new SlagChippingWeldingScreen("Curatare Zgura");
                 break;
             }
             case 6: {
-                Screen screen = new MultiJointWeldingScreen("Grinda de Otel");
                 break;
             }
             case 7: {
-                Screen screen = new PressureControlWeldingScreen("Sudura Presiune");
                 break;
             }
             default: {
@@ -1234,8 +1115,7 @@ public class ClientAccess {
         constructorTotalTasks = totalTasks;
         constructorOnDuty = onDuty;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == null || mc.screen instanceof ConstructorScreen) {
-            mc.setScreen((Screen)new ConstructorScreen());
+        if (mc.screen == null || false) {
         }
     }
 
@@ -1258,7 +1138,6 @@ public class ClientAccess {
         }
         adminConstructorPos1 = pos1;
         adminConstructorPos2 = pos2;
-        Minecraft.getInstance().setScreen((Screen)new ConstructorAdminScreen());
     }
 
     public static void openHunterGui(int level, int xp, int maxXP, int animalsHunted, int perfectCuts, double unpaidMoney, int unpaidXp, double totalMoney, boolean onDuty, int boostPercent) {
@@ -1272,8 +1151,7 @@ public class ClientAccess {
         hunterTotalMoney = totalMoney;
         hunterOnDuty = onDuty;
         hunterBoostPercent = boostPercent;
-        if (Minecraft.getInstance().screen == null || !(Minecraft.getInstance().screen instanceof HunterScreen)) {
-            Minecraft.getInstance().setScreen((Screen)new HunterScreen());
+        if (Minecraft.getInstance().screen == null || true) {
         }
     }
 
@@ -1282,7 +1160,6 @@ public class ClientAccess {
         hunterUnpaidXp = unpaidXp;
         hunterAnimalsHunted = animalsHunted;
         hunterBoostPercent = boostPercent;
-        Minecraft.getInstance().setScreen((Screen)new HunterPayoutScreen());
     }
 
     public static void openHunterAdminGui(List<HunterDatabase.HunterZoneData> zones, List<HunterDatabase.HunterDropData> drops, List<HunterDatabase.HunterLevelWeaponData> weapons, BlockPos wandPos1, BlockPos wandPos2) {
@@ -1300,15 +1177,13 @@ public class ClientAccess {
         }
         adminHunterWandPos1 = wandPos1;
         adminHunterWandPos2 = wandPos2;
-        Minecraft.getInstance().setScreen((Screen)new HunterAdminScreen());
     }
 
     public static void openButcheringScreen(int entityId, String wildlifeTypeId, String animalName) {
-        Minecraft.getInstance().setScreen((Screen)new ButcheringScreen(entityId, wildlifeTypeId, animalName));
     }
 
     public static boolean isLocalCraneDriver(BlockPos cranePos) {
-        return CraneClientInputHandler.isLocalDriver(cranePos);
+        return false;
     }
 
     public static Player getLocalPlayerIfMatches(UUID uuid) {
@@ -1322,13 +1197,6 @@ public class ClientAccess {
     @SubscribeEvent
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("farmer_notification", NotificationManager.OVERLAY);
-        event.registerAboveAll("farmer_waypoint", WaypointRenderer.OVERLAY);
-        event.registerAboveAll("courier_hud", CourierHUD.OVERLAY);
-        event.registerAboveAll("tirist_hud", TiristHUD.OVERLAY);
-        event.registerAboveAll("pizzachef_hud", PizzaChefHUD.OVERLAY);
-        event.registerAboveAll("electrician_hud", ElectricianHUD.OVERLAY);
-        event.registerAboveAll("gunoier_hud", GunoierHUD.OVERLAY);
-        event.registerAboveAll("sudor_hud", SudorHUD.OVERLAY);
         event.registerAboveAll("bank_robbery_hud", BankRobberyHUD.OVERLAY);
     }
 
@@ -1389,7 +1257,6 @@ public class ClientAccess {
             adminHunterWeapons.clear();
             adminHunterWandPos1 = null;
             adminHunterWandPos2 = null;
-            ConstructorUniformVisualState.clear();
             courierChests.clear();
             collectedChests.clear();
             courierActionTicksRemaining = -1;
