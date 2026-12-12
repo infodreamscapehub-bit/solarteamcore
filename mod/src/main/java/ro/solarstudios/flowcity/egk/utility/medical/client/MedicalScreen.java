@@ -598,7 +598,7 @@ extends Screen {
             if (this.has(key)) {
                 this.action(key, x + half, dy, w - half, 16, right.label(), enabled ? MedicalUi.Style.ON : MedicalUi.Style.OFF, () -> "");
             } else {
-                this.control((int)(x + half), (int)dy, (int)(w - half), (int)16, (String)right.label(), (MedicalUi.Style)(enabled ? MedicalUi.Style.ON : MedicalUi.Style.OFF), null, (Runnable)(Runnable)LambdaMetafactory.metafactory(null, null, null, ()V, lambda$ranks$35(), ()V)()).active = false;
+                this.control((int)(x + half), (int)dy, (int)(w - half), (int)16, (String)right.label(), (MedicalUi.Style)(enabled ? MedicalUi.Style.ON : MedicalUi.Style.OFF), null, (Runnable)() -> {}).active = false;
             }
             dy += 17;
         }
