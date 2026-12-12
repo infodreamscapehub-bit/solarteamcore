@@ -485,7 +485,7 @@
     }
    },
    "rotation": {
-    "angle": -30,
+    "angle": -22.5,
     "axis": "z",
     "origin": [
      4.4,

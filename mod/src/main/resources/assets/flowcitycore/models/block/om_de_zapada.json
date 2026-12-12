@@ -239,19 +239,39 @@
     225,
     0
    ],
-   "scale": 0.6
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
   },
   "fixed": {
-   "scale": 0.6
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
   },
   "ground": {
-   "scale": 0.4
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
   },
   "thirdperson_righthand": {
-   "scale": 0.35
+   "scale": [
+    0.35,
+    0.35,
+    0.35
+   ]
   },
   "firstperson_righthand": {
-   "scale": 0.4
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
   }
  }
 }

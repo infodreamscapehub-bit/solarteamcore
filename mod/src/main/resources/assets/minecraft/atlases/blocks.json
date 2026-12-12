@@ -1,9 +1,11 @@
 {
   "sources": [
-    {
-      "type": "directory",
-      "source": "vehicle",
-      "prefix": "vehicle/"
-    }
+    { "type": "directory", "source": "vehicle", "prefix": "vehicle/" },
+    { "type": "directory", "source": "vehicles", "prefix": "vehicles/" },
+    { "type": "directory", "source": "model", "prefix": "model/" },
+    { "type": "single", "resource": "fvehicle:entity/motorcycle_kickstand" },
+    { "type": "single", "resource": "fvehicle:entity/motorcycle_paddock_stands" },
+    { "type": "single", "resource": "fvehicle:entity/tire_repair_kit" },
+    { "type": "directory", "source": "entity/motociclete", "prefix": "entity/motociclete/" }
   ]
 }
