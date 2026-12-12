@@ -572,10 +572,10 @@ public final class VehiclePanelClientAnimator {
                     }
                     return;
                 }
-                interactionHand = InteractionHand.OFF_HAND;
+                oppHand = InteractionHand.OFF_HAND;
                 break block12;
             }
-            interactionHand = oppHand = InteractionHand.MAIN_HAND;
+            oppHand = InteractionHand.MAIN_HAND;
         }
         if (!(event.getHand() == session.chosenHand() || session.useTwoHands() && event.getHand() == oppHand)) {
             return;
