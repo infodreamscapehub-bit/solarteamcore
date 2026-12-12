@@ -42,4 +42,13 @@ public final class EconomyManager {
             return CompletableFuture.completedFuture(false);
         }
     }
+
+    public static CompletableFuture<Double> getBankBalance(UUID u) {
+        return CompletableFuture.completedFuture(getBank(u));
+    }
+
+    /** In EGK: istoricul tranzactiilor. Aici doar in log (banca FlowCity isi tine propriul istoric). */
+    public static void logTransaction(UUID u, String desc, double amount, String type, String source) {
+        org.apache.logging.log4j.LogManager.getLogger("FlowCity-Economie").info("[{}] {} {} {} ({})", source, u, type, amount, desc);
+    }
 }

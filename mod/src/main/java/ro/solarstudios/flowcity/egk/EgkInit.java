@@ -49,6 +49,7 @@ public final class EgkInit {
             ro.solarstudios.flowcity.egk.utility.items.EgkItemsClient.init(modBus);
         }
         MinecraftForge.EVENT_BUS.register(GarageDoorEvents.class);
+        ro.solarstudios.flowcity.egk.mecanic.EMecanic.init(modBus);
         modBus.addListener(EgkInit::setup);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::serverStarted);

@@ -51,7 +51,8 @@ public final class CarsClient extends JsonClientModule {
         on("tuning_open", d -> {
             tuning = d;
             money = num(d, "money", money);
-            if (!(Minecraft.getInstance().screen instanceof TuningScreen)) TuningScreen.requestOpen("npc");
+            // tuning-ul se face acum la mecanicul EGK: masina parcata pe un loc de mecanic
+            ro.solarstudios.flowcity.egk.mecanic.network.ModNetwork.sendToServer(new ro.solarstudios.flowcity.egk.mecanic.network.packet.C2S_RequestTuningPacket());
         });
         on("tune_result", d -> {
             money = num(d, "money", money);

@@ -608,7 +608,7 @@ public final class GarageScreen extends FlowScreen {
             if (personal) {
                 float tx = rx + bw + 8;
                 Sk.button(ms, "TUNING", tx, ay + 6, 76, 34, true, false, Sk.in(lmx, lmy, tx, ay + 6, 76, 34));
-                hitL(tx, ay + 6, 76, 34, () -> TuningScreen.requestOpen("garage"));
+                hitL(tx, ay + 6, 76, 34, () -> ro.solarstudios.flowcity.egk.mecanic.network.ModNetwork.sendToServer(new ro.solarstudios.flowcity.egk.mecanic.network.packet.C2S_RequestTuningPacket()));
                 float vx = tx + 84;
                 final JsonObject sellSel = sel;
                 Sk.button(ms, "VINDE", vx, ay + 6, 68, 34, true, false, Sk.in(lmx, lmy, vx, ay + 6, 68, 34));

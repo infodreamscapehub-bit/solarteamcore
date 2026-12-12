@@ -24,6 +24,24 @@ public final class PermissionHelper {
         return player != null && bukkit(player, node);
     }
 
+    /** EGK: permisiune explicita (fara OP). */
+    public static boolean hasStrictPermission(ServerPlayer player, String node) {
+        return hasRawPermission(player, node);
+    }
+
+    /** Acces la vehiculele unei factiuni (aceleasi noduri ca la fVehicle). */
+    public static boolean hasGangAccess(ServerPlayer player, String faction) {
+        return player != null && faction != null && !faction.isEmpty() && bukkit(player, "flowcity.vehicle.faction." + faction.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public static boolean hasAnyPolicePermission(ServerPlayer player) {
+        return hasGangAccess(player, "police") || bukkit(player, "flowcity.police");
+    }
+
+    public static boolean hasAnyMafiaPermission(ServerPlayer player) {
+        return hasGangAccess(player, "mafie");
+    }
+
     private static boolean bukkit(ServerPlayer player, String node) {
         try {
             Method m = player.getClass().getMethod("getBukkitEntity");

@@ -22,7 +22,7 @@ public final class GarageManager {
         return p.hasPermissions(2) || ro.solarstudios.flowcity.maps.util.PermissionHelper.hasRawPermission(p, perm);
     }
     public static boolean isSeatInTrunk(VehicleEntity v, int seat) { return false; }
-    public static void saveVehicleTuning(ServerPlayer p, Entity e) {}
+    public static void saveVehicleTuning(ServerPlayer p, Entity e) { ro.solarstudios.flowcity.cars.CarsServer.snapshot(e); }
 
     public static final class Garage {
         public VehicleData getVehicle(UUID id) { return null; }

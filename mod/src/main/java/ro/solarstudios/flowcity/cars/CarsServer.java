@@ -116,6 +116,12 @@ public final class CarsServer {
         return member(p, c.faction);
     }
 
+    /** True daca masina scoasa din garajul FlowCity e a jucatorului (sau a factiunii lui). */
+    public static boolean ownsGarageCar(ServerPlayer p, Entity v) {
+        if (p == null || v == null || !(v.level() instanceof ServerLevel sl) || !v.getPersistentData().contains(TAG)) return false;
+        return canUse(p, GarageData.get(sl.getServer()).get(v.getPersistentData().getInt(TAG)));
+    }
+
     /** Masinile vazute intr-un garaj: personale (public / pound) sau ale factiunii. */
     private static List<GarageData.Car> carsFor(ServerPlayer p, GarageData data, GarageData.Garage g) {
         if (GarageData.FACTION.equals(g.type)) return data.ofFaction(g.faction);
@@ -329,6 +335,16 @@ public final class CarsServer {
         storeEntity(v, c);
         data.setDirty();
         p.displayClientMessage(Component.literal(c.name + " a fost parcata in " + g.name + "."), true);
+    }
+
+    /** Salveaza in garaj starea curenta a unei masini scoase (ex. dupa tuning la mecanic), fara s-o parcheze. */
+    public static void snapshot(Entity v) {
+        if (v == null || !(v.level() instanceof ServerLevel sl) || !v.getPersistentData().contains(TAG)) return;
+        GarageData data = GarageData.get(sl.getServer());
+        GarageData.Car c = data.get(v.getPersistentData().getInt(TAG));
+        if (c == null) return;
+        c.nbt = strip(v.saveWithoutId(new CompoundTag()));
+        data.setDirty();
     }
 
     private static void storeEntity(Entity v, GarageData.Car c) {
