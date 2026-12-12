@@ -58,7 +58,7 @@ implements IMessage<MessageGasPumpAdminSave> {
             ServerPlayer player = ((NetworkEvent.Context)supplier.get()).getSender();
             if (player != null && player.level().getBlockEntity(message.pos) instanceof GasPumpTileEntity) {
                 boolean isAdmin;
-                boolean bl = isAdmin = PermissionHelper.checkPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
+                boolean bl = isAdmin = Perms.hasRawPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
                 if (!isAdmin) {
                     player.sendSystemMessage((Component)Component.literal((String)"\u00a7cNu ai permisiuni de administrator!"));
                     return;

@@ -56,7 +56,7 @@ extends AbstractContainerMenu {
     }
 
     private static int computeServerAdminFlags(ServerPlayer player, GasPumpTileEntity pump) {
-        boolean serverAdmin = PermissionHelper.checkPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
+        boolean serverAdmin = Perms.hasRawPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
         boolean owner = pump != null && pump.getOwnerUuid() != null && pump.getOwnerUuid().equals(player.getUUID());
         int flags = 0;
         if (serverAdmin || owner) {

@@ -98,7 +98,7 @@ implements IMessage<MessageGasPumpAction> {
                     }
                 } else if (message.actionType == 2) {
                     boolean isOwner;
-                    boolean isAdmin = PermissionHelper.checkPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
+                    boolean isAdmin = Perms.hasRawPermission((ServerPlayer)player, (String)"evehicle.gaspump.admin") || player.hasPermissions(2);
                     boolean bl = isOwner = gasPump.getOwnerUuid() != null && gasPump.getOwnerUuid().equals(player.getUUID());
                     if (isAdmin || isOwner) {
                         double amount = gasPump.getAccumulatedEarnings();
