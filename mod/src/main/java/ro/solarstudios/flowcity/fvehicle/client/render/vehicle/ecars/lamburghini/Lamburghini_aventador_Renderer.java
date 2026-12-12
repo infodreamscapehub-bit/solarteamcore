@@ -31,27 +31,7 @@ extends AbstractLandVehicleRenderer<Lamburghini_aventador_Entity> {
 
     @Override
     protected void render(@Nullable Lamburghini_aventador_Entity vehicle, PoseStack matrixStack, MultiBufferSource renderTypeBuffer, float partialTicks, int light) {
-        if (vehicle != null) {
-            double translateX = this.getGeoTranslateX();
-            double translateY = this.getGeoTranslateY();
-            double translateZ = this.getGeoTranslateZ();
-            float scale = this.getGeoScale();
-            if (GeoDebugValues.DEBUG_MODE) {
-                GeoDebugValues.sync(vehicle.getUUID(), this.getGeoTranslateX(), this.getGeoTranslateY(), this.getGeoTranslateZ(), this.getGeoScale());
-                if (GeoDebugValues.isTarget(vehicle.getUUID())) {
-                    translateX = GeoDebugValues.x;
-                    translateY = GeoDebugValues.y;
-                    translateZ = GeoDebugValues.z;
-                    scale = GeoDebugValues.scale;
-                }
-            }
-            matrixStack.pushPose();
-            matrixStack.translate(translateX, translateY, translateZ);
-            matrixStack.scale(scale, scale, scale);
-            this.GEO_RENDERER.render(vehicle, matrixStack, renderTypeBuffer, light, OverlayTexture.NO_OVERLAY, BODY_MODEL, BODY_TEXTURE, null);
-            this.GEO_RENDERER.render(vehicle, matrixStack, renderTypeBuffer, light, OverlayTexture.NO_OVERLAY, ELEMENTS_MODEL, ELEMENTS_TEXTURE, -1);
-            matrixStack.popPose();
-        }
+        this.renderDamagedPart(vehicle, ro.solarstudios.flowcity.fvehicle.flowcars.SportBodies.model("lamburghini_aventador"), matrixStack, renderTypeBuffer, light);
         this.renderSteeringWheel(vehicle, SpecialModels.GO_KART_STEERING_WHEEL.getModel(), matrixStack, renderTypeBuffer, light, partialTicks);
     }
 

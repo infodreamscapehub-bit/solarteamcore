@@ -22,6 +22,7 @@ public final class FlowCarsClient {
                 e.register(new ResourceLocation("fvehicle", "vehicle/flow/" + s.id + "_lights_b"));
             }
         }
+        for (String id : SportBodies.IDS) e.register(SportBodies.location(id));
     }
 
     @SubscribeEvent
