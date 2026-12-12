@@ -146,35 +146,14 @@ public class HunterDatabase {
 
     public static CompletableFuture<Integer> claimHunterPayout(UUID uuid, double claimedMoney, int claimedXp) {
         return DatabaseManager.queryAsync(conn -> {
-            Integer n;
-            block8: {
-                String sql = "UPDATE ejobs_hunter_progress SET unpaid_money = 0.0, unpaid_xp = 0 WHERE uuid = ? AND (unpaid_money > 0 OR unpaid_xp > 0)";
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                try {
-                    pstmt.setString(1, uuid.toString());
-                    n = pstmt.executeUpdate();
-                    if (pstmt == null) break block8;
-                }
-                catch (Throwable throwable) {
-                    try {
-                        if (pstmt != null) {
-                            try {
-                                pstmt.close();
-                            }
-                            catch (Throwable throwable2) {
-                                throwable.addSuppressed(throwable2);
-                            }
-                        }
-                        throw throwable;
-                    }
-                    catch (SQLException e) {
-                        EJobs.LOGGER.error("Failed to claim hunter payout for " + String.valueOf(uuid), (Throwable)e);
-                        throw new RuntimeException("Database error occurred", e);
-                    }
-                }
-                pstmt.close();
+            String sql = "UPDATE ejobs_hunter_progress SET unpaid_money = 0.0, unpaid_xp = 0 WHERE uuid = ? AND (unpaid_money > 0 OR unpaid_xp > 0)";
+            try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                pstmt.setString(1, uuid.toString());
+                return pstmt.executeUpdate();
+            } catch (SQLException e) {
+                EJobs.LOGGER.error("Failed to claim hunter payout for " + String.valueOf(uuid), (Throwable)e);
+                throw new RuntimeException("Database error occurred", e);
             }
-            return n;
         });
     }
 
