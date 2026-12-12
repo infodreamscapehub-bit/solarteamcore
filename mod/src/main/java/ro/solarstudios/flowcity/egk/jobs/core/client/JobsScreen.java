@@ -520,7 +520,7 @@ extends Screen {
         gui.fill(mx + 10, my + 9, mx + 42, my + 41, -15656921);
         this.renderThinBorder(gui, mx + 10, my + 9, 32, 32, 0x33FFFFFF);
         this.drawJobIcon(gui, job, mx + 26, my + 25, 1.2f, 22);
-        String string = "illegal".equals(job.category) ? "ILEGAL" : (catLabel = "public".equals(job.category) ? "PUBLIC" : "LEGAL");
+        catLabel = "illegal".equals(job.category) ? "ILEGAL" : ("public".equals(job.category) ? "PUBLIC" : "LEGAL");
         int badgeColor = "illegal".equals(job.category) ? -1096636 : ("public".equals(job.category) ? -16337196 : -15681151);
         this.drawScaledString(gui, catLabel, mx + 48, my + 12, 0.44f, badgeColor);
         this.drawScaledString(gui, "\u00a7l" + job.title, mx + 48, my + 22, 1.15f, -1);
