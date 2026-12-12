@@ -1,5 +1,6 @@
 package ro.solarstudios.flowcity.egk.jobs.core.client;
 
+import ro.solarstudios.flowcity.egk.jobs.farmer.logic.EconomyConfig;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
