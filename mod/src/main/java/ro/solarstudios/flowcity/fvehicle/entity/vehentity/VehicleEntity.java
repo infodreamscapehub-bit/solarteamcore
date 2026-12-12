@@ -311,10 +311,6 @@ GeoEntity {
 
     public void tick() {
         Entity potentialTrailer;
-        if (!ModList.get().isLoaded("egkcore")) {
-            this.discard();
-            return;
-        }
         if (!this.level().isClientSide() && this.serverPendingTrailerTag != null) {
             ServerLevel serverLevel = (ServerLevel)this.level();
             Entity potentialTrailer2 = EntityType.loadEntityRecursive((CompoundTag)this.serverPendingTrailerTag, (Level)serverLevel, entity -> {
