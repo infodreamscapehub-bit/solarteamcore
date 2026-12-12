@@ -58,9 +58,9 @@ extends BedBlock {
                 Direction end = head ? facing : facing.getOpposite();
                 int top = head ? 18 : 12;
                 VoxelShape frame = switch (end) {
-                    case Direction.NORTH -> Block.box((double)0.0, (double)2.0, (double)0.0, (double)16.0, (double)top, (double)1.5);
-                    case Direction.SOUTH -> Block.box((double)0.0, (double)2.0, (double)14.5, (double)16.0, (double)top, (double)16.0);
-                    case Direction.WEST -> Block.box((double)0.0, (double)2.0, (double)0.0, (double)1.5, (double)top, (double)16.0);
+                    case NORTH -> Block.box((double)0.0, (double)2.0, (double)0.0, (double)16.0, (double)top, (double)1.5);
+                    case SOUTH -> Block.box((double)0.0, (double)2.0, (double)14.5, (double)16.0, (double)top, (double)16.0);
+                    case WEST -> Block.box((double)0.0, (double)2.0, (double)0.0, (double)1.5, (double)top, (double)16.0);
                     default -> Block.box((double)14.5, (double)2.0, (double)0.0, (double)16.0, (double)top, (double)16.0);
                 };
                 VoxelShape shape = Shapes.or((VoxelShape)Block.box((double)0.5, (double)3.0, (double)0.5, (double)15.5, (double)9.0, (double)15.5), (VoxelShape)frame);

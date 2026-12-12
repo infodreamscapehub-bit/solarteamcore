@@ -7,4 +7,9 @@ import net.minecraft.nbt.CompoundTag;
 public class VehicleData {
     public UUID getGarageId() { return new UUID(0, 0); }
     public CompoundTag getVehicleTag() { return null; }
+    public UUID getEntityUUID() { return null; }
+    public boolean isStored() { return true; }
+    public boolean isLocked() { return false; }
+    public String getPlate() { return ""; }
+    public String getCustomName() { return ""; }
 }

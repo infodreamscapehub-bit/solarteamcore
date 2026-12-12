@@ -28,6 +28,7 @@ public final class EMedical {
 
     public static void init(IEventBus modBus) {
         ModBlocks.register(modBus);
+        MedicalSounds.SOUND_EVENTS.register(modBus);
         StretcherEntity.TYPES.register(modBus);
         MedkitDefibEntity.TYPES.register(modBus);
         IvStandEntity.TYPES.register(modBus);

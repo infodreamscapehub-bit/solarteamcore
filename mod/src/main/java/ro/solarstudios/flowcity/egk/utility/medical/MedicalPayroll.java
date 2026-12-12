@@ -57,6 +57,7 @@ public final class MedicalPayroll {
     }
 
     static boolean reserve(Connection db, String key, UUID member, long amount, UUID author, boolean vault) throws SQLException {
+        PreparedStatement st = null;
         if (amount <= 0L) {
             throw new IllegalArgumentException();
         }

@@ -113,18 +113,18 @@ final class MedicalUi {
             boolean over = this.isHoveredOrFocused();
             boolean row = this.style == Style.ROW || this.style == Style.SELECTED;
             int fill = switch (this.style) {
-                case Style.NAV -> -16051683;
+                case NAV -> -16051683;
                 case Style.ACTIVE_NAV, Style.ACTIVE_CASE, Style.BLUE -> -15189919;
-                case Style.PRIMARY -> -14626881;
-                case Style.DANGER -> -11064522;
-                case Style.SELECTED -> -15713213;
-                case Style.ROW -> -15720657;
+                case PRIMARY -> -14626881;
+                case DANGER -> -11064522;
+                case SELECTED -> -15713213;
+                case ROW -> -15720657;
                 default -> -15456455;
             };
             int edge = switch (this.style) {
                 case Style.ACTIVE_NAV, Style.ACTIVE_CASE, Style.BLUE -> -11035654;
                 case Style.PRIMARY, Style.SELECTED -> -14098740;
-                case Style.DANGER -> -5417886;
+                case DANGER -> -5417886;
                 default -> -13415841;
             };
             MedicalUi.panel(g, x, y, w, h, over ? EgkUiRenderer.interpolateColor(fill, -1379334, 0.1f) : fill, over && this.active ? -14098740 : edge);

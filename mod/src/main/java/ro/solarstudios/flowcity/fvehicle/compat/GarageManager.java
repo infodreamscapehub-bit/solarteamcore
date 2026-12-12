@@ -12,6 +12,7 @@ public final class GarageManager {
     private GarageManager() {}
     /** Garajele FlowCity scot masina din lume direct (fara intarziere). */
     public static boolean isVehiclePendingDespawn(Entity e) { return false; }
+    public static void syncFactionGarages(ServerPlayer p) {}
     public static void spawnVehicle(ServerPlayer p, UUID owner, UUID garageId, String faction) {}
     public static void storeVehicle(ServerPlayer p, UUID owner, UUID garageId, String faction) {}
     public static void toggleVehicleLock(UUID owner, UUID garageId, String faction, ServerPlayer p) {}

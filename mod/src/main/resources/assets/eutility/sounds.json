@@ -1,0 +1,20 @@
+{
+  "charger_connect": {
+    "category": "player",
+    "sounds": [
+      "eutility:charger_connect"
+    ]
+  },
+  "charger_disconnect": {
+    "category": "player",
+    "sounds": [
+      "eutility:charger_disconnect"
+    ]
+  },
+  "taser_shock": {
+    "category": "player",
+    "sounds": [
+      "eutility:taser_shock"
+    ]
+  }
+}

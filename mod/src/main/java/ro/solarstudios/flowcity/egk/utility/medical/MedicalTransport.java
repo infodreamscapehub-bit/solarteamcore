@@ -550,6 +550,7 @@ public final class MedicalTransport {
 
     @SubscribeEvent
     public static void removed(EntityLeaveLevelEvent e) {
+        StretcherEntity cart = null;
         ServerPlayer p;
         AmbulanceEntity van;
         ServerLevel level;
@@ -586,7 +587,7 @@ public final class MedicalTransport {
                 s.discard();
             }
         } else if (entity instanceof StretcherEntity) {
-            StretcherEntity cart = (StretcherEntity)entity;
+            cart = (StretcherEntity)entity;
             if (cart.ambulance != null && (cart = level.getEntity(cart.ambulance)) instanceof AmbulanceEntity) {
                 AmbulanceEntity van2 = (AmbulanceEntity)cart;
                 if (cart.getUUID().equals(MedicalTransport.uuid((Entity)van2, CART))) {

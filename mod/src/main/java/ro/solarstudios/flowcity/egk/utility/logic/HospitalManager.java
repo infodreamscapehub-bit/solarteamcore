@@ -81,6 +81,7 @@ public class HospitalManager {
     }
 
     public static void defineWard(ServerPlayer admin, Ward ward) {
+        HospitalSpawn point = null;
         String dim = admin.level().dimension().location().toString();
         if (hospitals.stream().anyMatch(h -> dim.equals(h.dimension) && ward.equals(h.ward))) {
             return;

@@ -239,7 +239,7 @@ extends Entity {
         } else if (nextTicks == 28) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), (SoundEvent)ModSounds.ITEM_TIRE_REPAIR_KIT_PLUG.get(), SoundSource.PLAYERS, 0.55f, 1.25f);
         } else if (nextTicks == 54) {
-            this.level().playSound(null, sPatient.getX(), sPatient.getY() + 0.35, sPatient.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.taser.init.ModSounds.CHARGER_CONNECT.get(), SoundSource.PLAYERS, 0.75f, 1.15f);
+            this.level().playSound(null, sPatient.getX(), sPatient.getY() + 0.35, sPatient.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.medical.MedicalSounds.CHARGER_CONNECT.get(), SoundSource.PLAYERS, 0.75f, 1.15f);
         } else if (nextTicks >= 58) {
             this.setState(1);
             this.setActionTicks(0);
@@ -380,7 +380,7 @@ extends Entity {
         this.setActionTicks(0);
         this.idleTicks = 0;
         this.setLidOpen(aborted);
-        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.taser.init.ModSounds.CHARGER_DISCONNECT.get(), SoundSource.PLAYERS, 0.6f, success ? 1.1f : 0.85f);
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.medical.MedicalSounds.CHARGER_DISCONNECT.get(), SoundSource.PLAYERS, 0.6f, success ? 1.1f : 0.85f);
     }
 
     public boolean canTriggerShockPulse() {
@@ -397,7 +397,7 @@ extends Entity {
         int nextSeq = (Integer)this.entityData.get(SHOCK_SEQ) + 1;
         this.entityData.set(LAST_SHOCK_HIT, hit);
         this.entityData.set(SHOCK_SEQ, nextSeq);
-        this.level().playSound(null, patient.getX(), patient.getY() + 0.35, patient.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.taser.init.ModSounds.TASER_SHOCK.get(), SoundSource.PLAYERS, hit ? 0.55f : 0.42f, hit ? 1.25f : 0.78f);
+        this.level().playSound(null, patient.getX(), patient.getY() + 0.35, patient.getZ(), (SoundEvent)ro.solarstudios.flowcity.egk.utility.medical.MedicalSounds.TASER_SHOCK.get(), SoundSource.PLAYERS, hit ? 0.55f : 0.42f, hit ? 1.25f : 0.78f);
         Level level = this.level();
         if (level instanceof ServerLevel) {
             ServerLevel serverLevel = (ServerLevel)level;

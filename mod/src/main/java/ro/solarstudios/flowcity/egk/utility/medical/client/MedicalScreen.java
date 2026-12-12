@@ -283,13 +283,13 @@ extends Screen {
         int w = r.width() - 10;
         this.box(r.x(), r.y(), r.width(), r.height(), -15720657, -13415841);
         String title = switch (this.view.page) {
-            case MedicalPackets.Page.DISPATCH -> "Apeluri 112";
-            case MedicalPackets.Page.CREWS -> "Echipaje";
+            case DISPATCH -> "Apeluri 112";
+            case CREWS -> "Echipaje";
             case MedicalPackets.Page.STAFF, MedicalPackets.Page.PAY, MedicalPackets.Page.WEEK -> "Personal medical";
-            case MedicalPackets.Page.RANKS -> "Grade";
-            case MedicalPackets.Page.CONTROL -> "Jucatori";
-            case MedicalPackets.Page.HOSPITALS -> "Puncte medicale";
-            case MedicalPackets.Page.FLEET -> "Ambulante";
+            case RANKS -> "Grade";
+            case CONTROL -> "Jucatori";
+            case HOSPITALS -> "Puncte medicale";
+            case FLEET -> "Ambulante";
             default -> "Selectie";
         };
         this.label(title, x + 3, y + 2, w - 42, 0.96f, -1379334, true);
@@ -463,12 +463,12 @@ extends Screen {
             lines = List.of(this.view.page == MedicalPackets.Page.DISPATCH ? "Selecteaza un apel din dispecerat." : "Selecteaza un echipaj.");
         }
         String heading = switch (this.view.page) {
-            case MedicalPackets.Page.STAFF -> "Istoric grad";
-            case MedicalPackets.Page.WEEK -> "Pontaj pe zile";
-            case MedicalPackets.Page.PAY -> "Situatie si istoric plati";
-            case MedicalPackets.Page.SHIFT -> "Situatia turei";
-            case MedicalPackets.Page.HOSPITALS -> "Punct de predare";
-            case MedicalPackets.Page.DISPATCH -> "";
+            case STAFF -> "Istoric grad";
+            case WEEK -> "Pontaj pe zile";
+            case PAY -> "Situatie si istoric plati";
+            case SHIFT -> "Situatia turei";
+            case HOSPITALS -> "Punct de predare";
+            case DISPATCH -> "";
             default -> "Detalii";
         };
         this.info(x, y, w, bottom, heading, lines);

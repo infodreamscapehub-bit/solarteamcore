@@ -76,4 +76,26 @@ public final class ModNetwork {
     public static <MSG> void sendToAllTracking(MSG message, Entity entity) {
         channelFor(message).send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), message);
     }
+
+    public static void sendGuiNotification(ServerPlayer player, String message, int color) {
+        sendGuiNotification(player, message, color, 3000);
+    }
+
+    public static void sendGuiNotification(ServerPlayer player, String message, int color, int durationMs) {
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(message).withStyle(s -> s.withColor(color & 0xFFFFFF)), true);
+    }
+
+    public static void sendGuiNotification(ServerPlayer player, String message, String type) {
+        sendGuiNotification(player, message, type, 3000);
+    }
+
+    public static void sendGuiNotification(ServerPlayer player, String message, String type, int durationMs) {
+        int color = switch (type.toLowerCase()) {
+            case "success" -> 0x10B981;
+            case "error" -> 0xEF4444;
+            case "warning" -> 0xF59E0B;
+            default -> 0xFFFFFF;
+        };
+        sendGuiNotification(player, message, color, durationMs);
+    }
 }
