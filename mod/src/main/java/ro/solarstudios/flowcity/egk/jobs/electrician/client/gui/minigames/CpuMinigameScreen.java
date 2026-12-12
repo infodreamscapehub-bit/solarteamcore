@@ -269,21 +269,21 @@ extends BaseElectricianMinigameScreen {
             }
         }
         if (this.socketOpen && !this.cpuRemoved) {
-            double py;
-            double px;
+            double dpy;
+            double dpx;
             if (this.isDraggingCpuOut) {
-                px = this.dragCpuX;
-                py = this.dragCpuY;
+                dpx = this.dragCpuX;
+                dpy = this.dragCpuY;
             } else {
-                px = socketBaseX + 60;
-                py = socketBaseY + 45;
+                dpx = socketBaseX + 60;
+                dpy = socketBaseY + 45;
             }
             if (Math.random() < 0.35) {
                 double vx = (Math.random() - 0.5) * 0.7;
                 double vy = -Math.random() * 0.5 - 0.2;
                 int maxAge = 15 + (int)(Math.random() * 15.0);
                 float pSize = 2.0f + (float)Math.random() * 2.5f;
-                this.particles.add(new GuiParticle(px, py, vx, vy, maxAge, -2003000401, pSize));
+                this.particles.add(new GuiParticle(dpx, dpy, vx, vy, maxAge, -2003000401, pSize));
             }
         }
         ArrayList<GuiParticle> toRemove = new ArrayList<GuiParticle>();
