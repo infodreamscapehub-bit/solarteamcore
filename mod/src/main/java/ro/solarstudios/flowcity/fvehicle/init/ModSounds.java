@@ -37,6 +37,7 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> ENTITY_VEHICLE_DESTROYED = ModSounds.register("entity.fvehicle.destroyed");
     public static final RegistryObject<SoundEvent> ENTITY_VEHICLE_HORN = ModSounds.register("entity.fvehicle.horn");
     public static final RegistryObject<SoundEvent> ENTITY_SIRENA_MONO = ModSounds.register("entity.fvehicle.sirena_mono");
+    public static final RegistryObject<SoundEvent> ENTITY_SIRENA_AMBULANTA = ModSounds.register("entity.fvehicle.sirena_ambulanta");
     public static final RegistryObject<SoundEvent> ENTITY_VEHICLE_HORN1 = ModSounds.register("entity.fvehicle.horn1");
     public static final RegistryObject<SoundEvent> ENTITY_VEHICLE_HORN2 = ModSounds.register("entity.fvehicle.horn2");
     public static final RegistryObject<SoundEvent> ENTITY_VEHICLE_HORN3 = ModSounds.register("entity.fvehicle.horn3");

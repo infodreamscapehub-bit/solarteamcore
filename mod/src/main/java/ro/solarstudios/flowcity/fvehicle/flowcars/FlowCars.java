@@ -74,7 +74,7 @@ public final class FlowCars {
         car("roaders", 2.27F, 2.51F, 15.0F, 30000.0F, false, false);
         car("loganpd", 1.5F, 1.3F, 17.0F, 20000.0F, true, true);
         car("sasvan", 1.7F, 2.0F, 14.0F, 30000.0F, true, true);
-        car("ambulance", 1.7F, 1.8F, 13.0F, 30000.0F, true, false);
+        car("ambulance", 1.85F, 2.1F, 14.0F, 32000.0F, true, true);
         car("police_car", 1.6F, 1.5F, 17.0F, 20000.0F, true, false);
         car("taxi", 1.6F, 1.5F, 13.0F, 20000.0F, false, false);
         car("city_sedan", 1.6F, 1.5F, 14.0F, 20000.0F, false, false);

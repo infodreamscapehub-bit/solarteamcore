@@ -1,11 +1,12 @@
 {
   "axles": {
-    "lengthToFront": 10.4,
-    "lengthToRear": -10.4,
+    "lengthToFront": 18.0,
+    "lengthToRear": -16.286,
     "offsetToGround": 0.0
   },
   "general": {
-    "cameraDistance": 5.5,
+    "cameraDistance": 6.6,
+    "cameraYOffset": 0.4,
     "canBeColored": false,
     "canChangeWheels": true,
     "canAttachSpoiler": false,
@@ -13,32 +14,45 @@
   },
   "position": {
     "body": {
-      "scale": 1.0
+      "scale": 1.167
     },
     "fuelPort": {
       "rotation": [
         0.0,
-        -90.0,
+        90.0,
         0.0
       ],
-      "scale": 0.5,
+      "scale": 0.4,
       "translate": [
-        -17.0,
-        12.0,
-        -20.4
+        8.671,
+        4.0,
+        -19.543
       ]
     },
     "keyPort": {
       "rotation": [
+        -45.0,
         0.0,
-        0.0,
-        90.0
+        0.0
       ],
-      "scale": 0.3,
+      "scale": 0.4,
       "translate": [
-        -6.0,
-        10.8,
-        14.8
+        2.571,
+        5.714,
+        9.429
+      ]
+    },
+    "steeringWheel": {
+      "rotation": [
+        -65.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.6,
+      "translate": [
+        5.4,
+        5.2,
+        8.743
       ]
     }
   },
@@ -46,88 +60,88 @@
     {
       "driver": true,
       "position": [
-        4.5,
-        0.0,
-        10.0
+        -5.571,
+        1.0,
+        7.286
       ]
     },
     {
       "position": [
-        -4.5,
-        0.0,
-        10.0
+        5.571,
+        1.0,
+        7.286
       ]
     },
     {
       "position": [
-        -7.5,
-        0.0,
-        -5
+        1.714,
+        1.0,
+        -1.286
       ]
     },
     {
       "position": [
-        -7.5,
-        0.0,
-        -15
+        1.543,
+        1.6,
+        -12.857
       ]
     }
   ],
   "wheels": [
     {
       "offset": [
-        12.5,
-        3.5,
-        10.4
+        10.286,
+        3.429,
+        18.0
       ],
       "position": "front",
       "scale": [
-        1.0,
-        1.4,
-        1.4
+        0.857,
+        1.371,
+        1.371
       ],
       "side": "left"
     },
     {
       "offset": [
-        12.5,
-        3.5,
-        10.4
+        10.286,
+        3.429,
+        18.0
       ],
       "position": "front",
       "scale": [
-        1.0,
-        1.4,
-        1.4
+        0.857,
+        1.371,
+        1.371
       ],
       "side": "right"
     },
     {
       "offset": [
-        12.5,
-        3.5,
-        -10.4
+        10.286,
+        3.429,
+        -16.286
       ],
       "position": "rear",
       "scale": [
-        1.0,
-        1.4,
-        1.4
+        0.857,
+        1.371,
+        1.371
       ],
       "side": "left",
       "particles": true
     },
     {
       "offset": [
-        12.5,
-        3.5,
-        -10.4
+        10.286,
+        3.429,
+        -16.286
       ],
       "position": "rear",
       "scale": [
-        1.0,
-        1.4,
-        1.4
+        0.857,
+        1.371,
+        1.371
       ],
       "side": "right",
       "particles": true

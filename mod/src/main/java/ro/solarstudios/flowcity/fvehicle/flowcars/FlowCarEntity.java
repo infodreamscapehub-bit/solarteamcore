@@ -59,6 +59,10 @@ public class FlowCarEntity extends LandVehicleEntity {
 
     @Override
     public SoundEvent getSirenSound() {
-        return this.spec != null && this.spec.siren ? (SoundEvent)ModSounds.ENTITY_SIRENA_MONO.get() : null;
+        if (this.spec == null || !this.spec.siren) {
+            return null;
+        }
+        // ambulanta FlowCity are sirena ei (wail), restul masinilor de interventie folosesc sirena standard
+        return "ambulance".equals(this.spec.id) ? (SoundEvent)ModSounds.ENTITY_SIRENA_AMBULANTA.get() : (SoundEvent)ModSounds.ENTITY_SIRENA_MONO.get();
     }
 }
