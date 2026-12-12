@@ -5,8 +5,8 @@
 	"textures": {
 		"0": "fvehicle:vehicle/bmw_m8/body",
 		"1": "fvehicle:vehicle/bmw_m8/elements",
-		"2": "fvehicle:vehicle/bmw_8/bord",
-		"particle": "fvehicle:vehicle/bmw_8/body"
+		"2": "fvehicle:vehicle/bmw_m8/bord",
+		"particle": "fvehicle:vehicle/bmw_m8/body"
 	},
 	"elements": [
 		{

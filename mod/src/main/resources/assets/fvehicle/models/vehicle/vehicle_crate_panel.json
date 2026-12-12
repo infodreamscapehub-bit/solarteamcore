@@ -2,7 +2,7 @@
 	"credit": "Model by Eug3nK (https://twitter.com/Eug3nK) using Blockbench",
 	"texture_size": [64, 64],
 	"textures": {
-		"3": "fvehicle:model/panel"
+		"3": "fvehicle:model/metal_panel"
 	},
 	"elements": [
 		{

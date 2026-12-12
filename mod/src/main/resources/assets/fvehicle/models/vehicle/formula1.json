@@ -5,7 +5,7 @@
 	"textures": {
 		"0": "fvehicle:vehicle/egk/formula1_body",
 		"1": "fvehicle:vehicle/egk/formula1_elements",
-		"particle": "egk:vehicle/egk/formula1_body"
+		"particle": "fvehicle:vehicle/egk/formula1_body"
 	},
 	"elements": [
 		{

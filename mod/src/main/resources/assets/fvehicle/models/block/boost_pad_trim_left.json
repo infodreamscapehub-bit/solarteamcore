@@ -1,7 +1,7 @@
 {
     "__comment": "Model generated using Eug3nK Model Creator ",
     "textures": {
-        "particle": "fvehicle:blocks/boost_pad",
+        "particle": "fvehicle:block/boost_pad",
         "0": "minecraft:block/gray_concrete"
     },
     "display": {
