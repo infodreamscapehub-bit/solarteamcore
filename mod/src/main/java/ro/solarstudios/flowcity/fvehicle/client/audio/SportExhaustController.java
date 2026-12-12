@@ -94,7 +94,7 @@ public final class SportExhaustController {
         if (mc.isPaused()) {
             return;
         }
-        LocalPlayer camera = mc.cameraEntity != null ? mc.cameraEntity : player;
+        Entity camera = mc.cameraEntity != null ? mc.cameraEntity : player;
         AABB searchBox = camera.getBoundingBox().inflate(56.0);
         var nearby = level.getEntitiesOfClass(PoweredVehicleEntity.class, searchBox, v -> v.isAlive() && v.getSportExhaustProfile() != null && v.isEnginePowered() && v.getControllingPassenger() != null);
         for (PoweredVehicleEntity vehicle : (Iterable<PoweredVehicleEntity>)(Iterable)nearby) {
@@ -145,13 +145,13 @@ public final class SportExhaustController {
             HondaCbrRrEntity cbr;
             MotorcycleEntity moto;
             LivingEntity living;
-            LocalPlayer camera;
+            Entity camera;
             PoweredVehicleEntity vehicle = (PoweredVehicleEntity)this.vehicleRef.get();
             LocalPlayer localPlayer = mc.player;
             if (vehicle == null || !vehicle.isAlive() || vehicle.isRemoved() || localPlayer == null) {
                 return false;
             }
-            Object object = camera = mc.cameraEntity != null ? mc.cameraEntity : localPlayer;
+            camera = mc.cameraEntity != null ? mc.cameraEntity : localPlayer;
             if (vehicle.distanceToSqr((Entity)camera) > 3136.0) {
                 return false;
             }

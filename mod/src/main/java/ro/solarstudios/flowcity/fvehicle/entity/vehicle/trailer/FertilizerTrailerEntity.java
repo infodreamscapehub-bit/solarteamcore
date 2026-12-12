@@ -141,9 +141,9 @@ implements IStorage {
                     SeatTracker tracker = tractor.getSeatTracker();
                     Field field = SeatTracker.class.getDeclaredField("playerSeatMap");
                     field.setAccessible(true);
-                    map = (HashBiMap)field.get(tracker);
-                    if (map == null) break block17;
-                    for (Map.Entry entry : map.entrySet()) {
+                    HashBiMap seatMap = (HashBiMap)field.get(tracker);
+                    if (seatMap == null) break block17;
+                    for (Map.Entry entry : (Iterable<Map.Entry>)(Iterable)seatMap.entrySet()) {
                         if ((Integer)entry.getValue() != 0) continue;
                         activeUuid = (UUID)entry.getKey();
                         break;

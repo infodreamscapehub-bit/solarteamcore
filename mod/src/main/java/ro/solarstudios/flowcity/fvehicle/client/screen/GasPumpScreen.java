@@ -392,7 +392,7 @@ extends AbstractContainerScreen<GasPumpMenu> {
 
     private void refreshState() {
         Minecraft mc = Minecraft.getInstance();
-        this.playerBills = mc.player != null ? MoneyHelper.getInventoryBills((Player)mc.player) : Collections.emptyMap();
+        this.playerBills = MoneyHelper.getInventoryBills((Player)mc.player);
         boolean adminAccess = this.canAccessAdmin();
         boolean settingsEdit = this.canEditSettings();
         if (this.tabAdminBtn != null) {

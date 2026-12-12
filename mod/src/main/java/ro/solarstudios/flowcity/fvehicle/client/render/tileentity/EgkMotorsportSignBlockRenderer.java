@@ -27,7 +27,7 @@ extends GeoBlockRenderer<EgkMotorsportSignBlockEntity> {
                 if (animatable.getLevel() != null && animatable.getBlockState().hasProperty((Property)EgkMotorsportSignBlock.LIT) && !((Boolean)animatable.getBlockState().getValue(EgkMotorsportSignBlock.LIT)).booleanValue()) {
                     return;
                 }
-                super.render(poseStack, (GeoAnimatable)animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+                super.render(poseStack, animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
             }
         });
     }

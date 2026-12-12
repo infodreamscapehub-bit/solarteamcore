@@ -140,7 +140,7 @@ extends EntityRenderer<TireRepairKitEntity> {
             }
         }
         poseStack.popPose();
-        super.render((Entity)kit, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(kit, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     private void renderHoseAndPlug(PoseStack poseStack, MultiBufferSource buffer, int packedLight, float kitYaw, double vibX, double vibZ, Vec3 endRel, Vec3 endOutwardDir, float distance, float maxDistance) {

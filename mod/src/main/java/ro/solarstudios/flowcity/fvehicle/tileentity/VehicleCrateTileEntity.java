@@ -96,7 +96,7 @@ extends TileEntitySynced {
                         if (blockEntity.entity != null) {
                             VehicleHelper.playSound(SoundEvents.ITEM_BREAK, blockEntity.worldPosition, 1.0f, 0.5f);
                             ObjectCollection entryList = blockEntity.entity.getEntityData().itemsById.values();
-                            entryList.forEach(dataEntry -> blockEntity.entity.onSyncedDataUpdated(dataEntry.getAccessor()));
+                            for (Object dataEntry : entryList) blockEntity.entity.onSyncedDataUpdated(((net.minecraft.network.syncher.SynchedEntityData.DataItem<?>)dataEntry).getAccessor());
                             if (blockEntity.entity instanceof VehicleEntity) {
                                 ((VehicleEntity)blockEntity.entity).setColor(blockEntity.color);
                             }

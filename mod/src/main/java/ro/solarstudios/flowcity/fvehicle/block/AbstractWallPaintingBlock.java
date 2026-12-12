@@ -107,11 +107,11 @@ extends HorizontalDirectionalBlock {
         if (!level.isInWorldBounds(anchorPos) || !AbstractWallPaintingBlock.hasWallSupport((LevelReader)level, anchorPos, facing)) {
             return null;
         }
-        Enum[] enumArray = this.getDummyParts();
+        P[] enumArray = this.getDummyParts();
         int n = enumArray.length;
         int n2 = 0;
         while (n2 < n) {
-            Enum part = enumArray[n2];
+            P part = enumArray[n2];
             BlockPos partPos = AbstractWallPaintingBlock.resolvePartPos(anchorPos, facing, (WallPaintingPart)(part));
             if (!level.isInWorldBounds(partPos) || !level.getBlockState(partPos).canBeReplaced(context)) {
                 return null;

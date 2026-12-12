@@ -71,7 +71,7 @@ implements BlockEntityRenderer<JackTileEntity> {
             Vec3 heldOffset = vehicle.getProperties().getHeldOffset().yRot(passenger.getYRot() * ((float)Math.PI / 180));
             matrixStack.translate(-heldOffset.z * 0.0625, -heldOffset.y * 0.0625, -heldOffset.x * 0.0625);
             matrixStack.mulPose(Axis.YP.rotationDegrees(-passenger.getYRot()));
-            AbstractVehicleRenderer<?> wrapper = VehicleRenderRegistry.getRenderer(vehicle.getType());
+            AbstractVehicleRenderer wrapper = VehicleRenderRegistry.getRenderer(vehicle.getType());
             if (wrapper != null) {
                 wrapper.setupTransformsAndRender(vehicle, matrixStack, renderTypeBuffer, partialTicks, light);
             }

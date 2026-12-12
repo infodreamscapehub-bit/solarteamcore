@@ -236,7 +236,7 @@ public class VehicleWheelDamageHandler {
         BlockHitResult obstruction;
         AABB segBox = new AABB(Math.min(start.x, end.x) - 0.25, Math.min(start.y, end.y) - 0.25, Math.min(start.z, end.z) - 0.25, Math.max(start.x, end.x) + 0.25, Math.max(start.y, end.y) + 0.25, Math.max(start.z, end.z) + 0.25);
         Set<WheeledVehicleEntity> tracked = VEHICLES_BY_LEVEL.get(level);
-        ArrayList<WheeledVehicleEntity> pool = tracked != null && !tracked.isEmpty() ? new ArrayList<WheeledVehicleEntity>(tracked) : level.getEntitiesOfClass(WheeledVehicleEntity.class, segBox.inflate(2.5));
+        java.util.List<WheeledVehicleEntity> pool = tracked != null && !tracked.isEmpty() ? new ArrayList<WheeledVehicleEntity>(tracked) : level.getEntitiesOfClass(WheeledVehicleEntity.class, segBox.inflate(2.5));
         if (pool.isEmpty()) {
             return false;
         }

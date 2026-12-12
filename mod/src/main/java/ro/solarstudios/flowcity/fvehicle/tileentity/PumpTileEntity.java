@@ -115,6 +115,12 @@ extends PipeTileEntity {
     }
 
     private void generatePipeNetwork() {
+        BlockPos relativePos;
+        Direction direction;
+        int n;
+        int n2;
+        Direction[] directionArray;
+        BlockState state;
         Preconditions.checkNotNull(this.level);
         this.removePumpFromPipes();
         this.lastHandlerIndex = 0;
@@ -130,14 +136,14 @@ extends PipeTileEntity {
             if (queue.isEmpty()) {
                 visited.forEach(pos -> this.fluidNetwork.put((BlockPos)pos, new PipeNode()));
                 this.fluidNetwork.forEach((pos, node) -> {
-                    BlockState state = this.level.getBlockState(pos);
-                    Direction[] directionArray = Direction.values();
-                    int n = directionArray.length;
-                    int n2 = 0;
-                    while (n2 < n) {
-                        Direction direction = directionArray[n2];
-                        if (((Boolean)state.getValue(FluidPipeBlock.CONNECTED_PIPES[direction.get3DDataValue()])).booleanValue()) {
-                            BlockPos relativePos;
+                    BlockState stateL = this.level.getBlockState(pos);
+                    Direction[] directionArrayL = Direction.values();
+                    int nL = directionArrayL.length;
+                    int n2L = 0;
+                    while (n2L < nL) {
+                        Direction directionL = directionArrayL[n2L];
+                        if (((Boolean)stateL.getValue(FluidPipeBlock.CONNECTED_PIPES[directionL.get3DDataValue()])).booleanValue()) {
+                            BlockPos relativePosL;
                             BlockEntity relativeTileEntity;
                             BlockEntity selfTileEntity = this.level.getBlockEntity(pos);
                             if (selfTileEntity instanceof PipeTileEntity) {
@@ -146,11 +152,11 @@ extends PipeTileEntity {
                                 node.tileEntity = new WeakReference<PipeTileEntity>(pipeTileEntity);
                                 FluidNetworkHandler.instance().addPipeForUpdate(pipeTileEntity);
                             }
-                            if (!(!(state.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos) || state.getBlock() instanceof FluidPumpBlock && ((Boolean)state.getValue(FluidPumpBlock.DISABLED)).booleanValue() || (relativeTileEntity = this.level.getBlockEntity(relativePos = pos.relative(direction))) == null || !relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).isPresent())) {
-                                this.fluidHandlers.add((Pair<BlockPos, Direction>)Pair.of(relativePos, direction.getOpposite()));
+                            if (!(!(stateL.getBlock() instanceof FluidPumpBlock) && this.level.hasNeighborSignal(pos) || stateL.getBlock() instanceof FluidPumpBlock && ((Boolean)stateL.getValue(FluidPumpBlock.DISABLED)).booleanValue() || (relativeTileEntity = this.level.getBlockEntity(relativePosL = pos.relative(directionL))) == null || !relativeTileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, directionL.getOpposite()).isPresent())) {
+                                this.fluidHandlers.add((Pair<BlockPos, Direction>)Pair.of(relativePosL, directionL.getOpposite()));
                             }
                         }
-                        ++n2;
+                        ++n2L;
                     }
                     return;
                 });
@@ -202,7 +208,7 @@ extends PipeTileEntity {
     public List<IFluidHandler> getFluidInteractionHandlersOnNetwork(Level world) {
         ArrayList<IFluidHandler> handlers = new ArrayList<IFluidHandler>();
         this.fluidHandlers.forEach(pair -> {
-            LazyOptional lazyOptional;
+            LazyOptional<IFluidHandler> lazyOptional;
             BlockEntity tileEntity;
             if (world.isLoaded((BlockPos)pair.getLeft()) && (tileEntity = world.getBlockEntity((BlockPos)pair.getLeft())) != null && (lazyOptional = tileEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, (Direction)pair.getRight())).isPresent()) {
                 var handler = lazyOptional.resolve();

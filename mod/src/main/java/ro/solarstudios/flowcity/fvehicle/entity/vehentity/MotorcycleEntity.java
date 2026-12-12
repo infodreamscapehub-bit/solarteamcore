@@ -693,9 +693,9 @@ extends LandVehicleEntity {
             return;
         }
         ServerLevel serverLevel = (ServerLevel)object;
-        object = List.copyOf(this.riderTransitions.entrySet()).iterator();
-        while (object.hasNext()) {
-            Map.Entry entry = (Map.Entry)object.next();
+        Iterator<?> riderIt = List.copyOf(this.riderTransitions.entrySet()).iterator();
+        while (riderIt.hasNext()) {
+            Map.Entry entry = (Map.Entry)riderIt.next();
             UUID uuid = (UUID)entry.getKey();
             RiderTransitionState state = (RiderTransitionState)entry.getValue();
             if (!this.riderTransitions.containsKey(uuid)) continue;

@@ -37,7 +37,7 @@ public class PlayerModelHandler {
     }
 
     public static void applyPassengerTransformations(VehicleEntity vehicle, Player player, PoseStack matrixStack, float partialTicks) {
-        AbstractVehicleRenderer<?> render;
+        AbstractVehicleRenderer render;
         float riderScale = vehicle.getProperties().getRiderScale();
         if (riderScale > 0.0f && riderScale != 1.0f) {
             matrixStack.translate(0.0, 0.75, 0.0);
@@ -97,7 +97,7 @@ public class PlayerModelHandler {
             return;
         }
         VehicleEntity vehicle = (VehicleEntity)ridingEntity;
-        AbstractVehicleRenderer<?> render = VehicleRenderRegistry.getRenderer(vehicle.getType());
+        AbstractVehicleRenderer render = VehicleRenderRegistry.getRenderer(vehicle.getType());
         if (render != null) {
             render.applyPlayerModel(vehicle, player, (PlayerModel<AbstractClientPlayer>)model, partialTicks);
         }

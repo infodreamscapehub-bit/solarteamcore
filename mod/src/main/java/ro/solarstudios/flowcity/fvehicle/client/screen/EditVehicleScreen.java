@@ -86,7 +86,7 @@ extends AbstractContainerScreen<EditVehicleContainer> {
     protected void renderLabels(GuiGraphics matrixStack, int mouseX, int mouseY) {
         matrixStack.drawString(this.font, this.title, 8, 6, 0x404040, false);
         matrixStack.drawString(this.font, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, 0x404040, false);
-        AbstractVehicleRenderer<?> renderer = this.cachedVehicle.getRenderer();
+        AbstractVehicleRenderer renderer = this.cachedVehicle.getRenderer();
         if (renderer != null) {
             int startX = (this.width - this.imageWidth) / 2;
             int startY = (this.height - this.imageHeight) / 2;

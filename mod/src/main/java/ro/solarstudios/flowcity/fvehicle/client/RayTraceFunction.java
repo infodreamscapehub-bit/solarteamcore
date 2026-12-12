@@ -38,9 +38,10 @@ public interface RayTraceFunction {
         if (((Optional)ModDataKeys.GAS_PUMP.getValue(player)).isPresent() && ControllerHandler.isRightClicking()) {
             GasPumpTankTileEntity gasPumpTank;
             FluidTank tank;
+            net.minecraftforge.fluids.FluidStack fluidStack;
             BlockPos pos = (BlockPos)((Optional)ModDataKeys.GAS_PUMP.getValue(player)).get();
             BlockEntity tileEntity = player.level().getBlockEntity(pos);
-            if (tileEntity instanceof GasPumpTileEntity && (tileEntity = player.level().getBlockEntity(pos.below())) instanceof GasPumpTankTileEntity && !(stack = (tank = (gasPumpTank = (GasPumpTankTileEntity)tileEntity).getFluidTank()).getFluid()).isEmpty() && ((List)Config.SERVER.validFuels.get()).contains(ForgeRegistries.FLUIDS.getKey(stack.getFluid()).toString())) {
+            if (tileEntity instanceof GasPumpTileEntity && (tileEntity = player.level().getBlockEntity(pos.below())) instanceof GasPumpTankTileEntity && !(fluidStack = (tank = (gasPumpTank = (GasPumpTankTileEntity)tileEntity).getFluidTank()).getFluid()).isEmpty() && ((List)Config.SERVER.validFuels.get()).contains(ForgeRegistries.FLUIDS.getKey(fluidStack.getFluid()).toString())) {
                 if (rayTracer.getContinuousInteractionTickCounter() % 2 == 0) {
                     PacketHandler.instance.sendToServer(new MessageFuelVehicle(result.getEntity().getId(), InteractionHand.MAIN_HAND));
                 }
