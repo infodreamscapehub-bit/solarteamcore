@@ -882,7 +882,7 @@ public class ClientAccess {
     }
 
     public static void openSudorMinigame(int minigameType) {
-        Screen nextScreen;
+        Screen nextScreen = null;
         switch (minigameType) {
             case 1: {
                 break;
