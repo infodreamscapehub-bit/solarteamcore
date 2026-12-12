@@ -105,7 +105,10 @@ extends net.minecraft.client.model.Model {
                     throw new IllegalStateException("Failed to bake MedkitDefib GeckoLib model", e);
                 }
             }
-            stream.close();
+            try {
+                stream.close();
+            } catch (java.io.IOException ignored) {
+            }
         }
         return bakedGeoModel;
     }
