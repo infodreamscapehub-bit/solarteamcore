@@ -124,7 +124,7 @@ public final class CourierActivity extends BaseActivity<CourierActivity.St> {
         org.bukkit.Location l = p.getLocation();
         com.google.gson.JsonObject spec = new com.google.gson.JsonObject();
         spec.addProperty("player", p.getUniqueId().toString());
-        spec.addProperty("type", jd.cs("van-entity", "vehicle:off_roader"));
+        spec.addProperty("type", ro.solarstudios.flowcity.bridge.core.VehIds.norm(jd.cs("van-entity", "fvehicle:amazon")));
         spec.addProperty("until", System.currentTimeMillis() + jd.cd("van-max-hours", 8) * 3600_000L);
         spec.addProperty("noreturn", true);
         com.google.gson.JsonObject at = new com.google.gson.JsonObject();

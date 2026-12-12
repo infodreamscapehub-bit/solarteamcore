@@ -471,7 +471,7 @@ public final class CarsModule extends JsonModule {
                 ConfigurationSection v = s.getConfigurationSection(key);
                 if (v == null) continue;
                 JsonObject j = new JsonObject();
-                j.addProperty("id", v.getString("entity", "vehicle:" + key));
+                j.addProperty("id", ro.solarstudios.flowcity.bridge.core.VehIds.norm(v.getString("entity", "fvehicle:" + key)));
                 j.addProperty("key", key);
                 j.addProperty("name", v.getString("name", key));
                 j.addProperty("category", v.getString("category", "Diverse"));
@@ -507,7 +507,7 @@ public final class CarsModule extends JsonModule {
     }
 
     private static String family(String engine) {
-        return engine.replaceFirst("^vehicle:(wood_|stone_|iron_|gold_|diamond_)", "vehicle:");
+        return engine.replaceFirst("^f?vehicle:(wood_|stone_|iron_|gold_|diamond_)", "fvehicle:");
     }
 
     private double tierPrice(int tier) {
@@ -613,7 +613,7 @@ public final class CarsModule extends JsonModule {
         s.engine = clean(str(j, "engine", "-"));
         s.wheels = clean(str(j, "wheels", "-"));
         s.hp = (int) Math.max(0, Math.min(100, num(j, "hp", 100)));
-        if (s.car <= 0 || "-".equals(s.type) || !PLATE.matcher(s.plate).matches()) return null;
+        if (s.car <= 0 || "-".equals(ro.solarstudios.flowcity.bridge.core.VehIds.norm(s.type)) || !PLATE.matcher(s.plate).matches()) return null;
         return s;
     }
 
@@ -640,7 +640,7 @@ public final class CarsModule extends JsonModule {
         Quote q = null;
         for (String key : vs.getKeys(false)) {
             ConfigurationSection c = vs.getConfigurationSection(key);
-            if (c != null && c.getString("entity", "vehicle:" + key).equals(s.type)) {
+            if (c != null && ro.solarstudios.flowcity.bridge.core.VehIds.norm(c.getString("entity", "fvehicle:" + key)).equals(ro.solarstudios.flowcity.bridge.core.VehIds.norm(s.type))) {
                 q = new Quote();
                 q.key = key;
                 q.section = c;
@@ -971,7 +971,7 @@ public final class CarsModule extends JsonModule {
         if (s != null) {
             for (String key : s.getKeys(false)) {
                 ConfigurationSection c = s.getConfigurationSection(key);
-                if (c != null && c.getString("entity", "vehicle:" + key).equals(id)) {
+                if (c != null && ro.solarstudios.flowcity.bridge.core.VehIds.norm(c.getString("entity", "fvehicle:" + key)).equals(ro.solarstudios.flowcity.bridge.core.VehIds.norm(id))) {
                     v = c;
                     vKey = key;
                 }

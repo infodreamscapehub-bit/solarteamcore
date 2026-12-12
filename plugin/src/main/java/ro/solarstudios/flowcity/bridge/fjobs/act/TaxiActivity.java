@@ -127,7 +127,7 @@ public final class TaxiActivity extends BaseActivity<TaxiActivity.St> implements
         Location l = p.getLocation();
         JsonObject spec = new JsonObject();
         spec.addProperty("player", p.getUniqueId().toString());
-        spec.addProperty("type", jd.cs("job-car-entity", "vehicle:off_roader"));
+        spec.addProperty("type", ro.solarstudios.flowcity.bridge.core.VehIds.norm(jd.cs("job-car-entity", "fvehicle:off_roader")));
         spec.addProperty("until", System.currentTimeMillis() + jd.cd("job-car-max-hours", 8) * 3600_000L);
         spec.addProperty("noreturn", true);
         JsonObject at = new JsonObject();

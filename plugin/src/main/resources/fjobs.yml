@@ -1302,7 +1302,7 @@ jobs:
       mediu: {name: "Mediu", min-level: 3, pay: 1.5, xp: 1.4, size: 3, seconds: 55, attempts: 3}
       greu:  {name: "Greu",  min-level: 7, pay: 2.2, xp: 2.0, size: 5, seconds: 40, attempts: 2}
     job-car: true                 # la start tura primesti un offroader MrCrayfish de taxi (dispare la sfarsit); tura se face doar in el
-    job-car-entity: "vehicle:off_roader"
+    job-car-entity: "fvehicle:off_roader"
     job-car-color: 16073229       # galben taxi (0xF4C20D)
     job-car-max-hours: 8
     vehicle-mod: true             # tura si cursele cer sa fii SOFERUL unui vehicul MrCrayfish Vehicle Mod (verificat pe server). false = ca inainte

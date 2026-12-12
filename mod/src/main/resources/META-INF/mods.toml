@@ -26,13 +26,6 @@ displayTest="IGNORE_SERVER_VERSION"
     side="BOTH"
 
 [[dependencies.flowcitycore]]
-    modId="vehicle"
-    mandatory=false
-    versionRange="[0,)"
-    ordering="AFTER"
-    side="BOTH"
-
-[[dependencies.flowcitycore]]
     modId="geckolib"
     mandatory=true
     versionRange="[4.2,)"
