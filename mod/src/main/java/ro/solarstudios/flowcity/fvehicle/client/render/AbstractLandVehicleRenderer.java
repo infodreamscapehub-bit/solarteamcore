@@ -461,7 +461,12 @@ extends AbstractPoweredRenderer<T> {
         if (vehicle != null) {
             color = (Integer)this.colorProperty.get(vehicle);
         }
-        this.GEO_RENDERER.render(vehicle, matrixStack, buffer, light, OverlayTexture.NO_OVERLAY, model, texture, color);
+        if (this.GEO_RENDERER.hasBakedModel(model)) {
+            this.GEO_RENDERER.render(vehicle, matrixStack, buffer, light, OverlayTexture.NO_OVERLAY, model, texture, color);
+        } else {
+            // modelele GeckoLib EGK pentru spoilere nu exista (erau criptate): folosim modelul JSON al itemului
+            RenderUtil.renderColoredModel(RenderUtil.getModel(spoilerStack), ItemDisplayContext.NONE, false, matrixStack, buffer, color, light, OverlayTexture.NO_OVERLAY);
+        }
         matrixStack.popPose();
     }
 }
