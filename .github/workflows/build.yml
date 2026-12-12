@@ -26,6 +26,13 @@ jobs:
       - name: Build
         working-directory: mod
         run: gradle build --no-daemon --stacktrace
+      - name: Check split jars
+        run: |
+          # fiecare mod trebuie sa aiba pack.mcmeta, altfel Minecraft ii ignora resursele (modele/texturi lipsa)
+          for j in mod/build/libs/FlowCityCore-1.20.1-*.jar mod/build/libs/fVehicle-1.20.1-*.jar; do
+            unzip -l "$j" | grep -q ' pack.mcmeta$' || { echo "LIPSESTE pack.mcmeta din $j"; exit 1; }
+            unzip -l "$j" | grep -q ' META-INF/mods.toml$' || { echo "LIPSESTE mods.toml din $j"; exit 1; }
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: FlowCityCore-mod

@@ -116,6 +116,7 @@ tasks.register('fvehicleJar', Jar) {
     from({ zipTree(fullJar()) }) {
         include FV
         include 'META-INF/accesstransformer.cfg'
+        include 'pack.mcmeta'
     }
     from('src/split/fvehicle')
     manifest { attributes(manifestFor('fvehicle') + ["MixinConfigs": "fvehicle.mixins.json"]) }
