@@ -285,50 +285,41 @@ extends Entity {
         this.entityData.set(PATIENT, -1);
     }
 
-    /*
-     * Unable to fully structure code
-     */
     public void tick() {
-        block14: {
-            super.tick();
-            if (this.level().isClientSide) {
+        super.tick();
+        if (this.level().isClientSide) {
+            return;
+        }
+        if (this.tickCount % 20 == 0 && this.level() instanceof ServerLevel serverLevel) {
+            if (this.ambulance == null || !this.getUUID().equals(MedicalData.get((MinecraftServer)serverLevel.getServer()).fleet.deployed.get(this.ambulance))) {
+                this.discard();
                 return;
             }
-            if (this.tickCount % 20 == 0 && (var2_1 = this.level()) instanceof ServerLevel) {
-                serverLevel = (ServerLevel)var2_1;
-                if (this.ambulance == null || !this.getUUID().equals(MedicalData.get((MinecraftServer)serverLevel.getServer()).fleet.deployed.get(this.ambulance))) {
-                    this.discard();
-                    return;
-                }
-                MedicalFleet.observe(this);
-            }
-            if (this.dockingVehicle() >= 0) {
-                actor = this.level().getPlayerByUUID(this.loader);
-                if (actor instanceof ServerPlayer) {
-                    p = (ServerPlayer)actor;
-                    var4_3 = this.level().getEntity(this.dockingVehicle());
-                    if (var4_3 instanceof AmbulanceEntity && MedicalTransport.canContinueDock(p, van = (AmbulanceEntity)var4_3, this) && Objects.equals(this.loadingPatient, MedicalTransport.uuid(this, "MedicalOccupant"))) {
-                        if (this.dockPhase(0.0f) < 1.0f) {
-                            return;
-                        }
-                        MedicalTransport.finishDock(p, van, this);
+            MedicalFleet.observe(this);
+        }
+        if (this.dockingVehicle() >= 0) {
+            Player actor = this.level().getPlayerByUUID(this.loader);
+            if (actor instanceof ServerPlayer p) {
+                Entity e = this.level().getEntity(this.dockingVehicle());
+                if (e instanceof AmbulanceEntity van && MedicalTransport.canContinueDock(p, van, this) && Objects.equals(this.loadingPatient, MedicalTransport.uuid(this, "MedicalOccupant"))) {
+                    if (this.dockPhase(0.0f) < 1.0f) {
+                        return;
                     }
-                }
-                this.entityData.set(StretcherEntity.DOCK, -1);
-                this.loader = null;
-                if (this.isRemoved()) {
-                    return;
+                    MedicalTransport.finishDock(p, van, this);
                 }
             }
-            if (this.medic() < 0) break block14;
-            var3_4 = this.level().getEntity(this.medic());
-            if (!(var3_4 instanceof ServerPlayer)) ** GOTO lbl-1000
-            m = (ServerPlayer)var3_4;
-            var3_4 = this.level().getEntity(this.patient());
-            if (!(var3_4 instanceof ServerPlayer) || !this.canLift(m, v = (ServerPlayer)var3_4) || m.position().distanceToSqr(this.medicStart) > 0.16 || v.position().distanceToSqr(this.patientStart) > 0.16) lbl-1000:
-            // 2 sources
-
-            {
+            this.entityData.set(StretcherEntity.DOCK, -1);
+            this.loader = null;
+            if (this.isRemoved()) {
+                return;
+            }
+        }
+        if (this.medic() >= 0) {
+            Entity me = this.level().getEntity(this.medic());
+            Entity pe = this.level().getEntity(this.patient());
+            ServerPlayer m = me instanceof ServerPlayer sm ? sm : null;
+            ServerPlayer v = pe instanceof ServerPlayer sv ? sv : null;
+            if (m == null || v == null || !this.canLift(m, v) || m.position().distanceToSqr(this.medicStart) > 0.16 || v.position().distanceToSqr(this.patientStart) > 0.16) {
                 this.cancelLift();
             } else if (this.progress(0.0f) >= 1.0f) {
                 if (MedicalTransport.attach(v, this)) {
@@ -339,16 +330,16 @@ extends Entity {
             }
         }
         if (this.handle() != null) {
-            actor = this.level().getPlayerByUUID(this.handle());
-            if (actor instanceof ServerPlayer && MedicalTransport.canTransport(p = (ServerPlayer)actor) && !p.isPassenger() && !p.isVehicle() && this.distanceToSqr((Entity)p) <= 64.0) {
+            Player actor = this.level().getPlayerByUUID(this.handle());
+            if (actor instanceof ServerPlayer p && MedicalTransport.canTransport(p) && !p.isPassenger() && !p.isVehicle() && this.distanceToSqr((Entity)p) <= 64.0) {
                 this.alignWithHandle(p);
                 return;
             }
             this.brake();
         }
-        movement = new Vec3(0.0, Math.max(-0.5, this.getDeltaMovement().y - 0.08), 0.0);
+        Vec3 movement = new Vec3(0.0, Math.max(-0.5, this.getDeltaMovement().y - 0.08), 0.0);
         this.move(MoverType.SELF, movement);
-        this.setDeltaMovement(0.0, this.onGround() != false ? 0.0 : movement.y, 0.0);
+        this.setDeltaMovement(0.0, this.onGround() ? 0.0 : movement.y, 0.0);
     }
 
     public boolean shouldRiderSit() {

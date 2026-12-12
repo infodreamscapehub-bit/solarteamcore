@@ -939,50 +939,32 @@ extends Screen {
         return true;
     }
 
-    /*
-     * Unable to fully structure code
-     */
     public boolean keyPressed(int key, int scan, int mods) {
-        block6: {
-            block8: {
-                block9: {
-                    block7: {
-                        if (this.incidentTools && key == 256) {
-                            this.switchCaseView(false);
-                            return true;
-                        }
-                        if (this.picker != null && key == 256) {
-                            this.closePicker();
-                            return true;
-                        }
-                        if (this.picker == null && this.getFocused() != null && this.getFocused() == this.fields.get("query") && (key == 257 || key == 335)) {
-                            this.request(this.has("crewFind") != false ? "crewFind" : (this.has("findTarget") != false ? "findTarget" : "search"), this.value("query"));
-                            return true;
-                        }
-                        if (key != 266 && key != 267) break block6;
-                        v0 = d = key == 266 ? -1 : 1;
-                        if (!"grade".equals(this.picker)) break block7;
-                        this.pickerScroll += 6 * d;
-                        break block8;
-                    }
-                    if (this.picker != null) {
-                        return true;
-                    }
-                    var7_5 = this.getFocused();
-                    if (!(var7_5 instanceof MedicalUi.Control)) break block9;
-                    c = (MedicalUi.Control)var7_5;
-                    if (!this.layout.directory().contains(c.getX(), c.getY())) break block9;
-                    this.listScroll += d * this.visibleRows;
-                    break block8;
+        if (this.incidentTools && key == 256) {
+            this.switchCaseView(false);
+            return true;
+        }
+        if (this.picker != null && key == 256) {
+            this.closePicker();
+            return true;
+        }
+        if (this.picker == null && this.getFocused() != null && this.getFocused() == this.fields.get("query") && (key == 257 || key == 335)) {
+            this.request(this.has("crewFind") ? "crewFind" : (this.has("findTarget") ? "findTarget" : "search"), this.value("query"));
+            return true;
+        }
+        if (key == 266 || key == 267) {
+            int d = key == 266 ? -1 : 1;
+            if ("grade".equals(this.picker)) {
+                this.pickerScroll += 6 * d;
+            } else {
+                if (this.picker != null) {
+                    return true;
                 }
-                if (!((var7_5 = this.getFocused()) instanceof MedicalUi.Control)) ** GOTO lbl-1000
-                c = (MedicalUi.Control)var7_5;
-                if (this.actionArea != null && this.actionArea.contains(c.getX(), c.getY())) {
+                if (this.getFocused() instanceof MedicalUi.Control c && this.layout.directory().contains(c.getX(), c.getY())) {
+                    this.listScroll += d * this.visibleRows;
+                } else if (this.getFocused() instanceof MedicalUi.Control c2 && this.actionArea != null && this.actionArea.contains(c2.getX(), c2.getY())) {
                     this.actionScroll += d * this.visibleActions;
-                } else lbl-1000:
-                // 2 sources
-
-                {
+                } else {
                     this.infoScroll += d * this.visibleLines;
                 }
             }

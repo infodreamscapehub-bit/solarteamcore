@@ -156,29 +156,18 @@ public final class MedicalHospital {
         patient.startSleeping(head);
     }
 
-    /*
-     * Unable to fully structure code
-     */
     @SubscribeEvent
     public static void recover(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !((var2_1 = event.player) instanceof ServerPlayer) || !MedicalHospital.recovering(p = (ServerPlayer)var2_1)) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || !MedicalHospital.recovering(p)) {
             return;
         }
-        state = p.getPersistentData().getCompound("eutility.HospitalRecovery");
-        head = BlockPos.of((long)state.getLong("Head"));
-        sameLevel = p.level().dimension().location().toString().equals(state.getString("Dimension"));
-        nearby = sameLevel != false && head.distToCenterSqr((Position)p.position()) <= 16.0 && p.level().hasChunkAt(head) != false;
-        bed = nearby != false ? p.level().getBlockState(head) : null;
-        v0 = valid = bed != null && bed.getBlock() instanceof BedBlock != false && bed.getValue(BedBlock.PART) == BedPart.HEAD;
-        if (!p.isSleeping()) ** GOTO lbl-1000
-        if (p.getSleepingPos().filter((Predicate<BlockPos>)LambdaMetafactory.metafactory(null, null, null, (Ljava/lang/Object;)Z, equals(java.lang.Object ), (Lnet/minecraft/core/BlockPos;)Z)((BlockPos)head)).isPresent()) {
-            v1 = true;
-        } else lbl-1000:
-        // 2 sources
-
-        {
-            v1 = inAssignedBed = false;
-        }
+        net.minecraft.nbt.CompoundTag state = p.getPersistentData().getCompound("eutility.HospitalRecovery");
+        BlockPos head = BlockPos.of(state.getLong("Head"));
+        boolean sameLevel = p.level().dimension().location().toString().equals(state.getString("Dimension"));
+        boolean nearby = sameLevel && head.distToCenterSqr(p.position()) <= 16.0 && p.level().hasChunkAt(head);
+        net.minecraft.world.level.block.state.BlockState bed = nearby ? p.level().getBlockState(head) : null;
+        boolean valid = bed != null && bed.getBlock() instanceof BedBlock && bed.getValue(BedBlock.PART) == BedPart.HEAD;
+        boolean inAssignedBed = p.isSleeping() && p.getSleepingPos().filter(head::equals).isPresent();
         if (p.isDeadOrDying() || DownedManager.isDowned((Player)p) || !valid || !inAssignedBed && (p.isSleeping() || !MedicalHospital.availableBed(bed))) {
             p.getPersistentData().remove("eutility.HospitalRecovery");
             if (p.isSleeping()) {
@@ -187,15 +176,16 @@ public final class MedicalHospital {
             if (p.isAlive() && !DownedManager.isDowned((Player)p)) {
                 DownedManager.down(p);
                 DownedManager.stabilize(p, 90);
-                p.sendSystemMessage((Component)Component.literal((String)"Internare intrerupta. Ai nevoie de un pat liber."));
+                p.sendSystemMessage(Component.literal("Internare intrerupta. Ai nevoie de un pat liber."));
             }
             return;
         }
         if (!inAssignedBed) {
             MedicalHospital.lieDown(p, head);
         }
-        if ((remaining = state.getInt("Remaining")) % 20 == 0) {
-            p.displayClientMessage((Component)Component.literal((String)("Recuperare: " + remaining / 20 + " s")), true);
+        int remaining = state.getInt("Remaining");
+        if (remaining % 20 == 0) {
+            p.displayClientMessage(Component.literal("Recuperare: " + remaining / 20 + " s"), true);
         }
         if (remaining > 1) {
             state.putInt("Remaining", remaining - 1);
@@ -205,7 +195,7 @@ public final class MedicalHospital {
         p.stopSleepInBed(true, true);
         p.setHealth(p.getMaxHealth());
         MedicalDispatch.outcome(p, "Recuperat la spital");
-        p.displayClientMessage((Component)Component.literal((String)"Recuperare completa. Esti externat."), false);
+        p.displayClientMessage(Component.literal("Recuperare completa. Esti externat."), false);
     }
 
     @SubscribeEvent
