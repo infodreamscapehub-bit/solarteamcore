@@ -182,7 +182,6 @@ extends PipeTileEntity {
                 }
                 ++n;
             }
-            break;
         }
         while (n < n2) {
             BlockEntity relativeTileEntity;

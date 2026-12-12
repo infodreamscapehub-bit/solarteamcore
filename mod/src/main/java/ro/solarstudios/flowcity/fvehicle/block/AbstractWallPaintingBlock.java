@@ -129,11 +129,11 @@ extends HorizontalDirectionalBlock {
         Direction facing = (Direction)state.getValue(FACING);
         Block dummyBlock = this.getDummyBlock();
         EnumProperty<P> partProp = this.getDummyPartProperty();
-        Enum[] enumArray = this.getDummyParts();
+        P[] enumArray = this.getDummyParts();
         int n = enumArray.length;
         int n2 = 0;
         while (n2 < n) {
-            Enum part = enumArray[n2];
+            P part = enumArray[n2];
             BlockPos dummyPos = AbstractWallPaintingBlock.resolvePartPos(pos, facing, (WallPaintingPart)(part));
             BlockState dummyState = dummyBlock.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing).setValue(partProp, part);
             level.setBlock(dummyPos, dummyState, 3);
