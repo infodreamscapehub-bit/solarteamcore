@@ -401,9 +401,9 @@ final class GasPumpVisual {
                         int dx;
                         int sy;
                         int sx;
-                        int n = col == 0 ? 0 : (sx = col == 1 ? capX : sw - capX);
-                        int n2 = row == 0 ? 0 : (sy = row == 1 ? capY : sh - capY);
-                        int n3 = col == 0 ? 0 : (dx = col == 1 ? cx : dw - cx);
+                        sx = col == 0 ? 0 : (col == 1 ? capX : sw - capX);
+                        sy = row == 0 ? 0 : (row == 1 ? capY : sh - capY);
+                        dx = col == 0 ? 0 : (col == 1 ? cx : dw - cx);
                         int dy = row == 0 ? 0 : (row == 1 ? cy : dh - cy);
                         int srcW = col == 1 ? sw - 2 * capX : capX;
                         int srcH = row == 1 ? sh - 2 * capY : capY;

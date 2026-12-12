@@ -41,7 +41,7 @@ public record MessageTireRepairStart(UUID vehicleId, int slot) {
                 if (patt1709$temp instanceof WheeledVehicleEntity) {
                     InteractionHand hand;
                     WheeledVehicleEntity vehicle = (WheeledVehicleEntity)patt1709$temp;
-                    Object object = player.getMainHandItem().getItem() instanceof TireRepairKitItem ? InteractionHand.MAIN_HAND : (hand = player.getOffhandItem().getItem() instanceof TireRepairKitItem ? InteractionHand.OFF_HAND : null);
+                    hand = player.getMainHandItem().getItem() instanceof TireRepairKitItem ? InteractionHand.MAIN_HAND : (player.getOffhandItem().getItem() instanceof TireRepairKitItem ? InteractionHand.OFF_HAND : null);
                     if (hand == null) {
                         return;
                     }

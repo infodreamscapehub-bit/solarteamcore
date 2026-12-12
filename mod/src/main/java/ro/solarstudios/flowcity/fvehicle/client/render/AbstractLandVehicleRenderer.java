@@ -134,7 +134,7 @@ extends AbstractPoweredRenderer<T> {
         int count = ((WheeledVehicleEntity)vehicle).wheelCount();
         for (int i = 0; i < count; ++i) {
             float weight;
-            float f = !((WheeledVehicleEntity)vehicle).hasWheel(i) ? 1.0f : (weight = ((WheeledVehicleEntity)vehicle).isWheelDamaged(i) ? 0.55f : 0.0f);
+            weight = !((WheeledVehicleEntity)vehicle).hasWheel(i) ? 1.0f : (((WheeledVehicleEntity)vehicle).isWheelDamaged(i) ? 0.55f : 0.0f);
             if (weight <= 0.0f) continue;
             Vec3 hub = ((WheeledVehicleEntity)vehicle).localHub(i).subtract(body.getX(), body.getY(), body.getZ());
             if (!(vehicle instanceof MotorcycleEntity)) {

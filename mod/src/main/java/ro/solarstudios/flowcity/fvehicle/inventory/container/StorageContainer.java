@@ -262,7 +262,7 @@ extends AbstractContainerMenu {
         if (slotId >= 0 && slotId < trunkSlotCount) {
             if (clickType == ClickType.SWAP) {
                 ItemStack targetStack;
-                ItemStack itemStack = button == 40 ? player.getOffhandItem() : (targetStack = button >= 0 && button < 9 ? player.getInventory().getItem(button) : ItemStack.EMPTY);
+                targetStack = button == 40 ? player.getOffhandItem() : (button >= 0 && button < 9 ? player.getInventory().getItem(button) : ItemStack.EMPTY);
                 if (ConstructorSafetyManager.isConstructorItem((ItemStack)targetStack) || ConstructorSafetyManager.isConstructorItem((ItemStack)this.getCarried())) {
                     player.displayClientMessage((Component)Component.literal((String)"[Portbagaj] Nu poti depozita obiecte de constructor in portbagaj!"), true);
                     this.broadcastChanges();
@@ -289,7 +289,7 @@ extends AbstractContainerMenu {
                     }
                 } else if (clickType == ClickType.SWAP) {
                     ItemStack targetStack;
-                    ItemStack itemStack = button == 40 ? player.getOffhandItem() : (targetStack = button >= 0 && button < 9 ? player.getInventory().getItem(button) : ItemStack.EMPTY);
+                    targetStack = button == 40 ? player.getOffhandItem() : (button >= 0 && button < 9 ? player.getInventory().getItem(button) : ItemStack.EMPTY);
                     if (StorageContainer.isDeliveryBox(this.getCarried()) || StorageContainer.hasDeliveryBoxInInventory(player) && !StorageContainer.isDeliveryBox(targetStack)) {
                         StorageContainer.notifyBoxLimit(player);
                         this.broadcastChanges();
