@@ -67,7 +67,7 @@ public class HunterDatabase {
                     stmt.execute("INSERT INTO ejobs_hunter_drops VALUES ('rabbit', 2, 1, 'minecraft:rabbit_foot', 0.4, '')");
                 }
             }
-            rs = stmt.executeQuery("SELECT COUNT(*) FROM ejobs_hunter_weapons");
+            ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM ejobs_hunter_weapons");
             try {
                 if (rs.next() && rs.getInt(1) == 0) {
                     stmt.execute("INSERT INTO ejobs_hunter_weapons VALUES (1, 'tacz:ai_awp', 'tacz:338', 30, 200, 0.0, 'hunterjob:hunting_knife')");

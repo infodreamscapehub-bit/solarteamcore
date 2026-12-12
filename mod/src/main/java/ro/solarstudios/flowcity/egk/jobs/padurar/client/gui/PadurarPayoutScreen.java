@@ -83,6 +83,7 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        int btnBg = 0;
         int btnTextCol;
         String btnText;
         int btnBorder;
@@ -244,7 +245,7 @@ extends Screen {
         int btnH = 22;
         int btnX = cardX + cardW - btnW - 12;
         int btnY = footerDivY + 7;
-        boolean bl = hoverBtn = virtualMouseX >= btnX && virtualMouseX <= btnX + btnW && virtualMouseY >= btnY && virtualMouseY <= btnY + btnH;
+        hoverBtn = virtualMouseX >= btnX && virtualMouseX <= btnX + btnW && virtualMouseY >= btnY && virtualMouseY <= btnY + btnH;
         if (this.isCollected) {
             btnBg = 522070331;
             guiGraphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, btnBg);

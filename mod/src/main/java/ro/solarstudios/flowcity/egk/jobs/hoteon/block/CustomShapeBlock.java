@@ -26,7 +26,7 @@ extends Block {
 
     public CustomShapeBlock(BlockBehaviour.Properties properties, VoxelShape northShape) {
         super(properties.noOcclusion());
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH));
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
         for (Direction direction : Direction.values()) {
             if (direction.getAxis().isHorizontal()) {
                 this.shapesByDirection.put(direction, CustomShapeBlock.rotateShape(Direction.NORTH, direction, northShape));
@@ -37,19 +37,19 @@ extends Block {
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.shapesByDirection.getOrDefault(state.getValue((Property)FACING), this.shapesByDirection.get(Direction.NORTH));
+        return this.shapesByDirection.getOrDefault(state.getValue(FACING), this.shapesByDirection.get(Direction.NORTH));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)context.getHorizontalDirection().getOpposite());
+        return (BlockState)this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return (BlockState)state.setValue((Property)FACING, (Comparable)rotation.rotate((Direction)state.getValue((Property)FACING)));
+        return (BlockState)state.setValue(FACING, rotation.rotate((Direction)state.getValue(FACING)));
     }
 
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation((Direction)state.getValue((Property)FACING)));
+        return state.rotate(mirror.getRotation((Direction)state.getValue(FACING)));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

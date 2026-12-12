@@ -90,7 +90,7 @@ public class EonLocationManager {
                 try {
                     configFile.getParentFile().mkdirs();
                     try (FileWriter writer = new FileWriter(tempFile);){
-                        GSON.toJson((Object)snapshot, (Appendable)writer);
+                        GSON.toJson(snapshot, (Appendable)writer);
                     }
                     Files.move(tempFile.toPath(), configFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
                     System.out.println("[HOT EON] Saved " + snapshot.size() + " hacking locations successfully.");
@@ -205,7 +205,7 @@ public class EonLocationManager {
                     try {
                         lootFile.getParentFile().mkdirs();
                         try (FileWriter writer = new FileWriter(tempFile);){
-                            GSON.toJson((Object)nbtStrings, (Appendable)writer);
+                            GSON.toJson(nbtStrings, (Appendable)writer);
                         }
                         Files.move(tempFile.toPath(), lootFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
                         System.out.println("[HOT EON] Saved custom loots successfully.");

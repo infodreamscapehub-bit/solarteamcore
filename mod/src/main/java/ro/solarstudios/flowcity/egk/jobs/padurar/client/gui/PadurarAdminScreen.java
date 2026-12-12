@@ -49,30 +49,30 @@ extends Screen {
         this.moneyPerLogEdit = new EditBox(this.font, (int)(170.0f * scaleX), (int)(125.0f * scaleY), (int)(110.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"Money per log"));
         this.moneyPerLogEdit.setMaxLength(8);
         this.moneyPerLogEdit.setValue(String.valueOf(ClientAccess.adminPadurarMoneyPerLog));
-        this.addRenderableWidget((GuiEventListener)this.moneyPerLogEdit);
+        this.addRenderableWidget(this.moneyPerLogEdit);
         this.xpPerLogEdit = new EditBox(this.font, (int)(170.0f * scaleX), (int)(165.0f * scaleY), (int)(110.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"XP per log"));
         this.xpPerLogEdit.setMaxLength(6);
         this.xpPerLogEdit.setValue(String.valueOf(ClientAccess.adminPadurarXpPerLog));
-        this.addRenderableWidget((GuiEventListener)this.xpPerLogEdit);
+        this.addRenderableWidget(this.xpPerLogEdit);
         this.levelXpEdit = new EditBox(this.font, (int)(350.0f * scaleX), (int)(125.0f * scaleY), (int)(110.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"Level XP"));
         this.levelXpEdit.setMaxLength(8);
-        this.addRenderableWidget((GuiEventListener)this.levelXpEdit);
+        this.addRenderableWidget(this.levelXpEdit);
         this.levelBonusEdit = new EditBox(this.font, (int)(350.0f * scaleX), (int)(165.0f * scaleY), (int)(110.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"Level Bonus"));
         this.levelBonusEdit.setMaxLength(8);
-        this.addRenderableWidget((GuiEventListener)this.levelBonusEdit);
+        this.addRenderableWidget(this.levelBonusEdit);
         this.loadLevelState(this.selectedLevel);
         this.newZoneNameEdit = new EditBox(this.font, (int)(40.0f * scaleX), (int)(315.0f * scaleY), (int)(140.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"Nume Zona"));
         this.newZoneNameEdit.setMaxLength(24);
         this.newZoneNameEdit.setHint((Component)Component.literal((String)"Nume zona..."));
-        this.addRenderableWidget((GuiEventListener)this.newZoneNameEdit);
+        this.addRenderableWidget(this.newZoneNameEdit);
         this.newStationNameEdit = new EditBox(this.font, (int)(40.0f * scaleX), (int)(315.0f * scaleY), (int)(140.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"Nume Statie"));
         this.newStationNameEdit.setMaxLength(24);
         this.newStationNameEdit.setHint((Component)Component.literal((String)"Nume statie..."));
-        this.addRenderableWidget((GuiEventListener)this.newStationNameEdit);
+        this.addRenderableWidget(this.newStationNameEdit);
         this.newWoodTypeIdEdit = new EditBox(this.font, (int)(40.0f * scaleX), (int)(315.0f * scaleY), (int)(180.0f * scaleX), (int)(18.0f * scaleY), (Component)Component.literal((String)"ID Lemn"));
         this.newWoodTypeIdEdit.setMaxLength(64);
         this.newWoodTypeIdEdit.setHint((Component)Component.literal((String)"minecraft:oak_log..."));
-        this.addRenderableWidget((GuiEventListener)this.newWoodTypeIdEdit);
+        this.addRenderableWidget(this.newWoodTypeIdEdit);
         this.updateWidgetVisibility();
     }
 
@@ -175,8 +175,8 @@ extends Screen {
             int tx = startX + i * 92;
             int ty = 22;
             boolean hovered = mX >= tx && mX <= tx + tabW && mY >= ty && mY <= ty + tabH;
-            boolean bl = selected = activeTab == i;
-            int n = selected ? -14498466 : (bg = hovered ? 0x40FFFFFF : 0x20FFFFFF);
+            selected = activeTab == i;
+            bg = selected ? -14498466 : (hovered ? 0x40FFFFFF : 0x20FFFFFF);
             int textCol = selected ? -1 : (hovered ? -1906448 : -7035976);
             gui.fill(tx, ty, tx + tabW, ty + tabH, bg);
             this.drawCenteredScaledString(gui, tabs[i], tx + tabW / 2, ty + 8, 0.7f, textCol);
@@ -319,8 +319,8 @@ extends Screen {
             boolean isHover;
             int cy = 105 + (i - 1) * 22;
             boolean isSelected = this.selectedLevel == i;
-            boolean bl = isHover = mX >= 40 && mX <= 140 && mY >= cy && mY <= cy + 18;
-            int n = isSelected ? 857916766 : (bgCol = isHover ? 0x1AFFFFFF : 0xAFFFFFF);
+            isHover = mX >= 40 && mX <= 140 && mY >= cy && mY <= cy + 18;
+            bgCol = isSelected ? 857916766 : (isHover ? 0x1AFFFFFF : 0xAFFFFFF);
             int textCol = isSelected ? -14498466 : (isHover ? -1906448 : -7035976);
             gui.fill(40, cy, 140, cy + 18, bgCol);
             this.drawCenteredScaledString(gui, "Nivelul " + i, 90, cy + 5, 0.55f, textCol);
@@ -364,6 +364,9 @@ extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int listW = 0;
+        int listX = 0;
+        int listY = 0;
         int i;
         float scaleX = (float)this.width / 640.0f;
         float scaleY = (float)this.height / 360.0f;

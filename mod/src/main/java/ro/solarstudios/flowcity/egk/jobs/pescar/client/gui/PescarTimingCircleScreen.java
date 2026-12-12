@@ -92,6 +92,7 @@ extends PescarMinigameBaseScreen {
     }
 
     private void renderTimingCircle(GuiGraphics gui) {
+        int stage = 0;
         int circleX = 320;
         int circleY = 180;
         if (this.m3TugPhase) {

@@ -51,7 +51,7 @@ public class MinerCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"miner").then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"miner").then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             ArrayList<JobDatabase.MinerZoneData> zoneData = new ArrayList<JobDatabase.MinerZoneData>();
             for (MinerZone minerZone : MinerZoneManager.getZones()) {
@@ -64,19 +64,19 @@ public class MinerCommand {
             ArrayList<String> arrayList = new ArrayList<String>(MinerZoneManager.getAllowedOreTypes());
             ModNetwork.sendToPlayer(new PacketOpenMinerAdminGui(zoneData, stationData, arrayList, EconomyConfig.getMinerMoneyPerOre(), EconomyConfig.getMinerXpPerOre(), EconomyConfig.getMinerLevelConfigs()), player);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos1").requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos1").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             BlockPos pos = player.blockPosition();
             pos1Map.put(player.getUUID(), pos);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Pozitia 1 setata la X: " + pos.getX() + ", Y: " + pos.getY() + ", Z: " + pos.getZ())), true);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos2").requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos2").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             BlockPos pos = player.blockPosition();
             pos2Map.put(player.getUUID(), pos);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Pozitia 2 setata la X: " + pos.getX() + ", Y: " + pos.getY() + ", Z: " + pos.getZ())), true);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             UUID uuid = player.getUUID();
             JobDatabase.getMinerProgress(uuid).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
@@ -98,7 +98,7 @@ public class MinerCommand {
                 ModNetwork.sendToPlayer(new PacketOpenMinerGui(progress.level, progress.xp, maxXP, progress.unpaidOres, progress.unpaidMoney, progress.unpaidXp, onDuty, progress.totalMoney, moneyPerOre, xpPerOre), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"opendelivery").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"opendelivery").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getMinerProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> ModNetwork.sendToPlayer(new PacketOpenMinerDeliveryGui(progress.unpaidOres, progress.unpaidMoney, progress.unpaidXp, EconomyConfig.getMinerMoneyPerOre(), EconomyConfig.getMinerXpPerOre()), player)));
             return 1;
@@ -106,7 +106,7 @@ public class MinerCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             JobDatabase.getMinerProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> ModNetwork.sendToPlayer(new PacketOpenMinerDeliveryGui(progress.unpaidOres, progress.unpaidMoney, progress.unpaidXp, EconomyConfig.getMinerMoneyPerOre(), EconomyConfig.getMinerXpPerOre()), player)));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobDatabase.getMinerProgress(player.getUUID()).thenAccept(progress -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {
                 int boost = JobBoostHelper.getBoostPercent(player, "miner");
@@ -120,27 +120,27 @@ public class MinerCommand {
                 ModNetwork.sendToPlayer(new PacketOpenMinerPayoutGui(progress.unpaidXp, progress.unpaidMoney, progress.unpaidOres, boost), player);
             }));
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperore").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperore").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setMinerMoneyPerOre(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata Miner a fost setata la " + val + " Lei per minereu.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperlog").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperlog").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setMinerMoneyPerOre(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata Miner a fost setata la " + val + " Lei per minereu.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperore").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperore").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setMinerXpPerOre(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP-ul Miner a fost setat la " + val + " XP per minereu.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperlog").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperlog").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setMinerXpPerOre(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP-ul Miner a fost setat la " + val + " XP per minereu.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addzone").requires(source -> source.hasPermission(2))).then(((RequiredArgumentBuilder)Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addzone").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(((RequiredArgumentBuilder)Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             UUID uuid = player.getUUID();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
@@ -175,7 +175,7 @@ public class MinerCommand {
             MinerZoneManager.addZone(name, world, x1, y1, z1, x2, y2, z2);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Zona miniera '" + name + "' a fost creata.")), true);
             return 1;
-        })))))))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delzone").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))))))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delzone").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (MinerZone z : MinerZoneManager.getZones()) {
                 builder.suggest(z.getName());
             }
@@ -185,7 +185,7 @@ public class MinerCommand {
             MinerZoneManager.removeZone(name);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Zona miniera '" + name + "' a fost stearsa.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("npc");
             builder.suggest("payout");
             return builder.buildFuture();
@@ -208,7 +208,7 @@ public class MinerCommand {
             MinerZoneManager.addStation(name, type.toUpperCase(), world, px, py, pz, yaw);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Statia Miner '" + name + "' de tip " + type.toUpperCase() + " a fost creata.")), true);
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (MinerZoneManager.Station s : MinerZoneManager.getStations().values()) {
                 builder.suggest(s.name);
             }
@@ -218,7 +218,7 @@ public class MinerCommand {
             MinerZoneManager.removeStation(name);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Statia Miner '" + name + "' a fost stearsa.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setlevel").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"level", (ArgumentType)IntegerArgumentType.integer((int)1, (int)100)).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             int newLevel = IntegerArgumentType.getInteger((CommandContext)context, (String)"level");
             JobDatabase.getMinerProgress(player.getUUID()).thenAccept(progress -> JobDatabase.saveMinerProgress(player.getUUID(), newLevel, progress.xp, progress.unpaidOres, progress.unpaidMoney, progress.unpaidXp, progress.totalMoney).thenRun(() -> ((CommandSourceStack)context.getSource()).getServer().execute(() -> {

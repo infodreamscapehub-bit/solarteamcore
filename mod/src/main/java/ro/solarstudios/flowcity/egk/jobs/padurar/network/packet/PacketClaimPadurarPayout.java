@@ -63,7 +63,7 @@ public class PacketClaimPadurarPayout {
                 int finalLevel = currentLevel;
                 int finalXp = currentXp;
                 ((CompletableFuture)((CompletableFuture)JobDatabase.savePadurarProgressAfterClaim(uuid, finalLevel, finalXp, unpaidMoney, unpaidXp, unpaidLogs).thenCompose(v -> EconomyManager.depositBank(uuid, unpaidMoney))).thenAccept(success -> player.server.execute(() -> {
-                    if (success.booleanValue()) {
+                    if (((Boolean)success).booleanValue()) {
                         processingPayouts.remove(uuid);
                         EconomyManager.logTransaction(uuid, "eJobs Padurar Payout", unpaidMoney, "DEPOSIT", "eJobs");
                         ModNetwork.sendToPlayer(new PacketShowNotification("Ai incasat " + EconomyConfig.formatMoney(unpaidMoney) + " Lei si " + unpaidXp + " XP!", false), player);

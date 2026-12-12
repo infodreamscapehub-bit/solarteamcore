@@ -187,7 +187,7 @@ extends Screen {
         int btnH = 22;
         int btnX = cardX + cardW - btnW - 12;
         int btnY = footerDivY + 7;
-        boolean bl = hoverBtn = virtualMouseX >= btnX && virtualMouseX <= btnX + btnW && virtualMouseY >= btnY && virtualMouseY <= btnY + btnH;
+        hoverBtn = virtualMouseX >= btnX && virtualMouseX <= btnX + btnW && virtualMouseY >= btnY && virtualMouseY <= btnY + btnH;
         if (logCount <= 0) {
             int btnBg = 522070331;
             guiGraphics.fill(btnX, btnY, btnX + btnW, btnY + btnH, btnBg);
@@ -197,8 +197,8 @@ extends Screen {
         } else {
             int startColor;
             boolean canClick;
-            boolean bl2 = canClick = System.currentTimeMillis() - this.lastActionTime > 1500L;
-            int n = canClick ? (hoverBtn ? -16411031 : -872049047) : (startColor = 522070331);
+            canClick = System.currentTimeMillis() - this.lastActionTime > 1500L;
+            startColor = canClick ? (hoverBtn ? -16411031 : -872049047) : (522070331);
             int endColor = canClick ? (hoverBtn ? -15887224 : -871525240) : 522070331;
             this.fillGradientHorizontal(guiGraphics, btnX, btnY, btnX + btnW, btnY + btnH, startColor, endColor);
             btnBorder = canClick ? (hoverBtn ? -13315175 : -15681151) : 0x12FFFFFF;

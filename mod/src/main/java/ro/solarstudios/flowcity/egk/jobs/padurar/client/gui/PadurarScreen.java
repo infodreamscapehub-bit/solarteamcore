@@ -217,7 +217,7 @@ extends Screen {
         boolean pb1 = hb1 && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
         int b1RenderY = b1Y;
         if (hb1) {
-            int n = b1RenderY = pb1 ? b1Y + 1 : b1Y - 1;
+            b1RenderY = pb1 ? b1Y + 1 : b1Y - 1;
         }
         if (isOnShift) {
             int b1BgCol = pb1 ? -5622989 : (hb1 ? -1096636 : -856734652);
@@ -242,7 +242,7 @@ extends Screen {
         boolean pb2 = hb2 && GLFW.glfwGetMouseButton((long)Minecraft.getInstance().getWindow().getWindow(), (int)0) == 1;
         int b2RenderY = b2Y;
         if (hb2) {
-            int n = b2RenderY = pb2 ? b2Y + 1 : b2Y - 1;
+            b2RenderY = pb2 ? b2Y + 1 : b2Y - 1;
         }
         if (!hasUnpaid) {
             int b2BgCol = 522070331;

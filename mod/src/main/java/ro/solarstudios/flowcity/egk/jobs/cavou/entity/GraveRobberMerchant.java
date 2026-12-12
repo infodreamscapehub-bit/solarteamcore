@@ -70,7 +70,7 @@ extends PathfinderMob {
                 this.spawnPos = this.blockPosition();
             }
             int radius = (Integer)ModCommonConfigs.MERCHANT_WALK_RADIUS.get();
-            if (!this.hasRestriction() || !this.getRestrictCenter().equals((Object)this.spawnPos) || this.getRestrictRadius() != (float)radius) {
+            if (!this.hasRestriction() || !this.getRestrictCenter().equals(this.spawnPos) || this.getRestrictRadius() != (float)radius) {
                 this.restrictTo(this.spawnPos, radius);
             }
             if ((despawnSec = ((Integer)ModCommonConfigs.MERCHANT_DESPAWN_SECONDS.get()).intValue()) > 0 && this.tickCount >= despawnSec * 20) {

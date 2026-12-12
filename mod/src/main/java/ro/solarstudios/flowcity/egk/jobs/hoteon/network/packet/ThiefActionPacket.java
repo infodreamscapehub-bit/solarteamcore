@@ -127,7 +127,7 @@ public class ThiefActionPacket {
                 }
                 AntennaType type = AntennaType.values()[this.antennaTypeOrdinal];
                 if (isRealBlock && state.hasProperty(EonAntennaBlock.TYPE)) {
-                    type = (AntennaType)((Object)((Object)((Object)((Object)state.getValue(EonAntennaBlock.TYPE)))));
+                    type = (AntennaType)((((state.getValue(EonAntennaBlock.TYPE)))));
                 }
                 if (isRealBlock) {
                     EonAntennaBlockEntity antennaBE2 = (EonAntennaBlockEntity)be;
@@ -180,7 +180,7 @@ public class ThiefActionPacket {
                 BattlepassManager.onJobAction(player, "hoteon", "STEAL", "panou", 0, 1);
                 BattlepassManager.onJobAction(player, "hoteon", "STEAL", "all", 0, 1);
                 BattlepassManager.onJobAction(player, "hoteon", "STEAL", type.name().toLowerCase(), 0, 1);
-                if (!loot.isEmpty() && (lootKey = ForgeRegistries.ITEMS.getKey((Object)loot.getItem())) != null) {
+                if (!loot.isEmpty() && (lootKey = ForgeRegistries.ITEMS.getKey(loot.getItem())) != null) {
                     BattlepassManager.onJobAction(player, "hoteon", "STEAL", lootKey.toString(), 0, loot.getCount());
                 }
                 BattlepassManager.onJobAction(player, "custom", "STEAL", "hoteon:eon_antenna", 0, 1);

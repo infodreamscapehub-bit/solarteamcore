@@ -116,7 +116,7 @@ public class MinerZoneManager {
         if (allowedWoodTypes.isEmpty()) {
             return state.is(BlockTags.MINEABLE_WITH_PICKAXE);
         }
-        ResourceLocation loc = ForgeRegistries.BLOCKS.getKey((Object)state.getBlock());
+        ResourceLocation loc = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         if (loc != null && allowedWoodTypes.contains(loc.toString().toLowerCase(Locale.ROOT))) {
             return true;
         }

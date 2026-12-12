@@ -38,12 +38,12 @@ extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         ListTag unlocksList = new ListTag();
         for (BlockPos pos : this.pendingGraveUnlocks) {
-            unlocksList.add((Object)LongTag.valueOf((long)pos.asLong()));
+            unlocksList.add(LongTag.valueOf((long)pos.asLong()));
         }
         tag.put("PendingUnlocks", (Tag)unlocksList);
         ListTag defeatsList = new ListTag();
         for (BlockPos pos : this.pendingGraveDefeats) {
-            defeatsList.add((Object)LongTag.valueOf((long)pos.asLong()));
+            defeatsList.add(LongTag.valueOf((long)pos.asLong()));
         }
         tag.put("PendingDefeats", (Tag)defeatsList);
         return tag;

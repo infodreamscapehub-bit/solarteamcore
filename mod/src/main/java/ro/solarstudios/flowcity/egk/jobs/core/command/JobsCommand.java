@@ -35,15 +35,15 @@ public class JobsCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"jobs").then(Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"jobs").then(Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobsCommand.openJobsScreenForPlayerEx(player, false);
             return 1;
-        })))).then(Commands.literal((String)"admin").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        })))).then(Commands.literal((String)"admin").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             JobsCommand.openJobsScreenForPlayerEx(player, true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"gps").requires(source -> source.hasPermission(2))).then(Commands.literal((String)"set").then(Commands.argument((String)"job", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"gps").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.literal((String)"set").then(Commands.argument((String)"job", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             List<String> jobIds = JobConfigManager.getJobs().stream().map(j -> j.id).toList();
             return SharedSuggestionProvider.suggest(jobIds, (SuggestionsBuilder)builder);
         }).executes(context -> {
@@ -110,7 +110,7 @@ public class JobsCommand {
             ArrayList<Job> visibleJobs = new ArrayList<Job>();
             for (Job j : allJobs) {
                 boolean isActiveJob;
-                boolean bl = isActiveJob = activeJobId != null && activeJobId.equals(j.id);
+                isActiveJob = activeJobId != null && activeJobId.equals(j.id);
                 if (!adminMode && !isActiveJob && j.requiredLicense != null && !j.requiredLicense.isEmpty() && !PermissionHelper.checkPermission(player, j.requiredLicense)) continue;
                 visibleJobs.add(j);
             }

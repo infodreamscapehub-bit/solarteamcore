@@ -313,7 +313,7 @@ extends Screen {
                 int tx = (int)((float)slabX + this.targetX);
                 int ty = (int)((float)slabY + this.targetY);
                 int r = (int)this.targetRingRadius;
-                int n = ringColor = this.targetRingRadius >= 4.0f && this.targetRingRadius <= 9.0f ? -16711936 : -22016;
+                ringColor = this.targetRingRadius >= 4.0f && this.targetRingRadius <= 9.0f ? -16711936 : -22016;
                 if (r > 0) {
                     guiGraphics.fill(tx - r, ty - r, tx + r, ty - r + 1, ringColor);
                     guiGraphics.fill(tx - r, ty + r - 1, tx + r, ty + r, ringColor);

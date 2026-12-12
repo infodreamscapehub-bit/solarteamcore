@@ -100,10 +100,10 @@ extends PescarMinigameBaseScreen {
         float dx = playerX - this.m1FishX;
         float dy = playerY - this.m1FishY;
         boolean inZone = dx * dx + dy * dy <= 256.0f;
-        boolean bl = isReeling = this.m1Pressed || GLFW.glfwGetKey((long)Minecraft.getInstance().getWindow().getWindow(), (int)32) == 1;
+        isReeling = this.m1Pressed || GLFW.glfwGetKey((long)Minecraft.getInstance().getWindow().getWindow(), (int)32) == 1;
         if (this.m1IsJumping) {
             boolean rodLowered;
-            boolean bl2 = rodLowered = playerY > 30.0f;
+            rodLowered = playerY > 30.0f;
             this.m1Tension = isReeling || !rodLowered ? (this.m1Tension += 2.0f) : (this.m1Tension -= 4.0f);
         } else {
             if (inZone) {
@@ -185,7 +185,7 @@ extends PescarMinigameBaseScreen {
             playerX = playerX / distPlayer * 60.0f;
             playerY = playerY / distPlayer * 60.0f;
         }
-        boolean bl = inZone = (dx = playerX - this.m1FishX) * dx + (dy = playerY - this.m1FishY) * dy <= 256.0f;
+        inZone = (dx = playerX - this.m1FishX) * dx + (dy = playerY - this.m1FishY) * dy <= 256.0f;
         int ringColor = inZone ? -15681151 : (this.m1Tension > 70.0f ? -1096636 : -20448);
         this.drawCircleOutline(gui, cx + playerX, cy + playerY, 16.0f, ringColor, 1.5f);
         this.drawCircleOutline(gui, cx + playerX, cy + playerY, 17.5f, ringColor & 0xFFFFFF | 0x44000000, 1.0f);

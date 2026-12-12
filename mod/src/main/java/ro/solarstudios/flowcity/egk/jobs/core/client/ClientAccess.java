@@ -759,7 +759,7 @@ public class ClientAccess {
                 break;
             }
             default: {
-                EJobs.LOGGER.error("Unknown electrician minigame type: {}", (Object)minigameType);
+                EJobs.LOGGER.error("Unknown electrician minigame type: {}", minigameType);
             }
         }
     }

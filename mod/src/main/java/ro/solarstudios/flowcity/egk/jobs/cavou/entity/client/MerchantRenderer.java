@@ -16,7 +16,7 @@ extends MobRenderer<GraveRobberMerchant, VillagerModel<GraveRobberMerchant>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation("minecraft", "textures/entity/villager/villager.png");
 
     public MerchantRenderer(EntityRendererProvider.Context context) {
-        super(context, (EntityModel)new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), 0.5f);
+        super(context, new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), 0.5f);
     }
 
     public ResourceLocation getTextureLocation(GraveRobberMerchant entity) {

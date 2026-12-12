@@ -94,7 +94,7 @@ public class PacketRequestPescarAction {
                     tag.putBoolean("IsPescarFish", true);
                     CompoundTag display = new CompoundTag();
                     ListTag loreList = new ListTag();
-                    loreList.add((Object)StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)"Captura Autorizata").withStyle(ChatFormatting.AQUA))));
+                    loreList.add(StringTag.valueOf((String)Component.Serializer.toJson((Component)Component.literal((String)"Captura Autorizata").withStyle(ChatFormatting.AQUA))));
                     display.put("Lore", (Tag)loreList);
                     tag.put("display", (Tag)display);
                     double hookX = player.getX();

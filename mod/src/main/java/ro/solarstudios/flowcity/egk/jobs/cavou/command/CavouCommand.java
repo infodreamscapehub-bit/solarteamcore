@@ -23,7 +23,7 @@ import ro.solarstudios.flowcity.egk.jobs.core.network.ModNetwork;
 
 public class CavouCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"jafcavou").then(((LiteralArgumentBuilder)Commands.literal((String)"open").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"jafcavou").then(((LiteralArgumentBuilder)Commands.literal((String)"open").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(context -> {
             ServerPlayer target = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             UUID uuid = target.getUUID();
             MinecraftServer server = target.getServer();
@@ -41,7 +41,7 @@ public class CavouCommand {
                 }));
             }
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"config").requires(source -> source.hasPermission(2))).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"config").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             UUID uuid = player.getUUID();
             MinecraftServer server = player.getServer();
@@ -54,7 +54,7 @@ public class CavouCommand {
                 }));
             }
             return 1;
-        }))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"loot").requires(source -> source.hasPermission(2))).then(Commands.literal((String)"status").executes(context -> {
+        }))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"loot").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.literal((String)"status").executes(context -> {
             double bronzeChance = (Double)ModCommonConfigs.BRONZE_COIN_CHANCE.get();
             int bronzeMin = (Integer)ModCommonConfigs.BRONZE_COIN_MIN.get();
             int bronzeMax = (Integer)ModCommonConfigs.BRONZE_COIN_MAX.get();
@@ -82,61 +82,61 @@ public class CavouCommand {
             return 1;
         }))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"bronze").then(Commands.literal((String)"chance").then(Commands.argument((String)"valoare", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0, (double)1.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.BRONZE_COIN_CHANCE.set((Object)val);
+            ModCommonConfigs.BRONZE_COIN_CHANCE.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.chance_bronze", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"min").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.BRONZE_COIN_MIN.set((Object)val);
+            ModCommonConfigs.BRONZE_COIN_MIN.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.min_bronze", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"max").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.BRONZE_COIN_MAX.set((Object)val);
+            ModCommonConfigs.BRONZE_COIN_MAX.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.max_bronze", (Object[])new Object[]{val}), true);
             return 1;
         }))))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"silver").then(Commands.literal((String)"chance").then(Commands.argument((String)"valoare", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0, (double)1.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.SILVER_COIN_CHANCE.set((Object)val);
+            ModCommonConfigs.SILVER_COIN_CHANCE.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.chance_silver", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"min").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.SILVER_COIN_MIN.set((Object)val);
+            ModCommonConfigs.SILVER_COIN_MIN.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.min_silver", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"max").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.SILVER_COIN_MAX.set((Object)val);
+            ModCommonConfigs.SILVER_COIN_MAX.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.max_silver", (Object[])new Object[]{val}), true);
             return 1;
         }))))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"gold").then(Commands.literal((String)"chance").then(Commands.argument((String)"valoare", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0, (double)1.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.GOLD_COIN_CHANCE.set((Object)val);
+            ModCommonConfigs.GOLD_COIN_CHANCE.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.chance_gold", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"min").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.GOLD_COIN_MIN.set((Object)val);
+            ModCommonConfigs.GOLD_COIN_MIN.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.min_gold", (Object[])new Object[]{val}), true);
             return 1;
         })))).then(Commands.literal((String)"max").then(Commands.argument((String)"valoare", (ArgumentType)IntegerArgumentType.integer((int)1, (int)64)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.GOLD_COIN_MAX.set((Object)val);
+            ModCommonConfigs.GOLD_COIN_MAX.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.max_gold", (Object[])new Object[]{val}), true);
             return 1;
         }))))).then(Commands.literal((String)"dagger").then(Commands.literal((String)"chance").then(Commands.argument((String)"valoare", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0, (double)1.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"valoare");
-            ModCommonConfigs.GOLDEN_DAGGER_CHANCE.set((Object)val);
+            ModCommonConfigs.GOLDEN_DAGGER_CHANCE.set(val);
             ModCommonConfigs.SPEC.save();
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.translatable((String)"command.cavou.loot_rate.chance_dagger", (Object[])new Object[]{val}), true);
             return 1;

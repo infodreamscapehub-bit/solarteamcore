@@ -121,9 +121,9 @@ extends Screen {
             this.registerAllEditBoxes();
         }
         this.saveBtn = new ModernButton(this.screenX(startX - 105), this.screenY(310.0f), this.screenWidth(95.0f), this.screenHeight(20.0f), SAVE_BUTTON_TEXT, button -> this.saveAndClose()).withAccentColor(-15681151);
-        this.addRenderableWidget((GuiEventListener)this.saveBtn);
+        this.addRenderableWidget(this.saveBtn);
         this.cancelBtn = new ModernButton(this.screenX(startX + 10), this.screenY(310.0f), this.screenWidth(95.0f), this.screenHeight(20.0f), CANCEL_BUTTON_TEXT, button -> this.onClose()).withAccentColor(-1096636);
-        this.addRenderableWidget((GuiEventListener)this.cancelBtn);
+        this.addRenderableWidget(this.cancelBtn);
         this.updateLootSettingsWidgets();
     }
 
@@ -169,12 +169,12 @@ extends Screen {
     private void registerAllEditBoxes() {
         for (int i = 0; i < 16; ++i) {
             if (i < 10) {
-                this.addWidget((GuiEventListener)this.getBoxFromRow(i, 0));
-                this.addWidget((GuiEventListener)this.getBoxFromRow(i, 1));
-                this.addWidget((GuiEventListener)this.getBoxFromRow(i, 2));
+                this.addWidget(this.getBoxFromRow(i, 0));
+                this.addWidget(this.getBoxFromRow(i, 1));
+                this.addWidget(this.getBoxFromRow(i, 2));
                 continue;
             }
-            this.addWidget((GuiEventListener)this.getBoxFromRow(i, 0));
+            this.addWidget(this.getBoxFromRow(i, 0));
         }
     }
 
@@ -184,7 +184,7 @@ extends Screen {
         box.setTextColor(-1906448);
         box.setMaxLength(12);
         box.setValue(defaultValue);
-        this.addWidget((GuiEventListener)box);
+        this.addWidget(box);
         return box;
     }
 
@@ -378,8 +378,8 @@ extends Screen {
             int bgCol;
             boolean isHover;
             boolean isSelected = this.activeTab == i;
-            boolean bl = isHover = mX >= tabX[i] && mX <= tabX[i] + tabW[i] && mY >= 25 && mY <= 41;
-            int n = isSelected ? 0x1EFFFFFF : (bgCol = isHover ? 0xAFFFFFF : 0);
+            isHover = mX >= tabX[i] && mX <= tabX[i] + tabW[i] && mY >= 25 && mY <= 41;
+            bgCol = isSelected ? 0x1EFFFFFF : (isHover ? 0xAFFFFFF : 0);
             int textCol = isSelected ? -680437 : (isHover ? -1906448 : -7035976);
             gui.fill(tabX[i], 25, tabX[i] + tabW[i], 41, bgCol);
             RenderUtils.drawGlassPanel(gui, tabX[i], 25, tabW[i], 16, bgCol, isSelected ? 1089838603 : 0x10FFFFFF);
@@ -679,7 +679,7 @@ extends Screen {
                 if (mY < 60 || mY > 295) {
                     boolean overCancel;
                     boolean overSave = this.saveBtn != null && this.saveBtn.isMouseOver(mouseX, mouseY);
-                    boolean bl = overCancel = this.cancelBtn != null && this.cancelBtn.isMouseOver(mouseX, mouseY);
+                    overCancel = this.cancelBtn != null && this.cancelBtn.isMouseOver(mouseX, mouseY);
                     if (!overSave && !overCancel) {
                         this.clearAllBoxFocus();
                     }

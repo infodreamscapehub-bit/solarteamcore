@@ -59,7 +59,7 @@ extends BaseEntityBlock {
 
     public CavouBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH)).setValue(PART, (Comparable)BedPart.FOOT)).setValue((Property)CRACKED, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(PART, BedPart.FOOT)).setValue(CRACKED, Boolean.valueOf(false)));
     }
 
     public RenderShape getRenderShape(BlockState state) {
@@ -77,7 +77,7 @@ extends BaseEntityBlock {
         BlockPos neighborPos = pos.relative(direction);
         Level level = context.getLevel();
         if (pos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(neighborPos).canBeReplaced(context)) {
-            return (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)direction)).setValue(PART, (Comparable)BedPart.FOOT)).setValue((Property)CRACKED, (Comparable)Boolean.valueOf(false));
+            return (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(FACING, direction)).setValue(PART, BedPart.FOOT)).setValue(CRACKED, Boolean.valueOf(false));
         }
         return null;
     }
@@ -85,10 +85,10 @@ extends BaseEntityBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide) {
-            BlockPos neighborPos = pos.relative((Direction)state.getValue((Property)FACING));
+            BlockPos neighborPos = pos.relative((Direction)state.getValue(FACING));
             BlockState neighborState = level.getBlockState(neighborPos);
             if (neighborState.canBeReplaced()) {
-                level.setBlock(neighborPos, (BlockState)((BlockState)state.setValue(PART, (Comparable)BedPart.HEAD)).setValue((Property)CRACKED, (Comparable)Boolean.valueOf(false)), 3);
+                level.setBlock(neighborPos, (BlockState)((BlockState)state.setValue(PART, BedPart.HEAD)).setValue(CRACKED, Boolean.valueOf(false)), 3);
                 level.blockUpdated(pos, Blocks.AIR);
                 state.updateNeighbourShapes((LevelAccessor)level, pos, 3);
                 String name = "Mormant #" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
@@ -102,7 +102,7 @@ extends BaseEntityBlock {
 
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         boolean hasCrowbar;
-        BlockPos mainPos = state.getValue(PART) == BedPart.FOOT ? pos : pos.relative(((Direction)state.getValue((Property)FACING)).getOpposite());
+        BlockPos mainPos = state.getValue(PART) == BedPart.FOOT ? pos : pos.relative(((Direction)state.getValue(FACING)).getOpposite());
         BlockEntity blockEntity = level.getBlockEntity(mainPos);
         if (blockEntity instanceof CavouBlockEntity) {
             long lastLooted;
@@ -141,7 +141,7 @@ extends BaseEntityBlock {
             }
             return InteractionResult.sidedSuccess((boolean)level.isClientSide());
         }
-        boolean bl = hasCrowbar = player.getItemInHand(InteractionHand.MAIN_HAND).is((Item)ModItems.CROWBAR.get()) || player.getItemInHand(InteractionHand.OFF_HAND).is((Item)ModItems.CROWBAR.get());
+        hasCrowbar = player.getItemInHand(InteractionHand.MAIN_HAND).is((Item)ModItems.CROWBAR.get()) || player.getItemInHand(InteractionHand.OFF_HAND).is((Item)ModItems.CROWBAR.get());
         if (!hasCrowbar) {
             return InteractionResult.sidedSuccess((boolean)level.isClientSide());
         }
@@ -161,7 +161,7 @@ extends BaseEntityBlock {
                         boolean timeExpired;
                         long currentTime = level.getGameTime();
                         long pryTime = cavouBE.getLastPryTime();
-                        boolean bl2 = timeExpired = pryTime > 0L && currentTime - pryTime >= 2400L;
+                        timeExpired = pryTime > 0L && currentTime - pryTime >= 2400L;
                         if (ghost == null && (level.isLoaded(mainPos) || timeExpired)) {
                             cavouBE.setSpawnedGhostUUID(null);
                             cavouBE.setChanged();
@@ -206,7 +206,7 @@ extends BaseEntityBlock {
         if (!level.isClientSide && player.isCreative()) {
             BlockState otherState;
             BedPart part = (BedPart)state.getValue(PART);
-            Direction facing = (Direction)state.getValue((Property)FACING);
+            Direction facing = (Direction)state.getValue(FACING);
             BlockPos otherPos = part == BedPart.FOOT ? pos.relative(facing) : pos.relative(facing.getOpposite());
             BedPart expectedOtherPart = part == BedPart.FOOT ? BedPart.HEAD : BedPart.FOOT;
             BlockPos footPos = part == BedPart.FOOT ? pos : otherPos;
@@ -226,7 +226,7 @@ extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
             BedPart part = (BedPart)state.getValue(PART);
-            Direction facing = (Direction)state.getValue((Property)FACING);
+            Direction facing = (Direction)state.getValue(FACING);
             if (part == BedPart.FOOT) {
                 BlockPos headPos;
                 BlockState headState;

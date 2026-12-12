@@ -86,12 +86,12 @@ extends Zombie {
                         cavouBE.dropLootInWorld();
                         serverLevel.playSound(null, this.cavouPos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.0f, 0.7f);
                         BlockState state = serverLevel.getBlockState(this.cavouPos);
-                        if (state.hasProperty((Property)CavouBlock.CRACKED)) {
-                            serverLevel.setBlock(this.cavouPos, (BlockState)state.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
-                            BlockPos neighborPos = this.cavouPos.relative((Direction)state.getValue((Property)CavouBlock.FACING));
+                        if (state.hasProperty(CavouBlock.CRACKED)) {
+                            serverLevel.setBlock(this.cavouPos, (BlockState)state.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
+                            BlockPos neighborPos = this.cavouPos.relative((Direction)state.getValue(CavouBlock.FACING));
                             BlockState neighborState = serverLevel.getBlockState(neighborPos);
-                            if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty((Property)CavouBlock.CRACKED)) {
-                                serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
+                            if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty(CavouBlock.CRACKED)) {
+                                serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
                             }
                         }
                     }
@@ -176,7 +176,7 @@ extends Zombie {
         if (entity instanceof Player) {
             boolean hasCross;
             Player player = (Player)entity;
-            boolean bl = hasCross = player.getItemInHand(InteractionHand.MAIN_HAND).is((Item)ModItems.CROSS.get()) || player.getItemInHand(InteractionHand.OFF_HAND).is((Item)ModItems.CROSS.get());
+            hasCross = player.getItemInHand(InteractionHand.MAIN_HAND).is((Item)ModItems.CROSS.get()) || player.getItemInHand(InteractionHand.OFF_HAND).is((Item)ModItems.CROSS.get());
             if (hasCross) {
                 if (this.invulnerableTime > 10) {
                     if (!this.level().isClientSide()) {

@@ -45,7 +45,7 @@ extends BaseEntityBlock {
 
     public EonAntennaBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0f).requiresCorrectToolForDrops().noOcclusion());
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(TYPE, (Comparable)((Object)AntennaType.WIRE))).setValue((Property)COOLDOWN, (Comparable)Boolean.valueOf(false)));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(TYPE, (AntennaType.WIRE))).setValue(COOLDOWN, Boolean.valueOf(false)));
     }
 
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -58,7 +58,7 @@ extends BaseEntityBlock {
 
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return (BlockState)((BlockState)this.defaultBlockState().setValue(TYPE, (Comparable)((Object)AntennaType.WIRE))).setValue((Property)COOLDOWN, (Comparable)Boolean.valueOf(false));
+        return (BlockState)((BlockState)this.defaultBlockState().setValue(TYPE, (AntennaType.WIRE))).setValue(COOLDOWN, Boolean.valueOf(false));
     }
 
     public RenderShape getRenderShape(BlockState state) {
@@ -85,7 +85,7 @@ extends BaseEntityBlock {
                         ModNetwork.sendToPlayer(new PacketShowNotification("[E.ON] Aceasta componenta a fost vandalizata recent. Mentenanta in curs: " + mins + " min " + secs + " sec.", true), serverPlayer);
                     } else if (serverPlayer.getItemInHand(InteractionHand.MAIN_HAND).is((Item)ModItems.PLIERS.get()) || serverPlayer.getItemInHand(InteractionHand.OFF_HAND).is((Item)ModItems.PLIERS.get())) {
                         ThiefActionPacket.startSession(serverPlayer, pos);
-                        ModMessages.sendToPlayer(new OpenThiefScreenPacket(pos, ((AntennaType)((Object)((Object)((Object)state.getValue(TYPE))))).ordinal()), serverPlayer);
+                        ModMessages.sendToPlayer(new OpenThiefScreenPacket(pos, ((AntennaType)(((state.getValue(TYPE))))).ordinal()), serverPlayer);
                     } else {
                         ModNetwork.sendToPlayer(new PacketShowNotification("Ai nevoie de cleste in mana pentru a deschide!", true), serverPlayer);
                     }

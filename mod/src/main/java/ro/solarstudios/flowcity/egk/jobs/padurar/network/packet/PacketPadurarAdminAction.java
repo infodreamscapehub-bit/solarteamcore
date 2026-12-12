@@ -149,7 +149,7 @@ public class PacketPadurarAdminAction {
                         return;
                     }
                     BlockItem blockItem = (BlockItem)patt6276$temp;
-                    String blockId = ForgeRegistries.BLOCKS.getKey((Object)blockItem.getBlock()).toString();
+                    String blockId = ForgeRegistries.BLOCKS.getKey(blockItem.getBlock()).toString();
                     PadurarZoneManager.addAllowedWoodType(blockId);
                     ModNetwork.sendToPlayer(new PacketShowNotification("Blocul din mana '" + blockId + "' a fost adaugat ca lemn permise!", false), player);
                     PacketPadurarAdminAction.refreshAdminGui(player);

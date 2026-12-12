@@ -40,7 +40,7 @@ public class ModCreativeModeTabs {
         output.accept((ItemLike)ModBlocks.FLUID_BIN.get());
         output.accept((ItemLike)ModItems.WELDING_ROD.get());
         output.accept((ItemLike)ModItems.BLOWTORCH.get());
-        output.accept((ItemLike)ModItems.WELDING_MASK.get());
+        output.accept(net.minecraft.world.item.Items.IRON_HELMET);
         output.accept((ItemLike)ModItems.WELDER_TABLET.get());
         output.accept((ItemLike)ro.solarstudios.flowcity.egk.jobs.hoteon.block.ModBlocks.EON_ANTENNA.get());
         output.accept((ItemLike)ro.solarstudios.flowcity.egk.jobs.hoteon.block.ModBlocks.BATERIE.get());

@@ -329,7 +329,7 @@ extends Screen {
                 }
                 case CPU: {
                     boolean fanRemoved;
-                    boolean bl = fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
+                    fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
                     if (!fanRemoved) {
                         int untightened = 0;
                         for (boolean b : this.cpuBolts) {
@@ -455,13 +455,13 @@ extends Screen {
         boolean s0Hover;
         int s0x = this.x + 373;
         int s0y = this.y + 48;
-        boolean bl = s0Hover = mx >= s0x && mx < s0x + 24 && my >= s0y && my < s0y + 24;
+        s0Hover = mx >= s0x && mx < s0x + 24 && my >= s0y && my < s0y + 24;
         graphics.fill(s0x, s0y, s0x + 24, s0y + 24, this.screwdriverEquipped ? 0x6000FF00 : (s0Hover ? 0x40FFFFFF : 0x1AFFFFFF));
         this.renderOutline(graphics, s0x, s0y, 24, 24, this.screwdriverEquipped ? -11141291 : 0x50FFFFFF);
         graphics.renderFakeItem(this.screwdriverStack, s0x + 4, s0y + 4);
         int s1x = this.x + 373;
         int s1y = this.y + 96;
-        boolean bl2 = s1Hover = mx >= s1x && mx < s1x + 24 && my >= s1y && my < s1y + 24;
+        s1Hover = mx >= s1x && mx < s1x + 24 && my >= s1y && my < s1y + 24;
         graphics.fill(s1x, s1y, s1x + 24, s1y + 24, this.pliersEquipped ? 0x6000FF00 : (s1Hover ? 0x40FFFFFF : 0x1AFFFFFF));
         this.renderOutline(graphics, s1x, s1y, 24, 24, this.pliersEquipped ? -11141291 : 0x50FFFFFF);
         graphics.renderFakeItem(this.pliersStack, s1x + 4, s1y + 4);
@@ -611,7 +611,7 @@ extends Screen {
         block13: {
             block12: {
                 boolean fanRemoved;
-                boolean bl = fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
+                fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
                 if (fanRemoved) break block12;
                 guiGraphics.blit(COOLING_FAN_TEXTURE, this.x + 117, this.y + 65, 100, 100, 0.0f, 0.0f, 128, 128, 128, 128);
                 int[][] fanBolts = new int[][]{{132, 78}, {202, 78}, {132, 152}, {202, 152}};
@@ -738,7 +738,7 @@ extends Screen {
             guiGraphics.fill(this.x + 250, btnY, this.x + 270, btnY + 12, 0x30FFFFFF);
             this.renderOutline(guiGraphics, this.x + 250, btnY, 20, 12, 0x50FFFFFF);
             guiGraphics.drawCenteredString(this.font, "+", this.x + 260, btnY + 2, -1);
-            boolean bl = matched = Math.abs(this.hddPlayerFreq - this.hddTargetFreq) < 0.35f && Math.abs(this.hddPlayerAmp - this.hddTargetAmp) < 6.0f;
+            matched = Math.abs(this.hddPlayerFreq - this.hddTargetFreq) < 0.35f && Math.abs(this.hddPlayerAmp - this.hddTargetAmp) < 6.0f;
             if (matched) {
                 guiGraphics.fill(this.x + 95, this.y + 95, this.x + 235, this.y + 125, -870136482);
                 this.renderOutline(guiGraphics, this.x + 95, this.y + 95, 140, 30, -14498466);
@@ -746,7 +746,7 @@ extends Screen {
             }
         } else {
             boolean bothCut;
-            boolean bl = bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
+            bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
             if (!bothCut) {
                 guiGraphics.fill(this.x + 85, this.y + 133, this.x + 260, this.y + 141, -15197924);
                 int hx = this.x + this.hddSlideX;
@@ -938,6 +938,8 @@ extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int fbx = 0;
+        int fby = 0;
         int bx;
         int i;
         this.lastFeedbackMsg = "";
@@ -1023,7 +1025,7 @@ extends Screen {
                 }
                 case CPU: {
                     boolean fanRemoved;
-                    boolean bl = fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
+                    fanRemoved = this.cpuBolts[0] && this.cpuBolts[1] && this.cpuBolts[2] && this.cpuBolts[3];
                     if (!fanRemoved) {
                         int[][] fanBolts = new int[][]{{132, 78}, {202, 78}, {132, 152}, {202, 152}};
                         for (i = 0; i < 4; ++i) {
@@ -1106,13 +1108,13 @@ extends Screen {
                                 return true;
                             }
                         }
-                        boolean bl = matched = Math.abs(this.hddPlayerFreq - this.hddTargetFreq) < 0.35f && Math.abs(this.hddPlayerAmp - this.hddTargetAmp) < 6.0f;
+                        matched = Math.abs(this.hddPlayerFreq - this.hddTargetFreq) < 0.35f && Math.abs(this.hddPlayerAmp - this.hddTargetAmp) < 6.0f;
                         if (!matched || rx < 95 || rx > 235 || ry < 95 || ry > 125) break;
                         this.playClickSound();
                         this.hddUnlocked = true;
                         return true;
                     }
-                    boolean bl = bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
+                    bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
                     if (!bothCut) {
                         if (this.pliersEquipped) {
                             if (rx >= 195 && rx <= 225 && Math.abs(ry - 117) < 10 && !this.hddWiresCut[0]) {
@@ -1299,7 +1301,7 @@ extends Screen {
                 }
                 case HDD: {
                     boolean bothCut;
-                    boolean bl = bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
+                    bothCut = this.hddWiresCut[0] && this.hddWiresCut[1];
                     if (!this.hddSlidOut || !bothCut) break;
                     this.hddSlideX = Math.max(85, Math.min(260, rx));
                     if (this.hddSlideX >= 255) {

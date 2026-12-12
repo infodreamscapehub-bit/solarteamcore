@@ -221,8 +221,8 @@ extends Screen {
             int n2 = i;
             this.catPressOffsets[n2] = this.catPressOffsets[n2] + (0.0f - this.catPressOffsets[i]) * 0.2f;
             int cy = baseCy + Math.round(this.catHoverOffsets[i] + this.catPressOffsets[i]);
-            int n3 = active ? 576939761 : (bgCol = hover ? 0x12FFFFFF : 0);
-            int n4 = active ? 1617127153 : (borderCol = hover ? 0x1AFFFFFF : 0xDFFFFFF);
+            bgCol = active ? 576939761 : (hover ? 0x12FFFFFF : 0);
+            borderCol = active ? 1617127153 : (hover ? 0x1AFFFFFF : 0xDFFFFFF);
             int textCol = active ? -8286984 : (hover ? -1 : -7035976);
             gui.fill(6, cy, 114, cy + 20, bgCol);
             this.renderThinBorder(gui, 6, cy, 108, 20, borderCol);
@@ -325,8 +325,8 @@ extends Screen {
         int nuiY = 46;
         int nuiW = 96;
         int nuiH = 16;
-        boolean bl = hoverNui = mX >= nuiX && mX <= nuiX + nuiW && mY >= nuiY && mY <= nuiY + nuiH;
-        int n = this.gtaBgActive ? 571521409 : (nuiBg = hoverNui ? 0x22FFFFFF : 0x10FFFFFF);
+        hoverNui = mX >= nuiX && mX <= nuiX + nuiW && mY >= nuiY && mY <= nuiY + nuiH;
+        nuiBg = this.gtaBgActive ? 571521409 : (hoverNui ? 0x22FFFFFF : 0x10FFFFFF);
         int nuiBorder = this.gtaBgActive ? -15681151 : (hoverNui ? 0x66FFFFFF : 0x1AFFFFFF);
         gui.fill(nuiX, nuiY, nuiX + nuiW, nuiY + nuiH, nuiBg);
         this.renderThinBorder(gui, nuiX, nuiY, nuiW, nuiH, nuiBorder);
@@ -387,7 +387,7 @@ extends Screen {
             boolean hoverCard = mX >= cx && mX <= cx + cardW && mY >= cy && mY <= cy + cardH && mY >= 66 && mY <= 66 + visibleHeight;
             boolean isLocked = currentHours < job.hoursRequired;
             boolean isActive = job.id.equals(activeJobId);
-            int n2 = isActive ? 610494193 : (hoverCard && isLocked ? -938470366 : (cardBg = hoverCard ? -1289868997 : -938470366));
+            cardBg = isActive ? 610494193 : (hoverCard && isLocked ? -938470366 : (hoverCard ? -1289868997 : -938470366));
             int cardBorder = isActive ? -1082028808 : (hoverCard ? 0x66FFFFFF : 0x1AFFFFFF);
             gui.fill(cx, cy, cx + cardW, cy + cardH, cardBg);
             this.renderThinBorder(gui, cx, cy, cardW, cardH, cardBorder);
@@ -482,7 +482,7 @@ extends Screen {
                 int itemY = optY + 1 + k * optH;
                 boolean hoverItem = mX >= sortX && mX <= sortX + sortW && mY >= itemY && mY <= itemY + optH;
                 int itemBg = hoverItem ? 576939761 : 0;
-                int n3 = itemText = hoverItem ? -8286984 : -1;
+                itemText = hoverItem ? -8286984 : -1;
                 if (itemBg != 0) {
                     gui.fill(sortX + 1, itemY, sortX + sortW - 1, itemY + optH, itemBg);
                 }
@@ -575,11 +575,11 @@ extends Screen {
         boolean isGpsActive = ClientAccess.activeGPSWaypoint != null && ClientAccess.activeGPSWaypoint.id() == -999 && ClientAccess.activeGPSWaypoint.name().equals(job.title);
         int gpsBtnW = 74;
         int gpsBtnX = mx + mw - gpsBtnW - 12;
-        boolean bl = hoverGpsBtn = mX >= gpsBtnX && mX <= gpsBtnX + gpsBtnW && mY >= locY + 6 && mY <= locY + 24;
+        hoverGpsBtn = mX >= gpsBtnX && mX <= gpsBtnX + gpsBtnW && mY >= locY + 6 && mY <= locY + 24;
         if (job.isActive) {
             int btnBorder;
             int btnBg = isGpsActive ? (hoverGpsBtn ? -1096636 : 586105924) : (hoverGpsBtn ? -10262799 : 509830897);
-            int n = btnBorder = isGpsActive ? -1096636 : -10262799;
+            btnBorder = isGpsActive ? -1096636 : -10262799;
             int btnTextCol = isGpsActive ? (hoverGpsBtn ? -1 : -1096636) : (hoverGpsBtn ? -1 : -8286984);
             String btnText = isGpsActive ? "Dezactiv. GPS" : "Activeaza GPS";
             gui.fill(gpsBtnX, locY + 6, gpsBtnX + gpsBtnW, locY + 24, btnBg);
@@ -605,7 +605,7 @@ extends Screen {
         this.drawCenteredScaledString(gui, "Inchide", closeBtnX + 32, closeBtnY + 7, 0.66f, -1);
         int actBtnX = mx + mw - 80;
         int actBtnY = footerY + 8;
-        boolean bl2 = hoverActBtn = mX >= actBtnX && mX <= actBtnX + 75 && mY >= actBtnY && mY <= actBtnY + 20;
+        hoverActBtn = mX >= actBtnX && mX <= actBtnX + 75 && mY >= actBtnY && mY <= actBtnY + 20;
         if (isActive) {
             actBg = hoverActBtn ? -1096636 : 653214788;
             actBorder = -1096636;
@@ -690,7 +690,7 @@ extends Screen {
                 if (mX >= gpsBtnX && mX <= gpsBtnX + gpsBtnW && mY >= locY + 6 && mY <= locY + 24) {
                     if (this.selectedJobForDetail.isActive) {
                         boolean isGpsActive;
-                        boolean bl = isGpsActive = ClientAccess.activeGPSWaypoint != null && ClientAccess.activeGPSWaypoint.id() == -999 && ClientAccess.activeGPSWaypoint.name().equals(this.selectedJobForDetail.title);
+                        isGpsActive = ClientAccess.activeGPSWaypoint != null && ClientAccess.activeGPSWaypoint.id() == -999 && ClientAccess.activeGPSWaypoint.name().equals(this.selectedJobForDetail.title);
                         if (isGpsActive) {
                             this.playClickSound();
                             ClientAccess.setGPSWaypoint(null);
@@ -955,7 +955,7 @@ extends Screen {
 
     private void drawJobIcon(GuiGraphics gui, Job job, int centerX, int centerY, float textScale, int iconSize) {
         if ("sudor".equals(job.id)) {
-            gui.renderFakeItem(new ItemStack((ItemLike)ModItems.WELDING_MASK.get()), centerX - 8, centerY - 8);
+            gui.renderFakeItem(new ItemStack(net.minecraft.world.item.Items.IRON_HELMET), centerX - 8, centerY - 8);
         } else {
             this.drawIcon(gui, job.icon, centerX, centerY, textScale * 2.0f, iconSize, job.fromColor, true);
         }

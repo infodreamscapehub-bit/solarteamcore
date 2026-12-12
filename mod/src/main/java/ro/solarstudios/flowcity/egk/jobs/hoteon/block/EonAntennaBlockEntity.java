@@ -65,7 +65,7 @@ extends BlockEntity {
             CompoundTag cdTag = new CompoundTag();
             cdTag.putUUID("player", entry.getKey());
             cdTag.putLong("endTick", entry.getValue().longValue());
-            list.add((Object)cdTag);
+            list.add(cdTag);
         }
         tag.put("playerCooldowns", (Tag)list);
     }

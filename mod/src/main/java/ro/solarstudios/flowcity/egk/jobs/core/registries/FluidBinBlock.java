@@ -37,7 +37,7 @@ extends HorizontalDirectionalBlock {
 
     public FluidBinBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH));
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -45,7 +45,7 @@ extends HorizontalDirectionalBlock {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)context.getHorizontalDirection().getOpposite());
+        return (BlockState)this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -119,7 +119,7 @@ extends HorizontalDirectionalBlock {
         }
         try {
             ResourceLocation key;
-            if (ForgeRegistries.ITEMS != null && (key = ForgeRegistries.ITEMS.getKey((Object)item)) != null) {
+            if (ForgeRegistries.ITEMS != null && (key = ForgeRegistries.ITEMS.getKey(item)) != null) {
                 return key;
             }
         }
@@ -127,7 +127,7 @@ extends HorizontalDirectionalBlock {
             // empty catch block
         }
         try {
-            return BuiltInRegistries.ITEM.getKey((Object)item);
+            return BuiltInRegistries.ITEM.getKey(item);
         }
         catch (Throwable ignored) {
             return null;

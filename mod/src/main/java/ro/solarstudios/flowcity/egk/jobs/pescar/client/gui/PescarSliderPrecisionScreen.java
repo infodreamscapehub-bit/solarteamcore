@@ -56,7 +56,7 @@ extends PescarMinigameBaseScreen {
             this.m2BobberVelocity = 0.0f;
         }
         float halfH = 20.0f;
-        boolean bl = inZone = this.m2BobberPos >= this.m2TargetPos - halfH && this.m2BobberPos <= this.m2TargetPos + halfH;
+        inZone = this.m2BobberPos >= this.m2TargetPos - halfH && this.m2BobberPos <= this.m2TargetPos + halfH;
         if (inZone) {
             this.m2Progress += 1.2f;
             if (this.random.nextInt(15) == 0) {

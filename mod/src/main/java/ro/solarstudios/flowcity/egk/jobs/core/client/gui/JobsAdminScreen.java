@@ -63,25 +63,25 @@ extends Screen {
         int inputH = (int)(16.0f * scaleY);
         this.salaryEdit = new EditBox(this.font, (int)(190.0f * scaleX), (int)(92.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Salariu"));
         this.salaryEdit.setMaxLength(16);
-        this.addRenderableWidget((GuiEventListener)this.salaryEdit);
+        this.addRenderableWidget(this.salaryEdit);
         this.hoursEdit = new EditBox(this.font, (int)(190.0f * scaleX), (int)(127.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Ore"));
         this.hoursEdit.setMaxLength(4);
-        this.addRenderableWidget((GuiEventListener)this.hoursEdit);
+        this.addRenderableWidget(this.hoursEdit);
         this.locationEdit = new EditBox(this.font, (int)(190.0f * scaleX), (int)(162.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Locatie"));
         this.locationEdit.setMaxLength(64);
-        this.addRenderableWidget((GuiEventListener)this.locationEdit);
+        this.addRenderableWidget(this.locationEdit);
         this.shortDescEdit = new EditBox(this.font, (int)(190.0f * scaleX), (int)(197.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Scurta"));
         this.shortDescEdit.setMaxLength(1024);
-        this.addRenderableWidget((GuiEventListener)this.shortDescEdit);
+        this.addRenderableWidget(this.shortDescEdit);
         this.fullDescEdit = new EditBox(this.font, (int)(410.0f * scaleX), (int)(197.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Lunga"));
         this.fullDescEdit.setMaxLength(4096);
-        this.addRenderableWidget((GuiEventListener)this.fullDescEdit);
+        this.addRenderableWidget(this.fullDescEdit);
         this.licenseEdit = new EditBox(this.font, (int)(410.0f * scaleX), (int)(162.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Licenta"));
         this.licenseEdit.setMaxLength(256);
-        this.addRenderableWidget((GuiEventListener)this.licenseEdit);
+        this.addRenderableWidget(this.licenseEdit);
         this.commandInput = new EditBox(this.font, (int)(410.0f * scaleX), (int)(240.0f * scaleY), (int)(130.0f * scaleX), inputH, (Component)Component.literal((String)"Comanda"));
         this.commandInput.setMaxLength(256);
-        this.addRenderableWidget((GuiEventListener)this.commandInput);
+        this.addRenderableWidget(this.commandInput);
         if (this.selectedJob != null) {
             this.selectJob(this.selectedJob);
         }
@@ -165,8 +165,8 @@ extends Screen {
             Job job = jobs.get(i);
             int cy = listStartY + i * itemH - (int)this.scrollAmount;
             boolean isSelected = this.selectedJob == job;
-            boolean bl = isHover = mX >= 8 && mX <= 152 && mY >= cy && mY <= cy + itemH - 2 && mY >= listStartY && mY <= listStartY + visibleH;
-            int n = isSelected ? 586105924 : (bgCol = isHover ? 0x1AFFFFFF : 0);
+            isHover = mX >= 8 && mX <= 152 && mY >= cy && mY <= cy + itemH - 2 && mY >= listStartY && mY <= listStartY + visibleH;
+            bgCol = isSelected ? 586105924 : (isHover ? 0x1AFFFFFF : 0);
             int borderCol = isSelected ? 1089422404 : (isHover ? 0x10FFFFFF : 0);
             int textCol = job.isActive ? -1 : -7035976;
             gui.fill(8, cy, 152, cy + itemH - 2, bgCol);
@@ -224,7 +224,7 @@ extends Screen {
         boolean isActiveHover = mX >= 410 && mX <= 610 && mY >= 127 && mY <= 143;
         int activeBg = this.tempActive ? 571521409 : 586105924;
         int activeBorder = this.tempActive ? 1611708801 : 1626293316;
-        int n = activeTextCol = this.tempActive ? -13315175 : -495247;
+        activeTextCol = this.tempActive ? -13315175 : -495247;
         if (isActiveHover) {
             activeBg = this.tempActive ? 1041283457 : 1055867972;
         }
@@ -256,7 +256,7 @@ extends Screen {
             Object cmdText;
             boolean isRowHover;
             int cy = cmdAreaY + 2 + i * cmdItemH - (int)this.commandsScroll;
-            boolean bl = isRowHover = mX >= cmdAreaX && mX <= cmdAreaX + cmdAreaW && mY >= cy && mY <= cy + cmdItemH;
+            isRowHover = mX >= cmdAreaX && mX <= cmdAreaX + cmdAreaW && mY >= cy && mY <= cy + cmdItemH;
             if (isRowHover) {
                 gui.fill(cmdAreaX + 2, cy, cmdAreaX + cmdAreaW - 2, cy + cmdItemH, 0x22FFFFFF);
             }

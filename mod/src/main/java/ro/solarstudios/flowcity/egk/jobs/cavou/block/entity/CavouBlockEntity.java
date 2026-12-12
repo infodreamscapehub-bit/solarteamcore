@@ -54,7 +54,7 @@ public class CavouBlockEntity
 extends BaseContainerBlockEntity
 implements WorldlyContainer {
     private static final int[] SLOTS_EMPTY = new int[0];
-    private NonNullList<ItemStack> items = NonNullList.withSize((int)27, (Object)ItemStack.EMPTY);
+    private NonNullList<ItemStack> items = NonNullList.withSize((int)27, ItemStack.EMPTY);
     private int pryProgress = 0;
     private UUID spawnedGhostUUID = null;
     private boolean ghostDefeated = false;
@@ -75,7 +75,7 @@ implements WorldlyContainer {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CavouBlockEntity cavouBE) {
-        if ((cavouBE.lastLootedTime > 0L || state.hasProperty((Property)CavouBlock.CRACKED) && ((Boolean)state.getValue((Property)CavouBlock.CRACKED)).booleanValue()) && level.getGameTime() % 20L == 0L) {
+        if ((cavouBE.lastLootedTime > 0L || state.hasProperty(CavouBlock.CRACKED) && ((Boolean)state.getValue(CavouBlock.CRACKED)).booleanValue()) && level.getGameTime() % 20L == 0L) {
             cavouBE.checkCooldownReset(level, pos, state);
         }
     }
@@ -86,7 +86,7 @@ implements WorldlyContainer {
         }
         ServerLevel serverLevel = (ServerLevel)level;
         if (this.lastLootedTime <= 0L) {
-            if (state.hasProperty((Property)CavouBlock.CRACKED) && ((Boolean)state.getValue((Property)CavouBlock.CRACKED)).booleanValue()) {
+            if (state.hasProperty(CavouBlock.CRACKED) && ((Boolean)state.getValue(CavouBlock.CRACKED)).booleanValue()) {
                 this.resetToClosed(serverLevel, pos, state);
             }
             return;
@@ -113,14 +113,14 @@ implements WorldlyContainer {
         this.setLastLootedTime(0L);
         this.setChanged();
         BlockState currentFootState = serverLevel.getBlockState(pos);
-        if (currentFootState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && currentFootState.hasProperty((Property)CavouBlock.CRACKED)) {
+        if (currentFootState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && currentFootState.hasProperty(CavouBlock.CRACKED)) {
             BlockState neighborState;
             BlockPos neighborPos;
-            if (((Boolean)currentFootState.getValue((Property)CavouBlock.CRACKED)).booleanValue()) {
-                serverLevel.setBlock(pos, (BlockState)currentFootState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(false)), 3);
+            if (((Boolean)currentFootState.getValue(CavouBlock.CRACKED)).booleanValue()) {
+                serverLevel.setBlock(pos, (BlockState)currentFootState.setValue(CavouBlock.CRACKED, Boolean.valueOf(false)), 3);
             }
-            if (serverLevel.hasChunkAt(neighborPos = pos.relative((Direction)currentFootState.getValue((Property)CavouBlock.FACING))) && (neighborState = serverLevel.getBlockState(neighborPos)).is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty((Property)CavouBlock.CRACKED) && ((Boolean)neighborState.getValue((Property)CavouBlock.CRACKED)).booleanValue()) {
-                serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(false)), 3);
+            if (serverLevel.hasChunkAt(neighborPos = pos.relative((Direction)currentFootState.getValue(CavouBlock.FACING))) && (neighborState = serverLevel.getBlockState(neighborPos)).is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty(CavouBlock.CRACKED) && ((Boolean)neighborState.getValue(CavouBlock.CRACKED)).booleanValue()) {
+                serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue(CavouBlock.CRACKED, Boolean.valueOf(false)), 3);
             }
         }
     }
@@ -137,12 +137,12 @@ implements WorldlyContainer {
                 this.setChanged();
                 this.dropLootInWorld();
                 BlockState state = serverLevel.getBlockState(this.worldPosition);
-                if (state.is((Block)ModBlocks.CAVOU_BLOCK.get()) && state.hasProperty((Property)CavouBlock.CRACKED)) {
-                    serverLevel.setBlock(this.worldPosition, (BlockState)state.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
-                    BlockPos neighborPos = this.worldPosition.relative((Direction)state.getValue((Property)CavouBlock.FACING));
+                if (state.is((Block)ModBlocks.CAVOU_BLOCK.get()) && state.hasProperty(CavouBlock.CRACKED)) {
+                    serverLevel.setBlock(this.worldPosition, (BlockState)state.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
+                    BlockPos neighborPos = this.worldPosition.relative((Direction)state.getValue(CavouBlock.FACING));
                     BlockState neighborState = serverLevel.getBlockState(neighborPos);
-                    if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty((Property)CavouBlock.CRACKED)) {
-                        serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
+                    if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty(CavouBlock.CRACKED)) {
+                        serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
                     }
                 }
                 data.clearPending(this.worldPosition);
@@ -214,7 +214,7 @@ implements WorldlyContainer {
     }
 
     public void setItem(int index, ItemStack stack) {
-        this.items.set(index, (Object)stack);
+        this.items.set(index, stack);
         if (stack.getCount() > this.getMaxStackSize()) {
             stack.setCount(this.getMaxStackSize());
         }
@@ -224,7 +224,7 @@ implements WorldlyContainer {
     public void load(CompoundTag tag) {
         super.load(tag);
         if (tag.contains("Items")) {
-            this.items = NonNullList.withSize((int)this.getContainerSize(), (Object)ItemStack.EMPTY);
+            this.items = NonNullList.withSize((int)this.getContainerSize(), ItemStack.EMPTY);
             ContainerHelper.loadAllItems((CompoundTag)tag, this.items);
         }
         this.pryProgress = tag.getInt("PryProgress");
@@ -425,12 +425,12 @@ implements WorldlyContainer {
             this.dropLootInWorld();
             serverLevel.playSound(null, this.worldPosition, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.0f, 0.7f);
             BlockState blockState = serverLevel.getBlockState(this.worldPosition);
-            if (blockState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && blockState.hasProperty((Property)CavouBlock.CRACKED)) {
-                serverLevel.setBlock(this.worldPosition, (BlockState)blockState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
-                BlockPos neighborPos = this.worldPosition.relative((Direction)blockState.getValue((Property)CavouBlock.FACING));
+            if (blockState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && blockState.hasProperty(CavouBlock.CRACKED)) {
+                serverLevel.setBlock(this.worldPosition, (BlockState)blockState.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
+                BlockPos neighborPos = this.worldPosition.relative((Direction)blockState.getValue(CavouBlock.FACING));
                 BlockState neighborState = serverLevel.getBlockState(neighborPos);
-                if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty((Property)CavouBlock.CRACKED)) {
-                    serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue((Property)CavouBlock.CRACKED, (Comparable)Boolean.valueOf(true)), 3);
+                if (neighborState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && neighborState.hasProperty(CavouBlock.CRACKED)) {
+                    serverLevel.setBlock(neighborPos, (BlockState)neighborState.setValue(CavouBlock.CRACKED, Boolean.valueOf(true)), 3);
                 }
             }
         }

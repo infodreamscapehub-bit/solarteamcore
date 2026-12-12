@@ -82,13 +82,13 @@ public class PacketRequestPadurarAction {
                 for (int i = 0; i < player.getInventory().getContainerSize(); ++i) {
                     ItemStack stack = player.getInventory().getItem(i);
                     if (stack.isEmpty()) continue;
-                    ResourceLocation loc = ForgeRegistries.ITEMS.getKey((Object)stack.getItem());
+                    ResourceLocation loc = ForgeRegistries.ITEMS.getKey(stack.getItem());
                     boolean isAllowed = false;
                     List<String> allowed = PadurarZoneManager.getAllowedWoodTypes();
                     if (allowed.isEmpty()) {
                         isAllowed = stack.is(ItemTags.LOGS);
                     } else {
-                        boolean bl = isAllowed = loc != null && allowed.contains(loc.toString().toLowerCase(Locale.ROOT));
+                        isAllowed = loc != null && allowed.contains(loc.toString().toLowerCase(Locale.ROOT));
                     }
                     if (!isAllowed || !stack.hasTag() || !stack.getTag().getBoolean("IsPadurarWood")) continue;
                     count += stack.getCount();

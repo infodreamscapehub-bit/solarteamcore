@@ -101,32 +101,32 @@ extends Screen {
         int inputH = (int)(18.0f * scaleY);
         this.itemIdEdit = new EditBox(this.font, formX, (int)(66.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Item ID"));
         this.itemIdEdit.setMaxLength(128);
-        this.addRenderableWidget((GuiEventListener)this.itemIdEdit);
+        this.addRenderableWidget(this.itemIdEdit);
         this.weightEdit = new EditBox(this.font, formX, (int)(100.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Weight"));
         this.weightEdit.setMaxLength(8);
-        this.addRenderableWidget((GuiEventListener)this.weightEdit);
+        this.addRenderableWidget(this.weightEdit);
         this.minQtyEdit = new EditBox(this.font, formX, (int)(134.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Min Qty"));
         this.minQtyEdit.setMaxLength(4);
-        this.addRenderableWidget((GuiEventListener)this.minQtyEdit);
+        this.addRenderableWidget(this.minQtyEdit);
         this.maxQtyEdit = new EditBox(this.font, formX, (int)(168.0f * scaleY), formW, inputH, (Component)Component.literal((String)"Max Qty"));
         this.maxQtyEdit.setMaxLength(4);
-        this.addRenderableWidget((GuiEventListener)this.maxQtyEdit);
+        this.addRenderableWidget(this.maxQtyEdit);
         int boxW = (int)(80.0f * scaleX);
         int boxH = (int)(16.0f * scaleY);
         this.moneyBox = new EditBox(this.font, (int)(290.0f * scaleX), (int)(80.0f * scaleY), boxW, boxH, (Component)Component.literal((String)"Money"));
         this.moneyBox.setMaxLength(8);
         this.moneyBox.setValue(String.valueOf(ClientAccess.adminPescarMoneyPerFish));
-        this.addRenderableWidget((GuiEventListener)this.moneyBox);
+        this.addRenderableWidget(this.moneyBox);
         this.xpBox = new EditBox(this.font, (int)(290.0f * scaleX), (int)(110.0f * scaleY), boxW, boxH, (Component)Component.literal((String)"XP"));
         this.xpBox.setMaxLength(6);
         this.xpBox.setValue(String.valueOf(ClientAccess.adminPescarXpPerFish));
-        this.addRenderableWidget((GuiEventListener)this.xpBox);
+        this.addRenderableWidget(this.xpBox);
         this.levelXpBox = new EditBox(this.font, (int)(500.0f * scaleX), (int)(80.0f * scaleY), boxW, boxH, (Component)Component.literal((String)"Lvl XP"));
         this.levelXpBox.setMaxLength(6);
-        this.addRenderableWidget((GuiEventListener)this.levelXpBox);
+        this.addRenderableWidget(this.levelXpBox);
         this.levelBonusBox = new EditBox(this.font, (int)(500.0f * scaleX), (int)(110.0f * scaleY), boxW, boxH, (Component)Component.literal((String)"Lvl Bonus"));
         this.levelBonusBox.setMaxLength(8);
-        this.addRenderableWidget((GuiEventListener)this.levelBonusBox);
+        this.addRenderableWidget(this.levelBonusBox);
         this.loadLevelState(selectedLevel);
         if (selectedZone != null) {
             boolean exists = false;
@@ -277,7 +277,7 @@ extends Screen {
                     int slotIndex = row < 3 ? 9 + row * 9 + col : col;
                     int slotX = (int)((float)(invStartX + col * slotSize) * scaleX);
                     int slotY = (int)((float)(invStartY + row * slotSize) * scaleY);
-                    boolean bl = isHover = mouseX >= slotX && (float)mouseX <= (float)slotX + (float)slotSize * scaleX && mouseY >= slotY && (float)mouseY <= (float)slotY + (float)slotSize * scaleY;
+                    isHover = mouseX >= slotX && (float)mouseX <= (float)slotX + (float)slotSize * scaleX && mouseY >= slotY && (float)mouseY <= (float)slotY + (float)slotSize * scaleY;
                     if (!isHover || (stack = inv.getItem(slotIndex)).isEmpty()) continue;
                     guiGraphics.renderTooltip(this.font, stack, mouseX, mouseY);
                 }
@@ -290,8 +290,8 @@ extends Screen {
             int bgCol;
             boolean isHover;
             boolean isSelected = activeTab == i;
-            boolean bl = isHover = mX >= TAB_X[i] && mX <= TAB_X[i] + TAB_W[i] && mY >= 25 && mY <= 41;
-            int n = isSelected ? 0x1EFFFFFF : (bgCol = isHover ? 0xAFFFFFF : 0);
+            isHover = mX >= TAB_X[i] && mX <= TAB_X[i] + TAB_W[i] && mY >= 25 && mY <= 41;
+            bgCol = isSelected ? 0x1EFFFFFF : (isHover ? 0xAFFFFFF : 0);
             int textCol = isSelected ? -13058568 : (isHover ? -1906448 : -7035976);
             gui.fill(TAB_X[i], 25, TAB_X[i] + TAB_W[i], 41, bgCol);
             this.renderThinBorder(gui, TAB_X[i], 25, TAB_W[i], 16, isSelected ? 1077460472 : 0x10FFFFFF);
@@ -377,8 +377,8 @@ extends Screen {
             JobDatabase.PescarZoneData zone = zones.get(i);
             int cy = startY + i * itemH - (int)zoneScroll;
             boolean isSelected = selectedZone == zone;
-            boolean bl = isHover = mX >= 36 && mX <= 174 && mY >= cy && mY <= cy + itemH - 2 && mY >= startY && mY <= startY + visibleH;
-            int n = isSelected ? 586105924 : (bgCol = isHover ? 0x1AFFFFFF : 0);
+            isHover = mX >= 36 && mX <= 174 && mY >= cy && mY <= cy + itemH - 2 && mY >= startY && mY <= startY + visibleH;
+            bgCol = isSelected ? 586105924 : (isHover ? 0x1AFFFFFF : 0);
             int borderCol = isSelected ? 1089422404 : (isHover ? 0x10FFFFFF : 0);
             int textCol = isSelected ? -1 : -7035976;
             gui.fill(36, cy, 174, cy + itemH - 2, bgCol);
@@ -418,8 +418,8 @@ extends Screen {
             JobDatabase.PescarDropData drop = drops.get(i);
             int cy = startY + i * itemH - (int)dropScroll;
             boolean isSelected = selectedDrop == drop && !this.isCreatingNewDrop;
-            boolean bl = isHover = mX >= 190 && mX <= 420 && mY >= cy && mY <= cy + itemH - 2 && mY >= startY && mY <= startY + visibleH;
-            int n = isSelected ? 574143992 : (bgCol = isHover ? 0x14FFFFFF : 0xCFFFFFF);
+            isHover = mX >= 190 && mX <= 420 && mY >= cy && mY <= cy + itemH - 2 && mY >= startY && mY <= startY + visibleH;
+            bgCol = isSelected ? 574143992 : (isHover ? 0x14FFFFFF : 0xCFFFFFF);
             int borderCol = isSelected ? 1077460472 : (isHover ? 0x1AFFFFFF : 0x5FFFFFF);
             int textCol = isSelected ? -1 : -1906448;
             gui.fill(190, cy, 420, cy + itemH - 2, bgCol);
@@ -440,8 +440,8 @@ extends Screen {
             this.drawScaledString(gui, wStr, 412 - wStrW, cy + 9, 0.46f, -7035976);
         }
         int addBtnY = startY + drops.size() * itemH - (int)dropScroll;
-        boolean bl = isAddHover = mX >= 190 && mX <= 420 && mY >= addBtnY && mY <= addBtnY + itemH - 2 && mY >= startY && mY <= startY + visibleH;
-        int n = this.isCreatingNewDrop ? 571521409 : (addBg = isAddHover ? 0x22FFFFFF : 0xAFFFFFF);
+        isAddHover = mX >= 190 && mX <= 420 && mY >= addBtnY && mY <= addBtnY + itemH - 2 && mY >= startY && mY <= startY + visibleH;
+        addBg = this.isCreatingNewDrop ? 571521409 : (isAddHover ? 0x22FFFFFF : 0xAFFFFFF);
         int addBrd = this.isCreatingNewDrop ? 1427159425 : (isAddHover ? 0x33FFFFFF : 0x10FFFFFF);
         gui.fill(190, addBtnY, 420, addBtnY + itemH - 2, addBg);
         this.renderThinBorder(gui, 190, addBtnY, 230, itemH - 2, addBrd);
@@ -481,7 +481,7 @@ extends Screen {
                 int slotY = invStartY + row * slotSize;
                 gui.fill(slotX, slotY, slotX + slotSize - 1, slotY + slotSize - 1, 504305450);
                 this.renderThinBorder(gui, slotX, slotY, slotSize, slotSize, 0x1AFFFFFF);
-                boolean bl = isHover = mX >= slotX && mX <= slotX + slotSize && mY >= slotY && mY <= slotY + slotSize;
+                isHover = mX >= slotX && mX <= slotX + slotSize && mY >= slotY && mY <= slotY + slotSize;
                 if (isHover) {
                     gui.fill(slotX, slotY, slotX + slotSize, slotY + slotSize, 0x22FFFFFF);
                 }
@@ -514,8 +514,8 @@ extends Screen {
             boolean isHover;
             int cy = 76 + (i - 1) * 24;
             boolean isSelected = selectedLevel == i;
-            boolean bl = isHover = mX >= 43 && mX <= 137 && mY >= cy && mY <= cy + 20;
-            int n = isSelected ? 574143992 : (bgCol = isHover ? 0x10FFFFFF : 0x5FFFFFF);
+            isHover = mX >= 43 && mX <= 137 && mY >= cy && mY <= cy + 20;
+            bgCol = isSelected ? 574143992 : (isHover ? 0x10FFFFFF : 0x5FFFFFF);
             int textCol = isSelected ? -13058568 : (isHover ? -1906448 : -7035976);
             gui.fill(43, cy, 137, cy + 20, bgCol);
             this.renderThinBorder(gui, 43, cy, 94, 20, isSelected ? 1345895928 : 0x5FFFFFF);
@@ -636,7 +636,7 @@ extends Screen {
                                 ItemStack stack = Minecraft.getInstance().player.getInventory().getItem(slotIndex);
                                 if (!stack.isEmpty()) {
                                     this.playClickSound();
-                                    String registryName = ForgeRegistries.ITEMS.getKey((Object)stack.getItem()).toString();
+                                    String registryName = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
                                     this.itemIdEdit.setValue(registryName);
                                     return true;
                                 }

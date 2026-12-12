@@ -40,19 +40,19 @@ public class PescarCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher dispatcher = event.getDispatcher();
-        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"pescar").requires(source -> source.hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos1").requires(source -> source.hasPermission(2))).executes(context -> {
+        dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal((String)"pescar").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos1").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             BlockPos pos = player.blockPosition();
             pos1Map.put(player.getUUID(), pos);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Pozitia 1 setata la X: " + pos.getX() + ", Y: " + pos.getY() + ", Z: " + pos.getZ())), true);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos2").requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"pos2").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             BlockPos pos = player.blockPosition();
             pos2Map.put(player.getUUID(), pos);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Pozitia 2 setata la X: " + pos.getX() + ", Y: " + pos.getY() + ", Z: " + pos.getZ())), true);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"addzone").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"addzone").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             UUID uuid = player.getUUID();
             String name = StringArgumentType.getString((CommandContext)context, (String)"name");
@@ -74,7 +74,7 @@ public class PescarCommand {
             pos1Map.remove(uuid);
             pos2Map.remove(uuid);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"delzone").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"delzone").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (PescarZone z : PescarZoneManager.getZones()) {
                 builder.suggest(z.getName());
             }
@@ -90,7 +90,7 @@ public class PescarCommand {
                 ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("- " + z.getName() + " in " + z.getWorld() + " (" + z.getX1() + "," + z.getY1() + "," + z.getZ1() + ") la (" + z.getX2() + "," + z.getY2() + "," + z.getZ2() + ")")), false);
             }
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"info").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"info").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (PescarZone z : PescarZoneManager.getZones()) {
                 builder.suggest(z.getName());
             }
@@ -107,7 +107,7 @@ public class PescarCommand {
                 }
             }
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddrop").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"zone", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"adddrop").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"zone", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (PescarZone z : PescarZoneManager.getZones()) {
                 builder.suggest(z.getName());
             }
@@ -121,7 +121,7 @@ public class PescarCommand {
             PescarZoneManager.addZoneDrop(zone, itemId, weight, minQty, maxQty);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Adaugat drop " + itemId + " in zona " + zone + " (Pondere: " + weight + ", Cantitate: " + minQty + "-" + maxQty + ")")), true);
             return 1;
-        })))))))).then(((LiteralArgumentBuilder)Commands.literal((String)"removedrop").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"zone", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))))))).then(((LiteralArgumentBuilder)Commands.literal((String)"removedrop").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"zone", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (PescarZone z : PescarZoneManager.getZones()) {
                 builder.suggest(z.getName());
             }
@@ -132,11 +132,11 @@ public class PescarCommand {
             PescarZoneManager.removeZoneDrop(zone, itemId);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Sters drop " + itemId + " din zona " + zone)), true);
             return 1;
-        })))))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> source.hasPermission(2))).executes(context -> {
+        })))))).then(((LiteralArgumentBuilder)Commands.literal((String)"admin").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             PacketRequestPescarAdminAction.syncAndOpenAdmin(player);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"open").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PescarCommand.openMainMenuFor(player);
             return 1;
@@ -144,7 +144,7 @@ public class PescarCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             PescarCommand.openMainMenuFor(player);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> source.hasPermission(2))).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"payout").then(((RequiredArgumentBuilder)Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).executes(context -> {
             ServerPlayer player = EntityArgument.getPlayer((CommandContext)context, (String)"player");
             PescarCommand.openPayoutFor(player);
             return 1;
@@ -152,17 +152,17 @@ public class PescarCommand {
             ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
             PescarCommand.openPayoutFor(player);
             return 1;
-        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperfish").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal((String)"setmoneyperfish").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)DoubleArgumentType.doubleArg((double)0.0)).executes(context -> {
             double val = DoubleArgumentType.getDouble((CommandContext)context, (String)"amount");
             EconomyConfig.setPescarMoneyPerFish(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Plata Pescar a fost setata la " + val + " Lei per peste.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperfish").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"setxpperfish").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"amount", (ArgumentType)IntegerArgumentType.integer((int)0)).executes(context -> {
             int val = IntegerArgumentType.getInteger((CommandContext)context, (String)"amount");
             EconomyConfig.setPescarXpPerFish(val);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("XP-ul Pescar a fost setat la " + val + " XP per peste.")), true);
             return 1;
-        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        })))).then(((LiteralArgumentBuilder)Commands.literal((String)"addstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"type", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             builder.suggest("npc");
             builder.suggest("payout");
             return builder.buildFuture();
@@ -185,7 +185,7 @@ public class PescarCommand {
             PescarZoneManager.addStation(name, type.toUpperCase(), world, px, py, pz, yaw);
             ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal((String)("Statia Pescar '" + name + "' de tip " + type.toUpperCase() + " a fost creata la pozitia curenta.")), true);
             return 1;
-        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delstation").requires(source -> source.hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
+        }))))).then(((LiteralArgumentBuilder)Commands.literal((String)"delstation").requires(source -> ((net.minecraft.commands.CommandSourceStack)source).hasPermission(2))).then(Commands.argument((String)"name", (ArgumentType)StringArgumentType.word()).suggests((context, builder) -> {
             for (PescarZoneManager.Station s : PescarZoneManager.getStations().values()) {
                 builder.suggest(s.name);
             }

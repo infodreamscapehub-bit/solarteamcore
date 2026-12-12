@@ -79,7 +79,7 @@ public class PacketClaimPescarPayout {
                 int finalLevel = currentLevel;
                 int finalXp = currentXp;
                 ((CompletableFuture)((CompletableFuture)JobDatabase.savePescarProgressAfterClaim(uuid, finalLevel, finalXp, moneyEarned, xpEarned, finalFishCount).thenCompose(v -> EconomyManager.depositBank(uuid, moneyEarned))).thenAccept(success -> player.server.execute(() -> {
-                    if (success.booleanValue()) {
+                    if (((Boolean)success).booleanValue()) {
                         for (int i = 0; i < player.getInventory().getContainerSize(); ++i) {
                             ItemStack stack = player.getInventory().getItem(i);
                             if (stack.isEmpty() || !stack.hasTag() || !stack.getTag().getBoolean("IsPescarFish")) continue;

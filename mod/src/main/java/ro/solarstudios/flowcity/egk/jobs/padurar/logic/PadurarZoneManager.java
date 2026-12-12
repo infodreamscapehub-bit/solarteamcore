@@ -96,7 +96,7 @@ public class PadurarZoneManager {
         if (allowedWoodTypes.isEmpty()) {
             return state.is(BlockTags.LOGS);
         }
-        ResourceLocation loc = ForgeRegistries.BLOCKS.getKey((Object)state.getBlock());
+        ResourceLocation loc = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         if (loc != null && allowedWoodTypes.contains(loc.toString().toLowerCase(Locale.ROOT))) {
             return true;
         }

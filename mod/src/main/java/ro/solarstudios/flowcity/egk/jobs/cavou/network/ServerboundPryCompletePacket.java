@@ -63,7 +63,7 @@ public class ServerboundPryCompletePacket {
                 BlockState checkState = level.getBlockState(this.pos);
                 BlockPos targetMainPos = this.pos;
                 if (checkState.is((Block)ModBlocks.CAVOU_BLOCK.get()) && checkState.hasProperty(CavouBlock.PART)) {
-                    targetMainPos = checkState.getValue(CavouBlock.PART) == BedPart.FOOT ? this.pos : this.pos.relative(((Direction)checkState.getValue((Property)CavouBlock.FACING)).getOpposite());
+                    targetMainPos = checkState.getValue(CavouBlock.PART) == BedPart.FOOT ? this.pos : this.pos.relative(((Direction)checkState.getValue(CavouBlock.FACING)).getOpposite());
                 }
                 String expectedPosStr = targetMainPos.getX() + "," + targetMainPos.getY() + "," + targetMainPos.getZ();
                 if (startTick <= 0L || !expectedPosStr.equals(startPosStr) || currentTime - startTick < 50L) {
@@ -85,7 +85,7 @@ public class ServerboundPryCompletePacket {
                 BlockState state = level.getBlockState(this.pos);
                 BlockPos mainPos = this.pos;
                 if (state.is((Block)ModBlocks.CAVOU_BLOCK.get()) && state.hasProperty(CavouBlock.PART)) {
-                    mainPos = state.getValue(CavouBlock.PART) == BedPart.FOOT ? this.pos : this.pos.relative(((Direction)state.getValue((Property)CavouBlock.FACING)).getOpposite());
+                    mainPos = state.getValue(CavouBlock.PART) == BedPart.FOOT ? this.pos : this.pos.relative(((Direction)state.getValue(CavouBlock.FACING)).getOpposite());
                 }
                 double maxDistSqr = 36.0;
                 if (player.distanceToSqr((double)mainPos.getX() + 0.5, (double)mainPos.getY() + 0.5, (double)mainPos.getZ() + 0.5) > maxDistSqr) {

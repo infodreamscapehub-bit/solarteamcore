@@ -80,10 +80,10 @@ public class ModCommonConfigs {
 
     static {
         BUILDER.push("grave_loot_settings");
-        GHOST_SPAWN_X = BUILDER.comment("X coordinate for ghost spawn area").define("ghostSpawnX", (Object)100.0);
-        GHOST_SPAWN_Y = BUILDER.comment("Y coordinate for ghost spawn area").define("ghostSpawnY", (Object)64.0);
-        GHOST_SPAWN_Z = BUILDER.comment("Z coordinate for ghost spawn area").define("ghostSpawnZ", (Object)100.0);
-        GHOST_SPAWN_RADIUS = BUILDER.comment("Radius around coordinates for ghost spawn area").define("ghostSpawnRadius", (Object)30.0);
+        GHOST_SPAWN_X = BUILDER.comment("X coordinate for ghost spawn area").define("ghostSpawnX", 100.0);
+        GHOST_SPAWN_Y = BUILDER.comment("Y coordinate for ghost spawn area").define("ghostSpawnY", 64.0);
+        GHOST_SPAWN_Z = BUILDER.comment("Z coordinate for ghost spawn area").define("ghostSpawnZ", 100.0);
+        GHOST_SPAWN_RADIUS = BUILDER.comment("Radius around coordinates for ghost spawn area").define("ghostSpawnRadius", 30.0);
         GHOST_SPAWN_CHANCE = BUILDER.comment("Chance for ghost to spawn every 10 seconds").defineInRange("ghostSpawnChance", 0.1, 0.0, 1.0);
         COOLDOWN_MINUTES = BUILDER.comment("Cooldown in minutes before the crypt resets and relocks").defineInRange("cooldownMinutes", 20, 1, 1440);
         BRONZE_COIN_CHANCE = BUILDER.comment("Chance to spawn Ancient Bronze Coins (0.0 = 0%, 1.0 = 100%)").defineInRange("bronzeCoinChance", 0.7, 0.0, 1.0);

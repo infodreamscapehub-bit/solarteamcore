@@ -226,7 +226,7 @@ public class EconomyConfig {
         Object object = LOCK;
         synchronized (object) {
             try (FileWriter writer = new FileWriter(configFile);){
-                GSON.toJson((Object)data, (Appendable)writer);
+                GSON.toJson(data, (Appendable)writer);
             }
             catch (IOException e) {
                 EJobs.LOGGER.error("Failed to save eJobs economy config", (Throwable)e);
