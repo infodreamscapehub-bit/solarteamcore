@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.fvehicle.client.init.ModBlockEntityRenderers;
 
 /** Client: modelele (caroserie + girofaruri) si randarea masinilor FlowCity pe fVehicle. */
-@Mod.EventBusSubscriber(modid = "flowcitycore", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid="fvehicle", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class FlowCarsClient {
     private FlowCarsClient() {}
 

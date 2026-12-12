@@ -7,6 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 public final class MedicalService {
     private MedicalService() {}
     public static boolean working(ServerPlayer p, MedicalRoster.Right r) {
-        return ro.solarstudios.flowcity.maps.util.PermissionHelper.hasRawPermission(p, "flowcity.vehicle.medic");
+        return ro.solarstudios.flowcity.fvehicle.compat.Perms.hasRawPermission(p, "flowcity.vehicle.medic");
     }
 }

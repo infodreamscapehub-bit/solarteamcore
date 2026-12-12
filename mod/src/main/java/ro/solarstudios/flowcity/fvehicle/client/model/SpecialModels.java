@@ -11,7 +11,7 @@ import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT}, bus=Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT}, bus=Mod.EventBusSubscriber.Bus.MOD)
 public enum SpecialModels implements ISpecialModel
 {
     ATV_BODY("atv_body"),

@@ -15,14 +15,17 @@ public final class GarageManager {
     public static void toggleTrunkLock(UUID owner, UUID garageId, String faction, ServerPlayer p) {}
     /** Factiunile FlowCity nu sunt legate aici: doar OP sau permisiunea flowcity.vehicle.faction.<nume>. */
     public static boolean hasFactionAccess(ServerPlayer p, String faction) {
-        return p.hasPermissions(2) || ro.solarstudios.flowcity.maps.util.PermissionHelper.hasRawPermission(p, "flowcity.vehicle.faction." + faction.toLowerCase(java.util.Locale.ROOT));
+        return p.hasPermissions(2) || ro.solarstudios.flowcity.fvehicle.compat.Perms.hasRawPermission(p, "flowcity.vehicle.faction." + faction.toLowerCase(java.util.Locale.ROOT));
     }
     public static void executeWithGarage(MinecraftServer server, UUID owner, Consumer<Garage> action) {}
     public static boolean checkPermission(ServerPlayer p, String perm) {
-        return p.hasPermissions(2) || ro.solarstudios.flowcity.maps.util.PermissionHelper.hasRawPermission(p, perm);
+        return p.hasPermissions(2) || ro.solarstudios.flowcity.fvehicle.compat.Perms.hasRawPermission(p, perm);
     }
     public static boolean isSeatInTrunk(VehicleEntity v, int seat) { return false; }
-    public static void saveVehicleTuning(ServerPlayer p, Entity e) { ro.solarstudios.flowcity.cars.CarsServer.snapshot(e); }
+    /** Setat de FlowCityCore: salveaza masina in garajul FlowCity dupa tuning (fVehicle merge si fara el). */
+    public static volatile java.util.function.Consumer<Entity> TUNING_SAVER;
+
+    public static void saveVehicleTuning(ServerPlayer p, Entity e) { if (TUNING_SAVER != null) TUNING_SAVER.accept(e); }
 
     public static final class Garage {
         public VehicleData getVehicle(UUID id) { return null; }

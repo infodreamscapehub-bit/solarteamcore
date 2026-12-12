@@ -11,7 +11,7 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
 public class KeyBinds {
     public static final IKeyConflictContext RIDING_VEHICLE = new IKeyConflictContext(){
 

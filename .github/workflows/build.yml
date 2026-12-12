@@ -29,7 +29,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: FlowCityCore-mod
-          path: mod/build/libs/FlowCityCore-1.20.1-*.jar
+          path: |
+            mod/build/libs/FlowCityCore-1.20.1-*.jar
+            mod/build/libs/fVehicle-1.20.1-*.jar
 
   mod116:
     name: FlowCityCore (Forge 1.16.5)

@@ -31,7 +31,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @OnlyIn(value=Dist.CLIENT)
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
 public final class MotorcycleMountClientAnimator {
     private static final Map<Integer, ActiveSequence> ACTIVE_BY_PLAYER = new ConcurrentHashMap<Integer, ActiveSequence>();
 

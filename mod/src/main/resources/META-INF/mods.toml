@@ -2,13 +2,15 @@ modLoader="javafml"
 loaderVersion="[47,)"
 license="All Rights Reserved"
 
+# in dezvoltare (runServer/runClient) ambele moduri sunt in acelasi folder; la build se fac doua jar-uri (src/split)
+
 [[mods]]
 modId="flowcitycore"
 version="${file.jarVersion}"
 displayName="FlowCityCore"
 authors="SolarStudios"
 description='''FlowCityCore - modul pentru serverul FlowCity (SolarStudios): telefon, banca, harta GPS, MDT politie.
-Se conecteaza la pluginul FlowCityBridge prin canalul flowcity:bridge.'''
+Se conecteaza la pluginul FlowCityBridge prin canalul flowcity:bridge. Masinile vin din modul fVehicle.'''
 displayTest="IGNORE_SERVER_VERSION"
 
 [[dependencies.flowcitycore]]
@@ -32,12 +34,55 @@ displayTest="IGNORE_SERVER_VERSION"
     ordering="NONE"
     side="BOTH"
 
-[[mixins]]
-config="fvehicle.mixins.json"
-
 [[dependencies.flowcitycore]]
     modId="framework"
     mandatory=true
     versionRange="[0.6,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.flowcitycore]]
+    modId="fvehicle"
+    mandatory=true
+    versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[mods]]
+modId="fvehicle"
+version="${file.jarVersion}"
+displayName="fVehicle"
+authors="SolarStudios (pe baza MrCrayfish Vehicle Mod / eVehicle, GPL v3)"
+description='''fVehicle - masinile serverului FlowCity: vehicule, pompa de benzina, piese, tuning.'''
+displayTest="IGNORE_SERVER_VERSION"
+
+[[dependencies.fvehicle]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fvehicle]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fvehicle]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.2,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fvehicle]]
+    modId="framework"
+    mandatory=true
+    versionRange="[0.6,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[mixins]]
+config="fvehicle.mixins.json"

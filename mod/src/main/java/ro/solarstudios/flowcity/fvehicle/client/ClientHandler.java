@@ -49,7 +49,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
 public class ClientHandler {
     private static boolean controllableLoaded = false;
 

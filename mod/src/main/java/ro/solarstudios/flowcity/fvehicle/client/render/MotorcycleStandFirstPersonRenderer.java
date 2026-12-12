@@ -19,7 +19,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT})
 public final class MotorcycleStandFirstPersonRenderer {
     private MotorcycleStandFirstPersonRenderer() {
     }

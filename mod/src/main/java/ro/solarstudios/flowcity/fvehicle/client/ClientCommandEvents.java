@@ -10,7 +10,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT})
 public class ClientCommandEvents {
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {

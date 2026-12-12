@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.network.NetworkEvent;
-import ro.solarstudios.flowcity.maps.util.PermissionHelper;
+import ro.solarstudios.flowcity.fvehicle.compat.Perms;
 
 public class MessageGasPumpAdminSave
 implements IMessage<MessageGasPumpAdminSave> {

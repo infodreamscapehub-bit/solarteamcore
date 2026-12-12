@@ -58,7 +58,7 @@ import ro.solarstudios.flowcity.fvehicle.compat.RadioData;
 import ro.solarstudios.flowcity.fvehicle.compat.RadioPresentation;
 
 @OnlyIn(value=Dist.CLIENT)
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
 public final class VehiclePanelClientAnimator {
     private static final float ELBOW_BEND_EPSILON = 1.0E-4f;
     private static final Map<Integer, ActiveGesture> ACTIVE_BY_PLAYER = new ConcurrentHashMap<Integer, ActiveGesture>();

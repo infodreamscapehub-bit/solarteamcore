@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import ro.solarstudios.flowcity.maps.util.PermissionHelper;
+import ro.solarstudios.flowcity.fvehicle.compat.Perms;
 
 public class GasPumpMenu
 extends AbstractContainerMenu {

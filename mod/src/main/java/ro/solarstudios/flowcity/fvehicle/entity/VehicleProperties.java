@@ -253,7 +253,7 @@ public class VehicleProperties {
         if (inCodeDefault != null) {
             return inCodeDefault;
         }
-        IModFile modFile = ModList.get().getModFileById("flowcitycore").getFile();
+        IModFile modFile = ModList.get().getModFileById("fvehicle").getFile();
         Path path = modFile.findResource(new String[]{"assets", id.getNamespace(), "vehicles", id.getPath() + ".json"});
         if (Files.exists(path, new LinkOption[0])) {
             try (InputStream is = Files.newInputStream(path, new OpenOption[0]);){

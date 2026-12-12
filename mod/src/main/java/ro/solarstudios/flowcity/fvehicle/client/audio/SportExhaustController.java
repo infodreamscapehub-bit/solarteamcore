@@ -35,7 +35,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @OnlyIn(value=Dist.CLIENT)
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
 public final class SportExhaustController {
     private static final double HEARING_RADIUS = 56.0;
     private static final double HEARING_RADIUS_SQR = 3136.0;

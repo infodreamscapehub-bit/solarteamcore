@@ -40,7 +40,7 @@ import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.fvehicle.compat.CasualLocomotionPlayerAnimator;
 
 @OnlyIn(value=Dist.CLIENT)
-@Mod.EventBusSubscriber(modid="flowcitycore", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", bus=Mod.EventBusSubscriber.Bus.FORGE, value={Dist.CLIENT})
 public final class MotorcycleStandClientAnimator {
     private static final float MAX_SLIDE_BLOCKS = 0.34f;
     private static final Map<Integer, ActiveSequence> ACTIVE_BY_VEHICLE = new ConcurrentHashMap<Integer, ActiveSequence>();

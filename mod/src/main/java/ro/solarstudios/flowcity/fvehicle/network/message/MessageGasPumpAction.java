@@ -19,9 +19,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.network.NetworkEvent;
-import ro.solarstudios.flowcity.egk.core.util.EconomyManager;
+import ro.solarstudios.flowcity.fvehicle.compat.Bank;
 import ro.solarstudios.flowcity.fvehicle.compat.MoneyHelper;
-import ro.solarstudios.flowcity.maps.util.PermissionHelper;
+import ro.solarstudios.flowcity.fvehicle.compat.Perms;
 
 public class MessageGasPumpAction
 implements IMessage<MessageGasPumpAction> {
@@ -72,7 +72,7 @@ implements IMessage<MessageGasPumpAction> {
                     }
                     // FlowCity: banii se iau din contul bancar (nu exista bancnote fizice)
                     if (message.value <= 0) return;
-                    boolean paid = EconomyManager.withdrawBank(player.getUUID(), (double)message.value).join();
+                    boolean paid = Bank.withdrawBank(player.getUUID(), (double)message.value).join();
                     if (paid) {
                         gasPump.setDepositedMoney(gasPump.getDepositedMoney() + (double)message.value);
                         gasPump.syncToClient();
@@ -85,7 +85,7 @@ implements IMessage<MessageGasPumpAction> {
                     int toWithdraw = (int)gasPump.getDepositedMoney();
                     if (toWithdraw > 0) {
                         // restul se intoarce in contul bancar
-                        if (EconomyManager.depositBank(player.getUUID(), (double)toWithdraw).join()) {
+                        if (Bank.depositBank(player.getUUID(), (double)toWithdraw).join()) {
                             gasPump.setDepositedMoney(Math.max(0.0, gasPump.getDepositedMoney() - (double)toWithdraw));
                             gasPump.syncToClient();
                             player.containerMenu.broadcastChanges();
@@ -107,7 +107,7 @@ implements IMessage<MessageGasPumpAction> {
                             gasPump.syncToClient();
                             UUID playerUuid = player.getUUID();
                             MinecraftServer server = player.level().getServer();
-                            ((CompletableFuture)EconomyManager.depositBank((UUID)playerUuid, (double)amount).thenAccept(success -> server.execute(() -> {
+                            ((CompletableFuture)Bank.depositBank((UUID)playerUuid, (double)amount).thenAccept(success -> server.execute(() -> {
                                 ServerPlayer targetPlayer = server.getPlayerList().getPlayer(playerUuid);
                                 if (targetPlayer != null) {
                                     if (success.booleanValue()) {

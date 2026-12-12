@@ -18,7 +18,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.fvehicle.compat.RadioPresentation;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT})
 public final class TireRepairFirstPersonRenderer {
     private TireRepairFirstPersonRenderer() {
     }

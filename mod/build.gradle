@@ -22,6 +22,9 @@ minecraft {
                 flowcitycore {
                     source sourceSets.main
                 }
+                fvehicle {
+                    source sourceSets.main
+                }
             }
         }
         server {
@@ -69,20 +72,57 @@ dependencies {
     runtimeOnly fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
 }
 
+// Jar-ul complet (FlowCityCore + fVehicle) se construieste si se reobfusca in build/full; din el se taie doua moduri:
+// FlowCityCore-1.20.1-<v>.jar si fVehicle-1.20.1-<v>.jar (fiecare cu mods.toml-ul lui din src/split).
+def manifestFor = { String title ->
+    return [
+        "Specification-Title"     : title,
+        "Specification-Vendor"    : "SolarStudios",
+        "Specification-Version"   : "1",
+        "Implementation-Title"    : title,
+        "Implementation-Version"  : project.version,
+        "Implementation-Vendor"   : "SolarStudios",
+        "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+    ]
+}
+def FV = ['ro/solarstudios/flowcity/fvehicle/**', 'assets/fvehicle/**', 'data/fvehicle/**', 'assets/minecraft/**',
+          'fvehicle.mixins.json', 'fvehicle.refmap.json']
+
 tasks.named('jar', Jar).configure {
-    manifest {
-        attributes([
-            "Specification-Title"     : "flowcitycore",
-            "Specification-Vendor"    : "SolarStudios",
-            "Specification-Version"   : "1",
-            "Implementation-Title"    : project.name,
-            "Implementation-Version"  : project.jar.archiveVersion,
-            "Implementation-Vendor"   : "SolarStudios",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-        ])
-    }
+    archiveBaseName = 'FlowCityFull-1.20.1'
+    destinationDirectory = layout.buildDirectory.dir('full')
+    manifest { attributes(manifestFor('flowcitycore')) }
     finalizedBy 'reobfJar'
 }
+
+def fullJar = { tasks.named('jar', Jar).get().archiveFile.get().asFile }
+
+tasks.register('coreJar', Jar) {
+    dependsOn 'reobfJar'
+    archiveFileName = "FlowCityCore-1.20.1-${project.version}.jar"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from({ zipTree(fullJar()) }) {
+        exclude FV
+        exclude 'META-INF/mods.toml', 'META-INF/MANIFEST.MF'
+    }
+    from('src/split/flowcitycore')
+    manifest { attributes(manifestFor('flowcitycore')) }
+}
+
+tasks.register('fvehicleJar', Jar) {
+    dependsOn 'reobfJar'
+    archiveFileName = "fVehicle-1.20.1-${project.version}.jar"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from({ zipTree(fullJar()) }) {
+        include FV
+        include 'META-INF/accesstransformer.cfg'
+    }
+    from('src/split/fvehicle')
+    manifest { attributes(manifestFor('fvehicle') + ["MixinConfigs": "fvehicle.mixins.json"]) }
+}
+
+tasks.named('build') { dependsOn 'coreJar', 'fvehicleJar' }
+tasks.named('reobfJar') { finalizedBy 'coreJar', 'fvehicleJar' }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

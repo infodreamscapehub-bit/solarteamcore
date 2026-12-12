@@ -25,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.fvehicle.compat.SupermarketSlidingDoorBlock;
 
 @OnlyIn(value=Dist.CLIENT)
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT})
 public final class VehicleCullingManager {
     private static final Map<Integer, CullState> CACHED_STATES = new ConcurrentHashMap<Integer, CullState>();
     private static final int HYSTERESIS_TICKS = 3;

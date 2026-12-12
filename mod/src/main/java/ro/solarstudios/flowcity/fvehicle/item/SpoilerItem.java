@@ -49,7 +49,7 @@ implements GeoItem {
                 // empty catch block
             }
         }
-        if (Files.exists(path = (modFile = ModList.get().getModFileById("flowcitycore").getFile()).findResource(new String[]{"assets", resource.getNamespace(), resource.getPath()}), new LinkOption[0])) {
+        if (Files.exists(path = (modFile = ModList.get().getModFileById("fvehicle").getFile()).findResource(new String[]{"assets", resource.getNamespace(), resource.getPath()}), new LinkOption[0])) {
             return true;
         }
         try {

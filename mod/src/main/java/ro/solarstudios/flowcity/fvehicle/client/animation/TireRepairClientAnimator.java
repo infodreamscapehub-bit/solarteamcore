@@ -33,7 +33,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ro.solarstudios.flowcity.fvehicle.compat.CasualLocomotionPlayerAnimator;
 
-@Mod.EventBusSubscriber(modid="flowcitycore", value={Dist.CLIENT})
+@Mod.EventBusSubscriber(modid="fvehicle", value={Dist.CLIENT})
 public final class TireRepairClientAnimator {
     private static final Set<TireRepairKitEntity> CLIENT_KITS = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap()));
     private static final Set<Integer> NEEDS_BEND_CLEANUP = ConcurrentHashMap.newKeySet();
