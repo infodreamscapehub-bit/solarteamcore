@@ -580,15 +580,15 @@ extends LandVehicleEntity {
             AmbulanceControl exitDoor;
             switch (dismountSeat) {
                 case 0: {
-                    AmbulanceControl ambulanceControl = AmbulanceControl.CAB_LEFT;
+                    exitDoor = AmbulanceControl.CAB_LEFT;
                     break;
                 }
                 case 1: {
-                    AmbulanceControl ambulanceControl = AmbulanceControl.CAB_RIGHT;
+                    exitDoor = AmbulanceControl.CAB_RIGHT;
                     break;
                 }
                 default: {
-                    AmbulanceControl ambulanceControl = this.active(AmbulanceControl.SLIDER) ? AmbulanceControl.SLIDER : (this.active(AmbulanceControl.REAR_LEFT) ? AmbulanceControl.REAR_LEFT : (exitDoor = this.active(AmbulanceControl.REAR_RIGHT) ? AmbulanceControl.REAR_RIGHT : AmbulanceControl.SLIDER));
+                    exitDoor = this.active(AmbulanceControl.SLIDER) ? AmbulanceControl.SLIDER : (this.active(AmbulanceControl.REAR_LEFT) ? AmbulanceControl.REAR_LEFT : (this.active(AmbulanceControl.REAR_RIGHT) ? AmbulanceControl.REAR_RIGHT : AmbulanceControl.SLIDER));
                 }
             }
             if (!this.active(exitDoor)) {
