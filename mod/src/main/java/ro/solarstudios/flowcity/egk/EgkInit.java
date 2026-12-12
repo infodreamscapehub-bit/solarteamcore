@@ -51,6 +51,7 @@ public final class EgkInit {
         MinecraftForge.EVENT_BUS.register(GarageDoorEvents.class);
         ro.solarstudios.flowcity.egk.mecanic.EMecanic.init(modBus);
         ro.solarstudios.flowcity.egk.jobs.EJobs.init(modBus);
+        ro.solarstudios.flowcity.egk.utility.medical.EMedical.init(modBus);
         ro.solarstudios.flowcity.fvehicle.compat.GarageManager.TUNING_SAVER = ro.solarstudios.flowcity.cars.CarsServer::snapshot;
         modBus.addListener(EgkInit::setup);
         MinecraftForge.EVENT_BUS.addListener(EgkInit::commands);

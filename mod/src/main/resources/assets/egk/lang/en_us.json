@@ -1989,6 +1989,11 @@
   "item.egk.tactical_vest": "Tactical Vest",
   "item.egk.tactical_vest_2": "Tactical Vest 2",
   "item.egk.utility_belt_1": "Utility Belt 1",
-  "item.egk.utility_belt_2": "Utility Belt 2"
+  "item.egk.utility_belt_2": "Utility Belt 2",
+  "item.egk.hospital_zone_selector": "Hospital Zone Selector",
+  "item.egk.hospital_zone_selector.hint": "Right-click Pos1, then Pos2. Shift + right-click to start over.",
+  "item.egk.medical_tablet": "Medical MDT Tablet",
+  "item.egk.asigurare_medicala": "Asigurare Medicala",
+  "item.egk.punga_sange": "Blood Bag",
+  "item.egk.trepied_transfuzii": "IV Transfusion Stand"
 }
-

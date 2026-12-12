@@ -72,5 +72,6 @@
   "message.eutility.bank_escape.police_alert": "[MDT] Jaf la banca '%s'. Suspecti: %s",
   "message.eutility.bank_escape.completed": "Ai scapat de politie. Cele %s lingouri sunt acum deblocate la prima predare!",
   "block.eutility.blast_furnace": "Furnal Custom",
-  "item.eutility.blast_furnace": "Furnal Custom"
+  "item.eutility.blast_furnace": "Furnal Custom",
+  "block.eutility.hospital_bed": "Pat de spital"
 }

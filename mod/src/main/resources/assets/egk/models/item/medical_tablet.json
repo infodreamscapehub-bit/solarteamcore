@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
+  "loader": "forge:obj",
+  "model": "egk:models/item/medical_tablet.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "tablet": "egk:item/medical_tablet",
+    "particle": "#tablet"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        -17,
+        -4
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.97,
+        0.97,
+        0.97
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        -13,
+        5
+      ],
+      "translation": [
+        -1,
+        2,
+        1
+      ],
+      "scale": [
+        0.69,
+        0.69,
+        0.69
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        -13,
+        5
+      ],
+      "translation": [
+        -1,
+        2,
+        1
+      ],
+      "scale": [
+        0.69,
+        0.69,
+        0.69
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        3,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        65,
+        3,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "rotation": [
+        75,
+        0,
+        3
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        6,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}

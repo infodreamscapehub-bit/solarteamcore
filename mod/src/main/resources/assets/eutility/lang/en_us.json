@@ -468,5 +468,6 @@
   "message.eutility.bank_escape.completed": "You lost the police. The %s gold bars are now unlocked at the first drop-off.",
   "creativetab.egk_ores_and_materials": "EGK Ores & Materials",
   "block.eutility.blast_furnace": "Custom Blast Furnace",
-  "item.eutility.blast_furnace": "Custom Blast Furnace"
+  "item.eutility.blast_furnace": "Custom Blast Furnace",
+  "block.eutility.hospital_bed": "Hospital Bed"
 }

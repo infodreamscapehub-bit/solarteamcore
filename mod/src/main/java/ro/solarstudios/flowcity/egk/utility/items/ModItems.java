@@ -743,4 +743,10 @@ public class ModItems {
     public static final RegistryObject<Item> FOOD_WAFFLE = ITEMS.register("waffle", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationMod(0.6f).build())));
     public static final RegistryObject<Item> FOOD_WHEAT_DOUGH = ITEMS.register("wheat_dough", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationMod(0.1f).build())));
     public static final RegistryObject<Item> FOOD_WHITE_DONUT = ITEMS.register("white_donut", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationMod(0.4f).build())));
+    // ---- sistemul medical EGK
+    public static final RegistryObject<Item> HOSPITAL_ZONE_SELECTOR = ITEMS.register("hospital_zone_selector", ro.solarstudios.flowcity.egk.utility.medical.HospitalZoneSelector::new);
+    public static final RegistryObject<Item> MEDICAL_TABLET = ITEMS.register("medical_tablet", ro.solarstudios.flowcity.egk.utility.medical.MedicalTablet::new);
+    public static final RegistryObject<Item> ASIGURARE_MEDICALA = ITEMS.register("asigurare_medicala", () -> new ro.solarstudios.flowcity.egk.utility.medical.MedicalInsuranceItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PUNGA_SANGE = ITEMS.register("punga_sange", () -> new ro.solarstudios.flowcity.egk.utility.medical.BloodBagItem(new Item.Properties()));
+    public static final RegistryObject<Item> TREPIED_TRANSFUZII = ITEMS.register("trepied_transfuzii", () -> new ro.solarstudios.flowcity.egk.utility.medical.IvStandItem(new Item.Properties().stacksTo(1)));
 }

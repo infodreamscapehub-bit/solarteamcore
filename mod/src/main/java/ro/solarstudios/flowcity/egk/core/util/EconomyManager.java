@@ -51,4 +51,8 @@ public final class EconomyManager {
     public static void logTransaction(UUID u, String desc, double amount, String type, String source) {
         org.apache.logging.log4j.LogManager.getLogger("FlowCity-Economie").info("[{}] {} {} {} ({})", source, u, type, amount, desc);
     }
+
+    /** EGK trimitea soldul nou la client; in FlowCity soldul se vede din meniul bancii. */
+    public static void syncBankBalance(UUID u) {
+    }
 }

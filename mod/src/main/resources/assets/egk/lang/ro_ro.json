@@ -973,6 +973,11 @@
   "item.egk.tactical_vest": "Vesta Tactica",
   "item.egk.tactical_vest_2": "Vesta Tactica V2",
   "item.egk.utility_belt_1": "Centura Utilitara V1",
-  "item.egk.utility_belt_2": "Centura Utilitara V2"
+  "item.egk.utility_belt_2": "Centura Utilitara V2",
+  "item.egk.hospital_zone_selector": "Selector zona de spital",
+  "item.egk.hospital_zone_selector.hint": "Click dreapta: Pos1, apoi Pos2. Shift + click dreapta: reia selectia.",
+  "item.egk.medical_tablet": "Tableta MDT Medical",
+  "item.egk.asigurare_medicala": "Asigurare Medicala",
+  "item.egk.punga_sange": "Punga de Sange",
+  "item.egk.trepied_transfuzii": "Trepied Transfuzii"
 }
-

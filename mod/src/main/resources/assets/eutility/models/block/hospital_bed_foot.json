@@ -1,0 +1,192 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "eutility:block/hospital_bed/steel",
+    "frame": "eutility:block/hospital_bed/frame",
+    "linen": "eutility:block/hospital_bed/linen",
+    "quilt": "eutility:block/hospital_bed/quilt",
+    "stripe": "eutility:block/hospital_bed/stripe",
+    "caster": "eutility:block/hospital_bed/caster",
+    "particle": "#steel"
+  },
+  "elements": [
+    {
+      "name": "Wheel",
+      "from": [0.9, 0, 13.1],
+      "to": [2.7, 1.65, 14.9],
+      "faces": {
+        "up": {"uv": [0, 0, 1.8, 1.8], "texture": "#caster"},
+        "down": {"uv": [0, 0, 1.8, 1.8], "texture": "#caster"},
+        "east": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "west": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "north": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "south": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"}
+      }
+    },
+    {
+      "name": "Fork",
+      "from": [1.05, 1.65, 13.25],
+      "to": [2.55, 3.9, 14.75],
+      "faces": {
+        "up": {"uv": [0, 0, 1.5, 1.5], "texture": "#frame"},
+        "down": {"uv": [0, 0, 1.5, 1.5], "texture": "#frame"},
+        "east": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "west": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "north": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "south": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"}
+      }
+    },
+    {
+      "name": "Wheel",
+      "from": [13.4, 0, 13.1],
+      "to": [15.2, 1.65, 14.9],
+      "faces": {
+        "up": {"uv": [0, 0, 1.8, 1.8], "texture": "#caster"},
+        "down": {"uv": [0, 0, 1.8, 1.8], "texture": "#caster"},
+        "east": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "west": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "north": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"},
+        "south": {"uv": [0, 0, 1.8, 1.65], "texture": "#caster"}
+      }
+    },
+    {
+      "name": "Fork",
+      "from": [13.55, 1.65, 13.25],
+      "to": [15.05, 3.9, 14.75],
+      "faces": {
+        "up": {"uv": [0, 0, 1.5, 1.5], "texture": "#frame"},
+        "down": {"uv": [0, 0, 1.5, 1.5], "texture": "#frame"},
+        "east": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "west": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "north": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"},
+        "south": {"uv": [0, 0, 1.5, 2.25], "texture": "#frame"}
+      }
+    },
+    {
+      "name": "Side beam",
+      "from": [0.6, 3.8, 0],
+      "to": [1.7, 5.35, 14.9],
+      "faces": {
+        "up": {"uv": [0, 0, 1.1, 14.9], "texture": "#steel"},
+        "down": {"uv": [0, 0, 1.1, 14.9], "texture": "#steel"},
+        "east": {"uv": [0, 0, 14.9, 1.55], "texture": "#steel"},
+        "west": {"uv": [0, 0, 14.9, 1.55], "texture": "#steel"},
+        "south": {"uv": [0, 0, 1.1, 1.55], "texture": "#steel"}
+      }
+    },
+    {
+      "name": "Side beam",
+      "from": [14.3, 3.8, 0],
+      "to": [15.4, 5.35, 14.9],
+      "faces": {
+        "up": {"uv": [0, 0, 1.1, 14.9], "texture": "#steel"},
+        "down": {"uv": [0, 0, 1.1, 14.9], "texture": "#steel"},
+        "east": {"uv": [0, 0, 14.9, 1.55], "texture": "#steel"},
+        "west": {"uv": [0, 0, 14.9, 1.55], "texture": "#steel"},
+        "south": {"uv": [0, 0, 1.1, 1.55], "texture": "#steel"}
+      }
+    },
+    {
+      "name": "Mattress base",
+      "from": [1.2, 4.3, 0],
+      "to": [14.8, 7, 14.95],
+      "faces": {
+        "up": {"uv": [0, 0, 13.6, 14.95], "texture": "#frame"},
+        "down": {"uv": [0, 0, 13.6, 14.95], "texture": "#frame"},
+        "east": {"uv": [0, 0, 14.95, 2.7], "texture": "#frame"},
+        "west": {"uv": [0, 0, 14.95, 2.7], "texture": "#frame"},
+        "south": {"uv": [0, 0, 13.6, 2.7], "texture": "#frame"}
+      }
+    },
+    {
+      "name": "Teal blanket",
+      "from": [0.96, 6.85, 0],
+      "to": [15.04, 9.32, 9.95],
+      "faces": {
+        "up": {"uv": [0, 0, 14.08, 11.2], "texture": "#quilt"},
+        "down": {"uv": [0, 0, 14.08, 11.2], "texture": "#quilt"},
+        "east": {"uv": [0, 0, 11.2, 2.47], "texture": "#quilt"},
+        "west": {"uv": [0, 0, 11.2, 2.47], "texture": "#quilt"},
+        "south": {"uv": [0, 0, 14.08, 2.47], "texture": "#quilt"}
+      }
+    },
+    {
+      "name": "Woven stripe",
+      "from": [0.96, 6.85, 9.95],
+      "to": [15.04, 9.32, 11.3],
+      "faces": {
+        "up": {"uv": [0, 0, 14.08, 1.35], "texture": "#stripe"},
+        "down": {"uv": [0, 0, 14.08, 1.35], "texture": "#stripe"},
+        "east": {"uv": [0, 0, 1.35, 2.47], "texture": "#stripe"},
+        "west": {"uv": [0, 0, 1.35, 2.47], "texture": "#stripe"},
+        "north": {"uv": [0, 0, 14.08, 2.47], "texture": "#stripe"},
+        "south": {"uv": [0, 0, 14.08, 2.47], "texture": "#stripe"}
+      }
+    },
+    {
+      "name": "Blanket end",
+      "from": [0.96, 6.85, 11.3],
+      "to": [15.04, 9.32, 14.95],
+      "faces": {
+        "up": {"uv": [0, 0, 14.08, 2.4], "texture": "#quilt"},
+        "down": {"uv": [0, 0, 14.08, 2.4], "texture": "#quilt"},
+        "east": {"uv": [0, 0, 2.4, 2.47], "texture": "#quilt"},
+        "west": {"uv": [0, 0, 2.4, 2.47], "texture": "#quilt"},
+        "north": {"uv": [0, 0, 14.08, 2.47], "texture": "#quilt"},
+        "south": {"uv": [0, 0, 14.08, 2.47], "texture": "#quilt"}
+      }
+    },
+    {
+      "name": "End post",
+      "from": [0.15, 2.1, 14.65],
+      "to": [1.45, 12, 16],
+      "faces": {
+        "up": {"uv": [0, 0, 1.3, 1.35], "texture": "#steel"},
+        "down": {"uv": [0, 0, 1.3, 1.35], "texture": "#steel"},
+        "east": {"uv": [0, 0, 1.35, 9.9], "texture": "#steel"},
+        "west": {"uv": [0, 0, 1.35, 9.9], "texture": "#steel"},
+        "north": {"uv": [0, 0, 1.3, 9.9], "texture": "#steel"},
+        "south": {"uv": [0, 0, 1.3, 9.9], "texture": "#steel"}
+      }
+    },
+    {
+      "name": "End post",
+      "from": [14.55, 2.1, 14.65],
+      "to": [15.85, 12, 16],
+      "faces": {
+        "up": {"uv": [0, 0, 1.3, 1.35], "texture": "#steel"},
+        "down": {"uv": [0, 0, 1.3, 1.35], "texture": "#steel"},
+        "east": {"uv": [0, 0, 1.35, 9.9], "texture": "#steel"},
+        "west": {"uv": [0, 0, 1.35, 9.9], "texture": "#steel"},
+        "north": {"uv": [0, 0, 1.3, 9.9], "texture": "#steel"},
+        "south": {"uv": [0, 0, 1.3, 9.9], "texture": "#steel"}
+      }
+    },
+    {
+      "name": "Crossbar",
+      "from": [1.45, 10.4, 14.65],
+      "to": [14.55, 12, 16],
+      "faces": {
+        "up": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"},
+        "down": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"},
+        "east": {"uv": [0, 0, 1.35, 1.6], "texture": "#steel"},
+        "west": {"uv": [0, 0, 1.35, 1.6], "texture": "#steel"},
+        "north": {"uv": [0, 0, 13.1, 1.6], "texture": "#steel"},
+        "south": {"uv": [0, 0, 13.1, 1.6], "texture": "#steel"}
+      }
+    },
+    {
+      "name": "Lower crossbar",
+      "from": [1.45, 3.8, 14.65],
+      "to": [14.55, 5.15, 16],
+      "faces": {
+        "up": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"},
+        "down": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"},
+        "east": {"uv": [0, 0, 1.35, 1.35], "texture": "#steel"},
+        "west": {"uv": [0, 0, 1.35, 1.35], "texture": "#steel"},
+        "north": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"},
+        "south": {"uv": [0, 0, 13.1, 1.35], "texture": "#steel"}
+      }
+    }
+  ]
+}
