@@ -25,7 +25,7 @@ public final class HypeHud {
     private static final int W = 236;
     private static final int W2 = 232;
     private static final int W3 = 224;
-    private static final int H3 = 96;
+    private static final int H3 = 122;
     private static final int ORANGE = 0xFFFF9A3C;
     private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm");
     private static final ResourceLocation LOGO = new ResourceLocation("flowcitycore", "textures/gui/logo.png");
@@ -708,62 +708,120 @@ public final class HypeHud {
         return w;
     }
 
-    /** Stilul 3 (premium dark): antet FLOWCITY ROLEPLAY, nume + rank, carduri CASH / BANK in RON, ID FLW-xxxxx, job, factiune. */
+    /**
+     * Stilul 3 ("top HUD", dupa HUD-urile moderne de roleplay): fara panou mare, doar pastile de sticla plutitoare
+     * aliniate la dreapta - wordmark FLOWCITY cu linie de accent, pastile ID / online / ora, nume + rank,
+     * randuri CASH si BANCA cu iconite colorate si suma mare, apoi job, factiune, sete.
+     */
     private void drawStyle3(GuiGraphics ms, Minecraft mc, JsonObject s, int x, int y, float dt, double t, long now) {
         final int w = W3;
-        int accent = HudLayout.accent("hud", 0xFF8B5CF6);
-        int h = bottom(s, 3);
-        final int line = 0xFF222836;
-        Gfx.rrect(ms, x - 1, y - 1, w + 2, h + 2, 11f, Gfx.fade(line, 0.95f), Gfx.fade(0xFF161B26, 0.95f));
-        Gfx.rrect(ms, x, y, w, h, 10f, Gfx.fade(0xFF121620, 0.93f), Gfx.fade(0xFF0B0D12, 0.96f));
-        Gfx.rrect(ms, x + 10, y + 1, w - 20, 1, 0f, Gfx.fade(0xFFFFFFFF, 0.16f));
-        Gfx.rrect(ms, x + 1, y + 12, 2, h - 24, 1f, accent);
-        boolean ident = HudLayout.part("hud", "identity");
+        final int r = x + w;                         // marginea dreapta: totul e aliniat aici
+        int accent = HudLayout.accent("hud", 0xFF3B82F6);
+        // ---- antet: emblema + FLOWCITY / ROLEPLAY + linie de accent cu luciu
         if (HudLayout.part("hud", "title")) {
-            Gfx.disc(ms, x + 13f, y + 11f, 2.5f, accent);
-            Gfx.text(ms, "FLOWCITY", x + 20, y + 14, 7.2f, 0xFFF8FAFC, 0, true, 1.2f);
-            float fw = Gfx.smallCapsWidth("FLOWCITY", 7.2f, true, 1.2f);
-            Gfx.text(ms, "ROLEPLAY", x + 20 + fw + 5, y + 14, 7.2f, 0xFF94A3B8, 0, true, 1.2f);
-            drawBell(ms, x + w - 2, y - 4, t);
+            float tw = Gfx.width("FLOWCITY", 13f, true) + 1.6f * 7;
+            Gfx.text(ms, "FLOWCITY", r - 2, y + 14, 13f, 0xFFFFFFFF, 2, true, 1.6f);
+            Gfx.text(ms, "ROLEPLAY", r - 2, y + 23, 6f, 0xFF94A3B8, 2, true, 2.4f);
+            float ex = r - 2 - tw - 12;
+            Gfx.disc(ms, ex, y + 11, 8.5f, Gfx.fade(accent, 0.30f));
+            Gfx.disc(ms, ex, y + 11, 6f, accent);
+            Gfx.text(ms, "F", ex, y + 14.2f, 8.5f, 0xFFFFFFFF, 1, true, 0f);
+            float lw = tw + 20;
+            Gfx.rrect(ms, r - 2 - lw, y + 27, lw, 2, 1f, Gfx.fade(accent, 0.35f));
+            float gx = (float) ((t * 0.35) % 1.0) * (lw - 18);
+            Gfx.rrect(ms, r - 2 - lw + gx, y + 27, 18, 2, 1f, accent);
+            drawBell(ms, r - 2, y - 4, t);
         }
-        if (HudLayout.part("hud", "clock")) Gfx.text(ms, realStr, x + w - 12, y + 14, 7f, 0xFF94A3B8, 2, false, 0f);
-        Gfx.rrect(ms, x + 10, y + 20, w - 20, 1, 0f, Gfx.fade(line, 0.9f));
-        int rw = HudLayout.part("hud", "rank") ? rankChipWidth(s) : 0;
-        if (ident) {
-            float ns = fitScale(pieces, 1.3f, w - 24 - (rw > 0 ? rw + 6 : 0));
-            drawPieces(ms, pieces, x + 11, y + 27 + Math.round((1.3f - ns) * 3f), ns);
+        // ---- pastile: ID / online / ora (de la dreapta la stanga)
+        int py = y + 34;
+        int px = r;
+        if (HudLayout.part("hud", "clock")) px -= pill3(ms, realStr, px, py, 3, accent) + 4;
+        if (HudLayout.part("hud", "identity")) {
+            px -= pill3(ms, cOnline, px, py, 0, accent) + 4;
+            if (!"-".equals(cId)) pill3(ms, cId, px, py, 1, accent);
         }
-        if (rw > 0) rankChip(ms, s, x + w - 10 - rw, y + 25);
+        // ---- nume + rank
+        int ny = py + 20;
+        if (HudLayout.part("hud", "identity")) {
+            int rw = HudLayout.part("hud", "rank") ? rankChipWidth(s) : 0;
+            float sc = fitScale(pieces, 1.25f, w - 8 - (rw > 0 ? rw + 6 : 0));
+            int nw = 0;
+            for (Piece pc : pieces) nw += Ui.width(pc.t);
+            int pw = Math.round(nw * sc);
+            glass3(ms, r - pw - 14 - (rw > 0 ? rw + 6 : 0), ny, pw + 14 + (rw > 0 ? rw + 6 : 0), 16, accent, false);
+            drawPieces(ms, pieces, r - 7 - pw, ny + 4 + Math.round((1.25f - sc) * 3f), sc);
+            if (rw > 0) rankChip(ms, s, r - pw - 14 - rw, ny + 2);
+        }
+        // ---- bani: doua randuri mari
         if (HudLayout.part("hud", "money")) {
             refreshMoney2(s);
-            int cw = (w - 28) / 2;
-            card3(ms, x + 10, y + 45, cw, "CASH", moneyStr + " RON", moneyColor(now) == Theme.TEXT ? 0xFFF8FAFC : moneyColor(now), 0xFF22C55E);
-            card3(ms, x + w - 10 - cw, y + 45, cw, "BANK", bank2Str + " RON", 0xFFF8FAFC, 0xFFF5C451);
-        }
-        if (ident) {
-            int px = x + 10;
-            if (!cIdFlw.isEmpty()) px += chip3(ms, cIdFlw, px, y + 78, accent) + 4;
-            px += chip3(ms, cOnlineLong, px, y + 78, 0xFF22C55E) + 4;
-            chip3(ms, cHoursShort, px, y + 78, 0xFF94A3B8);
+            int mc1 = moneyColor(now) == Theme.TEXT ? 0xFFF8FAFC : moneyColor(now);
+            money3(ms, x, ny + 20, w, "CASH", moneyStr, mc1, 0xFF22C55E, 0, t);
+            money3(ms, x, ny + 44, w, "BANCA", bank2Str, 0xFFF8FAFC, 0xFF3B82F6, 1, t);
         }
         int jy = y + H3;
-        if (HudLayout.part("hud", "job")) jy = drawJob(ms, s, x + 10, jy, dt, t, now, w - 20);
+        if (HudLayout.part("hud", "job") && !JsonClientModule.str(s, "job", "").isEmpty()) {
+            glass3(ms, x, jy - 3, w, 19, accent, false);
+            jy = drawJob(ms, s, x + 7, jy, dt, t, now, w - 14) + 2;
+        }
         String faction = JsonClientModule.str(s, "faction", "");
         if (!faction.isEmpty() && HudLayout.part("hud", "job")) {
-            Gfx.text(ms, "FACTIUNE", x + 11, jy + 7, 5.8f, 0xFF94A3B8, 0, true, 1.1f);
-            Gfx.text(ms, faction, x + w - 11, jy + 7, 6.6f, 0xFFF5C451, 2, true, 0.4f);
+            glass3(ms, x, jy, w, 12, accent, false);
+            Gfx.text(ms, "FACTIUNE", x + 8, jy + 8.5f, 5.6f, 0xFF94A3B8, 0, true, 1.1f);
+            Gfx.text(ms, faction, r - 8, jy + 8.5f, 6.4f, 0xFFF5C451, 2, true, 0.4f);
             jy += 14;
         }
-        if (HudLayout.part("hud", "thirst")) drawThirst(ms, s, x + 10, jy, dt, t, w - 20);
+        if (HudLayout.part("hud", "thirst")) drawThirst(ms, s, x + 4, jy, dt, t, w - 8);
     }
 
-    /** Card mic pentru o suma: eticheta mica sus, valoarea mare dedesubt, linie fina de accent in stanga. */
-    private static void card3(GuiGraphics ms, int x, int y, int w, String label, String value, int color, int mark) {
-        Gfx.rrect(ms, x, y, w, 28, 7f, 0xFF262C3A, 0xFF1E2330);
-        Gfx.rrect(ms, x + 1, y + 1, w - 2, 26, 6f, Gfx.fade(0xFF191F2B, 0.96f), Gfx.fade(0xFF121620, 0.98f));
-        Gfx.rrect(ms, x + 7, y + 7, 2, 4, 1f, mark);
-        Gfx.text(ms, label, x + 13, y + 11, 5.6f, 0xFF94A3B8, 0, true, 1.2f);
-        Gfx.text(ms, value, x + 8, y + 23, 8.6f, color, 0, true, 0f);
+    /** Fundal de sticla: margine fina, gradient inchis; optional dunga de accent in stanga. */
+    private static void glass3(GuiGraphics ms, float x, float y, float w, float h, int accent, boolean stripe) {
+        Gfx.rrect(ms, x - 1, y - 1, w + 2, h + 2, h / 2f + 1, Gfx.fade(0xFFFFFFFF, 0.10f), Gfx.fade(0xFFFFFFFF, 0.04f));
+        Gfx.rrect(ms, x, y, w, h, h / 2f, Gfx.fade(0xFF141926, 0.86f), Gfx.fade(0xFF0A0D14, 0.90f));
+        if (stripe) Gfx.rrect(ms, x + 4, y + 4, 2, h - 8, 1f, accent);
+    }
+
+    /** Pastila mica cu iconita (0 jucatori, 1 #ID, 3 ceas) aliniata la dreapta in xr; intoarce latimea. */
+    private static int pill3(GuiGraphics ms, String text, int xr, int y, int kind, int accent) {
+        int tw = Math.round(Gfx.width(text, 7f, true));
+        int w = tw + 26;
+        int x = xr - w;
+        glass3(ms, x, y, w, 15, accent, false);
+        float cx = x + 9.5f, cy = y + 7.5f;
+        if (kind == 0) {
+            Gfx.disc(ms, cx - 1.6f, cy - 2f, 1.8f, 0xFF60A5FA);
+            Gfx.rrect(ms, cx - 4.6f, cy + 0.4f, 6f, 3.8f, 1.9f, 0xFF60A5FA);
+            Gfx.disc(ms, cx + 2.8f, cy - 1.2f, 1.5f, 0xFF3B82F6);
+        } else if (kind == 1) {
+            Gfx.line(ms, cx - 1.2f, cy - 4f, cx - 2.6f, cy + 4f, 1.2f, accent);
+            Gfx.line(ms, cx + 2.6f, cy - 4f, cx + 1.2f, cy + 4f, 1.2f, accent);
+            Gfx.line(ms, cx - 4f, cy - 1.4f, cx + 4f, cy - 1.4f, 1.2f, accent);
+            Gfx.line(ms, cx - 4f, cy + 1.8f, cx + 4f, cy + 1.8f, 1.2f, accent);
+        } else {
+            Gfx.ring(ms, cx, cy, 3.4f, 4.6f, 0xFFF5C451, 0xFFF5C451);
+            Gfx.line(ms, cx, cy, cx, cy - 2.6f, 1.1f, 0xFFF5C451);
+            Gfx.line(ms, cx, cy, cx + 2f, cy + 1f, 1.1f, 0xFFF5C451);
+        }
+        Gfx.text(ms, text, x + w - 7, y + 10.5f, 7f, 0xFFF1F5F9, 2, true, 0f);
+        return w;
+    }
+
+    /** Rand de bani: iconita rotunda colorata ($ sau card), eticheta mica, suma mare aliniata la dreapta + "RON". */
+    private static void money3(GuiGraphics ms, int x, int y, int w, String label, String value, int color, int mark, int kind, double t) {
+        glass3(ms, x, y, w, 20, mark, true);
+        float cx = x + 19f, cy = y + 10f;
+        Gfx.disc(ms, cx, cy, 6.8f, Gfx.fade(mark, 0.22f));
+        Gfx.disc(ms, cx, cy, 5f, mark);
+        if (kind == 0) {
+            Gfx.text(ms, "$", cx, cy + 3.2f, 8f, 0xFF052E16, 1, true, 0f);
+        } else {
+            Gfx.rrect(ms, cx - 3.2f, cy - 2.2f, 6.4f, 4.6f, 1f, 0xFFEFF6FF);
+            Gfx.rrect(ms, cx - 3.2f, cy - 1.1f, 6.4f, 1.1f, 0f, mark);
+        }
+        Gfx.text(ms, label, x + 29, y + 13f, 5.8f, 0xFF94A3B8, 0, true, 1.4f);
+        Gfx.text(ms, "RON", x + w - 8, y + 13.5f, 5.8f, 0xFF94A3B8, 2, true, 1.0f);
+        float rw = Gfx.width("RON", 5.8f, true) + 2f + 4f;
+        Gfx.text(ms, value, x + w - 8 - rw, y + 14.5f, 10.5f, color, 2, true, 0.2f);
     }
 
     private static int chip3(GuiGraphics ms, String text, int x, int y, int color) {
