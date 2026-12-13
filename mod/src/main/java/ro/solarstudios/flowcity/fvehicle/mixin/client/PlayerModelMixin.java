@@ -105,6 +105,7 @@ class PlayerModelMixin<T extends LivingEntity> {
         PlayerModelHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, partialTick);
         HeldVehicleHandler.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self, Minecraft.getInstance().getDeltaFrameTime());
         DronePilotPoseHandler.onSetupPlayerAngles((Player)((Player)entityIn), (PlayerModel)self);
+        ro.solarstudios.flowcity.interact.GreetWave.onSetupAngles((Player)entityIn, (PlayerModel<Player>)self);
         this.vehicleSetupRotationAngles();
     }
 
