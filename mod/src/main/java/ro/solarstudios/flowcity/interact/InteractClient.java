@@ -101,6 +101,13 @@ public final class InteractClient extends JsonClientModule {
             if (mc.screen instanceof InteractScreen) ((InteractScreen) mc.screen).toast(text, !ok);
             else if (mc.player != null) mc.player.displayClientMessage(Component.literal((ok ? "§a" : "§c") + text), true);
         });
+        on("wave", d -> {
+            try {
+                GreetWave.start(UUID.fromString(str(d, "uuid", "")));
+            } catch (IllegalArgumentException ignored) {
+                // uuid invalid: ignoram, nu e nimic de animat
+            }
+        });
         on("request", d -> {
             reqText = str(d, "text", "");
             reqFrom = str(d, "from", "");

@@ -772,7 +772,14 @@ public final class InteractModule extends ro.solarstudios.flowcity.bridge.module
             String line = "§7* " + c.actor.getName() + " îl salută pe " + c.target.getName() + " *";
             double r = cfg.getDouble("greet-radius", 10.0);
             for (Player q : c.actor.getWorld().getPlayers()) {
-                if (q.getLocation().distanceSquared(c.actor.getLocation()) <= r * r) q.sendMessage(line);
+                if (q.getLocation().distanceSquared(c.actor.getLocation()) <= r * r) {
+                    q.sendMessage(line);
+                    if (plugin.channel().hasMod(q)) {
+                        JsonObject w = new JsonObject();
+                        w.addProperty("uuid", c.actor.getUniqueId().toString());
+                        send(q, "wave", w);
+                    }
+                }
             }
             c.m.bar(c.target, "§f" + c.actor.getName() + " te salută");
             c.ok("Ai salutat.");
