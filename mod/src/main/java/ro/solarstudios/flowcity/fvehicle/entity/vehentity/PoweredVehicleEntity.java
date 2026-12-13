@@ -232,10 +232,13 @@ IStorage {
 
     public abstract SoundEvent getEngineSound();
 
-    /** Sunetul de motor folosit efectiv: profilul propriu (EngineSounds) sau cel vechi. */
+    /**
+     * Sunetul de motor folosit efectiv. Profilele noi (EngineSounds) sunt dezactivate la cererea jucatorilor:
+     * se foloseste sunetul original al vehiculului. Pentru a le reactiva, returneaza EngineSounds.forVehicle(this)
+     * cand nu e null.
+     */
     public SoundEvent resolveEngineSound() {
-        SoundEvent custom = ro.solarstudios.flowcity.fvehicle.audio.EngineSounds.forVehicle(this);
-        return custom != null ? custom : this.getEngineSound();
+        return this.getEngineSound();
     }
 
     @Nullable
