@@ -24,8 +24,13 @@ public final class UpdateInstaller {
 
     /** Calea jar-ului acestui mod (null daca ruleaza din folder de dezvoltare). */
     public static Path currentJar() {
+        return currentJar("flowcitycore");
+    }
+
+    /** Calea jar-ului unui mod instalat (flowcitycore / fvehicle), sau null. */
+    public static Path currentJar(String modId) {
         try {
-            Path p = ModList.get().getModFileById("flowcitycore").getFile().getFilePath();
+            Path p = ModList.get().getModFileById(modId).getFile().getFilePath();
             return p != null && p.getFileSystem() == java.nio.file.FileSystems.getDefault() && Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar") ? p : null;
         } catch (Throwable t) {
             return null;
@@ -38,6 +43,11 @@ public final class UpdateInstaller {
 
     /** Pregateste inlocuirea la inchiderea jocului. Intoarce "" la succes sau mesajul de eroare. */
     public static synchronized String arm(File fresh) {
+        return arm(fresh, null);
+    }
+
+    /** Ca arm(fresh), plus jar-ul nou de fVehicle (poate fi null): ambele se inlocuiesc la inchiderea jocului. */
+    public static synchronized String arm(File fresh, File fvFresh) {
         try {
             Path cur = currentJar();
             if (cur == null) return "nu gasesc jar-ul curent (build de dezvoltare)";
@@ -45,11 +55,25 @@ public final class UpdateInstaller {
             try (ZipFile z = new ZipFile(fresh)) {
                 if (z.getEntry("META-INF/mods.toml") == null) return "jar-ul descarcat nu e un mod valid";
             }
+            Path fvCur = fvFresh == null ? null : currentJar("fvehicle");
+            if (fvCur != null) {
+                try (ZipFile z = new ZipFile(fvFresh)) {
+                    if (z.getEntry("META-INF/mods.toml") == null) return "jar-ul fVehicle descarcat nu e un mod valid";
+                }
+            }
             File dir = UpdateChecker.updateDir();
             File backup = new File(dir, "backup/" + cur.getFileName());
             boolean win = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
             File s = new File(dir, win ? "apply-update.bat" : "apply-update.sh");
             String body = win ? bat(cur.toFile(), fresh, backup, s) : sh(cur.toFile(), fresh, backup, s);
+            if (body != null && fvCur != null) {
+                File fvBackup = new File(dir, "backup/" + fvCur.getFileName());
+                String extra = win ? bat(fvCur.toFile(), fvFresh, fvBackup, s) : sh(fvCur.toFile(), fvFresh, fvBackup, s);
+                if (extra == null) return "cale de fisier nesigura";
+                // al doilea jar se inlocuieste inainte ca scriptul sa se stearga singur
+                body = win ? body.replace("del \"" + esc(s) + "\"\r\n", stripSelf(extra, true) + "del \"" + esc(s) + "\"\r\n")
+                           : body.replace("rm -f " + q(s) + "\n", stripSelf(extra, false) + "rm -f " + q(s) + "\n");
+            }
             if (body == null) return "cale de fisier nesigura";
             Files.write(s.toPath(), body.getBytes(StandardCharsets.UTF_8));
             s.setExecutable(true);
@@ -98,6 +122,17 @@ public final class UpdateInstaller {
             + ")\r\n"
             + ":done\r\n"
             + "del \"" + me + "\"\r\n";
+    }
+
+    /** Scoate antetul si auto-stergerea dintr-un script generat, ca sa poata fi lipit in altul. */
+    private static String stripSelf(String script, boolean win) {
+        StringBuilder out = new StringBuilder();
+        for (String line : script.split(win ? "\r\n" : "\n")) {
+            if (line.startsWith("@echo off") || line.startsWith("#!/bin/sh") || line.startsWith("del \"") || line.startsWith("rm -f ")) continue;
+            String l = win ? line.replace(":done", ":done2").replace("goto done", "goto done2") : line;
+            out.append(l).append(win ? "\r\n" : "\n");
+        }
+        return out.toString();
     }
 
     private static String esc(File f) {

@@ -33,6 +33,10 @@ public final class UpdateChecker {
     public static volatile String modName = "";
     public static volatile long modSize;
     public static volatile String modSha = "";
+    // fVehicle (modul de masini) se actualizeaza impreuna cu FlowCityCore: acelasi build, acelasi release
+    public static volatile String fvName = "";
+    public static volatile long fvSize;
+    public static volatile String fvSha = "";
     public static volatile boolean installArmed;
     private static boolean autoTried;
     public static volatile List<String> notes = new ArrayList<>();
@@ -112,6 +116,9 @@ public final class UpdateChecker {
             String name = "";
             long size = 0;
             String sha = "";
+            String fvNameNew = "";
+            long fvSizeNew = 0;
+            String fvShaNew = "";
             if (r.has("assets")) {
                 // Alege jar-ul cu acelasi nume ca cel instalat; altfel varianta fara "JIJ".
                 java.nio.file.Path curJar = UpdateInstaller.currentJar();
@@ -120,6 +127,13 @@ public final class UpdateChecker {
                 for (JsonElement e : r.getAsJsonArray("assets")) {
                     JsonObject a = e.getAsJsonObject();
                     String n = a.get("name").getAsString();
+                    if (n.startsWith("fVehicle-1.20.1") && n.endsWith(".jar") && !n.contains("JIJ")) {
+                        fvNameNew = n;
+                        fvSizeNew = a.get("size").getAsLong();
+                        String dg = a.has("digest") && !a.get("digest").isJsonNull() ? a.get("digest").getAsString() : "";
+                        fvShaNew = dg.startsWith("sha256:") ? dg.substring(7).toLowerCase(java.util.Locale.ROOT) : "";
+                        continue;
+                    }
                     if (!n.startsWith("FlowCityCore-1.20.1") || !n.endsWith(".jar")) continue;
                     int score = n.equals(curName) ? 2 : (n.contains("JIJ") ? 0 : 1);
                     if (score > bestScore) {
@@ -137,6 +151,9 @@ public final class UpdateChecker {
                 modName = name;
                 modSize = size;
                 modSha = sha;
+                fvName = fvNameNew;
+                fvSize = fvSizeNew;
+                fvSha = fvShaNew;
                 checkedOk = true;
             }
             checkedAt = System.currentTimeMillis();
@@ -197,10 +214,44 @@ public final class UpdateChecker {
         final String name = modName;
         final long expected = modSize;
         final String expectedSha = modSha;
+        final String fName = fvName;
+        final long fExpected = fvSize;
+        final String fSha = fvSha;
         Thread t = new Thread(() -> {
-            File dir = updateDir();
-            File tmp = new File(dir, name + ".part");
             try {
+                File dir = updateDir();
+                // intai modul de masini (daca e in release si e instalat), apoi FlowCityCore
+                File fvFresh = null;
+                if (!fName.isEmpty() && UpdateInstaller.currentJar("fvehicle") != null) {
+                    status = "Se descarca modul de masini...";
+                    fvFresh = fetch(dir, fName, fExpected, fSha, 0f, 0.3f);
+                }
+                status = "Se descarca FlowCityCore...";
+                File fresh = fetch(dir, name, expected, expectedSha, fvFresh == null ? 0f : 0.3f, 1f);
+                progress = 1f;
+                downloaded = true;
+                String err = UpdateInstaller.arm(fresh, fvFresh);
+                installArmed = err.isEmpty();
+                status = installArmed ? (fvFresh != null ? "Descarcat (FlowCityCore + fVehicle)! Se instaleaza singur cand inchizi jocul." : "Descarcat! Se instaleaza singur cand inchizi jocul.") : "Descarcat, dar nu pot instala automat: " + err;
+                if (installArmed) {
+                    final int b = latestBuild;
+                    Minecraft.getInstance().execute(() -> ro.solarstudios.flowcity.notify.NotifyToasts.add("INFO", "Update FlowCity",
+                        "Build #" + b + " descarcat. Se instaleaza cand inchizi jocul."));
+                }
+            } catch (Exception e) {
+                status = "Eroare: " + e.getMessage();
+            } finally {
+                downloading = false;
+            }
+        }, "FlowCity-update-download");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Descarca un jar din release in flowcity-update/, verifica marimea si SHA-256; progresul merge intre p0 si p1. */
+    private static File fetch(File dir, String name, long expected, String expectedSha, float p0, float p1) throws Exception {
+        File tmp = new File(dir, name + ".part");
+        try {
                 if (!name.matches("[A-Za-z0-9._-]+\\.jar")) throw new IllegalStateException("nume invalid");
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalStateException("nu pot crea folderul");
                 HttpURLConnection c = (HttpURLConnection) new URL(DOWNLOAD_PREFIX + name).openConnection();
@@ -219,7 +270,7 @@ public final class UpdateChecker {
                         if (got > MAX_BYTES) throw new IllegalStateException("fisier prea mare");
                         out.write(buf, 0, n);
                         md.update(buf, 0, n);
-                        if (total > 0) progress = Math.min(1f, got / (float) total);
+                        if (total > 0) progress = p0 + (p1 - p0) * Math.min(1f, got / (float) total);
                     }
                 }
                 byte[] head = new byte[2];
@@ -234,24 +285,10 @@ public final class UpdateChecker {
                 }
                 File fresh = new File(dir, name);
                 Files.move(tmp.toPath(), fresh.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                progress = 1f;
-                downloaded = true;
-                String err = UpdateInstaller.arm(fresh);
-                installArmed = err.isEmpty();
-                status = installArmed ? "Descarcat! Se instaleaza singur cand inchizi jocul." : "Descarcat, dar nu pot instala automat: " + err;
-                if (installArmed) {
-                    final int b = latestBuild;
-                    Minecraft.getInstance().execute(() -> ro.solarstudios.flowcity.notify.NotifyToasts.add("INFO", "Update FlowCity",
-                        "Build #" + b + " descarcat. Se instaleaza cand inchizi jocul."));
-                }
-            } catch (Exception e) {
-                tmp.delete();
-                status = "Eroare: " + e.getMessage();
-            } finally {
-                downloading = false;
-            }
-        }, "FlowCity-update-download");
-        t.setDaemon(true);
-        t.start();
+                return fresh;
+        } catch (Exception e) {
+            tmp.delete();
+            throw e;
+        }
     }
 }
